@@ -1,0 +1,5 @@
+# a car destroyed
+wave 3
+freq 0.30 0 -0.15 0
+env 0.0 0.18 0.8 0.40
+lpf 0.75 -0.1 0.1

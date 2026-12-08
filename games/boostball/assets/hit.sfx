@@ -1,0 +1,5 @@
+# ball hit — a hard thump
+wave 3
+freq 0.26 0 -0.22 0
+env 0.0 0.04 0.65 0.18
+lpf 0.55 -0.2 0.1

@@ -1,0 +1,9 @@
+newmtl puck
+Kd 0.120 0.120 0.150
+
+newmtl band
+Kd 0.950 0.750 0.200
+
+newmtl cap
+Kd 0.300 0.320 0.400
+

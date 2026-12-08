@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boostball — Player's Guide</title>
+<style>
+  :root{
+    --bg:#080b14; --panel:#101627; --panel2:#161e33; --ink:#e4e9f4;
+    --dim:#94a0b8; --blue:#3f86ff; --bluel:#8fc0ff; --orange:#ff8a24; --gold:#ffcf4a;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#24304d; --grid:#151c30;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #4a2408 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #0f2a66 0%, transparent 60%),
+      linear-gradient(180deg,#0e1426,#080b14);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #5a2a08;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(8,11,20,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hrow">
+      <img class="hicon" src="img/gallery/boostball-icon.png" alt="Boostball icon">
+      <div class="htext">
+        <h1>BOOSTBALL</h1>
+        <div class="sub">Rocket-powered cars, one giant ball, two goals.</div>
+        <div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine</div>
+        <div class="badges">
+          <span class="badge">1V1 · 2V2 · 3V3</span>
+          <span class="badge">CAREER: 4 LEAGUES + CUPS</span>
+          <span class="badge">5 LESSONS</span>
+          <span class="badge">4 CHALLENGES</span>
+          <span class="badge">ICE PUCK</span>
+          <span class="badge">GARAGE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#game">The game</a>
+  <a href="#controls">Controls</a>
+  <a href="#moves">Moves</a>
+  <a href="#boost">Boost</a>
+  <a href="#screen">The screen</a>
+  <a href="#modes">Modes</a>
+  <a href="#career">Career</a>
+  <a href="#quick">Quick match</a>
+  <a href="#challenges">Challenges</a>
+  <a href="#lessons">Lessons</a>
+  <a href="#garage">Garage</a>
+  <a href="#credits">Credits</a>
+  <a href="#tips">Tips</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="game">
+  <h2>The game</h2>
+  <p class="lede">Football, played with cars. Drive into the ball to hit it,
+  jump and flip to hit it harder, and use rocket boost to get there first.
+  Score more goals than the other team before the clock runs out.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/boostball-1.png" alt="3v3 match"><div class="shotcap">A 3v3 match: your boost flame behind you, the ball ahead</div></div>
+    <div><img class="shot" src="img/gallery/boostball-2.png" alt="Goal"><div class="shotcap">A goal: who scored, and how fast the shot was</div></div>
+    <div><img class="shot" src="img/gallery/boostball-puck.png" alt="Ice puck"><div class="shotcap">Ice puck: the same game on ice, with a puck</div></div>
+  </div>
+  <ul>
+    <li>You are always on the <b class="blue">blue</b> team. You defend the blue goal behind you at kickoff and attack the <b class="orange">orange</b> goal at the far end.</li>
+    <li>A goal counts when the whole ball crosses the goal line. The ball explodes, then both teams line up for a new kickoff.</li>
+    <li>Matches last 2, 3 or 5 minutes. If the score is level when time runs out, the match goes to <b>overtime</b>: the next goal wins.</li>
+    <li>The arena is enclosed. The ball bounces off the walls, the corners and the ceiling, so play it off the walls.</li>
+    <li>Team-mates and opponents are AI cars, each with a name. A small arrow in its team's colour floats above every car except yours.</li>
+  </ul>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <div class="side">
+    <div>
+      <div class="keys">
+        <span class="kb">RB</span><span><b>Accelerate</b></span>
+        <span class="kb">LB</span><span><b>Brake</b>, and keep holding to <b>reverse</b></span>
+        <span class="kb">LB + RB</span><span><b>Powerslide</b>: hold both triggers to slide round tight turns</span>
+        <span class="kb">◀ ▶</span><span>Steer</span>
+        <span class="kb">A</span><span><b>Jump</b>. Hold it a moment longer to jump higher</span>
+        <span class="kb">A again</span><span>In the air: <b>double jump</b>, or <b>flip</b> if you are holding a direction</span>
+        <span class="kb">B</span><span><b>Boost</b></span>
+        <span class="kb">▲ ▼</span><span>In the air: tilt the nose down / up</span>
+        <span class="kb">◀ ▶</span><span>In the air: turn left / right</span>
+        <span class="kb">LB + ◀ ▶</span><span>In the air: <b>roll</b></span>
+        <span class="kb">MENU</span><span><b>Pause</b>: resume, switch camera or quit to the menu (and restart, outside the career)</span>
+      </div>
+    </div>
+    <div><img class="shot" src="img/gallery/boostball-controls.png" alt="Controls page"><div class="shotcap">The same list in the game: Options, then Controls</div></div>
+  </div>
+</section>
+
+<section id="moves">
+  <h2>Moves</h2>
+  <h3>Jumping</h3>
+  <ul>
+    <li><b>Jump</b> with A. Holding A for a fraction of a second longer gives a higher jump.</li>
+    <li><b>Double jump:</b> press A again while you are in the air, with no direction held.</li>
+    <li>You get one second press per jump, and it has to come within about a second and a half of leaving the ground.</li>
+  </ul>
+  <h3>Flips</h3>
+  <p>Press A in the air <b>while holding a direction</b> and the car flips that way
+  and lunges forward, back or sideways. A flip into the ball hits it much harder
+  than driving into it.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Hold</th><th>Flip</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">▲</td><td>Front flip</td><td class="role">Power shots and clearances; a burst of speed on the ground</td></tr>
+      <tr><td class="nm">▼</td><td>Back flip</td><td class="role">Backing away from the ball, or out of your own goal</td></tr>
+      <tr><td class="nm">◀ / ▶</td><td>Side flip</td><td class="role">Hitting the ball sideways, dodging an opponent</td></tr>
+      <tr><td class="nm">Diagonal</td><td>Diagonal flip</td><td class="role">Both at once</td></tr>
+    </tbody>
+  </table></div>
+  <h3>In the air</h3>
+  <ul>
+    <li>The d-pad steers the car in the air: ▲▼ tilt the nose, ◀▶ turn, and LB with ◀▶ rolls.</li>
+    <li><b>Aerials:</b> jump, tilt the nose up with ▼, then hold B. Boost pushes the car the way its nose points, so you can fly up to a ball in the air. Steer with the d-pad while you fly.</li>
+    <li>If you land on your side or roof, the car rolls back onto its wheels by itself.</li>
+  </ul>
+  <h3>On the ground</h3>
+  <ul>
+    <li><b>Powerslide</b> (LB + RB together) lets the back of the car slide, so you can turn round on the spot. Tyre smoke shows you are sliding.</li>
+    <li>Cars only turn while they are moving, and turn less sharply at top speed.</li>
+    <li>Driving into the ball pushes it along the ground. Jump, or flip, to lift it.</li>
+  </ul>
+</section>
+
+<section id="boost">
+  <h2>Boost</h2>
+  <p class="lede">Hold B to fire the rocket. The gauge at the bottom right shows how much is left, from 0 to 100.
+  Every kickoff starts with 33.</p>
+  <ul>
+    <li><b>Small pads</b> (12, yellow hexagons with a glow) give <b>+12</b> and come back after 4 seconds.</li>
+    <li><b>Big pads</b> (6, orange orbs: four in the corners, one in the middle of each side) fill you to <b>100</b> and come back after 10 seconds.</li>
+    <li>Drive over a pad to collect it. Pads can't be collected while you are flying high over them, or while your tank is already full.</li>
+    <li>Boosting at full speed makes you <b>supersonic</b> and white sparks stream from the nozzle. Drive into an opponent while supersonic and you <b>destroy</b> their car. It comes back near its own goal after 2.5 seconds. The same can happen to you.</li>
+  </ul>
+</section>
+
+<section id="screen">
+  <h2>The screen</h2>
+  <ul>
+    <li><b>Scoreboard</b> (top): blue score, the clock, orange score. The clock flashes in the last 30 seconds and shows <code>+0:12</code> style time in overtime.</li>
+    <li><b>Boost gauge</b> (bottom right).</li>
+    <li><b>Ball arrow:</b> when the ball is off screen, an arrow at the edge of the screen points to it.</li>
+    <li><b>Ball cam / car cam:</b> ball cam (the default) keeps the camera pointed at the ball, with your car in front of it. Car cam looks the way your car is going. Change it in Options, or from the pause menu.</li>
+    <li>When your car is against a wall or in a goal, the camera can sit behind the wall. From outside, the glass, the advert boards and the nets are see-through.</li>
+  </ul>
+</section>
+
+<section id="modes">
+  <h2>Modes</h2>
+  <div class="side">
+    <div>
+      <p>The main menu has seven entries:</p>
+      <div class="tw"><table style="min-width:0">
+        <tbody>
+          <tr><td class="nm"><a href="#career">Career</a></td><td class="role">Climb four leagues, win cups, collect trophies</td></tr>
+          <tr><td class="nm"><a href="#quick">Quick match</a></td><td class="role">One match, set up however you like</td></tr>
+          <tr><td class="nm"><a href="#challenges">Challenges</a></td><td class="role">Four skill tests scored with stars</td></tr>
+          <tr><td class="nm"><a href="#lessons">Lessons</a></td><td class="role">Learn every move step by step</td></tr>
+          <tr><td class="nm">Free play</td><td class="role">You, a ball and an empty arena. Goals reset the ball. No clock</td></tr>
+          <tr><td class="nm"><a href="#garage">Garage</a></td><td class="role">Spend credits on new car bodies and colours</td></tr>
+          <tr><td class="nm">Options</td><td class="role">Camera, frame-rate readout, controls, and starting a new career</td></tr>
+        </tbody>
+      </table></div>
+      <p>Your progress (credits, unlocks, career, lessons, best stars) is saved as you go.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/boostball-menu.png" alt="Main menu"><div class="shotcap">The main menu, with your credits underneath</div></div>
+  </div>
+</section>
+
+<section id="career">
+  <h2>Career</h2>
+  <p class="lede">Start in the Street League and work your way up to the World League.
+  Every season has a <b>league</b> and a <b>cup</b>.</p>
+  <div class="side">
+    <div>
+      <div class="tw"><table>
+        <thead><tr><th>League</th><th>Matches</th><th>Opponents</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">Street League</td><td>1v1</td><td class="role">Beginners: slow to react, never leave the ground</td></tr>
+          <tr><td class="nm">City League</td><td>2v2</td><td class="role">Use boost, jump for high balls</td></tr>
+          <tr><td class="nm">National League</td><td>3v3</td><td class="role">Flip into shots, quick to react</td></tr>
+          <tr><td class="nm">World League</td><td>3v3</td><td class="role">The best: aerials, and shots aimed at the corners</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div><img class="shot" src="img/gallery/boostball-3.png" alt="League table"><div class="shotcap">The career screen: the table and your next match</div></div>
+  </div>
+  <h3>The league</h3>
+  <ul>
+    <li>Six teams: you and five others. You play each of them once (5 matches). Every match is 3 minutes.</li>
+    <li>A win is worth <b>3 points</b>. There are no draws: a level match goes to overtime.</li>
+    <li>The table is sorted by points, then goal difference, then goals scored. The other teams play each other at the same time, so the table changes after every round.</li>
+    <li>Finish in the <b>top 2</b> (shown in green) and you go up to the next league next season. Finishing first also wins the league title.</li>
+    <li>The teams in each league are not equal. Some are much stronger than others.</li>
+  </ul>
+  <h3>The cup</h3>
+  <ul>
+    <li>After the league comes the cup: quarter-final, semi-final and final, one match each. Lose once and you are out.</li>
+    <li>The final is against a strong team from the league above, and in the World League against one of the legendary guest teams.</li>
+  </ul>
+  <h3>End of the season</h3>
+  <p>A summary shows your league position, whether you were promoted, how far you
+  got in the cup, and your trophy count. Press A to start the next season. In the
+  World League you keep playing seasons for more trophies.</p>
+  <div class="tip"><b>Quitting a match</b> from the pause menu doesn't count as a result. Next time you play the same opponent again.
+  To start your career from scratch, use <i>Options → New career</i>.</div>
+</section>
+
+<section id="quick">
+  <h2>Quick match</h2>
+  <div class="side">
+    <div>
+      <div class="tw"><table>
+        <thead><tr><th>Setting</th><th>Choices</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">Mode</td><td>1v1, 2v2, 3v3</td></tr>
+          <tr><td class="nm">Ball</td><td>Ball, or <b>ice puck</b>: an icy floor, less grip, and a flat puck that slides and never leaves the ice</td></tr>
+          <tr><td class="nm">Level</td><td>Easy, Medium, Hard, Elite</td></tr>
+          <tr><td class="nm">Time</td><td>2, 3 or 5 minutes</td></tr>
+          <tr><td class="nm">Gravity</td><td>Normal, or Low: everything floats</td></tr>
+          <tr><td class="nm">Ball size</td><td>Normal, or Giant</td></tr>
+          <tr><td class="nm">Speed</td><td>Normal, or Fast: the whole game runs 30% faster</td></tr>
+          <tr><td class="nm">Boost</td><td>Normal, or Unlimited</td></tr>
+          <tr><td class="nm">First goal</td><td>Off, or Wins: the first goal ends the match</td></tr>
+        </tbody>
+      </table></div>
+      <p>Move to PLAY and press A to start. After the match, A plays again with the same settings and B goes back.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/boostball-quick.png" alt="Quick match settings"><div class="shotcap">Quick match settings</div></div>
+  </div>
+</section>
+
+<section id="challenges">
+  <h2>Challenges</h2>
+  <p class="lede">Four solo skill tests. Each earns up to three stars, and the challenges list keeps your best.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Challenge</th><th>What you do</th><th>★</th><th>★★</th><th>★★★</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">Striker</td><td>8 set shots: still balls, rolling balls, crosses, bounces and a lob. 9 seconds each to score</td><td>4 goals</td><td>6</td><td>8</td></tr>
+      <tr><td class="nm">Goalkeeper</td><td>You start on your goal line. 8 shots come in from the field, a little faster each time. Stop them</td><td>4 saves</td><td>6</td><td>8</td></tr>
+      <tr><td class="nm">Aerials</td><td>8 balls are launched into the air. Hit each one while you are off the ground and the ball is above 3 metres</td><td>3 hits</td><td>5</td><td>7</td></tr>
+      <tr><td class="nm">Time trial</td><td>Drive through 10 glowing gates in order, as fast as you can. Two of them are raised, so jump through those</td><td>24.0 s</td><td>17.0 s</td><td>13.0 s</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/boostball-chal.png" alt="Challenges"><div class="shotcap">Your stars so far</div></div>
+    <div><img class="shot" src="img/gallery/boostball-keeper.png" alt="Goalkeeper"><div class="shotcap">Goalkeeper: the shot is about to come</div></div>
+    <div><img class="shot" src="img/gallery/boostball-trial.png" alt="Time trial"><div class="shotcap">Time trial: the next gate glows gold</div></div>
+  </div>
+</section>
+
+<section id="lessons">
+  <h2>Lessons</h2>
+  <p class="lede">Five lessons that teach every move. Each step names the buttons and waits until you've done it.
+  A finished lesson gets a tick in the list.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Lesson</th><th>Steps</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">1 Driving</td><td>Accelerate · steer a full circle · brake and reverse · powerslide · drive into the ball</td></tr>
+      <tr><td class="nm">2 Boost</td><td>Boost · refill your empty tank from the pads · boost to top speed</td></tr>
+      <tr><td class="nm">3 Jumping</td><td>Jump · double jump · front flip · side flip · flip into the ball</td></tr>
+      <tr><td class="nm">4 Air control</td><td>Tilt in the air · roll · fly up with boost · hit a ball floating in the air</td></tr>
+      <tr><td class="nm">5 Scoring</td><td>Score · score from an angle · score off a bounce · save a shot at your goal</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/boostball-lessons.png" alt="Lessons"><div class="shotcap">The lessons; a tick marks the ones you've finished</div></div>
+    <div><img class="shot" src="img/gallery/boostball-lesson_jump.png" alt="A lesson step"><div class="shotcap">A step: the instruction stays at the top until you've done it</div></div>
+  </div>
+  <p>If a step goes wrong (the ball lands, or it ends up somewhere useless) it says <b>TRY AGAIN</b> and sets the step up again.
+  Stuck on a step? The pause menu can skip it.</p>
+</section>
+
+<section id="garage">
+  <h2>Garage</h2>
+  <div class="side">
+    <div>
+      <p class="lede">Spend credits on how your car looks. Everything is cosmetic: every body has the same size and handling.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Item</th><th>Choices</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">Body</td><td>Striker (free), Bruiser, Dart, Hammer</td><td>600 · 900 · 1300</td></tr>
+          <tr><td class="nm">Stripe</td><td>White (free), Black, Gold, Red, Green, Purple, Cyan, Pink</td><td>150 each</td></tr>
+          <tr><td class="nm">Trail</td><td>The colour of your rocket flame and trail: Team (free), Fire, Ice, Toxic, Violet, Gold, Pink, Rainbow</td><td>300 each</td></tr>
+          <tr><td class="nm">Goal</td><td>The colour of the explosion when you score: the same eight choices</td><td>400 each</td></tr>
+        </tbody>
+      </table></div>
+      <p>Pick a row with ▲▼ and browse it with ◀▶. The car in the showroom shows the item, even before you buy it.
+      Press A to buy a locked item. Items you own are fitted as soon as you choose them.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/boostball-4.png" alt="Garage"><div class="shotcap">The garage, with the Bruiser body on show</div></div>
+  </div>
+</section>
+
+<section id="credits">
+  <h2>Credits</h2>
+  <div class="tw"><table>
+    <thead><tr><th>For</th><th>Credits</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">Career match</td><td>100 for a win, 40 for a loss, plus 10 for every goal your team scores</td></tr>
+      <tr><td class="nm">League title</td><td>400</td></tr>
+      <tr><td class="nm">Promotion</td><td>200</td></tr>
+      <tr><td class="nm">Cup win</td><td>300</td></tr>
+      <tr><td class="nm">Quick match</td><td>50 for a win, 20 for a loss, plus 5 per goal</td></tr>
+      <tr><td class="nm">Challenge stars</td><td>40 for every new star</td></tr>
+      <tr><td class="nm">Lessons</td><td>50 the first time you finish each one</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="tips">
+  <h2>Tips</h2>
+  <ul>
+    <li><b>Play the lessons first.</b> Everything in this guide is in them, and they pay 250 credits.</li>
+    <li><b>Don't all chase the ball.</b> Your AI team-mates take turns: one attacks, the others hang back. If you go forward, someone covers your goal.</li>
+    <li><b>Hit the ball towards the goal, not just at it.</b> Get round behind the ball before you hit it.</li>
+    <li><b>Flip into the ball</b> for your hardest shots. Jump close to the ball, then ▲ + A.</li>
+    <li><b>Watch your boost.</b> A full tank lasts about three seconds. Drive through pads on the way back to defend.</li>
+    <li><b>Powerslide to turn round.</b> It's the fastest way to face the other way.</li>
+    <li><b>Use the walls.</b> A ball in the corner usually comes back out into the middle.</li>
+    <li><b>Goals are 4 metres tall.</b> A ball driven straight at the goal goes in; a ball scooped up from underneath can go over the bar.</li>
+  </ul>
+</section>
+
+</main>
+<footer><div class="wrap">Boostball 1.0.0 · by austinio7116 · a Mote engine game for the Thumby Color</div></footer>
+</body>
+</html>
