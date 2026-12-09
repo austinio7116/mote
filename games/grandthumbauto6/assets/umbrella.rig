@@ -1,0 +1,4 @@
+# umbrella: parts painted at draw time
+part pole parent -1 pivot 0 0 0
+part canopy parent pole pivot 0 0 0
+part canopy2 parent pole pivot 0 0 0

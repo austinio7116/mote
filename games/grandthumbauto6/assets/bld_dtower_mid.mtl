@@ -1,0 +1,78 @@
+newmtl walls
+Kd 0.950 0.850 0.900
+
+newmtl roof
+Kd 0.800 0.820 0.860
+
+newmtl accent
+Kd 0.300 0.700 0.700
+
+newmtl glass
+Kd 0.180 0.300 0.420
+
+newmtl glass2
+Kd 0.500 0.660 0.780
+
+newmtl skyglass
+Kd 0.560 0.660 0.900
+
+newmtl skyglass2
+Kd 0.780 0.740 0.920
+
+newmtl door
+Kd 0.420 0.280 0.180
+
+newmtl white
+Kd 0.960 0.960 0.940
+
+newmtl dark
+Kd 0.120 0.120 0.140
+
+newmtl concrete
+Kd 0.720 0.700 0.660
+
+newmtl sign
+Kd 0.980 0.920 0.500
+
+newmtl neon
+Kd 1.000 0.350 0.750
+
+newmtl wood
+Kd 0.550 0.380 0.220
+
+newmtl thatch
+Kd 0.780 0.660 0.380
+
+newmtl red
+Kd 0.900 0.150 0.120
+
+newmtl blue
+Kd 0.150 0.300 0.850
+
+newmtl trunk
+Kd 0.550 0.420 0.280
+
+newmtl trunk2
+Kd 0.440 0.320 0.200
+
+newmtl frond
+Kd 0.220 0.600 0.240
+
+newmtl frond2
+Kd 0.320 0.740 0.300
+
+newmtl coco
+Kd 0.350 0.250 0.120
+
+newmtl lamplit
+Kd 1.000 0.950 0.750
+
+newmtl hull
+Kd 0.950 0.950 0.960
+
+newmtl stripe
+Kd 0.100 0.350 0.750
+
+newmtl deck
+Kd 0.720 0.600 0.440
+

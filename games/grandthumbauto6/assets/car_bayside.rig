@@ -1,0 +1,9 @@
+# bayside rig: body root; wheels pivot at their axles
+part body parent -1 pivot 0 0 0
+part roof parent body pivot 0 0 0
+part decal parent body pivot 0 0 0
+part trim parent body pivot 0 0 0
+part wheel_fl parent body pivot 0.633 0.370 1.450
+part wheel_fr parent body pivot -0.633 0.370 1.450
+part wheel_rl parent body pivot 0.633 0.370 -1.450
+part wheel_rr parent body pivot -0.633 0.370 -1.450

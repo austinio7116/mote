@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Thumb Auto VI — Player's Guide</title>
+<style>
+  :root{
+    --bg:#140c26; --panel:#1f1438; --panel2:#2a1c4a; --ink:#f6ecf4;
+    --dim:#b7a6c8; --pink:#ff6eb4; --peach:#ffb48c; --gold:#ffd27a; --teal:#5fe0e0;
+    --violet:#8a6cff; --line:#3a2a5e; --grid:#21173c;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 120% at 80% 120%, #ff9a6e 0%, transparent 45%),
+      radial-gradient(120% 140% at 10% -20%, #5a2a8c 0%, transparent 60%),
+      linear-gradient(180deg,#2a1450 0%,#a8407e 70%,#ff8f86 100%);
+    border-bottom:3px solid var(--pink);padding:40px 0 30px;}
+  .hrow{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .hicon{width:120px;height:120px;border:2px solid #ffffff55;border-radius:14px;flex:0 0 auto;
+    box-shadow:0 8px 24px rgba(20,8,40,.6)}
+  .htext h1{margin:0;font-size:2.7rem;letter-spacing:.02em;color:#fff;font-weight:800;
+    text-shadow:3px 3px 0 #3a1460}
+  .htext h1 span{color:var(--pink);text-shadow:0 0 14px #ff6eb4, 3px 3px 0 #3a1460}
+  .htext .sub{color:#fff;font-size:1.15rem;margin-top:2px}
+  .htext .by{color:#f3d6ea;font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:#2a144acc;border:1px solid #ffffff33;color:var(--gold);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(20,12,38,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:36px 0 10px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.55rem;color:var(--pink);margin:0 0 4px;letter-spacing:.02em}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:72ch}
+  h3{color:var(--teal);margin:24px 0 8px;font-size:1.06rem}
+  p,ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:#fff}
+
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:720px){.g2,.g3{grid-template-columns:1fr 1fr}}
+  .shot{border:2px solid var(--line);border-radius:10px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+  @media(max-width:760px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.92rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:#fff;white-space:nowrap}
+  td.d{color:var(--dim)}
+  .kb{display:inline-block;background:var(--panel2);border:1px solid var(--violet);border-bottom-width:3px;
+    border-radius:6px;padding:1px 8px;font-weight:700;color:var(--gold);font-size:.82rem;white-space:nowrap}
+  .note{background:var(--panel);border-left:4px solid var(--teal);border-radius:6px;
+    padding:12px 16px;margin:16px 0;max-width:74ch}
+  .note.warn{border-left-color:var(--peach)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin:14px 0;max-width:74ch}
+  summary{cursor:pointer;color:var(--gold);font-weight:600}
+  footer{color:var(--dim);font-size:.85rem;padding:30px 0 50px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hrow">
+    <img class="hicon" src="img/gallery/gt6-icon.png" alt="Grand Thumb Auto VI icon">
+    <div class="htext">
+      <h1>Grand Thumb Auto <span>VI</span></h1>
+      <div class="sub">Sun, sand and no bad decisions. Two of you, one state, and a lot of things that aren't yours.</div>
+      <div class="by">A Mote game for the Thumby Color, by austinio7116</div>
+      <div class="badges">
+        <span class="badge">Open world</span><span class="badge">Two playable leads</span>
+        <span class="badge">Cars, jet skis, planes and a tank</span><span class="badge">Seven-mission story</span><span class="badge">Heists and dates</span>
+        <span class="badge">Saves your game</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#start">Getting started</a><a href="#controls">Controls</a><a href="#keys">The Thumb Keys</a>
+  <a href="#couple">Dex &amp; Roxy</a><a href="#driving">Driving</a><a href="#foot">On foot &amp; guns</a>
+  <a href="#police">Police</a><a href="#story">The story</a><a href="#jobs">Jobs</a><a href="#dates">Dates</a><a href="#phone">The phone</a>
+  <a href="#flying">Flying</a><a href="#tank">The tank</a><a href="#saving">Saving</a><a href="#tips">Tips</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="start">
+  <h2>Getting started</h2>
+  <p class="lede">Grand Thumb Auto VI is a 3D open-world game set in the Thumb Keys, a sunny state of beaches, neon,
+  swamps and island chains joined by long bridges. You play as Dex and Roxy, a couple with expensive taste and
+  flexible morals. You drive anything you can get into, take jobs from a man called Lenny, go on dates, post your
+  best moments on ThumbTok and try to stay on good terms with each other.</p>
+  <div class="grid g2">
+    <div><img class="shot" src="img/gallery/gt6-title.png" alt="The title over the opening view"><div class="shotcap">A new game opens at golden hour on the shore of Thumb Beach</div></div>
+    <div><img class="shot" src="img/gallery/gt6-opening.png" alt="Dex and Roxy look across the bay at Port Thumb"><div class="shotcap">Dex and Roxy look across the bay at Port Thumb's towers</div></div>
+  </div>
+  <p>A new game starts on foot on the bay shore at Thumb Beach, with your pink convertible parked on the
+  avenue behind you. Walk to the car, press <span class="kb">A</span> to get in, and go. A few seconds later
+  Roxy's parole officer calls, and <a href="#story">the story</a> begins. Between missions the state is yours:
+  Lenny has jobs, the date spots are open, and everything with an engine is up for grabs.</p>
+  <p>The top of the screen shows who you're playing, your <b>Vibe</b> (the pink bar with the heart), where your
+  partner is, your cash, your wanted stars and, under them, your <b>health</b> (green, going yellow and red as
+  you're hurt) and <b>armour</b> (the blue line). During a mission the objective sits just below. Driving, the bottom right shows your speed; on foot, the weapon in
+  your hand and its ammo. The bottom left counts down the mile markers, like the real Keys.</p>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <p class="lede">The same buttons do different things on foot, at the wheel, in the air and in the tank.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Button</th><th>On foot</th><th>Driving</th><th>Flying</th><th>Tank</th></tr></thead>
+    <tbody>
+      <tr><td class="nm"><span class="kb">Up</span> <span class="kb">Down</span></td><td>Walk forward / back</td><td>Raise or lower the camera</td><td>Up climbs, Down dives</td><td>Down brakes, then reverses</td></tr>
+      <tr><td class="nm"><span class="kb">Left</span> <span class="kb">Right</span></td><td>Turn</td><td>Steer</td><td>Bank and turn (steer on the ground)</td><td>Steer</td></tr>
+      <tr><td class="nm"><span class="kb">RB</span></td><td>Hold to run</td><td>Accelerate</td><td>Open the throttle</td><td>Drive</td></tr>
+      <tr><td class="nm"><span class="kb">LB</span></td><td>Shoot or punch (hold for the SMG)</td><td>Brake; from a stop, reverse</td><td>Close the throttle; brake on the ground</td><td>Fire the gun</td></tr>
+      <tr><td class="nm"><span class="kb">A</span></td><td>Get into the nearest vehicle</td><td>Get out (slow down first)</td><td>Get out (on the ground, stopped)</td><td>Get out</td></tr>
+      <tr><td class="nm"><span class="kb">B</span> tap</td><td>Switch weapon</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+      <tr><td class="nm"><span class="kb">B</span> hold</td><td colspan="4">Take out the phone. The world waits while it's out. B goes back a screen or puts it away.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Braking works like the original Grand Thumb Auto: <span class="kb">LB</span> pressed while you're moving
+  brakes, harder the longer you hold it, and stops you without ever reversing. Press it again from a stop to back up.</p>
+</section>
+
+<section id="keys">
+  <h2>The Thumb Keys</h2>
+  <div class="side">
+    <div>
+      <p class="lede">The state is about a mile and a half across. Your phone's map shows all of it, with the job,
+      the safehouses, the date spots, your partner and you.</p>
+      <ul>
+        <li><b>Port Thumb</b> &mdash; the big city on the east coast: Downtown's towers, the canals, and the Harbour with its piers and container yard.</li>
+        <li><b>Thumb Beach</b> &mdash; the long barrier island across the bay: Art Deco hotels, Ocean Drive's neon and the sand.</li>
+        <li><b>Gulf Shores</b> &mdash; the quieter city on the west coast.</li>
+        <li><b>Citrus County</b> &mdash; farms and fields between the two cities, and the lake.</li>
+        <li><b>Thumb International</b> &mdash; the airport north of the lake. <a href="#flying">Planes</a>.</li>
+        <li><b>The Gatorglades</b> &mdash; swamp, mangroves and one lonely road in the south.</li>
+        <li><b>The Keys</b> &mdash; Key Largo, Pelican Key, Marathumb and Mile Thumb, a chain of islands joined by the Overseas Highway's bridges.</li>
+      </ul>
+      <p>Time passes as you play: a whole day takes about eight minutes, from bright midday through the pink and
+      orange of golden hour to a violet night of neon signs, lit windows and headlights.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/gt6-map.png" alt="The phone's map of the Thumb Keys"><div class="shotcap">The map on your phone</div></div>
+  </div>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/gt6-day.png" alt="Downtown by day"><div class="shotcap">Downtown Port Thumb by day</div></div>
+    <div><img class="shot" src="img/gallery/gt6-drive.png" alt="Thumb Beach at golden hour"><div class="shotcap">Thumb Beach at golden hour</div></div>
+    <div><img class="shot" src="img/gallery/gt6-night.png" alt="Neon at night"><div class="shotcap">Neon after dark</div></div>
+  </div>
+</section>
+
+<section id="couple">
+  <h2>Dex &amp; Roxy</h2>
+  <p class="lede">You play as one of them at a time. The other lives their own life: they go to the beach,
+  shop downtown, feed the ducks in the park or head home, and they text you about it.</p>
+  <h3>Switching</h3>
+  <p>Open the phone and choose <b>BE ROXY</b> (or <b>BE DEX</b>). If you're together you simply swap places.
+  If you're apart, the camera flies across the state to wherever the other one is, and you carry on as them.</p>
+  <h3>Together and apart</h3>
+  <ul>
+    <li><b>MEET</b> on the phone asks your partner to come to you. They'll text "OMW!" and turn up.</li>
+    <li><b>BYE</b> sends them off to do their own thing.</li>
+    <li>Drive or walk up to them while they're out and about and you'll be together again.</li>
+    <li>Leave them far behind and they'll give up waiting: "FINE. I'LL FIND MY OWN FUN."</li>
+  </ul>
+  <p>When you're together they ride with you, get out when you do, run to catch up and comment on everything:
+  your driving, your victims, your bank balance. What they say appears at the bottom of the screen.</p>
+  <h3>The Vibe</h3>
+  <p>The pink bar is how well you two are getting on. It goes up with dates, banked heists, cash finds and
+  likes on ThumbTok. It goes down when you crash with them in the car, run people over, sink the car or get
+  busted (they hear about it even when they weren't there). A good Vibe makes heists pay more and puts
+  them in a good mood. Below 20, they won't do a job with you until things are better.</p>
+</section>
+
+<section id="driving">
+  <h2>Driving</h2>
+  <div class="side">
+    <div>
+      <p class="lede">Anything parked is yours for the taking, and anything moving is too: press
+      <span class="kb">A</span> next to a car and the driver is dragged out. "SORRY! SORRY!"</p>
+      <p>The traffic includes:</p>
+      <ul>
+        <li><b>Bayside</b> &mdash; your fifties convertible, fins and all. Soft and stylish.</li>
+        <li><b>Stinger</b> &mdash; the quickest thing on the Keys.</li>
+        <li><b>Gulfstream</b> &mdash; torque and a loose tail.</li>
+        <li><b>Keymaster</b> SUV and <b>Shrimper</b> pickup &mdash; heavy and steady.</li>
+        <li><b>Breeze</b> &mdash; a small, nippy hatchback.</li>
+        <li><b>Cabbie</b> &mdash; the yellow taxi.</li>
+        <li><b>Dune</b> &mdash; an open beach buggy with a roll bar.</li>
+        <li><b>Surfvan</b> &mdash; a two-tone people carrier that handles like a fridge.</li>
+      </ul>
+      <p>Hard turns at speed slide. Drive into the sea and the car bogs down and sinks; you'll be towed back
+      to the nearest road. Carjacking right in front of the police earns you stars.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/gt6-drive.png" alt="Driving the Bayside"><div class="shotcap">The Bayside on Thumb Beach</div></div>
+  </div>
+  <h3>Cash</h3>
+  <p>Glowing cash bundles turn up on the pavements, $50 to $500 each. Drive or walk over them to pick them up.</p>
+</section>
+
+<section id="foot">
+  <h2>On foot &amp; guns</h2>
+  <div class="side">
+    <div>
+      <p class="lede">Walk with Up, hold <span class="kb">RB</span> to run, and press <span class="kb">LB</span>
+      to use what's in your hand. Tap <span class="kb">B</span> to switch to the next weapon you own.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Weapon</th><th>How it works</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">Fists</td><td class="d">Close range. Knocks people down.</td></tr>
+          <tr><td class="nm">Pistol</td><td class="d">You start with one and 36 rounds. Accurate, one shot per press.</td></tr>
+          <tr><td class="nm">SMG</td><td class="d">Hold LB to keep firing. Sprays a little.</td></tr>
+          <tr><td class="nm">Shotgun</td><td class="d">Five pellets a shot, short range, slow to reload.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Aiming is automatic: the nearest person in front of you (or a car, if there's nobody) gets red brackets
+      round them, and you turn to face them when you fire. Holding a gun out slows you to a walk.</p>
+      <p>Shots knock people flat and send everyone nearby running. Cars take a few hits, start to smoke, and
+      then blow up, catching anything parked beside them. Guns, ammo boxes and the SMG and shotgun turn up on the
+      pavements in gold rings, like the cash.</p>
+      <h3>Health and armour</h3>
+      <p>You have 100 health, and up to 100 armour on top, which takes the hits first. Gunfire, explosions and
+      cars that hit you on foot all hurt, and the screen's edges flash red when you're hit. Keep out of trouble
+      for a few seconds and you get your breath back, up to just over half health. <b>Medkits</b> (a white box with
+      a red cross) and <b>body armour</b> (a blue vest) turn up on the pavements in gold rings.</p>
+      <p>At zero you're <b>WASTED</b>: a tenth of your cash and any heist money you were carrying are gone, and
+      you walk out of Thumb Memorial downtown, patched up. If your car is shot to pieces with you in it, you're
+      thrown clear, badly hurt.</p>
+      <h3>Your partner fights too</h3>
+      <p>On foot, your partner draws a pistol and shoots at whoever's shooting at you. Riding with you in a chase,
+      they lean out of the window and fire at the police.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/gt6-guns.png" alt="On foot with an SMG"><div class="shotcap">The SMG in hand: the HUD shows the gun and its ammo</div></div>
+  </div>
+</section>
+
+<section id="police">
+  <h2>Police</h2>
+  <div class="side">
+    <div>
+      <p class="lede">The stars at the top right are how badly the police want you.</p>
+      <ul>
+        <li><b>Stars come from:</b> running people over, carjacking or ramming in front of a cruiser, gunfire
+        near the police, hitting people with your shots, shooting at cruisers, and every heist alarm (three stars at once).</li>
+        <li><b>Cruisers</b> come after you, one for each star up to four, and they find their way round the streets to you.</li>
+        <li><b>Two stars and up</b>, a unit that catches you stops and its officers get out and shoot. At
+        <b>four stars</b> they come in black SWAT vans, tougher and better armed. At <b>five</b>, it's the army, in olive jeeps.</li>
+        <li><b>Losing them:</b> get well away from every cruiser and every officer on foot, and stay out of sight. After a while the stars fade one at a time.</li>
+        <li><b>Busted:</b> at one star, sit still (or stand on foot) with a cruiser right next to you for a couple of seconds.
+        It costs a tenth of your cash and any heist money you were carrying, and you're back on the street outside the police station.
+        Above one star it's a fight instead.</li>
+      </ul>
+    </div>
+    <div><img class="shot" src="img/gallery/gt6-wanted.png" alt="Three stars"><div class="shotcap">Three stars and the sirens are coming</div></div>
+  </div>
+</section>
+
+<section id="story">
+  <h2>The story</h2>
+  <div class="grid g2">
+    <div><img class="shot" src="img/gallery/gt6-scene.png" alt="A story scene"><div class="shotcap">A scene: the camera finds the people talking</div></div>
+    <div><img class="shot" src="img/gallery/gt6-paper.png" alt="The Thumb Times"><div class="shotcap">Every mission ends on the front page</div></div>
+  </div>
+  <p class="lede">Seven missions, one after another, with a cast of the Keys' finest: Roxy's parole officer, a
+  man in an alligator suit, Dex's cousin in a tinfoil hat, a nightclub owner with a record label and his
+  newest rapper, and a houseboat smuggler in Mile Thumb.</p>
+  <ul>
+    <li>A mission starts with a <b>phone call</b>, or with a text and someone <b>waiting at an amber beacon</b>
+    (on the map too). Walk or drive up to them.</li>
+    <li>Scenes play with the world paused. <span class="kb">A</span> moves the conversation on, <span class="kb">B</span> skips it.</li>
+    <li>The <b>objective</b> shows at the top of the screen, with a timer when there is one; the place to go has a green beacon and a green dot on the map.</li>
+    <li>Get wasted, get busted or blow the objective and it's <b>MISSION FAILED</b>. The beacon stays (or the call comes again), so just try again.</li>
+    <li>Pass and you get <b>The Thumb Times</b>' front page with the headline you made, and your reward. The game saves.</li>
+  </ul>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Mission</th><th>From</th><th>What it involves</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="nm">On Parole</td><td class="d">Officer Pam</td><td class="d">Roxy's check-in is in two minutes, across town.</td></tr>
+      <tr><td>2</td><td class="nm">Free Slushie</td><td class="d">Lenny</td><td class="d">An easy corner-store job. Somebody got there first.</td></tr>
+      <tr><td>3</td><td class="nm">Birds Aren't Real</td><td class="d">Wes, Key Largo</td><td class="d">Expose the pelicans on ThumbTok. They have friends.</td></tr>
+      <tr><td>4</td><td class="nm">Music Video</td><td class="d">Big Mango, Club Neon</td><td class="d">Lil Thumb needs sirens and views.</td></tr>
+      <tr><td>5</td><td class="nm">SPF 100</td><td class="d">Uncle Cooter, Mile Thumb</td><td class="d">Cargo drops from a borrowed plane.</td></tr>
+      <tr><td>6</td><td class="nm">Towed</td><td class="d">Wes</td><td class="d">Thumb Towing took your car. Wes knows a guy. The guy is the army.</td></tr>
+      <tr><td>7</td><td class="nm">One Last Job</td><td class="d">Lenny and Big Mango, downtown</td><td class="d">The big one, and a way out of the Keys.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Lenny's ordinary jobs wait while a mission is on. After the last one the story ends, and the state is still yours.</p>
+</section>
+
+<section id="jobs">
+  <h2>Jobs</h2>
+  <div class="side">
+    <div>
+      <p class="lede">Between missions, Lenny texts you about a job: a gas station, a corner store or, if you're
+      lucky, the jewellers. A marker shows the door and the phone map shows where it is.</p>
+      <ol>
+        <li><b>Pick your role.</b> Whoever arrives on foot goes <b>IN</b>; whoever's in a car is on the <b>WHEELS</b>.
+        Your partner takes the other part, bringing their own car to the getaway spot if they need one.</li>
+        <li><b>Inside.</b> A few tense seconds, then the alarm goes off: three stars, straight away.</li>
+        <li><b>The getaway.</b> Get the two of you away, with the money and the police behind you.</li>
+        <li><b>Bank it.</b> Stop at a safehouse (the yellow houses on the map). The money is yours, the stars are wiped and the Vibe goes up.</li>
+      </ol>
+      <div class="tw"><table>
+        <thead><tr><th>Job</th><th>Base take</th></tr></thead>
+        <tbody>
+          <tr><td class="nm">The gas station</td><td class="d">$1,500</td></tr>
+          <tr><td class="nm">The corner store</td><td class="d">$2,500</td></tr>
+          <tr><td class="nm">The jewellers</td><td class="d">$6,000</td></tr>
+        </tbody>
+      </table></div>
+      <p>What you actually walk away with depends on your Vibe: from 60% of the base take up to 160% when
+      you're getting on brilliantly. Get busted before banking and it's gone.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/gt6-heist.png" alt="A job marker"><div class="shotcap">Heading for the job, partner on the wheels</div></div>
+  </div>
+</section>
+
+<section id="dates">
+  <h2>Dates</h2>
+  <p class="lede">Pink markers on the map are date spots. Turn up together, with the money, and it's a date:
+  a big boost to the Vibe. Each one needs a while before you can go again.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Date</th><th>Where</th><th>Cost</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">The Conch Shack</td><td class="d">Down in the far Keys</td><td>$120</td><td class="d">Fried conch, key lime pie and a thieving pelican.</td></tr>
+      <tr><td class="nm">Sunset Pier</td><td class="d">Thumb Beach</td><td>$40</td><td class="d">Only at sunset.</td></tr>
+      <tr><td class="nm">Putt Putt Paradise</td><td class="d">Port Thumb's north-west edge</td><td>$60</td><td class="d">Three holes of crazy golf against your partner.</td></tr>
+      <tr><td class="nm">Club Neon</td><td class="d">Port Thumb</td><td>$200</td><td class="d">Only at night. "It's a night club. At night."</td></tr>
+      <tr><td class="nm">Jet Ski Rentals</td><td class="d">The Harbour</td><td>$80</td><td class="d">A race round the buoys on the bay.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Arrive alone and your partner is not impressed. Arrive without the money and the card is declined, which
+  costs you some Vibe too.</p>
+  <div class="grid g2">
+    <div><img class="shot" src="img/gallery/gt6-golf.png" alt="Putt Putt Paradise"><div class="shotcap">Putt Putt Paradise: Left/Right aims, hold A for power, let go to putt</div></div>
+    <div><img class="shot" src="img/gallery/gt6-jetski.png" alt="The jet ski run"><div class="shotcap">The jet ski run: reach every buoy before the clock runs out</div></div>
+  </div>
+  <h3>Putt Putt Paradise</h3>
+  <p>A full-screen game of crazy golf. Walls bounce the ball, sand slows it, the pond costs a stroke and puts you
+  back on the tee, and a fast ball lips out of the cup. On the third hole an alligator patrols the channel. Your
+  partner putts after you, not always well. Lowest total wins, and the Vibe goes up whoever wins
+  (a little more if you let them).</p>
+  <h3>The jet ski run</h3>
+  <p>You both get on a jet ski with your partner behind you, and have 80 seconds to reach a line of buoys out on
+  the bay. Make it and it's the best date ever. Run out of time and you still had fun, just less.</p>
+</section>
+
+<section id="phone">
+  <h2>The phone</h2>
+  <div class="grid g2">
+    <div><img class="shot" src="img/gallery/gt6-phone.png" alt="The phone's home screen"><div class="shotcap">Hold B for the phone</div></div>
+    <div><img class="shot" src="img/gallery/gt6-tok.png" alt="ThumbTok"><div class="shotcap">ThumbTok: post a clip of whatever's happening</div></div>
+  </div>
+  <ul>
+    <li><b>THUMBTOK</b> &mdash; the Keys' finest posting, and your own clips. <b>A: POST A CLIP</b> captures this
+    moment with a caption written for it. A three-star chase, a fresh heist, a hundred miles an hour or a happy couple
+    at sunset get far more likes than "vibes in Citrus County". Likes trickle in over the next half-minute; every
+    ten pay $5 and bring a follower, and they lift the Vibe a little.</li>
+    <li><b>MESSAGES</b> &mdash; texts from your partner, from Lenny, and from people you don't know.</li>
+    <li><b>MAP</b> &mdash; the whole state.</li>
+    <li><b>MEET / BYE</b> &mdash; call your partner over, or send them off.</li>
+    <li><b>BE DEX / BE ROXY</b> &mdash; switch who you're playing.</li>
+    <li><b>SAVE GAME</b> &mdash; save now.</li>
+  </ul>
+</section>
+
+<section id="flying">
+  <h2>Flying</h2>
+  <div class="grid g2">
+    <div><img class="shot" src="img/gallery/gt6-takeoff.png" alt="Taking off"><div class="shotcap">Lifting off from Thumb International</div></div>
+    <div><img class="shot" src="img/gallery/gt6-plane.png" alt="Flying over the Keys"><div class="shotcap">Over the islands at 600 feet</div></div>
+  </div>
+  <p class="lede">Thumb International, north of the lake, has a terminal, a control tower, two hangars and two
+  Skipper light planes standing on the apron between the runways. Nobody's watching them.</p>
+  <ol>
+    <li><b>Get in</b> with <span class="kb">A</span>, like a car.</li>
+    <li><b>Open the throttle</b> with <span class="kb">RB</span> (the orange bar) and steer onto a runway with Left/Right.</li>
+    <li><b>Take off</b>: you need 47 knots. Roll down the runway with the throttle open; when the screen says <b>UP TO LIFT OFF</b>, hold <span class="kb">Up</span>. (Holding Up early is fine: it lifts off the moment you reach the speed.)</li>
+    <li><b>Fly</b>: Left/Right bank and turn, Up climbs, Down dives. Let go and the plane levels out. Climbing
+    costs speed and diving gains it; get too slow and the nose drops.</li>
+    <li><b>Land</b>: close the throttle with <span class="kb">LB</span> and come down gently, wings level and nose up,
+    on anything flat: a runway is best, but a road or a field will do. Once you're rolling, LB with the throttle
+    closed brakes, and <span class="kb">A</span> gets you out when you've stopped.</li>
+  </ol>
+  <p>The higher you fly, the more of the state you can see, and the camera tilts down so the map spreads out
+  below you. The HUD shows your airspeed in knots, your height in feet and the throttle.</p>
+  <div class="note warn">Hit the ground too hard, too steep or banked over, or fly into a building, and it's a fireball.
+  You're <b>WASTED</b>: a tenth of your cash goes, and you wake up outside Thumb Memorial.
+  Come down in the sea and the plane sinks. A lost plane is back on the apron next time you visit.</div>
+</section>
+
+<section id="tank">
+  <h2>The tank</h2>
+  <div class="side">
+    <div>
+      <p class="lede">The army left something behind. Play for a few minutes and you'll get a text from someone who
+      won't give their name.</p>
+      <details><summary>Where it is (spoiler)</summary>
+        <p>Out in the Gatorglades, a dirt track runs east from the swamp road into the mangroves. At the end is a
+        clearing with an olive-green army shed, and the tank parked beside it.</p>
+      </details>
+      <ul>
+        <li><span class="kb">RB</span> drives, <span class="kb">Down</span> brakes and backs up, Left/Right steer.</li>
+        <li><span class="kb">LB</span> fires the gun. The shell explodes wherever it lands, knocking people over and blowing up cars.</li>
+        <li>It's slow, but nothing stops it: cars you drive into are crushed and go up in flames.</li>
+        <li>Your partner rides up in the second hatch. They have opinions.</li>
+      </ul>
+      <p>Firing a tank gun in public brings at least two stars, three if the police are nearby.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/gt6-tank.png" alt="The tank"><div class="shotcap">Not the tourists!</div></div>
+  </div>
+</section>
+
+<section id="saving">
+  <h2>Saving</h2>
+  <p>The game saves itself when something worth keeping happens: a banked heist, a finished date, a minigolf
+  game or a jet ski run. Save whenever you like from the phone with <b>SAVE GAME</b>. A save keeps your cash,
+  who you're playing, the Vibe, your followers, the time of day, where you are, your car, your weapons and ammo,
+  and how far you are through the story.</p>
+</section>
+
+<section id="tips">
+  <h2>Tips</h2>
+  <ul>
+    <li>Keep the Vibe up before a big job: the jewellers at a high Vibe pays more than $9,000.</li>
+    <li>Sunset Pier is the cheapest date in the game, but only at sunset. Club Neon is the dearest, and only at night.</li>
+    <li>Post on ThumbTok in the middle of a chase, not when you're parked. The caption knows.</li>
+    <li>To lose the police, get off the main roads and far away, then stay out of sight.</li>
+    <li>Your own car is never your target: the aim skips the car you came in.</li>
+    <li>Short of a getaway car at a job? Your partner brings their own.</li>
+    <li>Planes don't care about traffic. Neither does the tank.</li>
+  </ul>
+</section>
+
+</main>
+<footer class="wrap">Grand Thumb Auto VI is a parody. Dex, Roxy, the Thumb Keys and everything in them are made up.
+Made with Mote for the Thumby Color.</footer>
+</body>
+</html>

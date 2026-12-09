@@ -1,0 +1,6 @@
+# bld_tower: parts painted at draw time
+part walls parent -1 pivot 0 0 0
+part roof parent walls pivot 0 0 0
+part accent parent walls pivot 0 0 0
+part trim parent walls pivot 0 0 0
+part glazing parent walls pivot 0 0 0
