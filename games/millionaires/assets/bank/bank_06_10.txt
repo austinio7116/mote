@@ -1,0 +1,131 @@
+# Merged bank, rungs 6-10. level|question|right|wrong1|wrong2|wrong3|tag
+6|Which army officer is credited with inventing snooker in 1875?|Neville Chamberlain|Herbert Kitchener|Charles Gordon|Arthur Wellesley|SNK
+6|Who won the first world snooker final held at the Crucible?|John Spencer|Ray Reardon|Cliff Thorburn|Fred Davis|SNK
+6|Steve Davis won the 1989 world final 18-3. Who was his opponent?|John Parrott|Jimmy White|Tony Meo|Stephen Hendry|SNK
+6|Joe Davis made the first officially recognised 147 in which year?|1955|1934|1946|1968|SNK
+6|Willie Mosconi's famous 1954 straight-pool run was how many balls?|526|365|411|1000|POOL
+6|In English billiards, potting the red scores how many points?|3|2|1|5|BIL
+6|In English billiards, how many points does a cannon score?|2|1|3|5|BIL
+6|The famous ball maker Aramith is based in which country?|Belgium|Germany|England|Japan|OTH
+6|In Russian pyramid, what colour are the 15 object balls usually?|White|Red|Yellow|Black|OTH
+6|In which 1992 Only Fools episode do the Trotters sell "Peckham Spring"?|Mother Nature's Son|Fatal Extraction|Miami Twice|The Frog's Legacy|OFAH
+6|Rodney Trotter left school with two GCEs in which subjects?|Maths and Art|English and Art|Maths and Physics|History and Art|OFAH
+6|What was the title of the very first Only Fools episode, in 1981?|Big Brother|Go West Young Man|Cash and Curry|Ashes to Ashes|OFAH
+6|Stephen Hendry won the 1995 world final 18-9. Who was the runner-up?|Nigel Bond|Peter Ebdon|Ken Doherty|Jimmy White|SNK
+6|Mark Williams won the 2003 world final 18-16 against which player?|Ken Doherty|Matthew Stevens|Paul Hunter|Stephen Hendry|SNK
+6|Who was runner-up at the 2024 World Snooker Championship?|Jak Jones|Si Jiahui|Judd Trump|David Gilbert|SNK
+6|Ali Carter lost the 2008 and 2012 world finals to which player?|O'Sullivan|Higgins|Robertson|Selby|SNK
+6|At the 1993 UK Championship, O'Sullivan beat whom in the final?|Stephen Hendry|Steve Davis|Jimmy White|Ken Doherty|SNK
+6|In 2013-14, who became the first player to make 100 centuries in a season?|Neil Robertson|Ronnie O'Sullivan|Judd Trump|Ding Junhui|SNK
+6|Thailand's James Wattana was known by which nickname?|The Thai-phoon|The Tiger|The Bangkok Kid|The Silent Assassin|SNK
+6|Pool star Jeanette Lee is known by which nickname?|The Black Widow|The Queen Bee|The Iron Lady|Lady Luck|POOL
+6|Joshua Filler won the 2018 World 9-ball Championship for which country?|Germany|Austria|Netherlands|Switzerland|POOL
+6|In a standard numbered pool set, what colour is the 7 ball?|Maroon|Purple|Orange|Green|POOL
+6|Who played Marlene in Only Fools and Horses?|Sue Holderness|Gwyneth Strong|Tessa Peake-Jones|Paula Wilcox|OFAH
+6|Ken Doherty was born in which city?|Dublin|Cork|Belfast|Galway|SNK
+6|Three-time women's world champion Ng On-yee represents where?|Hong Kong|Thailand|Singapore|Malaysia|SNK
+6|Who won the 2012 UK Championship, beating Shaun Murphy 10-6 in the final?|Mark Selby|Judd Trump|Neil Robertson|Mark Allen|SNK
+7|A snooker ball's standard diameter is about how many millimetres?|52.5|57.2|50.8|61.5|SNK
+7|The Crucible Theatre seats roughly how many for snooker?|980|1,500|2,500|600|SNK
+7|In which year was the first Mosconi Cup held?|1994|1984|2000|1990|POOL
+7|In English billiards, how many points is an in-off from the red worth?|3|2|1|5|BIL
+7|Three-cushion legend Raymond Ceulemans is from which country?|Belgium|Netherlands|France|Spain|BIL
+7|Walter Lindrum, billiards' greatest breakbuilder, came from which country?|Australia|New Zealand|England|South Africa|BIL
+7|In bar billiards, knocking over which peg costs you the most?|Black|White|Red|Silver|OTH
+7|How many balls in total are used in a game of Russian pyramid?|16|15|22|10|OTH
+7|On which floor of Nelson Mandela House is the Trotters' flat?|12th|8th|15th|22nd|OFAH
+7|What is the surname of Mike, landlord of the Trotters' local?|Fisher|Fletcher|Fuller|Foster|OFAH
+7|What is Trigger's real name in Only Fools and Horses?|Colin Ball|Colin Briggs|Kevin Ball|Derek Hall|OFAH
+7|Stephen Hendry won the 1996 world final 18-12 against which player?|Peter Ebdon|Nigel Bond|Ken Doherty|Jimmy White|SNK
+7|John Higgins won the 2009 world final 18-9 against which player?|Shaun Murphy|Graeme Dott|Mark Selby|Ali Carter|SNK
+7|Dennis Taylor was born in which County Tyrone town?|Coalisland|Omagh|Strabane|Cookstown|SNK
+7|Which Englishman won the 2007 World 9-ball Championship in the Philippines?|Daryl Peach|Darren Appleton|Chris Melling|Mark Gray|POOL
+7|Pool's Francisco Sanchez Ruiz is from which country?|Spain|Mexico|Portugal|Argentina|POOL
+7|In which year did Europe first win the Mosconi Cup?|1995|1997|2002|1999|POOL
+7|WPA specs: how many sights (diamonds) are set into a pool table's rails?|18|16|12|24|POOL
+7|Heyball is played on a table of what nominal size?|9 ft|7 ft|8 ft|12 ft|POOL
+7|In English billiards, one cue ball is plain white; the other is yellow or what?|Spot white|Striped white|Blue|Black|BIL
+7|Snooker's famous "No. 10" match cloth is made by which firm?|Strachan|Simonis|Riley|Thurston|OTH
+7|In which 1988 Christmas special does Del meet Raquel through a dating agency?|Dates|The Frog's Legacy|A Royal Flush|Yuppy Love|OFAH
+7|Boycie and Marlene's spin-off sitcom is set in which county?|Shropshire|Somerset|Devon|Herefordshire|OFAH
+7|Who won the 2016 UK Championship, beating O'Sullivan 10-7 in the final?|Mark Selby|Judd Trump|Neil Robertson|Ding Junhui|SNK
+7|From 1979 to 2006 the Masters was held at which venue?|Wembley|Earls Court|Olympia|Royal Albert Hall|SNK
+7|Ko Pin-yi won the 2015 World 9-ball Championship for which country?|Taiwan|Philippines|Hong Kong|Japan|POOL
+8|Alex Higgins won the 1972 world title by beating whom in the final?|John Spencer|Ray Reardon|Fred Davis|Rex Williams|SNK
+8|Snooker Plus, devised by Joe Davis in 1959, added purple and which colour?|Orange|Grey|White|Gold|SNK
+8|In English billiards, how many points for potting the opponent's cue ball?|2|3|1|4|BIL
+8|Three-cushion champion Torbjorn Blomdahl is from which country?|Sweden|Norway|Denmark|Finland|BIL
+8|Three-cushion star Dick Jaspers is from which country?|Netherlands|Belgium|Germany|Denmark|BIL
+8|India's Geet Sethi was a world champion at which game?|English billiards|Snooker|Carom|Pool|BIL
+8|Which carom game uses lines on the table to stop players "nursing" the balls?|Balkline|Straight rail|Cushion carom|Artistic|BIL
+8|Who played gambler Bert Gordon in The Hustler (1961)?|George C. Scott|Jackie Gleason|Piper Laurie|Myron McCormick|POOL
+8|Which novelist wrote The Hustler, filmed in 1961?|Walter Tevis|Robert Rossen|Mario Puzo|Elmore Leonard|POOL
+8|What is Del Boy's middle name?|Edward|Edwin|Ernest|Eric|OFAH
+8|Ray Reardon won the 1975 world final 31-30 against which player?|Eddie Charlton|Alex Higgins|Perrie Mans|Graham Miles|SNK
+8|Who won the 1979 Masters, beating Alex Higgins 8-4 in the final?|Perrie Mans|Cliff Thorburn|Ray Reardon|Doug Mountjoy|SNK
+8|By what score did Steve Davis beat Mike Hallett in the 1988 Masters final?|9-0|9-1|9-2|9-3|SNK
+8|Who won the 2000 Masters, beating Ken Doherty 10-8 in the final?|Matthew Stevens|Paul Hunter|John Higgins|Mark Williams|SNK
+8|From 1978 to 1997 the UK Championship was held in which town?|Preston|Blackpool|Derby|Bournemouth|SNK
+8|Which tobacco brand sponsored the Masters from its start until 2003?|Benson and Hedges|Rothmans|Silk Cut|John Player|SNK
+8|Which online firm sponsored the World Championship from 2006 to 2008?|888.com|Betfred|PokerStars|Ladbrokes|SNK
+8|Under WPBSA rules, who plays first at a re-spotted black is decided how?|Drawing lots|Higher break|Frame's loser|Last to pot|SNK
+8|"Snooker" was slang for first-year cadets at which military academy?|Woolwich|Sandhurst|Dartmouth|Cranwell|SNK
+8|Before 2018, a time foul in the Snooker Shoot Out cost how many points?|5|4|7|10|SNK
+8|Pool's Mika Immonen is from which country?|Finland|Sweden|Norway|Estonia|POOL
+8|Who won the first WPA World 10-ball Championship, in 2008?|Darren Appleton|Daryl Peach|Wu Jia-qing|Van Boening|POOL
+8|WPA Blackball: if nothing is potted, how many balls must cross the centre string?|2|4|3|1|POOL
+8|WPA heyball dress code: players wear a waistcoat and what at the neck?|A bow tie|A long tie|A cravat|A scarf|POOL
+8|In the Only Fools prequel, Nicholas Lyndhurst played which character?|Freddie Robdal|Reg Trotter|Grandad Trotter|Danny Driscoll|OFAH
+8|In "Little Problems", Del owes 2,000 pounds to which brothers?|The Driscolls|The Krays|The Hendersons|The Dunnes|OFAH
+9|At about what time did the 1985 world snooker final finish?|12:23 am|11:05 pm|1:45 am|10:30 pm|SNK
+9|Who won the first Masters, in 1975, on a re-spotted black in the final frame?|John Spencer|Ray Reardon|Alex Higgins|Eddie Charlton|SNK
+9|Who won the first UK Championship, in 1977?|Patsy Fagan|Doug Mountjoy|John Virgo|Willie Thorne|SNK
+9|Barry Hearn's company took its name from a snooker hall in which town?|Romford|Ilford|Basildon|Southend|OTH
+9|What is the official table size for Russian pyramid?|12 ft|9 ft|10 ft|7 ft|OTH
+9|In bank pool played with a 9-ball rack, how many banked balls win the rack?|5|3|7|9|POOL
+9|Which actor played Rodney's friend Mickey Pearce?|Patrick Murray|Paul Barber|Kenneth MacDonald|Christopher Ryan|OFAH
+9|Stephen Hendry's 147 at the 1995 World Championship came against whom?|Jimmy White|John Parrott|O'Sullivan|Steve Davis|SNK
+9|Jimmy White's 1992 Crucible 147 was made against which player?|Tony Drago|Cliff Thorburn|Dene O'Kane|Tony Knowles|SNK
+9|O'Sullivan's 147 at the 2008 World Championship came against whom?|Mark Williams|Ali Carter|Liang Wenbo|Mark Selby|SNK
+9|The first world snooker final, in 1927, was played at Camkin's Hall in which city?|Birmingham|Manchester|London|Nottingham|SNK
+9|John Spencer won the 1969 world final 37-24 against which player?|Gary Owen|John Pulman|Fred Davis|Rex Williams|SNK
+9|In which country was the 1975 World Snooker Championship held?|Australia|Canada|South Africa|New Zealand|SNK
+9|Terry Griffiths came from which Welsh town?|Llanelli|Swansea|Neath|Carmarthen|SNK
+9|In the Snooker Shoot Out, how long is the shot clock in the first five minutes?|15 seconds|10 seconds|20 seconds|30 seconds|SNK
+9|Who won the 1992 World 9-ball Championship, held in Taipei?|Johnny Archer|Earl Strickland|Efren Reyes|Nick Varner|POOL
+9|How old was Wu Jia-qing when he won the 2005 World 9-ball Championship?|16|18|15|20|POOL
+9|In 2019, John Schmidt beat Mosconi's straight-pool high run with how many balls?|626|527|600|714|POOL
+9|WPA straight pool: three fouls in a row cost an extra how many points?|15|10|18|5|POOL
+9|In free pyramid, after the opening break, which ball may serve as the cue ball?|Any ball|Only the yellow|Lowest number|Highest number|OTH
+9|Three-cushion star Semih Sayginer is from which country?|Turkey|Greece|Egypt|Spain|BIL
+9|In English billiards, how many penalty points does a foul give away?|2|1|3|4|BIL
+9|What is the name of Denzil's wife in Only Fools and Horses?|Corinne|Carol|Cheryl|Chantelle|OFAH
+9|Nelson Mandela House stands on which Peckham estate?|Nyerere Estate|Kenyatta Estate|Lumumba Estate|Nkrumah Estate|OFAH
+9|In "The Class of '62", Raquel's estranged husband turns out to be whom?|Roy Slater|Tony Driscoll|Alan Parry|Mickey Pearce|OFAH
+9|The first WPA World 9-ball Championship, in 1990, was held in which country?|West Germany|USA|Taiwan|Netherlands|POOL
+10|Kirk Stevens made a 147 at the 1984 Masters against which player?|Jimmy White|Terry Griffiths|Tony Knowles|Alex Higgins|SNK
+10|Who won the first series of BBC's Pot Black in 1969?|Ray Reardon|John Spencer|Fred Davis|John Pulman|SNK
+10|The 1997 five-minute Crucible 147 was made against which player?|Mick Price|Tony Drago|Nigel Bond|Dave Harold|SNK
+10|What is the radius of the D on a full-size snooker table?|11.5 inches|9.5 inches|13 inches|14.5 inches|SNK
+10|Who won the first WPA World Nine-ball Championship, in 1990?|Earl Strickland|Mike Sigel|Johnny Archer|Efren Reyes|POOL
+10|Which French infantry captain is credited with perfecting the leather cue tip?|Mingaud|Thurston|Kentfield|Carr|OTH
+10|What was Walter Lindrum's record break in English billiards, made in 1932?|4,137|2,986|5,602|6,013|BIL
+10|What is Boycie's middle name in Only Fools and Horses?|Aubrey|Albert|Arnold|Alfred|OFAH
+10|What is Cassandra's maiden name in Only Fools and Horses?|Parry|Turner|Boyce|Ledbetter|OFAH
+10|Who lost the 1993 Masters final 9-5 to Stephen Hendry?|James Wattana|John Parrott|Jimmy White|Steve Davis|SNK
+10|Which cigarette brand sponsored the World Championship in 1973 and 1974?|Park Drive|Player's No.6|Woodbine|Rothmans|SNK
+10|In which year was the WPBSA established?|1968|1927|1977|1959|SNK
+10|Ray Reardon was born in which Welsh town?|Tredegar|Ebbw Vale|Merthyr Tydfil|Pontypridd|SNK
+10|Under WPBSA rules, the black spot is how far from the top cushion face?|12.75 inches|10.5 inches|14 inches|9 inches|SNK
+10|Which drug's ban ended Bill Werbeniuk's career?|Propranolol|Ephedrine|Codeine|Caffeine|SNK
+10|Which German won the 1995 World 9-ball Championship in Taipei?|Oliver Ortmann|Ralf Souquet|Thorsten Hohmann|Thomas Engert|POOL
+10|In which city did Francisco Bustamante win the 2010 World 9-ball title?|Doha|Manila|Taipei|Dubai|POOL
+10|WPA specs: how wide is the mouth of a corner pocket?|4.5 to 4.625 in|5 to 5.125 in|4 to 4.125 in|3.5 to 3.625 in|POOL
+10|WPA straight pool: a breaking foul costs the breaker how many points?|2|1|3|15|POOL
+10|Who won 740,000 dollars at the 2023 World Heyball Masters Grand Final?|Zheng Yubo|Tang Chunxiao|Chu Bingjie|Shi Hanqing|POOL
+10|English billiards: a red potted twice in a row off its spot is placed where?|Centre spot|Pyramid spot|Baulk line|In the D|BIL
+10|A match three-cushion table's playing surface is about how long?|2.84 m|3.57 m|2.54 m|3.10 m|BIL
+10|Who played Tony Driscoll in Only Fools and Horses?|Christopher Ryan|Kenneth MacDonald|Denis Lill|Roy Heather|OFAH
+10|Who played Raquel's father James in "Time on Our Hands"?|Michael Jayston|Denis Lill|Peter Woodthorpe|Roy Marsden|OFAH
+10|Who won the 1994 World 9-ball Championship in Chicago?|Takeshi Okumura|Kunihiko Takahashi|Yasunari Itsuzaki|Efren Reyes|POOL
+10|Who won the 1993 World 9-ball Championship in Germany?|Chao Fong-pang|Ralf Souquet|Thomas Hasch|Johnny Archer|POOL

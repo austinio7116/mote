@@ -1,0 +1,46 @@
+# Fill for levels 11-15 (experts and historians). level|question|right|wrong1|wrong2|wrong3|tag
+11|The 1975 World Snooker Championship was staged in which country?|Australia|Canada|South Africa|Ireland|SNK
+11|Ray Reardon won the 1978 world title by beating which South African?|Perrie Mans|Jimmy van Rensburg|Derek Mienie|Silvino Francisco|SNK
+11|Steve Davis won his first world title by beating which Welshman in the final?|Doug Mountjoy|Terry Griffiths|Ray Reardon|Cliff Wilson|SNK
+11|O'Sullivan won his first ranking title, the 1993 UK Championship, in which town?|Preston|Derby|Telford|Bournemouth|SNK
+11|Wildcard Ding Junhui won the 2005 China Open by beating whom in the final?|Stephen Hendry|Ronnie O'Sullivan|John Higgins|Mark Williams|SNK
+11|Commentator Clive Everton founded and edited which snooker magazine?|Snooker Scene|Cue Sports Weekly|Pot Black Weekly|Baize Monthly|SNK
+12|Ray Reardon beat which Englishman in the 1974 world final at Belle Vue?|Graham Miles|John Spencer|Fred Davis|Rex Williams|SNK
+12|WPBSA rules say a snooker cue must be at least how long?|914 mm (3 ft)|762 mm (2 ft 6)|1067 mm (3 ft 6)|1219 mm (4 ft)|SNK
+12|Who won the 2001 WPA World Nine-ball Championship in Cardiff?|Mika Immonen|Ralf Souquet|Earl Strickland|Efren Reyes|POOL
+12|Jimmy White's 1992 Crucible 147 was made against which player?|Tony Drago|James Wattana|Alan McManus|Dene O'Kane|SNK
+12|In the 1997 Masters final, Steve Davis came from 4-8 down to beat whom?|O'Sullivan|Hendry|Higgins|Parrott|SNK
+12|About how high is a snooker table from the floor to the top of the cushion?|2 ft 10 in|2 ft 4 in|3 ft 4 in|3 ft 10 in|SNK
+13|Stephen Hendry's first ranking title, the 1987 Grand Prix, came against whom?|Dennis Taylor|Steve Davis|Jimmy White|Cliff Thorburn|SNK
+13|In free pyramid, which ball may a player use as the cue ball?|Any ball|Only the white|The striped one|The lowest number|OTH
+13|Bar billiards came to England after David Gill saw it played in which country?|Belgium|France|Germany|Netherlands|OTH
+13|Pot Black's theme, "Black and White Rag", was composed by whom?|George Botsford|Scott Joplin|Joseph Lamb|James Scott|SNK
+13|Pool legend Luther "Wimpy" Lassiter came from which US state?|North Carolina|Tennessee|Kentucky|Georgia|POOL
+13|Joe Davis won his first world billiards title, in 1928, by beating whom?|Tom Newman|Willie Smith|Tom Reece|Melbourne Inman|BIL
+13|In 2019, whose 626-ball straight pool run beat Mosconi's record?|John Schmidt|Mike Sigel|Danny Harriman|Oscar Dominguez|POOL
+13|Who played Billy in the 1985 film Billy the Kid and the Green Baize Vampire?|Phil Daniels|Gary Oldman|Tim Roth|Phil Davis|SNK
+13|Which 1985 episode was written to give Grandad Trotter a funeral?|Strained Relations|Hole in One|Happy Returns|Thicker than Water|OFAH
+13|From 1988, Nelson Mandela House exteriors were filmed in which city?|Bristol|Birmingham|Leeds|Cardiff|OFAH
+14|The first world snooker final, in 1927, was played in which city?|Birmingham|London|Manchester|Nottingham|SNK
+14|Which London billiards hall was destroyed by a German parachute mine in 1940?|Thurston's Hall|Olympia|Victoria Halls|Alexandra Palace|OTH
+14|The US Open 9-ball, first held in 1976, was founded in which state?|Virginia|Nevada|Florida|Ohio|POOL
+14|The 2024 Joy Cup World Heyball Masters finals were held in which city?|Qinhuangdao|Shanghai|Beijing|Guangzhou|POOL
+14|Carom's world body, the UMB, was founded in 1959 in which city?|Madrid|Paris|Brussels|Antwerp|BIL
+14|Which bank pool great was nicknamed "The Knoxville Bear"?|Eddie Taylor|Harold Worst|Jimmy Moore|Cornbread Red|POOL
+14|Who produced the instrumental theme used in series one of Only Fools?|Ronnie Hazlehurst|Howard Goodall|Denis King|Max Harris|OFAH
+14|How many UMB world three-cushion titles did Raymond Ceulemans win?|21|11|16|26|BIL
+14|In 1978, aged 64, who became the oldest world championship semi-finalist?|Fred Davis|John Pulman|Rex Williams|Eddie Charlton|SNK
+14|Who won the US Open women's straight pool title every year from 1972 to 1978?|Jean Balukas|Dorothy Wise|Ewa Mataya|Loree Jon Jones|POOL
+14|Who was world professional billiards champion from 1951 to 1968?|Clark McConachy|Rex Williams|Fred Davis|Willie Smith|BIL
+15|The 1957 world professional snooker final was played on which island?|Jersey|Isle of Man|Guernsey|Isle of Wight|SNK
+15|Who won the first World Amateur Snooker Championship, held in 1963-64?|Gary Owen|John Spencer|Ray Edmonds|David Taylor|SNK
+15|At which London venue was the first Masters held, in 1975?|West Centre Hotel|Wembley Arena|Lyceum Ballroom|Hammersmith Palais|SNK
+15|Who refereed BBC's Pot Black before John Williams took over?|Sydney Lee|Len Ganley|John Street|Jim Thorpe|SNK
+15|Joe Davis beat Horace Lindrum in the 1946 world final at which London venue?|Horticultural Hall|Royal Albert Hall|Earls Court|Wembley Arena|SNK
+15|Who directed the first series of Only Fools and Horses in 1981?|Martin Shardlow|Tony Dow|Susan Belbin|Gareth Gwenlan|OFAH
+15|In "Who Wants to Be a Millionaire?", Jumbo Mills invites Del to which country?|Australia|America|Spain|South Africa|OFAH
+15|In 1974, who ended Raymond Ceulemans' ten-year reign as world three-cushion champion?|Kobayashi|Dielis|Sang Lee|Jaspers|BIL
+15|Snooker is said to have been devised in 1875 in the officers' mess of which regiment?|Devonshire|Black Watch|Royal Fusiliers|Gordon Highlanders|SNK
+15|Ralph Greenleaf toured vaudeville with his wife, billed as Princess who?|Nai Tai Tai|Lotus Blossom|Mei Ling|Suki Tai|POOL
+15|Who played Danny Driscoll in Only Fools and Horses?|Roy Marsden|Christopher Ryan|Tom Bell|Ray Winstone|OFAH
+15|In which 1991 episode does Tony Angelino, the singing dustman, appear?|Stage Fright|Sickness and Wealth|The Class of '62|Rodney Come Home|OFAH

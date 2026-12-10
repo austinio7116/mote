@@ -1,0 +1,71 @@
+# Merged bank, rungs 11-15. level|question|right|wrong1|wrong2|wrong3|tag
+11|Steve Davis made TV's first 147 at the 1982 Lada Classic. Who was his opponent?|John Spencer|Tony Meo|Jimmy White|Ray Reardon|SNK
+11|The first Crucible 147, in 1983, was made against which player?|Terry Griffiths|Steve Davis|Kirk Stevens|Bill Werbeniuk|SNK
+11|Who held the world title through the challenge matches of 1964 to 1968?|John Pulman|Fred Davis|Rex Williams|Eddie Charlton|SNK
+11|In which year was the World Pool-Billiard Association (WPA) founded?|1987|1977|1997|1967|POOL
+11|Efren Reyes won the 1999 World Professional Pool Championship in which city?|Cardiff|Las Vegas|Taipei|Manila|POOL
+11|Which American won world billiards titles spanning 1906 to 1952?|Willie Hoppe|Welker Cochran|Jake Schaefer Jr|Ralph Greenleaf|BIL
+11|Which company makes Aramith balls?|Saluc|Brunswick|Strachan|Riley|OTH
+11|What was the working title of Only Fools and Horses?|Readies|Del Boy|Market Forces|Cash in Hand|OFAH
+11|Ray Reardon won the 1978 world title by beating which South African?|Perrie Mans|Jimmy van Rensburg|Derek Mienie|Silvino Francisco|SNK
+11|Wildcard Ding Junhui won the 2005 China Open by beating whom in the final?|Stephen Hendry|Ronnie O'Sullivan|John Higgins|Mark Williams|SNK
+11|Commentator Clive Everton founded and edited which snooker magazine?|Snooker Scene|Cue Sports Weekly|Pot Black Weekly|Baize Monthly|SNK
+11|Pool's self-styled "Minnesota Fats" was born Rudolf who?|Wanderone|Waldheim|Wanamaker|Wendorf|POOL
+11|Which straight-pool player was nicknamed "Machine Gun Lou"?|Butera|Crane|Lassiter|Sigel|POOL
+11|Joe Johnson beat whom 16-8 in the 1986 world snooker semi-finals?|Tony Knowles|Terry Griffiths|Cliff Thorburn|Jimmy White|SNK
+12|Who won the boycotted 1952 World Snooker Championship, a two-man event?|Horace Lindrum|Clark McConachy|Walter Lindrum|John Pulman|SNK
+12|Who refereed the 1985 "black ball" World Championship final?|John Williams|Len Ganley|John Street|Alan Chamberlain|SNK
+12|Who was Joe Davis's opponent when he made the first official 147?|Willie Smith|Fred Davis|Sidney Smith|Walter Lindrum|SNK
+12|How far is the baulk line from the face of the bottom cushion on a snooker table?|29 inches|36 inches|24 inches|32 inches|SNK
+12|Francisco Bustamante's nickname comes from a 1966 western. What is it?|Django|Bata|Scorpion|Kaiser|POOL
+12|In English billiards, how many consecutive hazards are allowed without a cannon?|15|10|25|35|BIL
+12|Which table maker introduced slate beds for billiard tables in 1826?|John Thurston|Burroughes|E.J. Riley|Ashcroft|OTH
+12|In "Time on Our Hands", the Trotters' find sells at auction for how much?|6.2 million pounds|4.6 million pounds|8.2 million pounds|3.5 million pounds|OFAH
+12|Ray Reardon beat which Englishman in the 1974 world final at Belle Vue?|Graham Miles|John Spencer|Fred Davis|Rex Williams|SNK
+12|WPBSA rules say a snooker cue must be at least how long?|914 mm (3 ft)|762 mm (2 ft 6)|1067 mm (3 ft 6)|1219 mm (4 ft)|SNK
+12|Who won the 2001 WPA World Nine-ball Championship in Cardiff?|Mika Immonen|Ralf Souquet|Earl Strickland|Efren Reyes|POOL
+12|In the 1997 Masters final, Steve Davis came from 4-8 down to beat whom?|O'Sullivan|Hendry|Higgins|Parrott|SNK
+12|In which 1991 episode does Tony Angelino, the singing dustman, appear?|Stage Fright|Sickness and Wealth|The Class of '62|Rodney Come Home|OFAH
+12|Who played Mike, landlord of the Nag's Head, in Only Fools and Horses?|Kenneth MacDonald|Peter Woodthorpe|Brian Glover|Harry Fowler|OFAH
+13|Who made the second officially recognised 147, in Cape Town in 1965?|Rex Williams|John Pulman|Fred Davis|Kingsley Kennerley|SNK
+13|Who lost the first World Snooker Championship final, in 1927?|Tom Dennis|Fred Lawrence|Albert Cope|Tom Newman|SNK
+13|Fred Davis won his first world title in 1948 by beating whom in the final?|Walter Donaldson|Horace Lindrum|John Pulman|Sidney Smith|SNK
+13|How long is a full-size snooker table's playing area between the cushion faces?|3569 mm|3658 mm|3480 mm|3810 mm|SNK
+13|Stephen Hendry's first ranking title, the 1987 Grand Prix, came against whom?|Dennis Taylor|Steve Davis|Jimmy White|Cliff Thorburn|SNK
+13|Bar billiards came to England after David Gill saw it played in which country?|Belgium|France|Germany|Netherlands|OTH
+13|Pot Black's theme, "Black and White Rag", was composed by whom?|George Botsford|Scott Joplin|Joseph Lamb|James Scott|SNK
+13|Pool legend Luther "Wimpy" Lassiter came from which US state?|North Carolina|Tennessee|Kentucky|Georgia|POOL
+13|Joe Davis won his first world billiards title, in 1928, by beating whom?|Tom Newman|Willie Smith|Tom Reece|Melbourne Inman|BIL
+13|Who played Billy in the 1985 film Billy the Kid and the Green Baize Vampire?|Phil Daniels|Gary Oldman|Tim Roth|Phil Davis|SNK
+13|After Acton, Nelson Mandela House exteriors were filmed in which city?|Bristol|Birmingham|Leeds|Cardiff|OFAH
+13|Who played Danny Driscoll in Only Fools and Horses?|Roy Marsden|Tom Bell|Ray Winstone|Derek Martin|OFAH
+13|The Crucible Theatre in Sheffield officially opened in which year?|1971|1965|1968|1974|SNK
+13|In which year was the final Only Fools episode, Sleepless in Peckham, shown?|2003|2001|2005|1996|OFAH
+14|John Spencer's unratified 1979 Holsten Lager 147 came against which player?|Cliff Thorburn|Graham Miles|Ray Reardon|Fred Davis|SNK
+14|Tom Reece's unofficial 1907 cradle-cannon break totalled how many points?|499,135|49,135|199,135|899,135|BIL
+14|In English billiards, how many consecutive cannons are allowed without a hazard?|75|50|100|25|BIL
+14|Which London billiards hall was destroyed in the Blitz in 1940?|Thurston's Hall|Olympia|Victoria Halls|Alexandra Palace|OTH
+14|The US Open 9-ball, first held in 1976, was founded in which state?|Virginia|Nevada|Florida|Ohio|POOL
+14|Carom's world body, the UMB, was founded in 1959 in which city?|Madrid|Paris|Brussels|Antwerp|BIL
+14|Which bank pool great was nicknamed "The Knoxville Bear"?|Eddie Taylor|Harold Worst|Jimmy Moore|Cornbread Red|POOL
+14|Who produced the instrumental theme used in series one of Only Fools?|Ronnie Hazlehurst|Howard Goodall|Denis King|Max Harris|OFAH
+14|How many UMB world three-cushion titles did Raymond Ceulemans win?|21|11|16|26|BIL
+14|In 1978, aged 64, who became the oldest world championship semi-finalist?|Fred Davis|John Pulman|Rex Williams|Eddie Charlton|SNK
+14|Who won the US Open women's straight pool title every year from 1972 to 1978?|Jean Balukas|Dorothy Wise|Ewa Mataya|Loree Jon Jones|POOL
+14|Who was world professional billiards champion from 1951 to 1968?|Clark McConachy|Rex Williams|Fred Davis|Willie Smith|BIL
+14|Mosconi's famous 1954 straight-pool high run was made in which Ohio city?|Springfield|Dayton|Toledo|Akron|POOL
+14|In 1958, which Indian won the World Amateur Billiards Championship in Calcutta?|Wilson Jones|Michael Ferreira|Geet Sethi|Pankaj Advani|BIL
+15|The 1957 world professional snooker final was played on which island?|Jersey|Isle of Man|Guernsey|Isle of Wight|SNK
+15|Who won the first World Amateur Snooker Championship, held in 1963-64?|Gary Owen|John Spencer|Ray Edmonds|David Taylor|SNK
+15|At which London venue was the first Masters held, in 1975?|West Centre Hotel|Wembley Arena|Lyceum Ballroom|Hammersmith Palais|SNK
+15|Who refereed BBC's Pot Black before John Williams took over?|Sydney Lee|Len Ganley|John Street|Jim Thorpe|SNK
+15|Joe Davis beat Horace Lindrum in the 1946 world final at which London venue?|Horticultural Hall|Royal Albert Hall|Earls Court|Wembley Arena|SNK
+15|Who directed the first series of Only Fools and Horses in 1981?|Martin Shardlow|Tony Dow|Susan Belbin|Gareth Gwenlan|OFAH
+15|In "Who Wants to Be a Millionaire?", Jumbo Mills invites Del to which country?|Australia|America|Spain|South Africa|OFAH
+15|In 1974, who ended Ceulemans' run as world three-cushion champion?|Kobayashi|Dielis|Sang Lee|Jaspers|BIL
+15|Snooker is said to have been devised in 1875 in the officers' mess of which regiment?|Devonshire|Black Watch|Royal Fusiliers|Gordon Highlanders|SNK
+15|Ralph Greenleaf toured vaudeville with his wife, billed as Princess who?|Nai Tai Tai|Lotus Blossom|Mei Ling|Suki Tai|POOL
+15|Vera Selby won the first women's world snooker title, in 1976, by beating whom?|Muriel Hazeldene|Mandy Fisher|Stacey Hillyard|Ann-Marie Farren|SNK
+15|Which cigarette brand sponsored the 1969 World Snooker Championship?|Player's No. 6|Embassy|Park Drive|Benson and Hedges|SNK
+15|The 1976 world snooker final was played at which Manchester venue?|Wythenshawe Forum|Free Trade Hall|Manchester Apollo|Belle Vue|SNK
+15|Who played Cassandra's father, Alan, in Only Fools and Horses?|Denis Lill|Peter Vaughan|Geoffrey Palmer|Tony Haygarth|OFAH

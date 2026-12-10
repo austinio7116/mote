@@ -1,0 +1,251 @@
+# Rungs 1-5. level|question|right|wrong1|wrong2|wrong3|tag
+1|Who beat Steve Davis on the final black in the 1985 World final?|Dennis Taylor|Alex Higgins|Jimmy White|Cliff Thorburn|SNK
+1|What unusual eyewear did Dennis Taylor famously wear?|Upside-down glasses|A monocle|Tinted glasses|Bifocals|SNK
+1|Spitting Image gave Steve Davis which ironic nickname?|Interesting|Exciting|Hilarious|Dangerous|SNK
+1|Which snooker player is nicknamed "The Wizard of Wishaw"?|John Higgins|Stephen Maguire|Alan McManus|Graeme Dott|SNK
+1|Which snooker player is nicknamed "The Jester from Leicester"?|Mark Selby|Judd Trump|Tom Ford|Ali Carter|SNK
+1|Neil Robertson is nicknamed "The Thunder from..." where?|Down Under|The North|Melbourne|The Outback|SNK
+1|Luca Brecel won the 2023 world snooker title for which country?|Belgium|Netherlands|Germany|Switzerland|SNK
+1|Who co-presented the BBC snooker game show Big Break with Jim Davidson?|John Virgo|Steve Davis|Dennis Taylor|Willie Thorne|SNK
+1|Snooker's Triple Crown is the Worlds, the UK and which other event?|The Masters|Welsh Open|Shanghai Masters|German Masters|SNK
+1|In 1990, who became the youngest ever world snooker champion?|Stephen Hendry|Jimmy White|John Parrott|Ronnie O'Sullivan|SNK
+1|Who made a 147 in about five minutes at the Crucible in 1997?|O'Sullivan|Hendry|Higgins|Davis|SNK
+1|Pot Black was created in 1969 to show off which new BBC2 technology?|Colour television|Teletext|Satellite TV|Subtitles|SNK
+1|In snooker, the pink ball sits on which spot?|Pyramid spot|Centre spot|Top spot|Baulk spot|SNK
+1|Which snooker rest has a raised head for cueing over a ball?|Spider|Cross|Mace|Butt|SNK
+1|What is the band between a cue's tip and its shaft called?|Ferrule|Butt|Joint|Bumper|OTH
+1|What do Americans call sidespin on the cue ball?|English|Draw|Follow|Masse|POOL
+1|In 9-ball, which ball sits in the middle of the rack?|The 9|The 1|The 8|The 5|POOL
+1|In 9-ball, which ball sits at the front (apex) of the rack?|The 1|The 9|The 8|The 2|POOL
+1|In 9-ball, potting the 9 on the break is often called a what?|Golden break|Silver shot|Lucky strike|Royal flush|POOL
+1|In pool, what is a masse shot?|A curve shot|A bank shot|A jump shot|A soft safety|POOL
+1|The Mosconi Cup is a pool contest between Europe and which team?|USA|Asia|Australia|Canada|POOL
+1|Efren "Bata" Reyes, the pool legend, comes from which country?|Philippines|Thailand|Indonesia|Malaysia|POOL
+1|What is the name of the Trotters' local pub?|The Nag's Head|The Red Lion|The Horse & Groom|The Rose & Crown|OFAH
+1|What name does Trigger always call Rodney by?|Dave|Steve|Kevin|Barry|OFAH
+1|What make is the Trotters' yellow three-wheeled van?|Reliant|Morris|Austin|Ford|OFAH
+1|The Trotters' van says New York, Paris and where?|Peckham|Brixton|Margate|Lewisham|OFAH
+1|The Trotters' firm is 'Trotters Independent...' what?|Traders|Tailors|Transport|Trading Co|OFAH
+1|Who played Rodney in Only Fools and Horses?|Nicholas Lyndhurst|David Jason|Paul Barber|Patrick Murray|OFAH
+1|Uncle Albert loves telling stories about his days in what?|The Navy|The Army|The RAF|The police|OFAH
+1|Who moved in with Del and Rodney after Grandad died?|Uncle Albert|Uncle Arthur|Uncle Bert|Uncle Fred|OFAH
+1|What is the minimum penalty for a foul in snooker?|4 points|3 points|5 points|2 points|SNK
+1|Which snooker player is nicknamed "The Whirlwind"?|Jimmy White|Alex Higgins|Tony Drago|Kirk Stevens|SNK
+1|Which snooker player is nicknamed "The Magician"?|Shaun Murphy|Judd Trump|Mark Allen|Ding Junhui|SNK
+1|Who won the 2024 World Snooker Championship?|Kyren Wilson|Jak Jones|Mark Selby|Judd Trump|SNK
+1|How many players contest the main draw at the Crucible?|32|16|64|48|SNK
+1|Potting a ball by knocking one object ball onto another is called a what?|Plant|Double|Kick|Fluke|SNK
+1|A shot where the cue ball stops dead on contact is called a what?|Stun|Screw|Swerve|Drag|OTH
+1|What do Americans call screw (backspin) on the cue ball?|Draw|English|Follow|Stun|POOL
+1|In pool, what is a "scratch"?|Cue ball potted|A bank shot|A jump shot|A safety|POOL
+1|In 9-ball, the cue ball must first hit which ball?|Lowest on the table|The 9|Any ball|Nearest ball|POOL
+1|In 9-ball, legally potting the 9 off another ball does what?|Wins the rack|Is a foul|Re-spots the 9|Ends the turn|POOL
+1|In pro pool, what decides who breaks the first rack?|The lag|A coin toss|The referee|Ranking order|POOL
+1|In UK 8-ball, potting the black before clearing your colours means what?|Loss of frame|Ball in hand|Black re-spotted|Two visits|POOL
+1|What size table is standard for UK 8-ball competition?|7 ft|8 ft|9 ft|10 ft|OTH
+1|Pro 9-ball events are played on what size table?|9 ft|7 ft|8 ft|10 ft|POOL
+1|Which two-word phrase is Del Boy's best-known catchphrase?|Lovely jubbly|Top drawer|Pukka job|Proper job|OFAH
+1|Who played Boycie in Only Fools and Horses?|John Challis|Roger Lloyd-Pack|Kenneth MacDonald|Paul Barber|OFAH
+1|In snooker, what is it called when the cue ball goes into a pocket?|In-off|Plant|Kiss|Fluke|SNK
+1|What is a standard cue tip made from?|Leather|Rubber|Cork|Felt|OTH
+1|Which snooker player is nicknamed "The Pistol"?|Mark Allen|Joe Perry|Gary Wilson|Jack Lisowski|SNK
+2|Who won the 2019 World Snooker Championship?|Judd Trump|Mark Selby|Neil Robertson|Ronnie O'Sullivan|SNK
+2|Who won the 2015 World Snooker Championship?|Stuart Bingham|Shaun Murphy|Judd Trump|Barry Hawkins|SNK
+2|Who won the 2010 World Snooker Championship?|Neil Robertson|Graeme Dott|John Higgins|Mark Selby|SNK
+2|Which Welshman won the 2000 World Snooker Championship?|Mark Williams|Matthew Stevens|Terry Griffiths|Ryan Day|SNK
+2|In 2025, who became the first Chinese player to win the world snooker title?|Zhao Xintong|Ding Junhui|Si Jiahui|Yan Bingtao|SNK
+2|In 1982, who won his second world title in a tearful final?|Alex Higgins|Ray Reardon|Jimmy White|Terry Griffiths|SNK
+2|Who won the first World Snooker Championship in 1927?|Joe Davis|Fred Davis|Tom Dennis|Horace Lindrum|SNK
+2|How many world titles did Steve Davis win in the 1980s?|6|4|5|7|SNK
+2|How many world snooker titles did Stephen Hendry win in the 1990s?|7|5|6|8|SNK
+2|Who lost six World Championship finals between 1984 and 1994?|Jimmy White|Steve Davis|Alex Higgins|John Parrott|SNK
+2|In which year was the World Championship first held at the Crucible?|1977|1969|1981|1985|SNK
+2|Which snooker great was nicknamed "The Nugget"?|Steve Davis|Jimmy White|Terry Griffiths|Cliff Thorburn|SNK
+2|Which Welsh snooker legend was nicknamed 'Dracula'?|Ray Reardon|Terry Griffiths|Doug Mountjoy|Mark Williams|SNK
+2|Alex Higgins was born in which city?|Belfast|Dublin|Glasgow|Liverpool|SNK
+2|Snooker star Judd Trump hails from which English city?|Bristol|Bath|Plymouth|Exeter|SNK
+2|Which snooker commentator was known as "Whispering Ted"?|Ted Lowe|Ted Corbett|Ted Moult|Ted Rogers|SNK
+2|"Snooker Loopy" (1986) was by the Matchroom Mob and which duo?|Chas & Dave|Peters and Lee|Chad and Jeremy|Hall and Oates|SNK
+2|Snooker was first played by British army officers in which country?|India|Egypt|South Africa|Malta|SNK
+2|What do the six colours in snooker add up to?|27|21|30|35|SNK
+2|After a foul in snooker, the opponent may make the offender do what?|Play again|Re-rack the reds|Pot the black|Concede the frame|SNK
+2|Barry Hearn's sports promotion company is called what?|Matchroom|Top Rank|Matchday|Cueball Ltd|OTH
+2|Before plastics, the finest billiard balls were made of what?|Ivory|Glass|Pewter|Oak|OTH
+2|Snooker table cloth, the baize, is mainly made from what?|Wool|Cotton|Nylon|Silk|OTH
+2|Billiards great Pankaj Advani represents which country?|India|Pakistan|Sri Lanka|Bangladesh|BIL
+2|In The Hustler (1961), Paul Newman plays Fast Eddie who?|Felson|Fargo|Fontaine|Fletcher|POOL
+2|In US pool, what colour is the 1-ball?|Yellow|Red|Blue|Green|POOL
+2|Pool's Mosconi Cup is named after which legendary player?|Willie Mosconi|Ralph Greenleaf|Luther Lassiter|Rudolf Wanderone|POOL
+2|The cue sport heyball comes from which country?|China|Japan|Vietnam|India|POOL
+2|In bank pool, every pot must be made using what?|A cushion bank|A combination|A jump shot|A masse|POOL
+2|FargoRate is a player rating system for which sport?|Pool|Darts|Snooker|Bowls|POOL
+2|In pool, what is a "kick shot"?|Cue ball off a rail|A jump over a ball|Two balls together|A shot with draw|POOL
+2|Who created and wrote Only Fools and Horses?|John Sullivan|Ray Galton|David Croft|Roy Clarke|OFAH
+2|Who played Trigger in Only Fools and Horses?|Roger Lloyd-Pack|John Challis|Paul Barber|Kenneth MacDonald|OFAH
+2|In which Only Fools episode does Del famously fall through the bar?|Yuppy Love|A Touch of Glass|Dates|Sickness and Wealth|OFAH
+2|For how many years has Trigger had his famous road-sweeping broom?|20|5|10|50|OFAH
+2|In "Time on Our Hands" (1996), the Trotters get rich by selling what?|A Harrison watch|A Faberge egg|An Old Master|A Ming vase|OFAH
+2|Which snooker player is nicknamed "The Ace in the Pack"?|Judd Trump|Mark Allen|Jack Lisowski|Kyren Wilson|SNK
+2|Who won the 2018 World Snooker Championship?|Mark Williams|John Higgins|Kyren Wilson|Mark Selby|SNK
+2|In 2019, who became the first player to make 1,000 career centuries?|O'Sullivan|Higgins|Hendry|Trump|SNK
+2|At the Crucible, from which round is a single table used?|Semi-finals|Quarter-finals|The final|Last 16|SNK
+2|When striking in snooker, what must be touching the floor?|At least one foot|Both feet|The bridge hand|Nothing|SNK
+2|In snooker, deliberately making the cue ball jump over a ball is what?|A foul|Legal if potted|A free ball|A miss|SNK
+2|A snooker cue that splits near the butt end is called what?|Three-quarter joint|Half joint|One-piece|Centre joint|OTH
+2|In pool, a player "on the hill" needs how many more racks?|One|Two|Three|None|POOL
+2|In 8-ball, what is the table called before groups are decided?|Open|Free|Live|Blank|POOL
+2|In an 8-ball rack, what must the two back corners hold?|Solid and stripe|Two stripes|Two solids|The 1 and the 8|POOL
+2|In US pool, what is "the kitchen"?|Behind head string|The foot spot area|The side pockets|The ball return|POOL
+2|What is the name of Del Boy's son?|Damien|Darren|Dean|Duncan|OFAH
+2|Who won the 2017 World Snooker Championship?|Mark Selby|John Higgins|Ding Junhui|Barry Hawkins|SNK
+2|Which snooker player is nicknamed "The Welsh Potting Machine"?|Mark Williams|Ryan Day|Dominic Dale|Jamie Jones|SNK
+3|Who won the 1986 World Snooker Championship, beating Steve Davis?|Joe Johnson|Tony Knowles|Dennis Taylor|Tony Meo|SNK
+3|Who won the 1997 World Snooker Championship, beating Stephen Hendry?|Ken Doherty|John Higgins|Peter Ebdon|Alan McManus|SNK
+3|Which Scot won the 1998 World Snooker Championship?|John Higgins|Stephen Hendry|Alan McManus|Graeme Dott|SNK
+3|In which year did Ronnie O'Sullivan win his first world title?|2001|1997|2004|1995|SNK
+3|Who won the 2005 World Snooker Championship as a qualifier?|Shaun Murphy|Matthew Stevens|Graeme Dott|Peter Ebdon|SNK
+3|Who won the 2006 World Snooker Championship?|Graeme Dott|Peter Ebdon|Ken Doherty|Shaun Murphy|SNK
+3|Who won the 1991 World Snooker Championship?|John Parrott|Jimmy White|Steve James|Stephen Hendry|SNK
+3|Who did Mark Selby beat in the 2016 World Snooker Championship final?|Ding Junhui|Marco Fu|Barry Hawkins|Alan McManus|SNK
+3|In 2020, the World Championship final was best of how many frames?|35|25|33|19|SNK
+3|Since 2012, the Masters has been held at which London venue?|Alexandra Palace|Wembley Arena|Royal Albert Hall|Olympia|SNK
+3|Snooker's Tony Drago represented which country?|Malta|Cyprus|Gibraltar|Italy|SNK
+3|Which cigarette brand sponsored the World Championship from 1976 to 2005?|Embassy|Benson and Hedges|Rothmans|Silk Cut|SNK
+3|In snooker, if the cue ball touches a ball that is on, you must do what?|Play away from it|Re-spot it|Hit it softly|Lift the cue ball|SNK
+3|The WPBSA governs snooker and which other cue sport?|Billiards|Bar billiards|Heyball|Pyramid|BIL
+3|Snooker cue shafts are traditionally made from which wood?|Ash|Oak|Pine|Beech|OTH
+3|In 9-ball, what may the player do on the shot right after the break?|Push out|Re-break|Move the 9|Re-spot the 1|POOL
+3|Under WPA rules, three fouls in a row in 9-ball means what?|Loss of the rack|Ball in hand|A re-rack|A warning only|POOL
+3|In 10-ball, what must players do that 9-ball does not require?|Call each shot|Pot balls in order|Break from the D|Use a jump cue|POOL
+3|Who directed the 1986 film The Color of Money?|Martin Scorsese|Robert Rossen|Brian De Palma|Oliver Stone|POOL
+3|Who played Uncle Albert in Only Fools and Horses?|Buster Merryfield|Lennard Pearce|John Challis|Roger Lloyd-Pack|OFAH
+3|In which episode does the chandelier crash to the floor?|A Touch of Glass|Ashes to Ashes|Homesick|Cash and Curry|OFAH
+3|What is Rodney Trotter's middle name?|Charlton|Millwall|Arsenal|Fulham|OFAH
+3|The Jolly Boys' Outing went to which seaside town?|Margate|Brighton|Southend|Clacton|OFAH
+3|In which year did Mark Selby win his first world snooker title?|2014|2012|2016|2010|SNK
+3|Who won the 2007 World Snooker Championship?|John Higgins|Mark Selby|Shaun Murphy|Graeme Dott|SNK
+3|In the 1985 world final, Dennis Taylor lost how many opening frames?|8|5|6|10|SNK
+3|Higgins's famous 69 clearance in the 1982 semi-final was against whom?|Jimmy White|Steve Davis|Ray Reardon|Tony Knowles|SNK
+3|In which city was the 2023 UK Championship held?|York|Sheffield|Telford|Brighton|SNK
+3|A frame in the Snooker Shoot Out lasts at most how many minutes?|10|5|15|20|SNK
+3|A pot that leaves you safe if you miss is called a what?|Shot to nothing|Double kiss|Free ball|Cocked hat|SNK
+3|In snooker, what is a "kick"?|A bad contact|A cushion double|A jump shot|A screw shot|SNK
+3|Snooker's Tony Drago was nicknamed what?|The Tornado|The Whirlwind|The Hurricane|The Typhoon|SNK
+3|Under WPA rules, if the 8 drops on a legal break, the breaker may do what?|Re-rack or spot it|Win the rack|Lose the rack|Choose a group|POOL
+3|Under WPA 10-ball rules, a 10 potted on the break is what?|Spotted|A win|A loss|A foul|POOL
+3|In WPA pool, after the cue ball hits a ball, a ball must be potted or what?|Hit a rail|Hit another ball|Cross the centre|Stop dead|POOL
+3|Standard US pool balls are what diameter?|2.25 inches|2 inches|2.5 inches|1.875 inches|OTH
+3|American pool player Earl Strickland is nicknamed what?|The Pearl|The Rifleman|The Kid|The Hammer|POOL
+3|Which Scottish pool player is nicknamed "Eagle Eye"?|Jayson Shaw|Darren Appleton|Chris Melling|Mark Gray|POOL
+3|In WPA blackball, if the black drops on the break, what happens?|Rerack and rebreak|Breaker wins|Breaker loses|Black re-spotted|POOL
+3|What is Tom Cruise's character called in The Color of Money?|Vincent Lauria|Fast Eddie|Bert Gordon|Charlie Burns|POOL
+3|What is the name of the cafe owner in Only Fools and Horses?|Sid|Mike|Alan|Mickey|OFAH
+3|Boycie and Marlene got which spin-off sitcom?|Green Green Grass|Boycie's Way|Market Forces|Peckham Lives|OFAH
+3|What is the Only Fools prequel about the young Del Boy called?|Rock & Chips|Young Del|Del's Boys|Peckham Days|OFAH
+3|In The Jolly Boys' Outing, what happens to the coach?|It blows up|It sinks|It is stolen|It crashes|OFAH
+3|Who won the 2013 World Snooker Championship, beating Barry Hawkins?|O'Sullivan|Higgins|Selby|Robertson|SNK
+3|Ali Carter's nickname "The Captain" comes from which hobby?|Flying planes|Sailing|Fishing|Rally driving|SNK
+3|Which snooker player is nicknamed "Ball-run"?|Stuart Bingham|Barry Hawkins|Joe Perry|Ricky Walden|SNK
+3|Who won the 2023 Masters, beating Mark Williams in the final?|Judd Trump|Mark Selby|Shaun Murphy|Mark Allen|SNK
+3|A foul leaves you snookered on every ball on. What can the referee call?|Free ball|Miss|Re-rack|Push out|SNK
+3|Which pool player is nicknamed "The Killer"?|Joshua Filler|Jayson Shaw|Albin Ouschan|Fedor Gorst|POOL
+4|Who won the 2002 World Snooker Championship?|Peter Ebdon|Ken Doherty|Paul Hunter|Matthew Stevens|SNK
+4|In which year did Steve Davis win his first world title?|1981|1979|1983|1985|SNK
+4|Who won the 1979 World Snooker Championship as a qualifier?|Terry Griffiths|Dennis Taylor|Doug Mountjoy|Ray Reardon|SNK
+4|Who did Stephen Hendry beat in his first world final?|Jimmy White|Steve Davis|John Parrott|Mike Hallett|SNK
+4|Who beat Jimmy White 18-17 in the 1994 World Snooker final?|Stephen Hendry|John Parrott|Steve Davis|Ken Doherty|SNK
+4|In the 2025 world snooker final, Zhao Xintong beat which player?|Mark Williams|Judd Trump|John Higgins|Mark Selby|SNK
+4|How many world snooker titles did Ray Reardon win?|6|4|5|7|SNK
+4|How many world snooker titles did Joe Davis win?|15|12|10|18|SNK
+4|Who made the first 147 at the World Championship, in 1983?|Cliff Thorburn|Kirk Stevens|Steve Davis|Jimmy White|SNK
+4|Which snooker player was a team captain on A Question of Sport?|John Parrott|Steve Davis|Willie Thorne|Dennis Taylor|SNK
+4|What is the highest break possible in snooker using a free ball?|155|151|149|167|SNK
+4|Who played Minnesota Fats in The Hustler (1961)?|Jackie Gleason|George C. Scott|Rod Steiger|Lee Marvin|POOL
+4|Paul Newman won his Best Actor Oscar for which film?|The Color of Money|The Hustler|The Sting|Cool Hand Luke|POOL
+4|Which American pool player is nicknamed "The South Dakota Kid"?|Shane Van Boening|Johnny Archer|Earl Strickland|Corey Deuel|POOL
+4|Steve Davis played for Europe in which pool team event?|Mosconi Cup|Ryder Cup|Weber Cup|Davis Cup|POOL
+4|In straight pool, how many balls are re-racked when one is left?|14|15|10|9|POOL
+4|In a 10-ball rack, where does the 10 ball go?|Middle of 3rd row|At the apex|A back corner|Anywhere|POOL
+4|In three-cushion, the cue ball must hit three cushions before what?|The second ball|The first ball|A pocket|The centre spot|BIL
+4|In which episode do Del and Rodney go to a fancy dress party as Batman and Robin?|Heroes and Villains|Fatal Extraction|Modern Men|Mother Nature's Son|OFAH
+4|Who sang the Only Fools and Horses theme tune from series two on?|John Sullivan|David Jason|Chas Hodges|Nicholas Lyndhurst|OFAH
+4|Who played Raquel in Only Fools and Horses?|Tessa Peake-Jones|Gwyneth Strong|Sue Holderness|Paula Wilcox|OFAH
+4|Which actor played Grandad Trotter?|Lennard Pearce|Buster Merryfield|Kenneth MacDonald|Roger Lloyd-Pack|OFAH
+4|Who played the bent copper Roy Slater in Only Fools and Horses?|Jim Broadbent|Bill Nighy|Timothy Spall|Ray Winstone|OFAH
+4|Who played Denzil in Only Fools and Horses?|Paul Barber|Lenny Henry|Kenneth MacDonald|Patrick Murray|OFAH
+4|Who lost three world finals in a row, from 2017 to 2019?|John Higgins|Mark Selby|Judd Trump|Ali Carter|SNK
+4|Who did Ronnie O'Sullivan beat to win his first world title?|John Higgins|Stephen Hendry|Mark Williams|Ken Doherty|SNK
+4|Who did Ronnie O'Sullivan beat in the 2020 world final?|Kyren Wilson|Mark Selby|Judd Trump|Shaun Murphy|SNK
+4|With his 2022 world title, O'Sullivan equalled whose modern-era record?|Stephen Hendry|Steve Davis|Ray Reardon|John Higgins|SNK
+4|Who did Luca Brecel beat in the 2023 world final?|Mark Selby|Si Jiahui|Judd Trump|Mark Allen|SNK
+4|Who did Stephen Hendry beat in the 1999 world final?|Mark Williams|Matthew Stevens|John Higgins|Ken Doherty|SNK
+4|Who did Mark Selby beat in the 2021 world final?|Shaun Murphy|Kyren Wilson|John Higgins|Mark Williams|SNK
+4|Who won the 2025 Masters, beating Kyren Wilson in the final?|Shaun Murphy|Judd Trump|Mark Allen|Neil Robertson|SNK
+4|Who won the 2024 UK Championship, beating Barry Hawkins in the final?|Judd Trump|Mark Selby|Ronnie O'Sullivan|Mark Williams|SNK
+4|Ronnie O'Sullivan won the 1993 UK Championship aged how old?|17|16|18|19|SNK
+4|In snooker, after a re-spotted black, where is the cue ball played from?|In hand from the D|Where it stopped|The brown spot|Anywhere on table|SNK
+4|In snooker, tip still on the cue ball as it hits an object ball is what?|Push stroke|Miscue|Touching ball|Double kiss|SNK
+4|In snooker, with reds on, a potted free ball scores how many points?|1|2|0|Its own value|SNK
+4|Under WEPF World Rules (1998-2022), a UK 8-ball foul gave the opponent what?|Two visits|One visit|Ball in hand|A free ball|POOL
+4|Under the main UK 8-ball rule sets, a jump shot is what?|A foul|Legal|Legal if called|Legal off a cushion|POOL
+4|Who won the 2022 WPA World 9-ball Championship?|Shane Van Boening|Albin Ouschan|Fedor Gorst|Joshua Filler|POOL
+4|In English billiards, potting an object ball is called a what?|Winning hazard|Losing hazard|Cannon|Kiss shot|BIL
+4|What is the name of Boycie and Marlene's Great Dane?|Duke|Prince|Rex|Bruno|OFAH
+4|Who played Cassandra in Only Fools and Horses?|Gwyneth Strong|Paula Wilcox|Sue Holderness|Jan Francis|OFAH
+4|In To Hull and Back, Del sails to which city to buy diamonds?|Amsterdam|Rotterdam|Antwerp|Hamburg|OFAH
+4|What do Rodney and Cassandra name their baby daughter?|Joan|Grace|Rose|Violet|OFAH
+4|In WPA 9-ball, after a push out, who chooses who shoots next?|The opponent|The pusher|The referee|A coin toss|POOL
+4|The German Masters is usually played at which Berlin venue?|Tempodrom|Velodrom|Olympiastadion|Columbiahalle|SNK
+4|Which German pool player is nicknamed "The Kaiser"?|Ralf Souquet|Oliver Ortmann|Thomas Engert|Thorsten Hohmann|POOL
+4|Who won the 2022 Masters, beating Barry Hawkins in the final?|Neil Robertson|Judd Trump|John Higgins|Mark Williams|SNK
+4|Who won the 2014 UK Championship, beating Judd Trump 10-9 in the final?|O'Sullivan|Mark Selby|Neil Robertson|Shaun Murphy|SNK
+5|Who won the 1980 World Snooker Championship?|Cliff Thorburn|Ray Reardon|Terry Griffiths|Kirk Stevens|SNK
+5|Which nickname was given to Canada's Cliff Thorburn?|The Grinder|The Jester|The Whirlwind|The Captain|SNK
+5|Snooker's Willie Thorne was known by which nickname?|Mr Maximum|The Gentleman|The Rocket|Dracula|SNK
+5|Paul Hunter, three-time Masters champion, came from which city?|Leeds|Sheffield|Bradford|York|SNK
+5|About how many UK viewers watched the end of the 1985 world final?|18.5 million|8 million|30 million|12 million|SNK
+5|In 2009, who became the first woman to referee a World Championship final?|Michaela Tabb|Tatiana Woollaston|Maike Kesseler|Desislava Bozhilova|SNK
+5|With a full-ball hit available, a third straight miss in snooker costs what?|The frame|Ball in hand|Seven points|A re-rack|SNK
+5|Which way does the nap of a snooker cloth run?|Baulk to black end|Black to baulk end|Left to right|There is no nap|SNK
+5|Which pool player, a former snooker world champion, is "the Duchess of Doom"?|Allison Fisher|Jeanette Lee|Ewa Laurance|Karen Corr|POOL
+5|In one-pocket, a rack is usually won by the first player to how many balls?|8|10|15|5|POOL
+5|In bar billiards, where are the balls potted?|Holes in the bed|Corner pockets|Side pockets|A back net|OTH
+5|Who did Steve Davis beat to win his first world title?|Doug Mountjoy|Ray Reardon|Terry Griffiths|Cliff Thorburn|SNK
+5|Who did Steve Davis beat in the 1988 world final?|Terry Griffiths|Joe Johnson|John Parrott|Jimmy White|SNK
+5|Hendry won the 1992 world final against White from what score behind?|8-14|6-12|10-15|11-16|SNK
+5|Which Scot lost world finals in 2004 and 2010?|Graeme Dott|Alan McManus|Stephen Maguire|John Higgins|SNK
+5|Which Welshman lost world finals in 2000 and 2005?|Matthew Stevens|Mark Williams|Ryan Day|Dominic Dale|SNK
+5|In 2022, O'Sullivan became the oldest world champion, passing whose record?|Ray Reardon|Fred Davis|John Spencer|Joe Davis|SNK
+5|How many centuries did Stephen Hendry make at the 2002 World Championship?|16|12|14|18|SNK
+5|Ding Junhui won the 2005 UK Championship by beating which veteran?|Steve Davis|Stephen Hendry|Jimmy White|Ken Doherty|SNK
+5|Who won the 2021 UK Championship, beating Luca Brecel in the final?|Zhao Xintong|Yan Bingtao|Ding Junhui|Neil Robertson|SNK
+5|Doug Mountjoy beat whom in the 1988 UK Championship final?|Stephen Hendry|John Parrott|Jimmy White|Mike Hallett|SNK
+5|Who beat Stephen Hendry in the 1994 Masters final?|Alan McManus|John Parrott|Ken Doherty|Jimmy White|SNK
+5|Jimmy White won the 1984 Masters by beating whom in the final?|Terry Griffiths|Steve Davis|Alex Higgins|Tony Knowles|SNK
+5|Paul Hunter won the 2001 Masters final against which player?|Fergal O'Brien|Mark Williams|Ken Doherty|Stephen Lee|SNK
+5|Who won the 2011 Masters, beating Marco Fu in the final?|Ding Junhui|Mark Selby|Neil Robertson|Shaun Murphy|SNK
+5|Who won the 2021 Masters, beating John Higgins in the final?|Yan Bingtao|Lyu Haotian|Ding Junhui|Neil Robertson|SNK
+5|Which year's Mosconi Cup ended in a 12-12 tie?|2006|2003|2009|2015|POOL
+5|Albin Ouschan, world 9-ball champion in 2016 and 2021, is from which country?|Austria|Germany|Switzerland|Netherlands|POOL
+5|Who won the 2023 WPA World 9-ball Championship?|Sanchez Ruiz|Fedor Gorst|Joshua Filler|Carlo Biado|POOL
+5|Which Filipino won the World 9-ball title in 2017 and 2025?|Carlo Biado|Dennis Orcollo|Roland Garcia|Johann Chua|POOL
+5|Under WPA rules, a 9-ball break that pots nothing must drive how many balls to a rail?|4|3|5|2|POOL
+5|In WPA 9-ball, which object ball is re-spotted if driven off the table?|Only the 9|Only the 1|Any object ball|None of them|POOL
+5|WPA equipment specs give a pool cue's minimum length as what?|40 inches|36 inches|48 inches|52 inches|POOL
+5|Under International 8-Ball Rules (reds and yellows), a foul gives the opponent what?|Ball in hand|Two visits|Two free shots|A re-rack|POOL
+5|Which snooker world champion also won the world billiards title in 1980?|Fred Davis|John Spencer|Ray Reardon|John Pulman|BIL
+5|In Tea for Three, Del and Rodney fight over Trigger's niece. What is her name?|Lisa|Tracey|Sandra|Debbie|OFAH
+5|Singing dustman Tony Angelino cannot pronounce which letter?|R|S|L|T|OFAH
+5|In Miami Twice, Del's lookalike Mafia boss is Vincenzo who?|Ochetti|Corleone|Gambino|Morelli|OFAH
+5|In If They Could See Us Now, Del goes on which TV quiz show?|Goldrush|Big Money|Jackpot|Gold Fever|OFAH
+5|In Fatal Extraction, Del dates his dentist's receptionist. What is her name?|Beverley|Heather|Paula|Sandra|OFAH
+5|Grandad's funeral opens which Only Fools and Horses episode?|Strained Relations|Ashes to Ashes|Happy Returns|Hole in One|OFAH
+5|Who won the 2018 Masters, beating Kyren Wilson in the final?|Mark Allen|Judd Trump|O'Sullivan|Shaun Murphy|SNK
+5|Who did John Higgins beat in the 2011 world final?|Judd Trump|Mark Williams|Ding Junhui|Ali Carter|SNK
+5|Who won the 2024 WPA World 9-ball Championship?|Fedor Gorst|Eklent Kaci|Joshua Filler|Jayson Shaw|POOL
+5|The Six-red World Championship began in 2008 in which country?|Thailand|China|Malta|India|SNK
+5|Under WPA Blackball rules, a foul gives the opponent one what?|Free shot|Second break|Penalty point|Re-rack|POOL
+5|Who won the 2020 Masters, beating Ali Carter in the final?|Stuart Bingham|Mark Selby|Neil Robertson|Mark Allen|SNK
+5|Judd Trump won the 2019 Masters final 10-4 against which player?|O'Sullivan|Higgins|Robertson|Selby|SNK
+5|How many women's world snooker titles did Allison Fisher win?|7|5|9|4|SNK
+5|Who won the 2010 UK Championship, beating Mark Williams 10-9 in the final?|John Higgins|Ding Junhui|Neil Robertson|Shaun Murphy|SNK

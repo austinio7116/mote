@@ -19,7 +19,7 @@ def wrap(t):
         else: lines.append(cur); cur = word
     lines.append(cur); return lines
 TAGS = {'SNK': 0, 'POOL': 1, 'BIL': 2, 'OTH': 3, 'OFAH': 4}
-files = [H + '/assets/bank/kept.txt'] + sorted(glob.glob(H + '/assets/bank/fill_*.txt')) + sys.argv[1:]
+files = sorted(glob.glob(H + '/assets/bank/bank_*.txt')) + sys.argv[1:]
 out, bad, seen = [], 0, set()
 for f in files:
     for n, line in enumerate(open(f, encoding='ascii'), 1):

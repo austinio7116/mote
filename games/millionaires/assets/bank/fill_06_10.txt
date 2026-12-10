@@ -1,0 +1,82 @@
+# Fill for levels 6-10 (club scale). level|question|right|wrong1|wrong2|wrong3|tag
+6|Stephen Hendry won the 1995 world final 18-9. Who was the runner-up?|Nigel Bond|Peter Ebdon|Ken Doherty|Jimmy White|SNK
+6|Mark Williams won the 2003 world final 18-16 against which player?|Ken Doherty|Matthew Stevens|Paul Hunter|Stephen Hendry|SNK
+6|Kyren Wilson won the 2024 world final against which player?|Jak Jones|Si Jiahui|Judd Trump|David Gilbert|SNK
+6|Ali Carter lost the 2008 and 2012 world finals to which player?|O'Sullivan|Higgins|Robertson|Selby|SNK
+6|Who won the 2005 UK Championship, beating Steve Davis 10-6 in the final?|Ding Junhui|Stephen Maguire|Peter Ebdon|Marco Fu|SNK
+6|At the 1993 UK Championship, 17-year-old O'Sullivan beat whom in the final?|Stephen Hendry|Steve Davis|Jimmy White|Ken Doherty|SNK
+6|In 2013-14, who became the first player to make 100 centuries in a season?|Neil Robertson|Ronnie O'Sullivan|Judd Trump|Ding Junhui|SNK
+6|Thailand's James Wattana was known by which nickname?|The Thai-phoon|The Tiger|The Bangkok Kid|The Silent Assassin|SNK
+6|Pool star Jeanette Lee is known by which nickname?|The Black Widow|The Queen Bee|The Iron Lady|Lady Luck|POOL
+6|American pool champion Earl Strickland is known as Earl "The..." what?|Pearl|Duke|King|Hammer|POOL
+6|Joshua Filler won the 2018 World 9-ball Championship for which country?|Germany|Austria|Netherlands|Switzerland|POOL
+6|In a standard numbered pool set, what colour is the 7 ball?|Maroon|Purple|Orange|Green|POOL
+6|Under WPA rules, what happens if the 10 is potted on the break in 10-ball?|It is re-spotted|Breaker wins rack|Breaker loses rack|Balls are re-racked|POOL
+6|Who played Marlene in Only Fools and Horses?|Sue Holderness|Gwyneth Strong|Tessa Peake-Jones|Paula Wilcox|OFAH
+7|Stephen Hendry won the 1996 world final 18-12 against which player?|Peter Ebdon|Nigel Bond|Ken Doherty|Jimmy White|SNK
+7|John Higgins won the 2009 world final 18-9 against which player?|Shaun Murphy|Graeme Dott|Mark Selby|Ali Carter|SNK
+7|Who ended Hendry's run of Masters titles by beating him 9-8 in the 1994 final?|Alan McManus|John Parrott|James Wattana|Ken Doherty|SNK
+7|Dennis Taylor was born in which County Tyrone town?|Coalisland|Omagh|Strabane|Cookstown|SNK
+7|Which Englishman won the 2007 World 9-ball Championship in the Philippines?|Daryl Peach|Darren Appleton|Chris Melling|Mark Gray|POOL
+7|Albin Ouschan, world 9-ball champion in 2016, is from which country?|Austria|Germany|Switzerland|Netherlands|POOL
+7|Francisco Sanchez Ruiz won the 2023 World 9-ball title for which country?|Spain|Mexico|Portugal|Argentina|POOL
+7|In which year did Europe first win the Mosconi Cup?|1995|1994|2002|1999|POOL
+7|WPA specs: how many sights (diamonds) are set into a pool table's rails?|18|16|12|24|POOL
+7|Under WPA Blackball rules, what happens if the black is potted on the break?|Re-rack and rebreak|Breaker wins frame|Breaker loses frame|Opponent breaks|POOL
+7|Heyball is played on a table of what nominal size?|9 ft|7 ft|8 ft|12 ft|POOL
+7|In English billiards, one cue ball is plain white; the other is yellow or what?|Spot white|Striped white|Blue|Black|BIL
+7|Snooker's famous "No. 10" match cloth is made by which firm?|Strachan|Simonis|Riley|Thurston|OTH
+7|In which 1988 Christmas special does Del meet Raquel through a dating agency?|Dates|The Frog's Legacy|A Royal Flush|Yuppy Love|OFAH
+7|The Only Fools spin-off The Green Green Grass is set in which county?|Shropshire|Somerset|Devon|Herefordshire|OFAH
+8|Ray Reardon won the 1975 world final 31-30 against which player?|Eddie Charlton|Alex Higgins|Perrie Mans|Graham Miles|SNK
+8|Who won the 1979 Masters, beating Alex Higgins 8-4 in the final?|Perrie Mans|Cliff Thorburn|Ray Reardon|Doug Mountjoy|SNK
+8|By what score did Steve Davis beat Mike Hallett in the 1988 Masters final?|9-0|9-1|9-2|9-3|SNK
+8|Who won the 2000 Masters, beating Ken Doherty 10-8 in the final?|Matthew Stevens|Paul Hunter|John Higgins|Mark Williams|SNK
+8|From 1978 to 1997 the UK Championship was held in which town?|Preston|Blackpool|Derby|Bournemouth|SNK
+8|Which tobacco brand sponsored the Masters from its start until 2003?|Benson and Hedges|Rothmans|Silk Cut|John Player|SNK
+8|Which online firm sponsored the World Championship from 2006 to 2008?|888.com|Betfred|PokerStars|Ladbrokes|SNK
+8|Under WPBSA rules, who plays first at a re-spotted black is decided how?|Drawing lots|Higher break|Frame's loser|Last to pot|SNK
+8|"Snooker" was slang for first-year cadets at which military academy?|Woolwich|Sandhurst|Dartmouth|Cranwell|SNK
+8|In the Snooker Shoot Out, a time foul costs at least how many points?|5|4|7|10|SNK
+8|Mika Immonen won the 2001 World 9-ball Championship for which country?|Finland|Sweden|Norway|Estonia|POOL
+8|Who won the first WPA World 10-ball Championship, in 2008?|Darren Appleton|Daryl Peach|Wu Jia-qing|Van Boening|POOL
+8|WPA Blackball: if nothing is potted, how many balls must cross the centre string?|2|4|3|1|POOL
+8|WPA heyball dress code: players wear a waistcoat and what at the neck?|A bow tie|A long tie|A cravat|A scarf|POOL
+8|In the prequel Rock & Chips, Nicholas Lyndhurst played which character?|Freddie Robdal|Reg Trotter|Grandad Trotter|Danny Driscoll|OFAH
+8|In "Little Problems", Del owes 2,000 pounds to which brothers?|The Driscolls|The Krays|The Hendersons|The Dunnes|OFAH
+9|Stephen Hendry's 147 at the 1995 World Championship came against whom?|Jimmy White|John Parrott|O'Sullivan|Steve Davis|SNK
+9|Jimmy White's 1992 Crucible 147 was made against which player?|Tony Drago|Cliff Thorburn|Dene O'Kane|Tony Knowles|SNK
+9|O'Sullivan's 147 at the 2008 World Championship came against whom?|Mark Williams|Ali Carter|Liang Wenbo|Mark Selby|SNK
+9|The first world snooker final, in 1927, was played at Camkin's Hall in which city?|Birmingham|Manchester|London|Nottingham|SNK
+9|John Spencer won the 1969 world final 37-24 against which player?|Gary Owen|John Pulman|Fred Davis|Rex Williams|SNK
+9|In which country was the 1975 World Snooker Championship held?|Australia|Canada|South Africa|New Zealand|SNK
+9|Terry Griffiths came from which Welsh town?|Llanelli|Swansea|Neath|Carmarthen|SNK
+9|In the Snooker Shoot Out, how long is the shot clock in the first five minutes?|15 seconds|10 seconds|20 seconds|30 seconds|SNK
+9|Who won the 1992 World 9-ball Championship, held in Taipei?|Johnny Archer|Earl Strickland|Efren Reyes|Nick Varner|POOL
+9|How old was Wu Jia-qing when he won the 2005 World 9-ball Championship?|16|18|15|20|POOL
+9|How did the 2006 Mosconi Cup in Rotterdam end?|12-12 draw|Europe won 12-11|USA won 12-9|USA won 11-6|POOL
+9|In 2019, John Schmidt beat Mosconi's straight-pool high run with how many balls?|626|527|600|714|POOL
+9|WPA straight pool: three fouls in a row cost an extra how many points?|15|10|18|5|POOL
+9|In free pyramid, after the opening break, which ball may serve as the cue ball?|Any ball|Only the yellow|Lowest number|Highest number|OTH
+9|Semih Sayginer, 2003 world three-cushion champion, is from which country?|Turkey|Greece|Egypt|Spain|BIL
+9|In English billiards, how many penalty points does a foul give away?|2|1|3|4|BIL
+9|What is the name of Denzil's wife in Only Fools and Horses?|Corinne|Carol|Cheryl|Chantelle|OFAH
+9|Nelson Mandela House stands on which Peckham estate?|Nyerere Estate|Kenyatta Estate|Lumumba Estate|Nkrumah Estate|OFAH
+9|In "The Class of '62", Raquel's estranged husband turns out to be whom?|Roy Slater|Tony Driscoll|Alan Parry|Mickey Pearce|OFAH
+10|Who lost the 1993 Masters final 9-5 to Stephen Hendry?|James Wattana|John Parrott|Jimmy White|Steve Davis|SNK
+10|The first Masters, in 1975, was played at which London venue?|West Centre Hotel|Wembley Arena|New London Theatre|Royal Albert Hall|SNK
+10|Which cigarette brand sponsored the World Championship from 1972 to 1974?|Park Drive|Player's No.6|Woodbine|Rothmans|SNK
+10|In which year was the WPBSA established?|1968|1927|1971|1959|SNK
+10|Ray Reardon was born in which Welsh town?|Tredegar|Ebbw Vale|Merthyr Tydfil|Pontypridd|SNK
+10|Under WPBSA rules, the black spot is how far from the top cushion face?|12.75 inches|10.5 inches|14 inches|9 inches|SNK
+10|Which drug's ban ended Bill Werbeniuk's career?|Propranolol|Ephedrine|Codeine|Caffeine|SNK
+10|Which German won the 1995 World 9-ball Championship in Taipei?|Oliver Ortmann|Ralf Souquet|Thorsten Hohmann|Thomas Engert|POOL
+10|In which city did Francisco Bustamante win the 2010 World 9-ball title?|Doha|Manila|Taipei|Dubai|POOL
+10|WPA specs: how wide is the mouth of a corner pocket?|4.5 to 4.625 in|5 to 5.125 in|4 to 4.125 in|3.5 to 3.625 in|POOL
+10|WPA straight pool: a breaking foul costs the breaker how many points?|2|1|3|15|POOL
+10|Who won the 2023 World Heyball Masters Grand Final, a 740,000-dollar first prize?|Zheng Yubo|Tang Chunxiao|Chu Bingjie|Shi Hanqing|POOL
+10|The 2024 Joy Cup Heyball Masters Grand Final was held in which Chinese city?|Qinhuangdao|Shanghai|Beijing|Guangzhou|POOL
+10|English billiards: a red potted twice in a row off its spot is placed where?|Centre spot|Pyramid spot|Baulk line|In the D|BIL
+10|A match three-cushion table's playing surface is about how long?|2.84 m|3.57 m|2.54 m|3.10 m|BIL
+10|In "Little Problems", who played Tony Driscoll alongside Roy Marsden?|Christopher Ryan|Kenneth MacDonald|Denis Lill|Roy Heather|OFAH
+10|Who played Raquel's father James in "Time on Our Hands"?|Michael Jayston|Denis Lill|Peter Woodthorpe|Roy Marsden|OFAH

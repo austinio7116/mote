@@ -1,0 +1,66 @@
+# Fill for levels 4-5 (keen follower). level|question|right|wrong1|wrong2|wrong3|tag
+4|Who lost three world finals in a row, from 2017 to 2019?|John Higgins|Mark Selby|Judd Trump|Ali Carter|SNK
+4|Who lost the 2008 and 2012 world finals to Ronnie O'Sullivan?|Ali Carter|Barry Hawkins|Judd Trump|Graeme Dott|SNK
+4|Who did Ronnie O'Sullivan beat to win his first world title?|John Higgins|Stephen Hendry|Mark Williams|Ken Doherty|SNK
+4|Who did Ronnie O'Sullivan beat in the 2020 world final?|Kyren Wilson|Mark Selby|Judd Trump|Shaun Murphy|SNK
+4|With his 2022 world title, O'Sullivan equalled whose modern-era record of seven?|Stephen Hendry|Steve Davis|Ray Reardon|John Higgins|SNK
+4|Who did Kyren Wilson beat in the 2024 world final?|Jak Jones|Si Jiahui|David Gilbert|Stuart Bingham|SNK
+4|Who did Luca Brecel beat in the 2023 world final?|Mark Selby|Si Jiahui|Judd Trump|Mark Allen|SNK
+4|Who did Stephen Hendry beat in the 1999 world final?|Mark Williams|Matthew Stevens|John Higgins|Ken Doherty|SNK
+4|Who did Mark Selby beat in the 2021 world final?|Shaun Murphy|Kyren Wilson|John Higgins|Mark Williams|SNK
+4|Who won the 2025 Masters, beating Kyren Wilson in the final?|Shaun Murphy|Judd Trump|Mark Allen|Neil Robertson|SNK
+4|Who won the 2024 UK Championship, beating Barry Hawkins in the final?|Judd Trump|Mark Selby|Ronnie O'Sullivan|Mark Williams|SNK
+4|Ronnie O'Sullivan won the 1993 UK Championship aged how old?|17|16|18|19|SNK
+4|In snooker, after a re-spotted black, where is the cue ball played from?|In hand from the D|Where it stopped|The brown spot|Anywhere on table|SNK
+4|In snooker, tip still on the cue ball as it hits an object ball is what?|Push stroke|Miscue|Touching ball|Double kiss|SNK
+4|In snooker, making the cue ball jump over an object ball is what?|A foul|Legal if it pots|Legal from in hand|A miss|SNK
+4|In snooker, with reds on, a potted free ball scores how many points?|1|2|0|Its own value|SNK
+4|Under WEPF World Rules (1998-2022), a UK 8-ball foul gave the opponent what?|Two visits|One visit|Ball in hand|A free ball|POOL
+4|Under the main UK 8-ball rule sets, a jump shot is what?|A foul|Legal|Legal if called|Legal off a cushion|POOL
+4|Europe first won the Mosconi Cup in which year?|1995|1994|2002|2007|POOL
+4|Joshua Filler won the 2018 World 9-ball title for which country?|Germany|Austria|Netherlands|Poland|POOL
+4|Who won the 2022 WPA World 9-ball Championship?|Shane Van Boening|Albin Ouschan|Fedor Gorst|Joshua Filler|POOL
+4|In English billiards, potting an object ball is called a what?|Winning hazard|Losing hazard|Cannon|Kiss shot|BIL
+4|What is the name of Boycie and Marlene's Great Dane?|Duke|Prince|Rex|Bruno|OFAH
+4|Who played Cassandra in Only Fools and Horses?|Gwyneth Strong|Paula Wilcox|Sue Holderness|Jan Francis|OFAH
+4|In To Hull and Back, Del sails to which city to buy diamonds?|Amsterdam|Rotterdam|Antwerp|Hamburg|OFAH
+4|What do Rodney and Cassandra name their baby daughter?|Joan|Grace|Rose|Violet|OFAH
+5|Who did Steve Davis beat to win his first world title?|Doug Mountjoy|Ray Reardon|Terry Griffiths|Cliff Thorburn|SNK
+5|Who did Steve Davis beat in the 1988 world final?|Terry Griffiths|Joe Johnson|John Parrott|Jimmy White|SNK
+5|Who did Ray Reardon beat in the 1978 world final?|Perrie Mans|Cliff Thorburn|Eddie Charlton|Alex Higgins|SNK
+5|Who did Stephen Hendry beat in the 1995 world final?|Nigel Bond|Peter Ebdon|Jimmy White|John Parrott|SNK
+5|Who did Stephen Hendry beat in the 1996 world final?|Peter Ebdon|Ronnie O'Sullivan|Ken Doherty|Alan McManus|SNK
+5|Hendry won the 1992 world final against White from what score behind?|8-14|6-12|10-15|11-16|SNK
+5|Which Scot lost world finals in 2004 and 2010?|Graeme Dott|Alan McManus|Stephen Maguire|John Higgins|SNK
+5|Which Welshman lost world finals in 2000 and 2005?|Matthew Stevens|Mark Williams|Ryan Day|Dominic Dale|SNK
+5|In 2022, O'Sullivan became the oldest world champion, passing whose record?|Ray Reardon|Fred Davis|John Spencer|Joe Davis|SNK
+5|How many centuries did Stephen Hendry make at the 2002 World Championship?|16|12|14|18|SNK
+5|Who was first to make 100 centuries in one season, in 2013-14?|Neil Robertson|Judd Trump|Ronnie O'Sullivan|Ding Junhui|SNK
+5|Ding Junhui won the 2005 UK Championship by beating which veteran?|Steve Davis|Stephen Hendry|Jimmy White|Ken Doherty|SNK
+5|Who won the 2021 UK Championship, beating Luca Brecel in the final?|Zhao Xintong|Yan Bingtao|Ding Junhui|Neil Robertson|SNK
+5|Doug Mountjoy beat whom in the 1988 UK Championship final?|Stephen Hendry|John Parrott|Jimmy White|Mike Hallett|SNK
+5|Who beat Stephen Hendry in the 1994 Masters final?|Alan McManus|John Parrott|Ken Doherty|Jimmy White|SNK
+5|Jimmy White won the 1984 Masters by beating whom in the final?|Terry Griffiths|Steve Davis|Alex Higgins|Tony Knowles|SNK
+5|Paul Hunter won the 2001 Masters final against which player?|Fergal O'Brien|Mark Williams|Ken Doherty|Stephen Lee|SNK
+5|Who won the 2011 Masters, beating Marco Fu in the final?|Ding Junhui|Mark Selby|Neil Robertson|Shaun Murphy|SNK
+5|Who won the 2021 Masters, beating John Higgins in the final?|Yan Bingtao|Lyu Haotian|Ding Junhui|Neil Robertson|SNK
+5|Which year's Mosconi Cup ended in a 12-12 tie?|2006|2003|2009|2015|POOL
+5|Which Englishman won the 2007 WPA World 9-ball Championship?|Daryl Peach|Darren Appleton|Chris Melling|Mark Gray|POOL
+5|Albin Ouschan, world 9-ball champion in 2016 and 2021, is from which country?|Austria|Germany|Switzerland|Netherlands|POOL
+5|Who won the 2023 WPA World 9-ball Championship?|Sanchez Ruiz|Fedor Gorst|Joshua Filler|Carlo Biado|POOL
+5|Which Filipino won the World 9-ball title in 2017 and 2025?|Carlo Biado|Dennis Orcollo|Roland Garcia|Johann Chua|POOL
+5|Under WPA rules, a legal 9-ball break needs a pot or how many balls to a rail?|4|3|5|2|POOL
+5|In WPA 9-ball, which object ball is re-spotted if driven off the table?|Only the 9|Only the 1|Any object ball|None of them|POOL
+5|In WPA 10-ball, what happens if the 10 is potted on the break?|It is re-spotted|Breaker wins|Re-rack|Loss of rack|POOL
+5|WPA equipment specs give a pool cue's minimum length as what?|40 inches|36 inches|48 inches|52 inches|POOL
+5|Under UK 8-ball International Rules (2022), a foul gives the opponent what?|Ball in hand|Two visits|Two free shots|A re-rack|POOL
+5|Which snooker world champion also won the world billiards title in 1980?|Fred Davis|John Spencer|Ray Reardon|John Pulman|BIL
+5|Who beat Joe Davis in the 1933 and 1934 world billiards finals?|Walter Lindrum|Tom Newman|Clark McConachy|Willie Smith|BIL
+5|Joe Davis won the 1928, 1929 and 1930 world billiards finals against whom?|Tom Newman|Tom Reece|Walter Lindrum|Willie Smith|BIL
+5|Which Englishman won world billiards titles in 1989, 1991 and 1996?|Mike Russell|Peter Gilchrist|David Causier|Mark Wildman|BIL
+5|In Tea for Three, Del and Rodney fight over Trigger's niece. What is her name?|Lisa|Tracey|Sandra|Debbie|OFAH
+5|In Stage Fright, singing dustman Tony Angelino cannot pronounce which letter?|R|S|L|T|OFAH
+5|In Miami Twice, Del's Mafia double is known as Vinny the what?|Chain|Knife|Hammer|Brick|OFAH
+5|In If They Could See Us Now, Del goes on which TV quiz show?|Goldrush|Big Money|Jackpot|Gold Fever|OFAH
+5|In Fatal Extraction, Del dates his dentist's receptionist. What is her name?|Beverley|Heather|Paula|Sandra|OFAH
+5|Grandad's funeral opens which Only Fools and Horses episode?|Strained Relations|Ashes to Ashes|Happy Returns|Hole in One|OFAH
