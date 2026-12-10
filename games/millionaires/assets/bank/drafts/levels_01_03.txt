@@ -1,0 +1,151 @@
+# Levels 1-3: very easy (1-2) and casual viewer (3). level|question|right|wrong1|wrong2|wrong3|tag
+1|How many red balls are used in a standard frame of snooker?|15|3|50|1,000|SNK
+1|How many points do you score for potting the black in snooker?|7|100|0|A million|SNK
+1|How many points is a red ball worth in snooker?|1|10|50|99|SNK
+1|In snooker, what colour is the cue ball?|White|Tartan|Polka dot|See-through|SNK
+1|What do snooker and pool players strike the cue ball with?|A cue|A frying pan|A cricket bat|A banana|OTH
+1|What do players rub on the tip of the cue to stop it slipping?|Chalk|Butter|Jam|Toothpaste|OTH
+1|What is the cloth covering a snooker table called?|Baize|Lino|Tarmac|Bubble wrap|OTH
+1|How many pockets does a standard snooker table have?|6|2|24|100|SNK
+1|What colour is the cloth on a snooker table traditionally?|Green|Purple|Tartan|Orange|SNK
+1|Sinking a ball into a pocket in snooker is called a what?|A pot|A kettle|A pan|A teapot|SNK
+1|What do snooker referees traditionally wear on their hands?|White gloves|Oven gloves|Boxing gloves|Mittens|SNK
+1|What shape is the frame used to set up the reds in snooker?|Triangle|Circle|Star|Heart|SNK
+1|What do snooker players use to reach shots far across the table?|A rest|A ladder|A trampoline|A fishing rod|SNK
+1|What is Ronnie O'Sullivan's famous nickname?|The Rocket|The Snail|The Tortoise|The Slug|SNK
+1|How many points is a maximum break in snooker?|147|7|3|1,000|SNK
+1|In 8-ball pool, which ball do you pot last to win the game?|The 8-ball|The cue ball|A tennis ball|A golf ball|POOL
+1|In 9-ball pool, legally potting which ball wins the game?|The 9-ball|The cue ball|A beach ball|A meatball|POOL
+1|In 8-ball pool, the two groups of balls are often called what?|Spots and stripes|Cats and dogs|Hats and coats|Fish and chips|POOL
+1|In British pub pool, the two groups of balls are usually what colours?|Red and yellow|Gold and silver|Pink and purple|Tartan and paisley|POOL
+1|What colour is the 8-ball in pool?|Black|Pink|Gold|See-through|POOL
+1|In snooker, potting the white ball by accident is called a what?|A foul|A goal|A try|A hole in one|SNK
+1|The BBC show Pot Black was about which game?|Snooker|Cooking|Gardening|Knitting|SNK
+1|Since 1977 the World Snooker Championship has been held in which city?|Sheffield|Paris|Tokyo|Las Vegas|SNK
+1|What are the padded edges around a snooker table called?|Cushions|Pillows|Duvets|Mattresses|OTH
+1|What is a snooker cue traditionally made of?|Wood|Cheese|Jelly|Spaghetti|OTH
+1|Who is in charge of a professional snooker match at the table?|The referee|The goalkeeper|The caddie|The bus driver|SNK
+1|To win a frame of snooker, you need to score the most what?|Points|Goals|Runs|Laps|SNK
+1|Which of these sports is played on a table?|Pool|Rugby|Golf|Rowing|OTH
+1|How many numbered object balls are racked in 9-ball pool?|9|2|99|900|POOL
+1|A run of pots in one visit to the table in snooker is called a what?|A break|A crumble|A wobble|A shuffle|SNK
+1|Snooker players traditionally wear a waistcoat and what kind of tie?|Bow tie|Cable tie|Zip tie|Tie-dye|SNK
+1|What shape is a snooker table?|Rectangle|Circle|Triangle|Hexagon|SNK
+1|How many players face each other in a singles frame of snooker?|2|11|5|20|SNK
+1|In pool, which ball do you always strike with the cue?|The cue ball|The 8-ball|The 9-ball|A balloon|POOL
+1|Ronnie O'Sullivan comes from which country?|England|Brazil|Japan|Canada|SNK
+1|How many cue balls are used in a frame of snooker?|One|Two|Six|Fifteen|SNK
+1|A 'century break' in snooker is worth at least how many points?|100|10|50|1,000|SNK
+1|In snooker, after potting a red, you then aim to pot what?|A colour|The referee|The ceiling|A spectator|SNK
+1|Which pool game is named after the black ball?|Eight-ball|Blackjack|Bingo|Snakes and ladders|POOL
+1|What might a snooker referee ask the crowd for during play?|Quiet|A song|A dance|Their tickets|SNK
+1|Many pub pool tables release the balls when you put in what?|Coins|Crisps|Stamps|Beer mats|POOL
+1|If you pot a ball in snooker, you are allowed to stay where?|At the table|At the bar|At the bus stop|At the beach|SNK
+1|What is Del Boy's surname in Only Fools and Horses?|Trotter|Hopper|Walker|Runner|OFAH
+1|What is the name of Del Boy's younger brother?|Rodney|Rupert|Roger|Ringo|OFAH
+1|What colour is the Trotters' famous van?|Yellow|Pink|Tartan|Purple|OFAH
+1|How many wheels does the Trotters' van have?|Three|Four|Six|Eighteen|OFAH
+1|What does Del Boy often call Rodney?|A plonker|A genius|Your Majesty|Sir|OFAH
+1|Complete Del Boy's line: 'This time next year, we'll be...'|Millionaires|Married|Astronauts|In Spain|OFAH
+1|The Trotters live in Peckham, which is in which city?|London|Manchester|Glasgow|Paris|OFAH
+1|What is Del Boy's real first name?|Derek|Delbert|Dennis|Delilah|OFAH
+2|How many points is the pink ball worth in snooker?|6|2|3|10|SNK
+2|How many points is the blue ball worth in snooker?|5|1|8|11|SNK
+2|Once all the reds are gone in snooker, which colour is potted first?|Yellow|Black|Pink|Blue|SNK
+2|Which ball is usually the last one potted when a snooker frame is cleared?|Black|Yellow|Red|Blue|SNK
+2|Apart from the reds, how many coloured balls are there in snooker?|6|3|10|15|SNK
+2|To make a 147 break, which colour must be potted after every red?|Black|Pink|Blue|Yellow|SNK
+2|Alex Higgins was known as 'The...' what?|Hurricane|Drizzle|Breeze|Puddle|SNK
+2|Stephen Hendry comes from which country?|Scotland|Jamaica|Iceland|Peru|SNK
+2|The 1961 film The Hustler, starring Paul Newman, is about which game?|Pool|Darts|Bowls|Chess|POOL
+2|The hand position that supports the front of the cue is called the what?|Bridge|Tunnel|Roundabout|Flyover|OTH
+2|On a snooker table, the semicircle in the baulk area is named after which letter?|D|Q|Z|X|SNK
+2|The line across a snooker table that the D sits on is called the what?|Baulk line|Offside line|Try line|Service line|SNK
+2|In snooker, putting backspin on the cue ball is often called what?|Screw|Bolt|Nail|Rivet|SNK
+2|In 8-ball, potting the black before clearing your own group means what?|You lose the game|You win the game|You get a bonus|Nothing happens|POOL
+2|In snooker and UK pool, the cue ball going into a pocket is called what?|In-off|Out-on|Up-down|On-off|OTH
+2|A tip, ferrule, shaft and butt are all parts of what?|A cue|A kettle|A tent|A trumpet|OTH
+2|At which Sheffield theatre is the World Snooker Championship played?|The Crucible|The Palladium|The Globe|The Old Vic|SNK
+2|If you are 'snookered', the ball you must hit is what?|Blocked by a ball|Already potted|Painted blue|On fire|SNK
+2|Carom billiards is played on a table with no what?|Pockets|Legs|Cloth|Cushions|BIL
+2|In snooker, a colour potted while reds remain is then what?|Returned to spot|Kept by player|Thrown away|Given to crowd|SNK
+2|In pool, the opening shot that scatters the racked balls is called the what?|Break|Bully|Serve|Tee-off|POOL
+2|In which sport might you use a 'spider' and a 'swan'?|Snooker|Swimming|Ballet|Fishing|SNK
+2|Hitting the cue ball left or right of centre puts what on it?|Sidespin|Glitter|Grease|Polish|OTH
+2|In cue sports, a 'kiss' is when what touch?|Two balls|Two players|Two referees|Two cues|OTH
+2|In pool, after legally potting one of your balls, what do you get?|Another shot|A free drink|A yellow card|A medal|POOL
+2|A snooker match is made up of a number of what?|Frames|Innings|Quarters|Overs|SNK
+2|Jimmy 'The Whirlwind' White is famous for which sport?|Snooker|Darts|Boxing|Bowls|SNK
+2|Which of these is NOT a snooker ball colour?|Purple|Pink|Brown|Green|SNK
+2|On the break-off in snooker, the cue ball must first hit what?|A red|The black|The pink|A cushion|SNK
+2|A shot that makes the cue ball hop over another ball is a what?|Jump shot|Leap frog|Hopscotch|Bunny hop|OTH
+2|Which of these is a snooker tournament?|UK Championship|The Ashes|Wimbledon|Tour de France|SNK
+2|Snooker star Ding Junhui comes from which country?|China|Brazil|Iceland|Mexico|SNK
+2|If a ball has chalk on it, a player may ask the referee to do what?|Clean it|Paint it|Eat it|Sign it|SNK
+2|Which pool game is racked with balls numbered 1 to 10?|Ten-ball|Bingo|Ten-pin|Snooker|POOL
+2|How many object balls (not the cue ball) are used in 8-ball pool?|15|8|22|10|POOL
+2|A screw-on piece that makes a cue longer is called what?|Extension|Antenna|Ladder|Telescope|OTH
+2|Ronnie O'Sullivan can play to a high level with his right hand and which other?|His left|His foot|His chin|His elbow|SNK
+2|After a foul in 9-ball, placing the cue ball anywhere is called what?|Ball in hand|Hand in glove|Bird in hand|Hand on heart|POOL
+2|In a standard pool set, which ball has no number on it?|The cue ball|The 8-ball|The 1-ball|The 15-ball|POOL
+2|The edges at the opening of a snooker pocket are called the what?|Jaws|Elbows|Knees|Ankles|SNK
+2|In snooker, which colour ball sits nearest the top cushion?|Black|Yellow|Brown|Green|SNK
+2|In 'six-red' snooker, how many red balls are used?|6|15|10|3|SNK
+2|Which character's catchphrase is 'Lovely jubbly'?|Del Boy|Rodney|Trigger|Boycie|OFAH
+2|What is the name of the Trotters' local pub?|The Nag's Head|The Queen Vic|Rovers Return|The Woolpack|OFAH
+2|Which actor played Del Boy in Only Fools and Horses?|David Jason|Michael Caine|Ray Winstone|Phil Daniels|OFAH
+2|Del Boy's phrase 'mange tout' comes from which language?|French|Italian|German|Spanish|OFAH
+2|Uncle Albert loves telling stories about his days in what?|The Navy|The circus|Space|Parliament|OFAH
+2|The Trotters' firm is 'Trotters Independent...' what?|Traders|Tailors|Toffees|Turnips|OFAH
+2|The Trotters' van lists New York, Paris and which other place?|Peckham|Bognor|Penge|Margate|OFAH
+2|Only Fools and Horses was first shown on which channel?|BBC One|ITV|Channel 4|Sky One|OFAH
+3|Who beat Steve Davis on the final black in the 1985 World final?|Dennis Taylor|Alex Higgins|Jimmy White|Cliff Thorburn|SNK
+3|Dennis Taylor was famous for wearing what unusual item?|Upside-down glasses|A top hat|A monocle|An eye patch|SNK
+3|Spitting Image gave Steve Davis which ironic nickname?|Interesting|Exciting|Hilarious|Dangerous|SNK
+3|Which player is known as 'The Wizard of Wishaw'?|John Higgins|Alex Higgins|Stephen Hendry|Graeme Dott|SNK
+3|Which player is known as 'The Jester from Leicester'?|Mark Selby|Mark Allen|Mark Williams|Mark King|SNK
+3|Neil Robertson, 2010 world snooker champion, is from which country?|Australia|Canada|New Zealand|South Africa|SNK
+3|Mark Williams, the 2000 world snooker champion, comes from which country?|Wales|Scotland|England|Ireland|SNK
+3|Who won the 2019 World Snooker Championship?|Judd Trump|Mark Selby|Neil Robertson|Ronnie O'Sullivan|SNK
+3|Snooker is said to have been invented by British army officers in which country?|India|Canada|Australia|Egypt|SNK
+3|Which snooker commentator was known as 'Whispering Ted'?|Ted Lowe|Ted Rogers|Ted Moult|Ted Hughes|SNK
+3|Who co-presented the BBC snooker game show Big Break with Jim Davidson?|John Virgo|Steve Davis|Dennis Taylor|Willie Thorne|SNK
+3|Snooker's Triple Crown is the World Championship, the UK Championship and what?|The Masters|The Open|The Grand Prix|The Shoot Out|SNK
+3|In American pool, sidespin on the cue ball is known as what?|English|French|Dutch|Spanish|POOL
+3|In a standard American pool set, what colour is the 1-ball?|Yellow|Red|Blue|Green|POOL
+3|In 9-ball, the nine balls are racked in what shape?|Diamond|Triangle|Square|Circle|POOL
+3|The Mosconi Cup is a pool team contest between Europe and which side?|USA|Asia|Australia|Africa|POOL
+3|Which actor starred alongside Paul Newman in The Color of Money (1986)?|Tom Cruise|Tom Hanks|Kevin Costner|Mel Gibson|POOL
+3|Which actor played 'Fast Eddie' Felson in The Hustler (1961)?|Paul Newman|Steve McQueen|Marlon Brando|James Dean|POOL
+3|How many balls are used in a game of English billiards?|3|2|9|22|BIL
+3|Including the cue ball, how many balls are on a snooker table at the start?|22|16|15|21|SNK
+3|In snooker, what is the minimum number of points a foul gives away?|4|1|2|10|SNK
+3|In American pool, a 'scratch' means what?|Cue ball potted|Ball off table|Cue tip broken|Missing a shot|POOL
+3|Roughly how long is a full-size snooker table?|12 feet|6 feet|20 feet|30 feet|SNK
+3|How many points is the green ball worth in snooker?|3|2|4|5|SNK
+3|Under the cloth, the bed of a full-size snooker table is made of what?|Slate|Oak|Steel|Marble|SNK
+3|The inlaid markers along the rails of a pool table are called what?|Diamonds|Rubies|Pearls|Emeralds|POOL
+3|Pot Black was created in 1969 to show off which new BBC2 technology?|Colour television|Teletext|Satellite TV|Subtitles|SNK
+3|In 9-ball, the cue ball must first hit which ball on every shot?|The lowest numbered|The 9-ball|The nearest one|Any striped ball|POOL
+3|In 'call shot' pool, a player must name the ball and what?|The pocket|The referee|Their score|The cushion|POOL
+3|The WPBSA governs snooker and which other cue sport?|Billiards|Bar billiards|Heyball|Pyramid|BIL
+3|Which colour ball sits in the middle of the baulk line in snooker?|Brown|Green|Yellow|Blue|SNK
+3|Hitting the cue ball above centre so it rolls on after contact gives it what?|Topspin|Screw|Stun|Backspin|OTH
+3|In snooker, potting a ball off a cushion into the opposite pocket is a what?|Double|Plant|Snooker|Stun|SNK
+3|Alex Higgins came from which part of the UK?|Northern Ireland|Scotland|Wales|Cornwall|SNK
+3|How many world snooker titles did Steve Davis win in the 1980s?|6|2|4|9|SNK
+3|How many world snooker titles did Stephen Hendry win in the 1990s?|7|3|5|9|SNK
+3|Who won the first World Snooker Championship in 1927?|Joe Davis|Fred Davis|Steve Davis|Ray Reardon|SNK
+3|In 2025, who became the first Chinese player to win the world snooker title?|Zhao Xintong|Ding Junhui|Si Jiahui|Yan Bingtao|SNK
+3|Luca Brecel won the 2023 world snooker title for which country?|Belgium|Netherlands|Germany|Switzerland|SNK
+3|When racking for 8-ball, which ball goes in the middle of the triangle?|The 8-ball|The 1-ball|The 15-ball|The cue ball|POOL
+3|Which Welsh snooker legend was nicknamed 'Dracula'?|Ray Reardon|Terry Griffiths|Doug Mountjoy|Mark Williams|SNK
+3|Under the cloth, the cushions of a snooker table are made of what?|Rubber|Cork|Sponge|Bamboo|SNK
+3|Which actor played Rodney Trotter?|Nicholas Lyndhurst|Robert Lindsay|Martin Clunes|Gary Olsen|OFAH
+3|In 'Yuppy Love', Del Boy famously falls through what?|A bar flap|A shop window|A garden fence|A greenhouse|OFAH
+3|In 'A Touch of Glass', what do the Trotters accidentally smash?|A chandelier|A grand piano|A shop window|A fish tank|OFAH
+3|In 'Heroes and Villains', Del and Rodney dress up as whom?|Batman and Robin|Laurel and Hardy|Morecambe and Wise|Two Ronnies|OFAH
+3|What name does Trigger always call Rodney by?|Dave|Steve|Kevin|Barry|OFAH
+3|Who created and wrote Only Fools and Horses?|John Sullivan|Ray Galton|David Croft|Roy Clarke|OFAH
+3|Which company made the Trotters' three-wheeled van?|Reliant|Ford|Rolls-Royce|Ferrari|OFAH
+3|What is the name of Boycie's wife?|Marlene|Raquel|Cassandra|Joan|OFAH

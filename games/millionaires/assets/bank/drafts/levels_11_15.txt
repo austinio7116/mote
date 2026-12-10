@@ -1,0 +1,71 @@
+# Levels 11 to 15 (hard to very hard), 14 questions per level
+11|What is Rodney Trotter's middle name?|Charlton|Clarence|Cuthbert|Courtney|OFAH
+11|What is Trigger's real name in Only Fools and Horses?|Colin Ball|Colin Briggs|Kevin Ball|Derek Hall|OFAH
+11|Who won the first World Championship staged at the Crucible, in 1977?|John Spencer|Cliff Thorburn|Ray Reardon|Fred Davis|SNK
+11|Who won the 1979 world title after coming through the qualifying rounds?|Terry Griffiths|Dennis Taylor|Ray Reardon|John Virgo|SNK
+11|Stephen Hendry won his first world title in 1990 by beating whom in the final?|Jimmy White|Steve Davis|John Parrott|Mike Hallett|SNK
+11|Who beat Stephen Hendry in the 1997 World Championship final?|Ken Doherty|John Higgins|Mark Williams|Peter Ebdon|SNK
+11|Which cigarette brand sponsored the World Championship from 1976 to 2005?|Embassy|Benson and Hedges|Rothmans|Silk Cut|SNK
+11|Which nickname was given to Canada's Cliff Thorburn?|The Grinder|The Jester|The Whirlwind|The Captain|SNK
+11|In straight pool (14.1), how many balls are re-racked when one object ball is left?|14|15|10|13|POOL
+11|Who played Minnesota Fats in the 1961 film The Hustler?|Jackie Gleason|George C. Scott|Paul Newman|Myron McCormick|POOL
+11|Which American pool player is nicknamed "The South Dakota Kid"?|Shane Van Boening|Johnny Archer|Earl Strickland|Corey Deuel|POOL
+11|In English billiards, how many points is an in-off from the red worth?|3|2|1|5|BIL
+11|Three-cushion great Raymond Ceulemans comes from which country?|Belgium|Netherlands|France|Spain|BIL
+11|Which army officer is credited with devising snooker in India in 1875?|Neville Chamberlain|John Roberts Jr|Lord Kitchener|Joe Davis|OTH
+12|What is Boycie's middle name in Only Fools and Horses?|Aubrey|Albert|Arnold|Alfred|OFAH
+12|In which episode do Del and Rodney go to a fancy dress party as Batman and Robin?|Heroes and Villains|Fatal Extraction|Modern Men|Mother Nature's Son|OFAH
+12|Steve Davis made TV's first 147 at the 1982 Lada Classic. Who was his opponent?|John Spencer|Tony Meo|Jimmy White|Ray Reardon|SNK
+12|Kirk Stevens made a 147 at the 1984 Masters against which player?|Jimmy White|Terry Griffiths|Tony Knowles|Alex Higgins|SNK
+12|Who won the first Masters, in 1975, on a re-spotted black in the final frame?|John Spencer|Ray Reardon|Alex Higgins|Eddie Charlton|SNK
+12|Who won the first series of BBC's Pot Black in 1969?|Ray Reardon|John Spencer|Fred Davis|John Pulman|SNK
+12|In 2009, who became the first woman to referee a World Championship final?|Michaela Tabb|Tatiana Woollaston|Maike Kesseler|Desislava Bozhilova|SNK
+12|What is the highest possible snooker break, starting with a free ball?|155|147|151|167|SNK
+12|How many balls did Willie Mosconi run without a miss in his 1954 exhibition record?|526|426|366|626|POOL
+12|In which year was the first Mosconi Cup, Europe v USA, played?|1994|1990|1997|1987|POOL
+12|Who directed the 1986 pool film The Color of Money?|Martin Scorsese|Robert Rossen|Brian De Palma|Sidney Lumet|POOL
+12|Which pool player, a former snooker world champion, is "the Duchess of Doom"?|Allison Fisher|Jeanette Lee|Ewa Laurance|Karen Corr|POOL
+12|In English billiards, how many points for potting the opponent's cue ball?|2|3|1|4|BIL
+12|Which American won world billiards titles spanning 1906 to 1952?|Willie Hoppe|Welker Cochran|Jake Schaefer Jr|Ralph Greenleaf|BIL
+13|In which episode does the chandelier crash to the floor?|A Touch of Glass|Ashes to Ashes|Homesick|Cash and Curry|OFAH
+13|In which two subjects does Rodney Trotter hold his GCEs?|Maths and Art|English and Art|Maths and French|Art and History|OFAH
+13|Cliff Thorburn's 1983 Crucible 147, the first there, came against which player?|Terry Griffiths|Steve Davis|Kirk Stevens|Bill Werbeniuk|SNK
+13|Ronnie O'Sullivan's 5 min 8 sec 147 in 1997 was made against which player?|Mick Price|Tony Drago|Nigel Bond|Dave Harold|SNK
+13|Alex Higgins won the 1972 world title by beating whom in the final?|John Spencer|Ray Reardon|Fred Davis|Rex Williams|SNK
+13|Who won the first UK Championship, in 1977?|Patsy Fagan|Doug Mountjoy|John Virgo|Willie Thorne|SNK
+13|How many world snooker titles did Joe Davis win between 1927 and 1946?|15|12|10|18|SNK
+13|Steve Davis won the 1989 world final 18-3. Who was his opponent?|John Parrott|Jimmy White|Tony Meo|Stephen Hendry|SNK
+13|In one-pocket, a game is usually played to how many balls?|8|6|10|15|POOL
+13|Which novelist created the pool hustler "Fast Eddie" Felson?|Walter Tevis|Robert Rossen|Mario Puzo|Elmore Leonard|POOL
+13|Who won the first WPA World Nine-ball Championship, in 1990?|Earl Strickland|Mike Sigel|Johnny Archer|Efren Reyes|POOL
+13|Three-cushion star Torbjorn Blomdahl represents which country?|Sweden|Norway|Denmark|Finland|BIL
+13|How many balls in total are used in a game of Russian pyramid?|16|15|22|10|OTH
+13|What diameter must a snooker ball be under the official rules?|52.5 mm|57.2 mm|50.8 mm|61.5 mm|OTH
+14|What was the working title of Only Fools and Horses?|Readies|Del Boy|Market Forces|Cash in Hand|OFAH
+14|What is Cassandra's maiden name in Only Fools and Horses?|Parry|Turner|Boyce|Ledbetter|OFAH
+14|Who won the boycotted 1952 World Snooker Championship, a two-man event?|Horace Lindrum|Clark McConachy|Walter Lindrum|John Pulman|SNK
+14|Who made the second officially recognised 147, in Cape Town in 1965?|Rex Williams|John Pulman|Fred Davis|Kingsley Kennerley|SNK
+14|Who refereed the 1985 "black ball" World Championship final?|John Williams|Len Ganley|John Street|Alan Chamberlain|SNK
+14|Who held the world title through the challenge matches of 1964 to 1968?|John Pulman|Fred Davis|Rex Williams|Eddie Charlton|SNK
+14|What is the radius of the D on a full-size snooker table?|11.5 inches|9.5 inches|13 inches|14.5 inches|SNK
+14|In which year was the World Pool-Billiard Association (WPA) founded?|1987|1977|1997|1967|POOL
+14|In bank pool played with a 9-ball rack, how many banked balls win the rack?|5|3|7|9|POOL
+14|What was Walter Lindrum's record break in English billiards, made in 1932?|4,137|2,986|5,602|6,013|BIL
+14|In English billiards, how many consecutive hazards are allowed without a cannon?|15|10|25|35|BIL
+14|Which Belgian company makes Aramith balls?|Saluc|Brunswick|Strachan|Riley|OTH
+14|Which French infantry captain is credited with perfecting the leather cue tip?|Mingaud|Thurston|Kentfield|Carr|OTH
+14|Which table maker introduced slate beds for billiard tables in 1826?|John Thurston|Burroughes|E.J. Riley|Ashcroft|OTH
+15|In "Time on Our Hands", the Harrison watch sells at auction for how much?|6.2 million pounds|4.6 million pounds|8.2 million pounds|3.5 million pounds|OFAH
+15|Which actor played Rodney's friend Mickey Pearce?|Patrick Murray|Paul Barber|Kenneth MacDonald|Christopher Ryan|OFAH
+15|How far is the baulk line from the face of the bottom cushion on a snooker table?|29 inches|36 inches|24 inches|32 inches|SNK
+15|Whom did Joe Davis beat in the final of the first world championship in 1927?|Tom Dennis|Fred Lawrence|Albert Cope|Tom Newman|SNK
+15|Fred Davis won his first world title in 1948 by beating whom in the final?|Walter Donaldson|Horace Lindrum|John Pulman|Sidney Smith|SNK
+15|Joe Davis made the first official 147 in 1955. Who was his opponent?|Willie Smith|Fred Davis|Sidney Smith|Walter Lindrum|SNK
+15|John Spencer's unratified 1979 Holsten Lager 147 came against which player?|Cliff Thorburn|Graham Miles|Ray Reardon|Fred Davis|SNK
+15|How long is a full-size snooker table's playing area between the cushion faces?|3569 mm|3658 mm|3480 mm|3810 mm|SNK
+15|Efren Reyes won the 1999 World Professional Pool Championship in which city?|Cardiff|Las Vegas|Taipei|Manila|POOL
+15|Francisco Bustamante's nickname comes from a 1966 western. What is it?|Django|Bata|Scorpion|Kaiser|POOL
+15|Tom Reece's unofficial 1907 cradle-cannon break totalled how many points?|499,135|49,135|199,135|899,135|BIL
+15|In English billiards, how many consecutive cannons are allowed without a hazard?|75|50|100|25|BIL
+15|In which year did Raymond Ceulemans win his first world three-cushion title?|1963|1958|1969|1975|BIL
+15|What is the official tournament ball diameter in Russian pyramid?|68 mm|60.3 mm|57.2 mm|71.5 mm|OTH

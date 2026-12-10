@@ -1,0 +1,101 @@
+# Levels 4-5: casual TV viewer of the sport / anyone who has watched Only Fools
+4|Who won the 1985 World Snooker Championship?|Dennis Taylor|Steve Davis|Jimmy White|Alex Higgins|SNK
+4|Which snooker player is nicknamed "The Rocket"?|O'Sullivan|Hendry|Higgins|Selby|SNK
+4|Which snooker player was nicknamed "The Whirlwind"?|Jimmy White|Steve Davis|Ray Reardon|Tony Drago|SNK
+4|Which snooker player was nicknamed "The Hurricane"?|Alex Higgins|Dennis Taylor|John Parrott|Willie Thorne|SNK
+4|In which city is the Crucible Theatre, home of the World Championship?|Sheffield|Leeds|Nottingham|Manchester|SNK
+4|What is the standard maximum break in snooker?|147|155|136|180|SNK
+4|How many red balls are racked at the start of a snooker frame?|15|10|12|21|SNK
+4|Which snooker great was nicknamed "The Nugget"?|Steve Davis|Jimmy White|Terry Griffiths|Cliff Thorburn|SNK
+4|Which Scot won seven World Snooker titles in the 1990s?|Stephen Hendry|John Higgins|Graeme Dott|Alan McManus|SNK
+4|Which ball sits on the spot nearest the top cushion of a snooker table?|Black|Pink|Blue|Brown|SNK
+4|What is the semicircle at the baulk end of a snooker table called?|The D|The C|The arc|The horseshoe|SNK
+4|Who was Jim Davidson's snooker partner on the TV show Big Break?|John Virgo|Dennis Taylor|Willie Thorne|Steve Davis|SNK
+4|Which snooker commentator was known as "Whispering Ted"?|Ted Lowe|Ted Corbett|Ted Moult|Ted Rogers|SNK
+4|Mark Selby, "The Jester", comes from which English city?|Leicester|Leeds|Derby|Coventry|SNK
+4|Snooker star Judd Trump hails from which English city?|Bristol|Bath|Plymouth|Exeter|SNK
+4|Snooker player Ding Junhui comes from which country?|China|Thailand|Japan|South Korea|SNK
+4|Three-time world champion Mark Williams comes from which country?|Wales|Scotland|Ireland|England|SNK
+4|Snooker player Neil Robertson comes from which country?|Australia|New Zealand|Canada|South Africa|SNK
+4|What is the fewest points a foul can give away in snooker?|4|1|2|7|SNK
+4|Once all the reds are gone, which colour must be potted first?|Yellow|Green|Black|Brown|SNK
+4|Which colour sits in the middle of the baulk line in snooker?|Brown|Blue|Green|Yellow|SNK
+4|In snooker, what is "screw" on the cue ball?|Backspin|Topspin|Sidespin|A miscue|SNK
+4|In snooker, a "century" is a break of at least how many points?|100|50|120|147|SNK
+4|What stone is the bed of a snooker table made from?|Slate|Granite|Marble|Limestone|OTH
+4|Before plastics, the finest billiard balls were made of what?|Ivory|Glass|Pewter|Oak|OTH
+4|1985 champion Dennis Taylor was famous for his unusual what?|Glasses|Hat|Waistcoat|Cue case|SNK
+4|In 8-ball pool, which ball is potted last to win the game?|The 8-ball|The 1-ball|The 15-ball|The cue ball|POOL
+4|In 9-ball, which ball must the cue ball hit first?|The lowest number|The 9-ball|Any ball|The highest number|POOL
+4|Paul Newman played which pool hustler in The Hustler (1961)?|Fast Eddie Felson|Minnesota Fats|Bert Gordon|Vincent Lauria|POOL
+4|Which young star played Vincent in The Color of Money (1986)?|Tom Cruise|Tom Hanks|Rob Lowe|Matt Dillon|POOL
+4|In US 8-ball pool, what are balls 1 to 7 usually called?|Solids|Stripes|Doubles|Blacks|POOL
+4|Pool's Mosconi Cup is Europe against which team?|USA|Asia|Canada|Australia|POOL
+4|In English 8-ball pool, the two groups are usually which colours?|Red and yellow|Blue and green|Pink and brown|Red and blue|POOL
+4|Efren Reyes, "The Magician" of pool, comes from which country?|Philippines|Taiwan|Mexico|Spain|POOL
+4|In 9-ball, the balls are racked in what shape?|Diamond|Triangle|Square|Circle|POOL
+4|What do players rub on the cue tip to help stop miscues?|Chalk|Talc|Wax|Resin|OTH
+4|How many pockets does a three-cushion billiards table have?|None|Two|Four|Six|BIL
+4|In snooker, what is the "spider"?|A type of rest|A trick shot|A foul stroke|A cue case|OTH
+4|Snooker was first played by British army officers in which country?|India|Egypt|South Africa|Malta|SNK
+4|What do snooker referees traditionally wear on their hands?|White gloves|Black gloves|Rings|Wristbands|SNK
+4|The tip of a cue is usually made from what material?|Leather|Rubber|Cork|Felt|OTH
+4|How many pockets does a full-size snooker table have?|6|4|8|5|SNK
+4|What make is the Trotters' yellow three-wheeled van?|Reliant|Morris|Austin|Ford|OFAH
+4|The Trotters' van says New York, Paris and where?|Peckham|Brixton|Margate|Lewisham|OFAH
+4|What is the name of the Trotters' local pub?|The Nag's Head|The Red Lion|The Horse & Groom|The Rose & Crown|OFAH
+4|What does Trigger always call Rodney?|Dave|Ron|Derek|Rodders|OFAH
+4|Who played Del Boy in Only Fools and Horses?|David Jason|Nicholas Lyndhurst|John Challis|Roger Lloyd-Pack|OFAH
+4|Who played Rodney in Only Fools and Horses?|Nicholas Lyndhurst|David Jason|Paul Barber|Patrick Murray|OFAH
+4|What is the name of Boycie's wife?|Marlene|Raquel|Cassandra|Joan|OFAH
+4|Who moved in with Del and Rodney after Grandad died?|Uncle Albert|Uncle Arthur|Uncle Bert|Uncle Fred|OFAH
+5|The 1985 world final went to the last ball. Which colour was it?|Black|Pink|Blue|Green|SNK
+5|Who won the 1986 World Snooker Championship?|Joe Johnson|Dennis Taylor|Steve Davis|Cliff Thorburn|SNK
+5|Which Irishman won the 1997 World Snooker Championship?|Ken Doherty|Fergal O'Brien|Dennis Taylor|Joe Swail|SNK
+5|Which player won the 2005 World Championship as a qualifier?|Shaun Murphy|Matthew Stevens|Graeme Dott|Peter Ebdon|SNK
+5|In which year did Ronnie O'Sullivan win his first world title?|2001|1997|2004|1995|SNK
+5|Which Scot won the 1998 World Snooker Championship?|John Higgins|Stephen Hendry|Alan McManus|Graeme Dott|SNK
+5|Which Welshman won the 2000 World Snooker Championship?|Mark Williams|Matthew Stevens|Terry Griffiths|Ryan Day|SNK
+5|Who won the 2015 World Snooker Championship?|Stuart Bingham|Shaun Murphy|Judd Trump|Barry Hawkins|SNK
+5|In which year did Steve Davis win his first world title?|1981|1979|1983|1985|SNK
+5|Which snooker player was a team captain on A Question of Sport?|John Parrott|Steve Davis|Willie Thorne|Dennis Taylor|SNK
+5|Which six-time world champion was nicknamed "Dracula"?|Ray Reardon|John Spencer|Fred Davis|Eddie Charlton|SNK
+5|Cliff Thorburn, the 1980 world champion, comes from which country?|Canada|Australia|USA|New Zealand|SNK
+5|In which year was the World Championship first held at the Crucible?|1977|1969|1981|1985|SNK
+5|Who lost six World Championship finals between 1984 and 1994?|Jimmy White|Steve Davis|Alex Higgins|John Parrott|SNK
+5|Who won the first 15 World Snooker Championships, 1927 to 1946?|Joe Davis|Fred Davis|Walter Donaldson|John Pulman|SNK
+5|Alex Higgins was born in which city?|Belfast|Dublin|Glasgow|Liverpool|SNK
+5|Snooker's Triple Crown is the Worlds, the UK and which other event?|The Masters|Welsh Open|Shanghai Masters|German Masters|SNK
+5|In 2012 the Masters moved to which London venue?|Alexandra Palace|Wembley Arena|The O2|Crystal Palace|SNK
+5|What do the six colours in snooker add up to?|27|21|30|35|SNK
+5|In snooker, the pink ball sits on which spot?|Pyramid spot|Centre spot|Top spot|Baulk spot|SNK
+5|In snooker, the blue ball sits on which spot?|Centre spot|Pyramid spot|Middle D|Black spot|SNK
+5|What do Americans call sidespin on the cue ball?|English|Draw|Follow|Masse|POOL
+5|In US pool, what colour is the 1-ball?|Yellow|Red|Blue|Green|POOL
+5|In US 8-ball, what must a player nominate before potting the 8-ball?|The pocket|The next ball|A safety|The break|POOL
+5|What are the inlaid markers along the rails of a pool table called?|Diamonds|Studs|Pips|Spots|POOL
+5|Pool's Mosconi Cup is named after which legendary player?|Willie Mosconi|Ralph Greenleaf|Luther Lassiter|Rudolf Wanderone|POOL
+5|The cue sport heyball comes from which country?|China|Japan|Vietnam|India|POOL
+5|How many balls are used in a game of English billiards?|3|2|4|16|BIL
+5|In three-cushion billiards, how many cushions must the cue ball hit?|At least three|Exactly two|At least one|None|BIL
+5|In cue sports, what is it called when two balls touch?|A kiss|A tap|A brush|A nudge|OTH
+5|Snooker table cloth, the baize, is mainly made from what?|Wool|Cotton|Nylon|Silk|OTH
+5|In 2020, the World Championship final was best of how many frames?|35|25|33|19|SNK
+5|Who played Minnesota Fats in The Hustler (1961)?|Jackie Gleason|George C. Scott|Piper Laurie|Walter Matthau|POOL
+5|Paul Newman won the Best Actor Oscar for which 1986 pool film?|The Color of Money|The Hustler|Kingpin|Poolhall Junkies|POOL
+5|In snooker, what is a "plant"?|Ball potted by ball|A hidden snooker|A re-spotted ball|A deliberate miss|SNK
+5|Which BBC snooker show was first broadcast in 1969?|Pot Black|Big Break|Grandstand|Frame by Frame|SNK
+5|Pool star Shane Van Boening comes from which country?|USA|Canada|Germany|Netherlands|POOL
+5|How many world titles did Steve Davis win in the 1980s?|6|4|5|7|SNK
+5|After a foul leaves you snookered, the referee may award a what?|Free ball|Re-rack|Bonus shot|Penalty black|SNK
+5|In 1982, who won his second world title in a tearful final?|Alex Higgins|Ray Reardon|Jimmy White|Terry Griffiths|SNK
+5|Who made a 147 in about five minutes at the Crucible in 1997?|O'Sullivan|Hendry|Higgins|Davis|SNK
+5|In snooker, what is a "double"?|Pot off a cushion|Two pots in one go|Two fouls in a row|Hitting two reds|SNK
+5|In which episode does Del Boy fall through the bar?|Yuppy Love|Heroes and Villains|A Touch of Glass|Dates|OFAH
+5|What is Rodney Trotter's middle name?|Charlton|Millwall|Arsenal|Fulham|OFAH
+5|For how many years has Trigger had his famous road-sweeping broom?|20|5|10|50|OFAH
+5|What did Del Boy call the tap water he bottled and sold?|Peckham Spring|Trotter Water|Del's Delight|Southwark Fresh|OFAH
+5|In 1996, what did the Trotters sell to become millionaires?|An antique watch|A painting|A Faberge egg|A vintage car|OFAH
+5|Who played Raquel in Only Fools and Horses?|Tessa Peake-Jones|Gwyneth Strong|Sue Holderness|Paula Wilcox|OFAH
+5|Who sang the Only Fools and Horses theme tune?|John Sullivan|David Jason|Nicholas Lyndhurst|Paul Barber|OFAH
+5|Which actor played Grandad Trotter?|Lennard Pearce|Buster Merryfield|Kenneth MacDonald|Roger Lloyd-Pack|OFAH
