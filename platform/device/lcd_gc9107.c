@@ -55,9 +55,13 @@ static void lcd_set_window_full(void) {
     lcd_cmd(0x2b, (uint8_t[]){0x00, THUMBYONE_PANEL_Y0,
                             0x00, THUMBYONE_PANEL_Y1}, 4);
 #else
-    lcd_cmd(0x36, (uint8_t[]){0x00}, 1);
-    lcd_cmd(0x2a, (uint8_t[]){0x00, 0x00, 0x00, 0x7f}, 4);
-    lcd_cmd(0x2b, (uint8_t[]){0x00, 0x00, 0x00, 0x7f}, 4);
+    if (thumbyone_panel_is_st7735()) {
+        thumbyone_panel_st7735_window(lcd_cmd);
+    } else {
+        lcd_cmd(0x36, (uint8_t[]){0x00}, 1);
+        lcd_cmd(0x2a, (uint8_t[]){0x00, 0x00, 0x00, 0x7f}, 4);
+        lcd_cmd(0x2b, (uint8_t[]){0x00, 0x00, 0x00, 0x7f}, 4);
+    }
 #endif
     lcd_cmd(0x2c, NULL, 0);
 }
@@ -81,42 +85,49 @@ void mote_lcd_init(void) {
      * replaced wholesale. See ThumbyOne/common/lib/thumbyone_panel.h. */
     thumbyone_panel_init_seq(lcd_cmd);
 #else
-    lcd_cmd(0xFE, NULL, 0);
-    lcd_cmd(0xEF, NULL, 0);
+    /* Stock GC9107 or the newer ST7735 — read the panel ID and
+     * pick the matching init. See thumbyone_panel.h. */
+    if (thumbyone_panel_detect(PIN_SCK, PIN_TX, PIN_CS, PIN_DC)
+            == THUMBYONE_PANEL_KIND_ST7735) {
+        thumbyone_panel_st7735_init(lcd_cmd);
+    } else {
+        lcd_cmd(0xFE, NULL, 0);
+        lcd_cmd(0xEF, NULL, 0);
 
-    lcd_cmd(0xB0, (uint8_t[]){0xC0}, 1);
-    lcd_cmd(0xB1, (uint8_t[]){0x80}, 1);
-    lcd_cmd(0xB2, (uint8_t[]){0x2F}, 1);
-    lcd_cmd(0xB3, (uint8_t[]){0x03}, 1);
-    lcd_cmd(0xB7, (uint8_t[]){0x01}, 1);
-    lcd_cmd(0xB6, (uint8_t[]){0x19}, 1);
+        lcd_cmd(0xB0, (uint8_t[]){0xC0}, 1);
+        lcd_cmd(0xB1, (uint8_t[]){0x80}, 1);
+        lcd_cmd(0xB2, (uint8_t[]){0x2F}, 1);
+        lcd_cmd(0xB3, (uint8_t[]){0x03}, 1);
+        lcd_cmd(0xB7, (uint8_t[]){0x01}, 1);
+        lcd_cmd(0xB6, (uint8_t[]){0x19}, 1);
 
-    lcd_cmd(0xAC, (uint8_t[]){0xC8}, 1);
-    lcd_cmd(0xAB, (uint8_t[]){0x0F}, 1);
+        lcd_cmd(0xAC, (uint8_t[]){0xC8}, 1);
+        lcd_cmd(0xAB, (uint8_t[]){0x0F}, 1);
 
-    lcd_cmd(0x3A, (uint8_t[]){0x05}, 1);   /* RGB565 */
+        lcd_cmd(0x3A, (uint8_t[]){0x05}, 1);   /* RGB565 */
 
-    lcd_cmd(0xB4, (uint8_t[]){0x04}, 1);
-    lcd_cmd(0xA8, (uint8_t[]){0x07}, 1);
-    lcd_cmd(0xB8, (uint8_t[]){0x08}, 1);
+        lcd_cmd(0xB4, (uint8_t[]){0x04}, 1);
+        lcd_cmd(0xA8, (uint8_t[]){0x07}, 1);
+        lcd_cmd(0xB8, (uint8_t[]){0x08}, 1);
 
-    lcd_cmd(0xE7, (uint8_t[]){0x5A}, 1);
-    lcd_cmd(0xE8, (uint8_t[]){0x23}, 1);
-    lcd_cmd(0xE9, (uint8_t[]){0x47}, 1);
-    lcd_cmd(0xEA, (uint8_t[]){0x99}, 1);
+        lcd_cmd(0xE7, (uint8_t[]){0x5A}, 1);
+        lcd_cmd(0xE8, (uint8_t[]){0x23}, 1);
+        lcd_cmd(0xE9, (uint8_t[]){0x47}, 1);
+        lcd_cmd(0xEA, (uint8_t[]){0x99}, 1);
 
-    lcd_cmd(0xC6, (uint8_t[]){0x30}, 1);
-    lcd_cmd(0xC7, (uint8_t[]){0x1F}, 1);
+        lcd_cmd(0xC6, (uint8_t[]){0x30}, 1);
+        lcd_cmd(0xC7, (uint8_t[]){0x1F}, 1);
 
-    lcd_cmd(0xF0, (uint8_t[]){
-        0x05, 0x1D, 0x51, 0x2F, 0x85, 0x2A, 0x11,
-        0x62, 0x00, 0x07, 0x07, 0x0F, 0x08, 0x1F}, 14);
-    lcd_cmd(0xF1, (uint8_t[]){
-        0x2E, 0x41, 0x62, 0x56, 0xA5, 0x3A, 0x3F,
-        0x60, 0x0F, 0x07, 0x0A, 0x18, 0x18, 0x1D}, 14);
+        lcd_cmd(0xF0, (uint8_t[]){
+            0x05, 0x1D, 0x51, 0x2F, 0x85, 0x2A, 0x11,
+            0x62, 0x00, 0x07, 0x07, 0x0F, 0x08, 0x1F}, 14);
+        lcd_cmd(0xF1, (uint8_t[]){
+            0x2E, 0x41, 0x62, 0x56, 0xA5, 0x3A, 0x3F,
+            0x60, 0x0F, 0x07, 0x0A, 0x18, 0x18, 0x1D}, 14);
 
-    lcd_cmd(0x11, NULL, 0); sleep_ms(120);
-    lcd_cmd(0x29, NULL, 0); sleep_ms(10);
+        lcd_cmd(0x11, NULL, 0); sleep_ms(120);
+        lcd_cmd(0x29, NULL, 0); sleep_ms(10);
+    }
 #endif  /* THUMBYONE_PANEL_ST7735S */
 
     dma_ch = dma_claim_unused_channel(true);
