@@ -171,7 +171,7 @@ static void do_rodney(void) {
     go(ST_RODNEY);
 }
 static void use_top(int k) {
-    if (k == LF_TAKE) { go(ST_TAKE); mote->audio_play_sfx(&move_sfx, 0.5f); return; }
+    if (k == LF_TAKE) { if (rung == 0) return; go(ST_TAKE); mote->audio_play_sfx(&move_sfx, 0.5f); return; }
     if (used[k]) return;
     if (k == LF_5050) do_5050(); else if (k == LF_BAR) do_bar(); else do_rodney();
 }
@@ -344,7 +344,7 @@ static int wrap(uint16_t *fb, const MoteFont *f, const char *s, int x, int y, in
 }
 static void top_row(uint16_t *fb, int sel_ok) {
     for (int k = 0; k < 4; k++) {
-        const int x = 1 + k * 15, u = k < 3 && used[k];
+        const int x = 1 + k * 15, u = k < 3 ? used[k] : rung == 0;     /* nothing to take on the first question */
         mote->blit(fb, &lifelines_img, x, 1, k * 14, u ? 11 : 0, 14, 11, 0, 0, 128);
         if (sel_ok && cur == 4 + k) mote->draw_rect(fb, x - 1, 0, 16, 13, GOLD, 0, 0, 128);
     }
@@ -437,12 +437,11 @@ static void g_overlay(uint16_t *fb) {
             mote_ftextc(mote, fb, F, 64, 45, GOLD, "A  YES      B  NO");
         } else if (st == ST_BAR) {
             panel(fb, RGB(225, 140, 30));
-            mote_ftextc(mote, fb, F, 64, 17, WHITE, "THE BAR SAYS");
             for (int s = 0; s < 4; s++) {
-                const int x = 16 + s * 26, h = gone[s] ? 0 : bar_pct[s] * 22 / 100;
+                const int x = 16 + s * 26, h = gone[s] ? 0 : bar_pct[s] * 19 / 100;
                 mote->draw_rect(fb, x, 50 - h, 14, h > 0 ? h : 1, gone[s] ? RGB(40, 40, 60) : RGB(225, 140, 30), 1, 0, 128);
                 char L[2] = { (char)('A' + s), 0 }; mote_ftext(mote, fb, F, L, x + 4, 50, GOLD);
-                if (!gone[s]) { char p[6]; snprintf(p, sizeof p, "%d", bar_pct[s]); mote_ftextc(mote, fb, F, x + 7, 40 - h < 27 ? 27 : 40 - h, WHITE, p); }
+                if (!gone[s]) { char p[6]; snprintf(p, sizeof p, "%d%%", bar_pct[s]); mote_ftextc(mote, fb, F, x + 7, 18, WHITE, p); }
             }
         } else if (st == ST_RODNEY) {
             panel(fb, RGB(120, 200, 255));
