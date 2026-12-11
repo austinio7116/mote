@@ -49,6 +49,8 @@
 #include "obsidian_b.h"
 #include "obsidian_c.h"
 #include "basalt_a.h"
+#include "magmarock_a.h"
+#include "magmarock_b.h"
 #include "basalt_b.h"
 #include "basalt_c.h"
 #include "snow_monster.h"
@@ -175,8 +177,9 @@ static int img_index(Vec3 n, const MoteImage *im) {
 /* soft shading for everything: a gentle ramp, shadows leaning lilac, a pale rim
  * of light round the edge, a pin-prick highlight */
 typedef struct { const MoteImage *img; uint16_t col; uint8_t matte, emit; } Look;
-#define TINT MOTE_RGB565(150, 130, 210)
-#define RIM  MOTE_RGB565(255, 236, 240)
+/* shadows lean to TINT, edges catch RIM: lilac and pale in the Garden and Frost Drift; in Ember
+ * Isles the world is lit by its lava, deep red shadows and edges glowing orange */
+static uint16_t TINT = MOTE_RGB565(150, 130, 210), RIM = MOTE_RGB565(255, 236, 240);
 static inline uint16_t mix565(uint16_t a, uint16_t b, float t) {
     if (t <= 0) return a;
     if (t >= 1) return b;
@@ -251,17 +254,31 @@ typedef struct {
 static const EmberLook EMBER[3] = {
     { &ember_a_img, { { 120, 90, 170 }, { 250, 150, 140 }, { 255, 214, 150 } },
       { MOTE_RGB565(200, 50, 30), MOTE_RGB565(255, 130, 40), MOTE_RGB565(255, 232, 130) }, MOTE_RGB565(150, 84, 80), &volcano_a, &obsidian_a, &basalt_a },
-    { &ember_b_img, { { 20, 8, 14 }, { 90, 18, 20 }, { 220, 80, 30 } },
+    { &ember_b_img, { { 16, 6, 14 }, { 110, 20, 24 }, { 255, 120, 40 } },
       { MOTE_RGB565(170, 20, 10), MOTE_RGB565(255, 110, 20), MOTE_RGB565(255, 240, 150) }, MOTE_RGB565(30, 24, 30), &volcano_b, &obsidian_b, &basalt_b },
     { &ember_c_img, { { 40, 24, 80 }, { 120, 50, 120 }, { 250, 120, 110 } },
       { MOTE_RGB565(180, 30, 90), MOTE_RGB565(255, 100, 80), MOTE_RGB565(255, 220, 130) }, MOTE_RGB565(50, 52, 76), &volcano_c, &obsidian_c, &basalt_c },
 };
-static int s_ember;                /* which look (NOVA_EMBER while choosing) */
+static int s_ember = 1;            /* Ember Isles' look: B, obsidian inferno (NOVA_EMBER to compare) */
 static uint16_t lava_col(Vec3 nw, float t) {
+    /* crisp, not smeared: the flow falls into four hard steps (deep red, orange, gold, white-hot)
+     * with thin bright lines of current running through it */
     const EmberLook *L = &EMBER[s_ember];
-    float f = sinf(nw.x * 23 + t * 0.9f + 2 * sinf(nw.z * 17 - t * 0.6f)) + sinf(nw.y * 19 - t * 0.7f + 2 * sinf(nw.x * 13 + t * 0.5f));
-    float u = 0.5f + 0.25f * f; u = u < 0 ? 0 : u > 1 ? 1 : u;
-    return u < 0.5f ? mix565(L->lava[0], L->lava[1], u * 2) : mix565(L->lava[1], L->lava[2], (u - 0.5f) * 2);
+    float f = sinf(nw.x * 31 + t * 0.9f + 2 * sinf(nw.z * 23 - t * 0.6f)) + sinf(nw.y * 27 - t * 0.7f + 2 * sinf(nw.x * 17 + t * 0.5f));
+    float line = sinf(nw.x * 60 - nw.z * 45 + t * 1.6f + 3 * sinf(nw.y * 21 + t * 0.4f));
+    if (line > 0.93f) return L->lava[2];
+    int step = (int)((f + 2.0f) * 1.1f);                     /* 0..4 */
+    static uint16_t pal[3][5];
+    static int built = -1;
+    if (built != s_ember) {
+        for (int k = 0; k < 3; k++) {
+            const EmberLook *E = &EMBER[k];
+            pal[k][0] = E->lava[0]; pal[k][1] = mix565(E->lava[0], E->lava[1], 0.6f); pal[k][2] = E->lava[1];
+            pal[k][3] = mix565(E->lava[1], E->lava[2], 0.55f); pal[k][4] = E->lava[2];
+        }
+        built = s_ember;
+    }
+    return pal[s_ember][step < 0 ? 0 : step > 4 ? 4 : step];
 }
 static int s_frost = 2;            /* Frost Drift's look: C, aurora night (NOVA_FROST to compare) */
 static int s_skygal = -1;          /* the sky built for: 0 the Garden, 1 Frost Drift */
@@ -755,13 +772,10 @@ static void draw_ember_scenery(int pl) {
         Mat3 m = frame_on(d, v3(sinf(i * 1.7f), 0.2f, cosf(i * 1.7f)));
         float sz = 0.7f + 0.5f * ((h >> 24) & 255) / 255.0f;
         switch (i % 5) {
-        case 0: case 3: {                      /* a spire of obsidian, shards leaning out */
-            for (int q = 0; q < 3; q++) {
-                float a = q * 2.1f + i;
-                Mat3 cm = frame_on(v3_norm(v3_add(m.r[1], v3_scale(v3_add(v3_scale(m.r[0], cosf(a)), v3_scale(m.r[2], sinf(a))), q ? 0.35f : 0))), m.r[2]);
-                toon_model(L->spire, at(base, &m, cosf(a) * 0.2f * (q > 0), 0, sinf(a) * 0.2f * (q > 0)), &cm, (q ? 0.9f : 1.6f) * sz);
-            }
-            add_shadow(pl, d, 0.4f * sz);
+        case 0: case 3: {                      /* rocks split by glowing magma: a big one and a smaller beside it */
+            toon_model(i & 1 ? &magmarock_b : &magmarock_a, base, &m, 1.3f * sz);
+            if (v3_len(v3_sub(base, s_cam)) < 14.0f) toon_model(&magmarock_a, at(base, &m, 0.8f * sz, -0.05f, 0.3f * sz), &m, 0.6f * sz);
+            add_shadow(pl, d, 0.6f * sz);
             break;
         }
         case 1: toon_model(L->basalt, base, &m, sz); add_shadow(pl, d, 0.6f * sz); break;
@@ -804,11 +818,12 @@ static void draw_ember_scenery(int pl) {
     if (pl == s_cur_pl) {
         Vec3 up = v3_norm(v3_sub(s_cam, PL[pl].c));
         Mat3 cm = frame_on(up, s_camb.r[2]);
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < 36; i++) {
             uint32_t h = hash32((uint32_t)i * 2246822519u + 7);
             float rise = fmodf(s_t * (0.4f + ((h >> 20) & 255) / 700.0f) + ((h >> 12) & 255) / 64.0f, 4.0f);
             Vec3 p = at(s_cam, &cm, ((h & 255) / 255.0f - 0.5f) * 9 + 0.4f * sinf(s_t * 1.3f + i), -3.5f + rise * 1.6f, 1.5f + ((h >> 8) & 255) / 255.0f * 7);
-            mote->scene_add_billboard(p, &sparkle_img, 0, 0, 0, 0, 0.07f + 0.03f * (i & 1), MOTE_BLEND_ADD);
+            if (i % 4 == 3) mote->scene_add_billboard(p, &smoke_img, 0, 0, 0, 0, 0.1f, MOTE_BLEND_NONE);       /* a flake of ash */
+            else mote->scene_add_billboard(p, &sparkle_img, 0, 0, 0, 0, 0.07f + 0.04f * (i & 1), MOTE_BLEND_ADD);
         }
     }
 }
@@ -1403,8 +1418,9 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     /* a lake of lava: plates of dark crust drifting on it, bright where they part,
                      * hottest round the shore */
                     float g = sinf(nw.x * 38 + s_t * 0.3f) * sinf(nw.z * 41 - s_t * 0.25f) * sinf(nw.y * 36 + s_t * 0.2f);
-                    if (g > 0.18f) { c = mix565(EMBER[s_ember].crust, EMBER[s_ember].lava[0], (0.3f - g) * 2.0f); fb[idx] = shade(c, diff, 0, facing); }
-                    else { c = lava_col(nw, s_t); if (g > 0.1f || pa > 0.85f) c = mix565(c, EMBER[s_ember].lava[2], 0.6f); fb[idx] = c; }
+                    if (g > 0.2f) fb[idx] = shade(EMBER[s_ember].crust, diff, 0, facing);              /* a crust plate */
+                    else if (g > 0.15f || pa > 0.9f) fb[idx] = EMBER[s_ember].lava[2];                 /* its glowing edge, and the shore */
+                    else fb[idx] = lava_col(nw, s_t);
                     continue;
                 }
                 if (pa < 1.0f && is_frost(k)) {
@@ -3186,7 +3202,11 @@ static void g_update(float dt) {
     const MoteInput *in = mote->input();
     /* the galaxy on show: the one you're in, or, half way through a flight to another, the one ahead */
     s_gal = galaxy_of(N.st == ST_FLY && N.ft > 0.5f ? N.fto : N.pl);
-    if (s_gal != s_skygal) { s_skygal = s_gal; sky_build(); }
+    if (s_gal != s_skygal) {
+        s_skygal = s_gal; sky_build();
+        TINT = s_gal == 2 ? MOTE_RGB565(110, 20, 40) : MOTE_RGB565(150, 130, 210);
+        RIM = s_gal == 2 ? MOTE_RGB565(255, 120, 40) : MOTE_RGB565(255, 236, 240);
+    }
     if (s_gal == 1) aurora_frame();
 #ifdef MOTE_HOST
     /* NOVA_BOSSBOT: a test pilot for the fight. Walks up to the Queen, side-steps her snaps,

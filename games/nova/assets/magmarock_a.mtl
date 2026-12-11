@@ -1,0 +1,9 @@
+newmtl rock
+Kd 0.243 0.204 0.235
+
+newmtl rock2
+Kd 0.173 0.149 0.180
+
+newmtl magma
+Kd 1.000 0.471 0.118
+

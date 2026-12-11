@@ -372,7 +372,7 @@ def frost_flowers():
 
 LAVA_KEY = (255, 32, 0)          # painted where lava is: the game draws it moving and glowing
 
-def ember_planet(name, rock, rock2, rock3, speck, seed=51, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7)):
+def ember_planet(name, rock, rock2, rock3, speck, seed=51, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7), hot=None, veins=0.022, rivers=1):
     """an Ember Isles planet: rock in three tones, split by glowing veins, a winding lava river
     and a lava lake (all painted LAVA_KEY), a few hot specks"""
     w, h = 256, 128
@@ -382,11 +382,18 @@ def ember_planet(name, rock, rock2, rock3, speck, seed=51, pond_dir=(0.5, 0.35, 
     img[n > 0.2] = rock2
     img[n < -0.25] = rock3
     n2 = noise3(x, y, z, 7.0, seed + 3)
-    img[np.abs(n2) < 0.022] = LAVA_KEY                       # veins
     t = (x * tilt[0] + y * tilt[1] + z * tilt[2])
     wav = 0.09 * np.sin(np.arctan2(z, x) * 3)
-    img[np.abs(t - wav) < 0.032] = LAVA_KEY                   # a river of lava
+    t2 = (x * tilt[2] - y * tilt[0] + z * tilt[1]); wav2 = 0.08 * np.sin(np.arctan2(y, x) * 4 + 1)
     pa = ang(x, y, z, pond_dir)
+    if hot is not None:                                       # the rock beside the lava, lit red-hot
+        img[np.abs(n2) < veins * 2.6] = hot
+        img[np.abs(t - wav) < 0.06] = hot
+        if rivers > 1: img[np.abs(t2 - wav2) < 0.055] = hot
+        img[(pa < 0.42) & (pa >= 0.36)] = hot
+    img[np.abs(n2) < veins] = LAVA_KEY                        # veins
+    img[np.abs(t - wav) < 0.032] = LAVA_KEY                   # a river of lava
+    if rivers > 1: img[np.abs(t2 - wav2) < 0.028] = LAVA_KEY  # and another
     img[pa < 0.36] = rock3
     img[pa < 0.3] = LAVA_KEY                                  # the lake
     k = rng.random((h, w))
@@ -457,6 +464,39 @@ def volcano(name, rock, rock2, rim, glow):
     c = o.vert((0, 2.05, 0))
     for k in range(N): o.face('glow', inner[1][k], inner[1][(k + 1) % N], c)
     o.write(name, {'rock': rock, 'rock2': rock2, 'rim': rim, 'glow': glow})
+
+def magma_rock(name, seed, rock, rock2, magma, stretch=(1.0, 1.0, 1.0)):
+    """a lumpy boulder split by glowing magma: a jittered icosphere, faces along a few crack
+    bands glowing (hot colours: the game leaves them unshaded). Base at the origin."""
+    R = random.Random(seed)
+    t = (1 + 5 ** 0.5) / 2
+    V = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
+    F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
+         (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    V = [tuple(c / math.sqrt(sum(x * x for x in v)) for c in v) for v in V]
+    mids = {}
+    def mid(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in mids:
+            m = [(V[a][i] + V[b][i]) / 2 for i in range(3)]; l = math.sqrt(sum(x * x for x in m))
+            V.append(tuple(x / l for x in m)); mids[k] = len(V) - 1
+        return mids[k]
+    F2 = []
+    for (a, b, c) in F:
+        ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
+        F2 += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
+    o = Obj()
+    ids = []
+    for v in V:
+        j = 0.82 + 0.3 * R.random()
+        x, y, z = v[0] * j * stretch[0], v[1] * j * stretch[1], v[2] * j * stretch[2]
+        ids.append(o.vert((x * 0.5, max(-0.1, y * 0.5 + 0.38 * stretch[1]), z * 0.5)))
+    cracks = [(R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-1, 1)) for _ in range(3)]
+    for (a, b, c) in F2:
+        cx = [(V[a][i] + V[b][i] + V[c][i]) / 3 for i in range(3)]
+        hot = any(abs(sum(cx[i] * n[i] for i in range(3))) / math.sqrt(sum(x * x for x in n)) < 0.09 for n in cracks)
+        o.face('magma' if hot else ('rock' if R.random() < 0.6 else 'rock2'), ids[a], ids[b], ids[c])
+    o.write(name, {'rock': rock, 'rock2': rock2, 'magma': magma})
 
 def basalt(name, col, col2, top):
     """a cluster of basalt columns: six-sided, of different heights"""
@@ -964,7 +1004,7 @@ def main():
            (120, 236, 230), (220, 228, 255), path=(176, 186, 232), seed=47, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
     # Ember Isles look candidates: A sunset ember, B obsidian inferno, C magma twilight
     ember_planet('ember_a.png', (214, 136, 116), (232, 166, 140), (176, 104, 96), (255, 220, 140), seed=51)
-    ember_planet('ember_b.png', (52, 44, 52), (74, 62, 70), (34, 28, 38), (255, 190, 90), seed=53)
+    ember_planet('ember_b.png', (52, 44, 52), (70, 58, 66), (34, 28, 38), (255, 190, 90), seed=53, hot=(150, 50, 36), veins=0.034, rivers=2)
     ember_planet('ember_c.png', (88, 96, 120), (110, 118, 142), (64, 68, 94), (255, 170, 200), seed=57)
     volcano('volcano_a', (196, 116, 100), (170, 96, 88), (230, 150, 120), (255, 200, 60))
     volcano('volcano_b', (60, 50, 58), (42, 36, 44), (90, 72, 80), (255, 210, 70))
@@ -972,6 +1012,8 @@ def main():
     crystal('obsidian_a', (120, 70, 80), (160, 96, 100), (255, 170, 90))
     crystal('obsidian_b', (40, 30, 48), (70, 54, 76), (255, 130, 40))
     crystal('obsidian_c', (60, 40, 90), (96, 70, 130), (255, 110, 170))
+    magma_rock('magmarock_a', 3, (62, 52, 60), (44, 38, 46), (255, 120, 30))
+    magma_rock('magmarock_b', 8, (58, 48, 56), (40, 34, 42), (255, 150, 40), stretch=(1.0, 1.5, 0.9))
     basalt('basalt_a', (150, 96, 92), (126, 80, 80), (200, 130, 110))
     basalt('basalt_b', (58, 52, 62), (42, 38, 48), (255, 150, 60))
     basalt('basalt_c', (78, 84, 110), (62, 66, 92), (255, 140, 120))
