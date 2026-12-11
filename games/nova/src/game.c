@@ -780,6 +780,16 @@ static void draw_ember_scenery(int pl) {
         Vec3 vb = on_planet(pl, vd, -0.1f);
         toon_model(L->volcano, vb, &vm, 1.0f);
         ball(at(vb, &vm, 0, 2.15f, 0), 0.5f, &vm, T_MAGMA);
+        /* runs of lava trickling down its flanks, and a hot glow over the crater */
+        for (int r = 0; r < 4; r++) {
+            float a = r * 1.5708f + 0.4f;
+            for (int q = 0; q < 6; q++) {
+                float u = q / 5.0f, rr = 0.85f + 1.35f * u, yy = 2.45f - 2.3f * u;
+                ball(at(vb, &vm, cosf(a + 0.15f * sinf(u * 6 + r)) * rr, yy, sinf(a + 0.15f * sinf(u * 6 + r)) * rr), 0.13f - 0.04f * u, &vm, T_MAGMA);
+            }
+        }
+        for (int k = 0; k < 3; k++)
+            mote->scene_add_billboard(at(vb, &vm, 0, 2.7f + 0.3f * k, 0), &sparkle_img, 0, 0, 0, 0, 1.2f - 0.3f * k + 0.1f * sinf(s_t * 3 + k), MOTE_BLEND_ADD);
         for (int k = 0; k < 6; k++) {
             float u = fmodf(s_t * 0.35f + k / 6.0f, 1.0f);
             mote->scene_add_billboard(at(vb, &vm, 0.5f * sinf(k * 2.1f + u * 2), 2.8f + u * 3.5f, 0.4f * cosf(k * 1.3f)), &smoke_img, 0, 0, 0, 0, 0.8f + 1.6f * u, MOTE_BLEND_NONE);
@@ -1423,7 +1433,8 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     fb[idx] = c;
                     continue;
                 }
-                if (pa < 1.18f) { c = is_frost(k) ? FROST[s_frost].shore : MOTE_RGB565(244, 234, 214); goto lit; }
+                if (pa < 1.18f) { c = is_frost(k) ? FROST[s_frost].shore : k == GAL3_PL ? mix565(EMBER[s_ember].lava[1], EMBER[s_ember].crust, fminf(1, (pa - 1.0f) * 9)) : MOTE_RGB565(244, 234, 214);
+                                  if (k == GAL3_PL && pa < 1.06f) { fb[idx] = c; continue; } goto lit; }
                 c = P->tex->palette[wi];
                 if (s_water[k][wi]) c = is_frost(k) ? FROST[s_frost].snow_out : MOTE_RGB565(150, 216, 176);   /* (the texture's own pond, outside the circle) */
             lit:
@@ -1435,7 +1446,7 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     float q = v3_dot(e, e) / s_sh[sh[si]].r2;
                     if (q < 1.0f) { c = mix565(c, s_sh[sh[si]].slime ? MOTE_RGB565(220, 250, 230) : MOTE_RGB565(70, 90, 140), 0.42f * (1.0f - q * q)); break; }
                 }
-                fb[idx] = shade(c, diff, v3_dot(nw, H), facing);
+                fb[idx] = shade(c, diff, 0, facing);     /* no shine on a planet: from afar it becomes a pale disc */
             }
         }
     }
@@ -1568,7 +1579,7 @@ static void place_on(int pl) {
     N.fwd = frame_on(d, v3(0, -0.3f, -1)).r[2];
     if (pl == BOSS_PL || pl == FBOSS_PL) N.fwd = frame_on(d, v3_sub(dir3(SHROOM[pl]), d)).r[2];      /* facing the boss */
     s_cfwd = N.fwd; s_cup = d;
-    s_msg = pl == BOSS_PL ? "QUEEN BLOOMJAW!" : pl == FBOSS_PL ? "THE FROST BRUTE!" : is_frost(pl) ? "FIND THE ICE JET" : "FIND THE TOADSTOOL"; s_msg_t = 3.0f;
+    s_msg = pl == BOSS_PL ? "QUEEN BLOOMJAW!" : pl == FBOSS_PL ? "THE FROST BRUTE!" : is_frost(pl) ? "FIND THE ICE JET" : pl >= GAL3_PL ? "FIND THE VOLCANO" : "FIND THE TOADSTOOL"; s_msg_t = 3.0f;
 }
 
 static void draw_nova(void) {
@@ -1653,7 +1664,7 @@ static void nova_update(const MoteInput *in, float dt) {
             N.fwd = frame_on(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_camb.r[2]).r[2];
             s_cfwd = N.fwd;
             s_msg = N.pl == BOSS_PL ? "QUEEN BLOOMJAW!" : N.pl == GAL2_PL ? "FROST DRIFT!" : N.pl == FBOSS_PL ? "THE FROST BRUTE!" :
-                    N.pl == GAL3_PL ? "EMBER ISLES: COMING SOON" : is_frost(N.pl) ? "FIND THE ICE JET" : "FIND THE TOADSTOOL";
+                    N.pl == GAL3_PL ? "EMBER ISLES!" : is_frost(N.pl) ? "FIND THE ICE JET" : "FIND THE TOADSTOOL";
             s_msg_t = N.pl == GAL3_PL ? 6.0f : 2.5f;
         }
         return;

@@ -428,7 +428,7 @@ def smoke():
     """a soft grey puff of smoke (billboard)"""
     S = 8; W = 16
     im = Image.new('RGBA', (W * S, W * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for (cx, cy, r, c) in ((64, 74, 40, (96, 86, 96)), (44, 60, 28, (120, 108, 118)), (82, 54, 30, (130, 118, 128)), (60, 44, 26, (150, 138, 146))):
+    for (cx, cy, r, c) in ((64, 74, 40, (58, 46, 58)), (44, 60, 28, (78, 62, 74)), (82, 54, 30, (92, 74, 84)), (60, 44, 26, (112, 92, 100))):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=c + (255,))
     small = im.resize((W, W), Image.LANCZOS)
     a = np.array(small); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
