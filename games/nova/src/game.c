@@ -42,6 +42,7 @@
 #include "ember_c.h"
 #include "ember_flowers.h"
 #include "smoke.h"
+#include "flame.h"
 #include "volcano_a.h"
 #include "volcano_b.h"
 #include "volcano_c.h"
@@ -1118,6 +1119,78 @@ static void draw_thinice(Vec3 base, const Mat3 *m, float t) {
         mote->scene_add_line(p1, at(base, m, cosf(a + 0.3f) * 0.95f, 0.02f, sinf(a + 0.3f) * 0.95f), MOTE_RGB565(220, 240, 255));
     }
     (void)t;
+}
+/* ================================================================ Ember Isles' baddies and hazards (models) */
+static void flame_at(Vec3 p, float h, float t) {          /* a flickering flame sprite, h tall */
+    int fr = ((int)(t * 12)) & 3;
+    mote->scene_add_billboard(p, &flame_img, fr * 16, 0, 16, 16, h, MOTE_BLEND_NONE);
+}
+static void draw_cinderbug(Vec3 base, const Mat3 *m, float t, int doused) {
+    /* a charcoal beetle, glowing cracks in its shell, flames burning on its back (doused: smoke) */
+    ball(at(base, m, 0, 0.3f, -0.05f), 0.4f, m, T_CRUST);
+    for (int k = 0; k < 5; k++) { float a = k * 1.2566f; ball(at(base, m, cosf(a) * 0.3f, 0.48f, -0.05f + sinf(a) * 0.28f), 0.07f, m, T_MAGMA); }
+    Vec3 hd = at(base, m, 0, 0.24f, 0.38f);
+    ball(hd, 0.2f, m, T_BLACK);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(hd, m, sx * 0.09f, 0.06f, 0.15f), 0.05f, m, T_MAGMA);
+        for (int k = -1; k <= 1; k++) ball(at(base, m, sx * 0.38f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.2f), 0.05f, m, T_BLACK);
+    }
+    if (!doused) { flame_at(at(base, m, -0.1f, 0.95f, -0.08f), 0.8f, t); flame_at(at(base, m, 0.14f, 0.85f, 0.05f), 0.6f, t + 0.3f); }
+    else if (((int)(t * 3)) & 1) mote->scene_add_billboard(at(base, m, 0, 0.85f, 0), &smoke_img, 0, 0, 0, 0, 0.4f, MOTE_BLEND_NONE);
+}
+static void draw_spitter(Vec3 base, const Mat3 *m, float t, float puff) {
+    /* a red salamander: head, a wriggling body and a tapering tail, gold spots; cheeks puff to spit */
+    for (int k = 0; k < 6; k++) {
+        float z = 0.25f - k * 0.22f, w = 0.12f * sinf(t * 6 - k * 0.9f);
+        ball(at(base, m, w, 0.2f - k * 0.015f, z), 0.2f - k * 0.025f, m, T_APPLE);
+        if (k > 0 && k < 4) ball(at(base, m, w + 0.1f * ((k & 1) ? 1 : -1), 0.33f - k * 0.015f, z), 0.05f, m, T_GOLD);
+    }
+    Vec3 hd = at(base, m, 0, 0.32f, 0.5f);
+    ball(hd, 0.24f, m, T_APPLE);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(hd, m, sx * 0.12f, 0.15f, 0.1f), 0.08f, m, T_WHITE);
+        ball(at(hd, m, sx * 0.12f, 0.16f, 0.16f), 0.04f, m, T_BLACK);
+        ball(at(hd, m, sx * (0.16f + 0.06f * puff), -0.04f, 0.1f), 0.07f + 0.08f * puff, m, T_ORANGE);
+        for (int k = 0; k < 2; k++) ball(at(base, m, sx * 0.2f, 0.06f, 0.25f - k * 0.5f), 0.07f, m, T_APPLE);
+    }
+    if (puff > 0.5f) { ball(at(hd, m, 0, -0.02f, 0.3f), 0.12f, m, T_MAGMA); flame_at(at(hd, m, 0, 0.1f, 0.35f), 0.4f, t); }
+}
+static void draw_flicker(Vec3 base, const Mat3 *m, float t) {
+    /* a living flame: a big flickering flame with a face, an ember at its foot */
+    Vec3 c = at(base, m, 0.15f * sinf(t * 3), 0.1f + 0.08f * sinf(t * 5), 0);
+    ball(at(c, m, 0, 0.12f, 0), 0.14f, m, T_MAGMA);
+    flame_at(at(c, m, 0, 0.6f, 0), 1.1f, t);
+    for (int sx = -1; sx <= 1; sx += 2) ball(at(c, m, sx * 0.09f, 0.5f, 0.12f), 0.045f, m, T_BLACK);
+}
+static void draw_magmite(Vec3 base, const Mat3 *m, float t, int hiding) {
+    /* a rock crab: a shell of magma rock; peeking out, its eyes on stalks and its claws show */
+    toon_model(&magmarock_a, at(base, m, 0, hiding ? -0.15f : 0.05f, 0), m, 0.9f);
+    if (hiding) return;
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(base, m, sx * 0.12f, 0.75f, 0.32f), 0.07f, m, T_MAGMA);
+        ball(at(base, m, sx * 0.12f, 0.62f, 0.3f), 0.03f, m, T_BLACK);
+        Vec3 cl = at(base, m, sx * 0.42f, 0.2f + 0.05f * sinf(t * 4 + sx), 0.42f);
+        ball(cl, 0.13f, m, T_APPLE); ball(at(cl, m, sx * 0.06f, 0.08f, 0.08f), 0.08f, m, T_APPLE);
+        for (int k = -1; k <= 1; k++) ball(at(base, m, sx * 0.45f, 0.04f, k * 0.18f), 0.05f, m, T_BLACK);
+    }
+}
+static void draw_fizzle(Vec3 base, const Mat3 *m, float t, int lit) {
+    /* a grumpy lump of coal with a fuse burning on top; lit, it glows red and swells */
+    float sw = lit ? 1.0f + 0.12f * fabsf(sinf(t * 14)) : 1.0f;
+    Vec3 c = at(base, m, 0, 0.36f * sw, 0);
+    ball(c, 0.36f * sw, m, lit && ((int)(t * 10) & 1) ? T_MAGMA : T_CRUST);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(c, m, sx * 0.13f, 0.06f, 0.3f), 0.07f, m, T_WHITE);
+        ball(at(c, m, sx * 0.13f, 0.05f, 0.35f), 0.035f, m, T_BLACK);
+        ball(at(base, m, sx * 0.17f, 0.05f, 0.08f), 0.09f, m, T_CRUST);
+    }
+    ball(at(c, m, 0, 0.38f, 0), 0.04f, m, T_BROWN);
+    flame_at(at(c, m, 0, 0.56f, 0), lit ? 0.45f : 0.25f, t);
+}
+static void draw_fireball(Vec3 p, float t) {               /* a fireball: a glowing core wrapped in flame */
+    Mat3 m = frame_on(v3(0, 1, 0), v3(0, 0, 1));
+    ball(p, 0.22f, &m, T_MAGMA);
+    flame_at(p, 0.7f, t);
 }
 static void draw_snowmon(Vec3 base, const Mat3 *m, float t, float wind) {
     float breathe = 0.03f * sinf(t * 1.8f);
@@ -3338,6 +3411,26 @@ static void g_update(float dt) {
             }
         }
 #ifdef MOTE_HOST
+        if (k == GAL3_PL && getenv("NOVA_EMBERTHING")) {
+            Vec3 jd = v3_norm(v3_add(dir3(START[k]), v3_scale(N.fwd, 0.3f)));      /* just ahead of Nova */
+            float y = getenv("NOVA_YAW") ? (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f : 0;
+            Mat3 jm = frame_on(jd, v3(cosf(y), 0, sinf(y)));
+            Vec3 b = on_planet(k, jd, 0);
+            int alt = getenv("NOVA_ALT") != 0;
+            switch (atoi(getenv("NOVA_EMBERTHING"))) {
+            case 0: draw_cinderbug(b, &jm, s_t, alt); break;
+            case 1: draw_spitter(b, &jm, s_t, alt); break;
+            case 2: draw_flicker(b, &jm, s_t); break;
+            case 3: draw_magmite(b, &jm, s_t, alt); break;
+            case 4: draw_fizzle(b, &jm, s_t, alt); break;
+            case 5: draw_fireball(at(b, &jm, 0, alt ? 0.3f : 1.6f, 0), s_t); break;
+            case 6: for (int q = 0; q < 5; q++) flame_at(at(b, &jm, 0.1f * sinf(q * 2.0f + s_t * 5), 0.4f + q * 0.7f, 0), 1.3f - q * 0.12f, s_t + q * 0.2f);   /* a vent erupting */
+                    ball(at(b, &jm, 0, -0.1f, 0), 0.4f, &jm, T_CRUST); break;
+            case 7: { Mat3 r = pitch_frame(&jm, s_t * 3); toon_model(&magmarock_a, at(b, &jm, 0, 0.6f, 0), &r, 1.6f); break; }   /* a rolling boulder */
+            case 8: { float h = alt ? 0.5f : 3.0f; draw_fireball(at(b, &jm, 0, h, 0), s_t); add_shadow(k, jd, alt ? 0.6f : 0.25f); break; }   /* a falling rock */
+            }
+            add_shadow(k, jd, 0.45f);
+        }
         if (k == GAL2_PL && getenv("NOVA_FROSTTHING")) {
             Vec3 jd = dir3(SHROOM[k]);
             float y = getenv("NOVA_YAW") ? (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f : 0;

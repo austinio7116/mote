@@ -431,6 +431,33 @@ def ember_flowers():
     a = np.array(small); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'ember_flowers.png'))
 
+def flame():
+    """a flame, four frames across (16x16 each): a teardrop of red, orange and a gold heart,
+    flickering"""
+    S = 8; W = 16; F = 4
+    sheet = Image.new('RGBA', (W * F * S, W * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sheet)
+    R = random.Random(9)
+    for f in range(F):
+        cx = f * W * S + W * S // 2
+        sway = (f - 1.5) * 0.6 * S
+        for (sc, col) in ((1.0, (230, 50, 30)), (0.74, (255, 130, 30)), (0.46, (255, 220, 90))):
+            tip = (cx + sway * sc * 1.5, (1.0 + (1 - sc) * 5 + R.random() * 0.8) * S)
+            w = 6.5 * S * sc
+            base_y = 14.5 * S
+            pts = [tip]
+            for k in range(1, 10):
+                a = math.pi * k / 10
+                pts.append((cx + sway * (1 - k / 10) * sc - math.cos(a) * w, base_y - math.sin(a) * w * 0.9))
+            pts.append((cx - w * 0.2, base_y)); pts.append((cx + w * 0.2, base_y))
+            for k in range(9, 0, -1):
+                a = math.pi * k / 10
+                pts.append((cx + sway * (1 - k / 10) * sc + math.cos(a) * w, base_y - math.sin(a) * w * 0.9))
+            d.polygon(pts, fill=col + (255,))
+    small = sheet.resize((W * F, W), Image.LANCZOS)
+    a = np.array(small); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'flame.png'))
+
 def smoke():
     """a soft grey puff of smoke (billboard)"""
     S = 8; W = 16
@@ -1038,7 +1065,7 @@ def main():
            (150, 196, 255), (246, 240, 236), path=(244, 222, 196), seed=31, pond_dir=(0.1, 0.9, 0.4), tilt=(0.2, 0.3, 0.95))
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
-    flowers(); frost_flowers(); ember_flowers(); smoke(); cloud(); sparkle(); coin()
+    flowers(); frost_flowers(); ember_flowers(); smoke(); flame(); cloud(); sparkle(); coin()
     ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
     soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
     soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)
