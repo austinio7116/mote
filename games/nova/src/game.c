@@ -36,6 +36,13 @@
 #include "planet_b2.h"
 #include "planet_b3.h"
 #include "planet_c.h"
+#include "frost_a.h"
+#include "frost_flowers.h"
+#include "frost_b.h"
+#include "frost_c.h"
+#include "crystal_a.h"
+#include "crystal_b.h"
+#include "crystal_c.h"
 #include "canopy_a.h"
 #include "canopy_b.h"
 #include "flowers.h"
@@ -196,8 +203,21 @@ static void textures(void) {
 
 /* the sky: lilac above to peach below */
 static uint16_t s_sky[128];
+/* Frost Drift (galaxy 2) look candidates: A mint and lilac, B crisp winter, C aurora night */
+typedef struct {
+    const MoteImage *tex; uint8_t sky[3][3];
+    uint16_t ice_deep, ice_light, shore, snow_out; const MoteModel *crystal; int aurora;
+} FrostLook;
+static const FrostLook FROST[3] = {
+    { &frost_a_img, { { 176, 200, 240 }, { 214, 236, 246 }, { 250, 226, 240 } }, MOTE_RGB565(130, 210, 224), MOTE_RGB565(214, 246, 248), MOTE_RGB565(250, 255, 255), MOTE_RGB565(232, 248, 244), &crystal_a, 0 },
+    { &frost_b_img, { { 90, 160, 240 }, { 170, 214, 250 }, { 236, 246, 255 } }, MOTE_RGB565(96, 164, 236), MOTE_RGB565(200, 232, 255), MOTE_RGB565(255, 255, 255), MOTE_RGB565(246, 250, 255), &crystal_b, 0 },
+    { &frost_c_img, { { 24, 22, 70 }, { 70, 54, 130 }, { 150, 110, 180 } }, MOTE_RGB565(40, 170, 180), MOTE_RGB565(150, 250, 236), MOTE_RGB565(220, 228, 255), MOTE_RGB565(196, 204, 240), &crystal_c, 1 },
+};
+static int s_frost;                /* which look (NOVA_FROST while choosing) */
+static int s_skygal = -1;          /* the sky built for: 0 the Garden, 1 Frost Drift */
 static void sky_build(void) {
-    static const uint8_t K[3][3] = { { 150, 170, 240 }, { 220, 206, 250 }, { 255, 222, 220 } };
+    static const uint8_t KG[3][3] = { { 150, 170, 240 }, { 220, 206, 250 }, { 255, 222, 220 } };
+    const uint8_t (*K)[3] = s_skygal == 1 ? FROST[s_frost].sky : KG;
     for (int y = 0; y < 128; y++) {
         float t = y / 127.0f, a = t < 0.55f ? t / 0.55f : (t - 0.55f) / 0.45f;
         const uint8_t *c0 = t < 0.55f ? K[0] : K[1], *c1 = t < 0.55f ? K[1] : K[2];
@@ -207,6 +227,24 @@ static void sky_build(void) {
 static void trace_band(uint16_t *fb, int by0, int by1);
 static void sky_bg(uint16_t *fb, int y0, int y1) {
     for (int y = y0; y < y1; y++) { uint16_t c = s_sky[y]; uint16_t *r = fb + y * 128; for (int x = 0; x < 128; x++) r[x] = c; }
+    if (s_skygal == 1 && FROST[s_frost].aurora) {
+        /* stars, and curtains of aurora hanging in the upper sky: green below fading to pink above */
+        for (int y = y0; y < y1 && y < 80; y++) {
+            uint16_t *row = fb + y * 128;
+            for (int x = 0; x < 128; x++) {
+                uint32_t h = (uint32_t)(x * 73856093u ^ y * 19349663u);
+                h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+                if ((h & 1023) < 3) row[x] = MOTE_RGB565(240, 240, 255);
+                float yc = 34 + 9 * sinf(x * 0.05f + s_t * 0.25f) + 5 * sinf(x * 0.13f - s_t * 0.4f);
+                float d = (y - yc) / 11.0f;
+                if (d > -2.2f && d < 1.6f) {
+                    float a = (d > 0 ? expf(-d * d * 3) : expf(-d * d * 0.5f)) * (0.55f + 0.45f * sinf(x * 0.31f + s_t * 0.8f + sinf(x * 0.07f) * 3));
+                    uint16_t ac = mix565(MOTE_RGB565(110, 255, 180), MOTE_RGB565(255, 140, 230), d < 0 ? fminf(1, -d / 2.0f) : 0);
+                    row[x] = mix565(row[x], ac, a * 0.55f);
+                }
+            }
+        }
+    }
     trace_band(fb, y0, y1);
 }
 
@@ -259,7 +297,7 @@ static Planet PL[NPL] = {
     { {   0,  0,    0 },  6.5f, &planet_b2_img, -0.6f, -0.3f, 0.7f, 0.3f, 17 },
     { {   0,  0,    0 }, 11.0f, &planet_b3_img, 0.1f, 0.9f, 0.4f, 0.3f, 19 },
     { {   0,  0,    0 },  8.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.22f, 16 },     /* Queen Bloomjaw's */
-    { {   0,  0,    0 },  7.0f, &planet_c_img,  0.5f, 0.35f, -0.8f, 0.0f, 45 },      /* galaxy 2: a placeholder, far off */
+    { {   0,  0,    0 },  7.0f, &frost_a_img,  0.5f, 0.35f, -0.8f, 0.3f, 45 },      /* galaxy 2: Frost Drift (its first planet, far off) */
 };
 static int s_water[NPL][16];                     /* which palette entries are water */
 static Vec3 pond_dir(int k) { return v3_norm(v3(PL[k].px, PL[k].py, PL[k].pz)); }
@@ -385,7 +423,7 @@ static void draw_flowers(int pl) {
         Vec3 d = v3_norm(v3((h & 255) / 127.5f - 1, ((h >> 8) & 255) / 127.5f - 1, ((h >> 16) & 255) / 127.5f - 1));
         if (on_water(pl, d)) continue;
         Vec3 p = on_planet(pl, d, 0.13f);
-        mote->scene_add_billboard(p, &flowers_img, (i % 4) * 16, 0, 16, 16, 0.3f, MOTE_BLEND_NONE);
+        mote->scene_add_billboard(p, pl == GAL2_PL ? &frost_flowers_img : &flowers_img, (i % 4) * 16, 0, 16, 16, 0.3f, MOTE_BLEND_NONE);
     }
 }
 
@@ -596,6 +634,70 @@ static void draw_bloomjaw_pose(int v, Vec3 base, const Mat3 *m, float t, float o
         }
     }
 }
+static float ang_between(Vec3 a, Vec3 b) { return acosf(fmaxf(-1.0f, fminf(1.0f, v3_dot(a, b)))); }
+/* ---- Frost Drift scenery: snowy pines, ice crystal clusters, snow drifts */
+static void draw_frost_scenery(int pl) {
+    Vec3 tocam = v3_norm(v3_sub(s_cam, PL[pl].c));
+    /* spread evenly over the planet (a golden-angle spiral, jittered), pines in twos and threes
+     * with crystals between */
+    const int NS = 84;
+    for (int i = 0; i < NS; i++) {
+        uint32_t h = hash32((uint32_t)(i * 7919 + 17));
+        float yy = 1 - 2 * (i + 0.5f) / NS, rr0 = sqrtf(fmaxf(0, 1 - yy * yy)), th = i * 2.39996f + ((h >> 4) & 255) / 255.0f * 0.5f;
+        Vec3 d = v3_norm(v3(rr0 * cosf(th), yy, rr0 * sinf(th)));
+        if (ang_between(d, pond_dir(pl)) < PL[pl].prad + 0.2f) continue;
+        if (ang_between(d, dir3(START[pl])) < 0.3f) continue;
+        if (v3_dot(d, tocam) < 0.05f) continue;                                 /* round the back */
+        Mat3 m = frame_on(d, v3(sinf(i * 2.1f), 0.3f, cosf(i * 2.1f)));
+        Vec3 base = on_planet(pl, d, -0.05f);
+        float sz = 0.8f + 0.4f * ((h >> 24) & 255) / 255.0f;
+        if (i % 5 == 4) continue;                     /* clearings */
+        if (i % 5 != 2) {
+            /* a snowy pine: tiers of needles, each with snow on its shoulders, and a snow cap */
+            toon_mesh(&trunk_mesh, base, &m, 0.6f * sz);
+            for (int k = 0; k < 3; k++) {
+                float y = (0.55f + 0.42f * k) * sz, rr = (0.55f - 0.14f * k) * sz;
+                ball(at(base, &m, 0, y, 0), rr, &m, T_PINE);
+                ball(at(base, &m, 0.1f * rr, y + rr * 0.55f, 0.05f * rr), rr * 0.6f, &m, T_WHITE);      /* snow on the tier */
+            }
+            ball(at(base, &m, 0, 1.75f * sz, 0), 0.16f * sz, &m, T_WHITE);
+            add_shadow(pl, d, 0.6f * sz);
+        } else {
+            /* a cluster of ice crystals, leaning out */
+            const MoteModel *cm = FROST[s_frost].crystal;
+            static const float CL[4][3] = { { 0, 0, 1.2f }, { 0.4f, 0.5f, 0.8f }, { -0.38f, -0.4f, 0.75f }, { 0.1f, 2.4f, 0.6f } };
+            for (int q = 0; q < 4; q++) {
+                Mat3 cmx = m;
+                float lean = CL[q][0] != 0 || q ? 0.35f : 0;
+                Vec3 dir = v3_add(m.r[1], v3_add(v3_scale(m.r[0], sinf(CL[q][1]) * lean), v3_scale(m.r[2], cosf(CL[q][1]) * lean)));
+                cmx = frame_on(v3_norm(dir), m.r[2]);
+                toon_model(cm, at(base, &m, CL[q][0] * 0.5f * sz, 0, 0), &cmx, CL[q][2] * sz * 1.5f);
+            }
+            add_shadow(pl, d, 0.45f * sz);
+        }
+    }
+    /* falling snow, drifting round the camera (not in the aurora night: the sky moves there) */
+    if (!FROST[s_frost].aurora && pl == s_cur_pl) {
+        Vec3 up = v3_norm(v3_sub(s_cam, PL[pl].c));
+        Mat3 cm = frame_on(up, s_camb.r[2]);
+        for (int i = 0; i < 34; i++) {
+            uint32_t h = hash32((uint32_t)i * 2654435761u + 3);
+            float fall = fmodf(s_t * (0.5f + ((h >> 20) & 255) / 600.0f) + ((h >> 12) & 255) / 64.0f, 4.0f);
+            Vec3 p = at(s_cam, &cm, ((h & 255) / 255.0f - 0.5f) * 9 + 0.3f * sinf(s_t + i), 2.5f - fall * 1.6f, 1.5f + ((h >> 8) & 255) / 255.0f * 7);
+            mote->scene_add_billboard(p, &sparkle_img, 0, 0, 0, 0, 0.09f, MOTE_BLEND_NONE);
+        }
+    }
+    /* soft snow drifts */
+    for (int i = 0; i < 10; i++) {
+        uint32_t h = hash32((uint32_t)(i * 104729 + 5));
+        Vec3 d = v3_norm(v3((h & 255) / 127.5f - 1, ((h >> 8) & 255) / 127.5f - 1, ((h >> 16) & 255) / 127.5f - 1));
+        if (ang_between(d, pond_dir(pl)) < PL[pl].prad + 0.1f || v3_dot(d, tocam) < -0.2f) continue;
+        Mat3 m = frame_on(d, v3(0, 0, 1));
+        Vec3 base = on_planet(pl, d, 0);
+        ball(at(base, &m, 0, -0.25f, 0), 0.45f, &m, T_WHITE);
+        ball(at(base, &m, 0.35f, -0.28f, 0.1f), 0.35f, &m, T_WHITE);
+    }
+}
 /* ---- tree designs (candidates) */
 static void tree_style(int st, Vec3 base, const Mat3 *m, float s, float t) {
     if (st == 4) {                                   /* E topiary: three stacked balls, tapering */
@@ -747,6 +849,19 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                 /* the pond, drawn as a true circle: water, then a pale sandy shore */
                 float pdot = v3_dot(nw, pd);
                 float pa = pdot > pond_cos ? acosf(fminf(1, pdot)) / P->prad : 2.0f;
+                if (pa < 1.0f && k == GAL2_PL) {
+                    /* frozen: pale ice, deeper towards the middle, cracks, a frosty rim, the sky's sheen */
+                    const FrostLook *L = &FROST[s_frost];
+                    c = mix565(L->ice_deep, L->ice_light, fminf(1, pa * pa * 1.3f));
+                    float cr1 = sinf((nw.x * 0.9f + nw.y * 0.3f) * 70.0f + sinf(nw.z * 40.0f) * 2.0f);
+                    float cr2 = sinf((nw.z * 0.8f - nw.x * 0.5f) * 55.0f + sinf(nw.y * 33.0f) * 2.5f);
+                    if (fabsf(cr1) < 0.06f || fabsf(cr2) < 0.05f) c = mix565(c, 0xFFFF, 0.55f);
+                    if (pa > 0.86f) c = mix565(c, 0xFFFF, (pa - 0.86f) * 5.0f);
+                    if (v3_dot(nw, H) > 0.93f) c = mix565(c, 0xFFFF, 0.6f);
+                    if (facing < 0.5f) c = mix565(c, L->ice_light, (0.5f - facing) * 1.4f);
+                    fb[idx] = shade(c, diff, 0, facing);
+                    continue;
+                }
                 if (pa < 1.0f) {
                     /* deeper in the middle, rings spreading out across it, glints of
                      * sun on the crests, and the sky in it at a glancing angle */
@@ -760,9 +875,9 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     fb[idx] = c;
                     continue;
                 }
-                if (pa < 1.18f) { c = MOTE_RGB565(244, 234, 214); goto lit; }
+                if (pa < 1.18f) { c = k == GAL2_PL ? FROST[s_frost].shore : MOTE_RGB565(244, 234, 214); goto lit; }
                 c = P->tex->palette[wi];
-                if (s_water[k][wi]) c = MOTE_RGB565(150, 216, 176);   /* (the texture's own pond, outside the circle) */
+                if (s_water[k][wi]) c = k == GAL2_PL ? FROST[s_frost].snow_out : MOTE_RGB565(150, 216, 176);   /* (the texture's own pond, outside the circle) */
             lit:
                 /* a shadow falls here? */
                 for (int j = 0; j < nr; j++) {
@@ -1124,7 +1239,6 @@ static Vec3 s_slime[NSLIME]; static int s_nslime, s_slime_pl = -1; static float 
 static struct { int tree; float t; } s_acorn = { -1, 0 };
 static float s_acorn_cd;
 
-static float ang_between(Vec3 a, Vec3 b) { return acosf(fmaxf(-1.0f, fminf(1.0f, v3_dot(a, b)))); }
 static void foes_place(void) {
     s_nfoe = 0;
     for (int k = 0; k < NPL; k++)
@@ -1909,6 +2023,10 @@ static void g_init(void) {
 #ifdef MOTE_HOST
     if (getenv("NOVA_PROF")) fprintf(stderr, "arena free %u\n", (unsigned)mote->arena_free());
 #endif
+#ifdef MOTE_HOST
+    if (getenv("NOVA_FROST")) s_frost = atoi(getenv("NOVA_FROST")) % 3;
+#endif
+    PL[GAL2_PL].tex = FROST[s_frost].tex;
     galaxy_layout();
     foes_place();
 #ifdef MOTE_HOST
@@ -1957,6 +2075,7 @@ static void g_update(float dt) {
     s_t += dt;
     if (s_msg_t > 0) s_msg_t -= dt;
     const MoteInput *in = mote->input();
+    { int g = N.pl == GAL2_PL; if (g != s_skygal) { s_skygal = g; sky_build(); } }
 #ifdef MOTE_HOST
     /* NOVA_BOSSBOT: a test pilot for the fight. Walks up to the Queen, side-steps her snaps,
      * and jumps on her head when it is stuck */
@@ -2018,6 +2137,7 @@ static void g_update(float dt) {
         if (d > 70) continue;
         draw_shroom(k);
         if (d < 40) draw_flowers(k);
+        if (d < 50 && k == GAL2_PL) draw_frost_scenery(k);
     }
     for (int i = 0; i < NTREE && s_treeview < 0; i++)
         if (v3_len(v3_sub(PL[TREES[i].pl].c, s_cam)) < 70) draw_tree(&TREES[i], i);

@@ -344,6 +344,32 @@ def flowers():
     a = np.array(small); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'flowers.png'))
 
+def frost_flowers():
+    """winter flowers for Frost Drift, four cells like flowers.png: 0 a snowdrop (white, nodding),
+    1 a blue crocus, 2 a lilac crocus, 3 a frosted grass tuft"""
+    S = 8; W, H = 16, 16
+    sheet = Image.new('RGBA', (W * 4 * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sheet)
+    def cell(i): return i * W * S
+    cx = cell(0) + W * S // 2                                   # snowdrop: arching stem, a hanging bell
+    d.arc([cx - 2 * S, 3 * S, cx + 5 * S, 15 * S], 180, 270, fill=(110, 180, 120, 255), width=S)
+    d.line([(cx - 2 * S + S // 2, 9 * S), (cx - 2 * S + S // 2, 15 * S)], fill=(110, 180, 120, 255), width=S)
+    d.ellipse([cx, 3 * S, cx + 4 * S, 9 * S], fill=(255, 255, 255, 255))
+    d.ellipse([cx + 1.2 * S, 7.6 * S, cx + 2.8 * S, 9.4 * S], fill=(150, 220, 150, 255))
+    for i, col in ((1, (120, 150, 250)), (2, (200, 150, 250))):  # crocus: a cup of three petals on a short stem
+        cx = cell(i) + W * S // 2
+        d.line([(cx, 15 * S), (cx, 9 * S)], fill=(110, 180, 120, 255), width=S)
+        d.polygon([(cx - 3.5 * S, 4 * S), (cx - 1.2 * S, 10 * S), (cx + 1.2 * S, 10 * S), (cx + 3.5 * S, 4 * S), (cx + 1.5 * S, 6 * S), (cx, 3 * S), (cx - 1.5 * S, 6 * S)], fill=col + (255,))
+        d.ellipse([cx - 0.8 * S, 5 * S, cx + 0.8 * S, 7 * S], fill=(255, 220, 90, 255))
+    cx = cell(3)                                                # frosted grass
+    for k in range(5):
+        x0 = cx + (3 + k * 2.4) * S
+        d.polygon([(x0 - S, 15 * S), (x0 + S, 15 * S), (x0 + (k - 2) * 0.8 * S, (6 + abs(k - 2)) * S)], fill=(160, 210, 190, 255))
+        d.ellipse([x0 + (k - 2) * 0.8 * S - S, (5 + abs(k - 2)) * S, x0 + (k - 2) * 0.8 * S + S, (7 + abs(k - 2)) * S], fill=(255, 255, 255, 255))
+    small = sheet.resize((W * 4, H), Image.LANCZOS)
+    a = np.array(small); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'frost_flowers.png'))
+
 def cloud():
     S = 8; W, H = 48, 24
     im = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -583,8 +609,33 @@ def trap_leaf(name, col, col2):
         o.face('leaf2', mid[i], right[i], right[i + 1], mid[i + 1])
     o.write(name, {'leaf': col, 'leaf2': col2})
 
+def crystal(name, col, col2, col3):
+    """an ice crystal: a six-sided prism, a little tapered, coming to a point; faces in three
+    tones so it catches the light like cut ice. Base at the origin, 1.0 tall"""
+    o = Obj()
+    N = 6
+    b = [o.vert((math.cos(2 * math.pi * k / N) * 0.16, 0.0, math.sin(2 * math.pi * k / N) * 0.16)) for k in range(N)]
+    t = [o.vert((math.cos(2 * math.pi * k / N) * 0.13, 0.72, math.sin(2 * math.pi * k / N) * 0.13)) for k in range(N)]
+    tip = o.vert((0, 1.0, 0))
+    for k in range(N):
+        k2 = (k + 1) % N
+        m = ('a', 'b', 'c')[k % 3]
+        o.face(m, b[k], t[k], t[k2], b[k2])
+        o.face(('c', 'a', 'b')[k % 3], t[k], tip, t[k2])
+    o.write(name, {'a': col, 'b': col2, 'c': col3})
+
 def main():
     nova_head(); nova_body(); pom()
+    # Frost Drift look candidates: A mint and lilac, B crisp winter, C aurora night
+    planet('frost_a.png', (236, 248, 246), (246, 255, 252), (224, 232, 248), [(255, 255, 255), (200, 236, 255), (230, 210, 255)],
+           (176, 236, 240), (250, 255, 255), path=(214, 236, 232), seed=41, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
+    planet('frost_b.png', (244, 248, 255), (255, 255, 255), (228, 238, 252), [(255, 255, 255), (190, 220, 255), (255, 255, 255)],
+           (140, 196, 250), (255, 255, 255), path=(226, 236, 250), seed=43, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
+    planet('frost_c.png', (202, 210, 244), (214, 222, 250), (186, 192, 236), [(255, 255, 255), (170, 255, 230), (255, 190, 240)],
+           (120, 236, 230), (220, 228, 255), path=(176, 186, 232), seed=47, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
+    crystal('crystal_a', (200, 190, 250), (232, 224, 255), (170, 160, 236))
+    crystal('crystal_b', (170, 214, 255), (214, 238, 255), (130, 184, 246))
+    crystal('crystal_c', (120, 250, 230), (200, 255, 246), (255, 160, 236))
     # Queen Bloomjaw candidates: A classic trap, B bloom queen, C friendly face
     trap_jaw('jaw_a', (112, 196, 96), (236, 84, 96), (200, 60, 80), (252, 250, 240))
     trap_jaw('jaw_b', (255, 190, 170), (255, 120, 150), (240, 150, 160), (255, 250, 236), teeth=11)
@@ -603,7 +654,7 @@ def main():
            (150, 196, 255), (246, 240, 236), path=(244, 222, 196), seed=31, pond_dir=(0.1, 0.9, 0.4), tilt=(0.2, 0.3, 0.95))
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
-    flowers(); cloud(); sparkle(); coin()
+    flowers(); frost_flowers(); cloud(); sparkle(); coin()
     ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
     soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
     soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)
