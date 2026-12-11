@@ -191,7 +191,7 @@ static uint16_t look_shade(Vec3 nl, Vec3 nw, float diff, float spec, float nz, v
 
 enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_BEEB, T_BEEH, T_LSHELL, T_LHEAD, T_SNAP, T_SSHELL, T_SBODY, T_MOLE, T_BURR, T_THISTLE,
        T_LEAF, T_BLOSS, T_PINE,
-       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_ICE, T_ICEDEEP, T_ICEGLOW, T_MOUTH, T_THROATDK, T_COUNT };
+       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_ICE, T_ICEDEEP, T_ICEGLOW, T_MOUTH, T_THROATDK, T_NAVY, T_LILAC, T_ORANGE, T_COUNT };
 static MoteSphereTex s_tex[T_COUNT];
 static Look s_look[T_COUNT];
 static void textures(void) {
@@ -205,7 +205,8 @@ static void textures(void) {
                                      [T_APPLE] = MOTE_RGB565(240, 70, 80), [T_PETAL] = MOTE_RGB565(255, 196, 220),
                                      [T_GOLD] = MOTE_RGB565(252, 206, 84), [T_THROAT] = MOTE_RGB565(150, 36, 70),
                                      [T_ICE] = MOTE_RGB565(200, 236, 250), [T_ICEDEEP] = MOTE_RGB565(30, 80, 120), [T_ICEGLOW] = MOTE_RGB565(150, 255, 236),
-                                     [T_MOUTH] = MOTE_RGB565(54, 40, 92), [T_THROATDK] = MOTE_RGB565(22, 12, 44) };
+                                     [T_MOUTH] = MOTE_RGB565(54, 40, 92), [T_THROATDK] = MOTE_RGB565(22, 12, 44),
+                                     [T_NAVY] = MOTE_RGB565(54, 64, 120), [T_LILAC] = MOTE_RGB565(186, 170, 244), [T_ORANGE] = MOTE_RGB565(255, 160, 70) };
     for (int i = 0; i < T_COUNT; i++) {
         s_look[i] = (Look){ .img = i < T_FUR ? img[i] : 0, .col = flat[i],
                             .matte = i == T_LEAF || i == T_BLOSS || i == T_PINE || i == T_CANOPY || i == T_BLOSSOM };
@@ -792,6 +793,143 @@ static void snowmon_surface(float y, float a, Vec3 *p, Vec3 *n) {
     float z0 = -0.15f + (y - 0.95f) * 0.42f;
     *p = v3(sinf(a) * rx, y, z0 + cosf(a) * rz);
     *n = v3_norm(v3(sinf(a) / rx, 0.25f, cosf(a) / rz));
+}
+/* ================================================================ Frost Drift's baddies and hazards (models) */
+static void draw_slidey(Vec3 base, const Mat3 *m, float t, int sliding) {
+    /* a penguin: navy back, white front, orange beak and feet, a pink scarf; belly-slides */
+    Mat3 b = sliding ? pitch_frame(m, -1.45f) : *m;              /* flat on its tummy */
+    Vec3 o = sliding ? at(base, m, 0, 0.34f, 0) : base;
+    float w = sliding ? 0 : 0.06f * sinf(t * 6);
+    ball(at(o, &b, 0, 0.42f, -0.06f), 0.36f, &b, T_NAVY);
+    ball(at(o, &b, 0, 0.4f, 0.1f), 0.3f, &b, T_WHITE);
+    Vec3 hd = at(o, &b, 0, 0.88f + w * 0.3f, 0.02f);
+    ball(hd, 0.24f, &b, T_NAVY);
+    ball(at(hd, &b, 0, -0.02f, 0.1f), 0.17f, &b, T_WHITE);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(hd, &b, sx * 0.08f, 0.05f, 0.21f), 0.045f, &b, T_BLACK);
+        ball(at(o, &b, sx * 0.36f, 0.45f + w, 0), 0.1f, &b, T_NAVY);               /* flippers */
+        ball(at(o, &b, sx * 0.34f, 0.33f + w, 0.02f), 0.09f, &b, T_NAVY);
+        ball(at(o, &b, sx * 0.13f, 0.05f, 0.12f), 0.09f, &b, T_ORANGE);             /* feet */
+    }
+    ball(at(hd, &b, 0, -0.06f, 0.26f), 0.07f, &b, T_ORANGE);                         /* beak */
+    for (int k = 0; k < 8; k++) { float a = k * 0.785f; ball(at(o, &b, cosf(a) * 0.22f, 0.67f, sinf(a) * 0.2f + 0.02f), 0.07f, &b, T_PINK); }
+}
+static void draw_frostbite(Vec3 base, const Mat3 *m, float t, int cracked) {
+    /* an ice beetle: a navy body under a dome of ice crystals (cracked: just stubs left) */
+    ball(at(base, m, 0, 0.26f, -0.02f), 0.36f, m, T_NAVY);
+    if (!cracked) {
+        ball(at(base, m, 0, 0.36f, -0.05f), 0.38f, m, T_ICE);
+        for (int k = 0; k < 7; k++) {
+            float a = k * 0.9f, r = k ? 0.22f : 0;
+            spike_at(at(base, m, cosf(a) * r, 0.6f, -0.05f + sinf(a) * r), v3_add(m->r[1], v3_add(v3_scale(m->r[0], cosf(a) * 0.5f * (k > 0)), v3_scale(m->r[2], sinf(a) * 0.5f * (k > 0)))), m->r[2], k ? 0.32f : 0.42f);
+        }
+    } else
+        for (int k = 0; k < 4; k++) { float a = k * 1.57f + 0.4f; spike_at(at(base, m, cosf(a) * 0.2f, 0.5f, sinf(a) * 0.2f), m->r[1], m->r[2], 0.12f); }
+    Vec3 hd = at(base, m, 0, 0.22f, 0.36f);
+    ball(hd, 0.17f, m, T_NAVY);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(hd, m, sx * 0.08f, 0.05f, 0.13f), 0.05f, m, T_ICEGLOW);
+        spike_at(at(hd, m, sx * 0.07f, 0.1f, 0.1f), v3_add(m->r[2], v3_add(v3_scale(m->r[1], 0.8f), v3_scale(m->r[0], sx * 0.4f))), m->r[1], 0.18f);   /* antennae */
+        for (int k = -1; k <= 1; k++)
+            ball(at(base, m, sx * 0.36f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.18f), 0.05f, m, T_BLACK);
+    }
+}
+static void draw_flurry(Vec3 base, const Mat3 *m, float t, float h) {
+    /* a frost bat: a round lilac body, big ears of ice, wings of frost, little fangs */
+    Vec3 c = at(base, m, 0, h + 0.1f * sinf(t * 5), 0);
+    ball(c, 0.22f, m, T_LILAC);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(c, m, sx * 0.08f, 0.05f, 0.19f), 0.05f, m, T_WHITE);
+        ball(at(c, m, sx * 0.08f, 0.05f, 0.23f), 0.025f, m, T_BLACK);
+        spike_at(at(c, m, sx * 0.1f, 0.14f, 0), v3_add(m->r[1], v3_scale(m->r[0], sx * 0.45f)), m->r[2], 0.26f);
+        Mat3 w = roll_frame(m, sx * (0.3f + 0.7f * sinf(t * 14)));
+        if (sx < 0) w.r[0] = v3_scale(w.r[0], -1);
+        Mat3 wr = w; Vec3 tmp = wr.r[1]; wr.r[1] = wr.r[0]; wr.r[0] = v3_scale(tmp, -1);
+        toon_mesh(&wing_mesh, at(c, m, sx * 0.16f, 0.02f, -0.02f), &w, 2.2f);
+    }
+    Mat3 fm = *m;
+    for (int k = -1; k <= 1; k += 2) toon_mesh(&fang_mesh, at(c, m, k * 0.05f, -0.07f, 0.2f), &fm, 0.5f);
+}
+static void draw_rollo(Vec3 base, const Mat3 *m, float t, int curled, float size) {
+    /* a snow critter: curled up, a snowball with its ears tucked; uncurled, a fluffball with a face */
+    if (curled) {
+        Mat3 r = pitch_frame(m, t * 6);
+        Vec3 c = at(base, m, 0, 0.5f * size, 0);
+        ball(c, 0.5f * size, &r, T_WHITE);
+        for (int k = 0; k < 6; k++) { float a = k * 1.047f; ball(at(c, &r, cosf(a) * 0.45f * size, sinf(a) * 0.45f * size, 0.1f * size), 0.12f * size, &r, T_WHITE); }
+        ball(at(c, &r, 0.18f * size, 0.3f * size, 0.36f * size), 0.08f * size, &r, T_ICEGLOW);
+        ball(at(c, &r, -0.18f * size, 0.3f * size, 0.36f * size), 0.08f * size, &r, T_ICEGLOW);
+        return;
+    }
+    Vec3 c = at(base, m, 0, 0.42f, 0);
+    ball(c, 0.42f, m, T_WHITE);
+    for (int k = 0; k < 8; k++) { float a = k * 0.785f; ball(at(c, m, cosf(a) * 0.36f, sinf(a) * 0.36f, -0.1f), 0.13f, m, T_WHITE); }
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(c, m, sx * 0.14f, 0.1f, 0.36f), 0.08f, m, T_BLACK);
+        ball(at(c, m, sx * 0.13f, 0.13f, 0.41f), 0.025f, m, T_WHITE);
+        ball(at(c, m, sx * 0.25f, -0.04f, 0.33f), 0.06f, m, T_PINK);
+        spike_at(at(c, m, sx * 0.2f, 0.32f, 0), v3_add(m->r[1], v3_scale(m->r[0], sx * 0.6f)), m->r[2], 0.3f);     /* blue ear tufts */
+        ball(at(base, m, sx * 0.2f, 0.06f, 0.15f), 0.11f, m, T_WHITE);
+    }
+    ball(at(c, m, 0, -0.06f, 0.41f), 0.05f, m, T_NAVY);
+}
+static void draw_puffle(Vec3 base, const Mat3 *m, float t, int blowing) {
+    /* a cloud sprite: a puff of cloud with a round face; blowing, its cheeks puff and a gust streams out */
+    Vec3 c = at(base, m, 0, 1.3f + 0.1f * sinf(t * 2), 0);
+    for (int k = 0; k < 7; k++) { float a = k * 0.898f; ball(at(c, m, cosf(a) * 0.3f, sinf(a) * 0.18f + 0.05f, -0.08f), 0.2f + 0.04f * (k & 1), m, T_WHITE); }
+    ball(c, 0.3f, m, T_WHITE);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(c, m, sx * 0.1f, 0.06f, 0.26f), 0.045f, m, T_NAVY);
+        ball(at(c, m, sx * 0.17f, -0.05f, 0.24f), blowing ? 0.09f : 0.05f, m, T_PINK);
+    }
+    ball(at(c, m, 0, -0.08f, 0.29f), blowing ? 0.06f : 0.03f, m, T_NAVY);
+    if (blowing)
+        for (int k = 0; k < 8; k++) {
+            float u = fmodf(t * 1.5f + k * 0.125f, 1.0f);
+            mote->scene_add_billboard(at(c, m, 0.15f * sinf(k * 2.3f + t * 3), -0.1f - 0.4f * u, 0.4f + u * 2.2f), &sparkle_img, 0, 0, 0, 0, 0.1f + 0.08f * u, MOTE_BLEND_ADD);
+        }
+}
+static void draw_bigsnowball(Vec3 base, const Mat3 *m, float t, float size) {
+    Mat3 r = pitch_frame(m, t * 2.5f);
+    Vec3 c = at(base, m, 0, size, 0);
+    ball(c, size, &r, T_WHITE);
+    for (int k = 0; k < 9; k++) { float a = k * 0.698f; ball(at(c, &r, cosf(a) * size * 0.9f, sinf(a) * size * 0.9f, ((k * 37) % 7 - 3) * 0.12f * size), 0.22f * size, &r, T_WHITE); }
+}
+static void draw_icicles(Vec3 base, const Mat3 *m, float t) {
+    /* icicles under the tiers of a snowy pine, one dropping, its shadow growing below */
+    toon_mesh(&trunk_mesh, base, m, 0.7f);
+    for (int k = 0; k < 3; k++) {
+        float y = 0.65f + 0.48f * k, rr = 0.62f - 0.15f * k;
+        ball(at(base, m, 0, y, 0), rr, m, T_PINE);
+        ball(at(base, m, 0.1f * rr, y + rr * 0.55f, 0.05f * rr), rr * 0.6f, m, T_WHITE);
+        for (int q = 0; q < 5; q++) { float a = q * 1.2566f + k; spike_at(at(base, m, cosf(a) * rr * 0.85f, y - rr * 0.35f, sinf(a) * rr * 0.85f), v3_scale(m->r[1], -1), m->r[2], 0.28f); }
+    }
+    float ph = fmodf(t * 0.5f, 1.0f), h = 2.0f * (1 - ph * ph);
+    spike_at(at(base, m, 0.9f, 0.1f + h, 0.3f), v3_scale(m->r[1], -1), m->r[2], 0.4f);
+}
+static void draw_aurora_beam(Vec3 c, Vec3 axis, float r, float t) {
+    /* a wall of aurora light standing round the planet on a great circle that turns about `axis` */
+    Mat3 f = frame_on(axis, v3(1, 0, 0));
+    float spin = t * 0.5f;
+    for (int k = 0; k < 48; k++) {
+        float a0 = spin + k * 0.1309f, a1 = a0 + 0.1309f;
+        Vec3 d0 = v3_add(v3_scale(f.r[0], cosf(a0)), v3_scale(f.r[2], sinf(a0))), d1 = v3_add(v3_scale(f.r[0], cosf(a1)), v3_scale(f.r[2], sinf(a1)));
+        for (int h = 0; h < 4; h++) {
+            float hh = 0.15f + 0.22f * h;
+            uint16_t col = mix565(MOTE_RGB565(110, 255, 190), MOTE_RGB565(255, 150, 230), h / 3.0f);
+            mote->scene_add_line(v3_add(c, v3_scale(d0, r + hh)), v3_add(c, v3_scale(d1, r + hh)), col);
+        }
+    }
+}
+static void draw_thinice(Vec3 base, const Mat3 *m, float t) {
+    /* a sheet of thin ice: pale, cracked in a star */
+    for (int k = 0; k < 7; k++) {
+        float a = k * 0.8976f + 0.2f;
+        Vec3 p0 = at(base, m, 0, 0.02f, 0), p1 = at(base, m, cosf(a) * 0.7f, 0.02f, sinf(a) * 0.7f);
+        mote->scene_add_line(p0, p1, MOTE_RGB565(255, 255, 255));
+        mote->scene_add_line(p1, at(base, m, cosf(a + 0.3f) * 0.95f, 0.02f, sinf(a + 0.3f) * 0.95f), MOTE_RGB565(220, 240, 255));
+    }
+    (void)t;
 }
 static void draw_snowmon(Vec3 base, const Mat3 *m, float t, float wind) {
     float breathe = 0.03f * sinf(t * 1.8f);
@@ -2376,6 +2514,25 @@ static void g_update(float dt) {
         if (d < 40) draw_flowers(k);
         if (d < 50 && k == GAL2_PL) draw_frost_scenery(k);
 #ifdef MOTE_HOST
+        if (k == GAL2_PL && getenv("NOVA_FROSTTHING")) {
+            Vec3 jd = dir3(SHROOM[k]);
+            float y = getenv("NOVA_YAW") ? (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f : 0;
+            Mat3 jm = frame_on(jd, v3(cosf(y), 0, sinf(y)));
+            Vec3 b = on_planet(k, jd, 0);
+            int alt = getenv("NOVA_ALT") != 0;
+            switch (atoi(getenv("NOVA_FROSTTHING"))) {
+            case 0: draw_slidey(b, &jm, s_t, alt); break;
+            case 1: draw_frostbite(b, &jm, s_t, alt); break;
+            case 2: draw_flurry(b, &jm, s_t, alt ? 0.5f : 1.2f); break;
+            case 3: draw_rollo(b, &jm, s_t, alt, 1.0f); break;
+            case 4: draw_puffle(b, &jm, s_t, alt); break;
+            case 5: draw_bigsnowball(b, &jm, s_t, 1.0f); break;
+            case 6: draw_icicles(b, &jm, s_t); break;
+            case 7: draw_aurora_beam(PL[k].c, v3_norm(v3(0.6f, 0.2f, 0.75f)), PL[k].r, s_t); break;
+            case 8: draw_thinice(b, &jm, s_t); break;
+            }
+            add_shadow(k, jd, 0.45f);
+        }
         if (k == GAL2_PL && getenv("NOVA_SNOWBOSS")) {
             Vec3 jd = dir3(SHROOM[k]);
             float y = getenv("NOVA_YAW") ? (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f : 0;
@@ -2495,7 +2652,7 @@ static void g_overlay(uint16_t *fb) {
 
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .max_tris = 2800, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
+    .config = { .max_lines = 256, .max_tris = 2800, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");
