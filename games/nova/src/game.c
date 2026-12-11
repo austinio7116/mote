@@ -43,6 +43,8 @@
 #include "snowmon_jaw.h"
 #include "snowmon_mouth.h"
 #include "snowmon_maw.h"
+#include "snowmon_lip.h"
+#include "snowmon_jawlow.h"
 #include "ice_spike.h"
 #include "fang.h"
 #include "frost_flowers.h"
@@ -814,12 +816,14 @@ static void draw_snowmon(Vec3 base, const Mat3 *m, float t, float wind) {
         Vec3 wd = v3_add(v3_add(v3_scale(m->r[0], n.x), v3_scale(m->r[1], n.y)), v3_scale(m->r[2], n.z));
         spike_at(wp, wd, m->r[2], SH[k][2]);
     }
-    /* the maw: a funnel pushing out of its face, forward and a little down; it gapes wider as it
-     * winds up, and roars as it throws */
-    float gape = 1.0f + 0.05f * sinf(t * 2.2f) + 0.35f * fabsf(wind);
-    Vec3 fwd = v3_norm(v3_add(m->r[2], v3_scale(m->r[1], -0.55f + 0.3f * fabsf(wind))));
-    Mat3 mm; mm.r[1] = fwd; mm.r[0] = v3_scale(m->r[0], 1.45f + 0.1f * (gape - 1)); mm.r[2] = v3_scale(v3_norm(v3_cross(fwd, m->r[0])), 0.62f * gape);
-    toon_model(&snowmon_maw, at(base, m, 0, 2.28f, 1.62f), &mm, 1.2f);       /* out in front of the chest, so the throat shows */
+    /* the mouth, carved into its face like a jack-o'-lantern's grin: the upper lip with its icicle
+     * teeth, and the jaw below, which drops to open it: wider as it winds up, a roar as it throws */
+    float gape = 0.12f + 0.04f * sinf(t * 2.2f) + 0.3f * fabsf(wind);
+    Mat3 fm = pitch_frame(m, -0.22f);
+    Vec3 mc = at(base, m, 0, 2.5f, 1.56f);
+    toon_model(&snowmon_lip, mc, &fm, 1.25f);
+    Mat3 jm = fm;                                              /* the jaw slides straight down */
+    toon_model(&snowmon_jawlow, v3_sub(mc, v3_scale(fm.r[1], gape * 0.55f)), &jm, 1.25f);
     /* glowing eyes deep under the brow */
     for (int sx = -1; sx <= 1; sx += 2) {
         ball(at(base, m, sx * 0.34f, 3.0f, 1.66f), 0.14f, m, T_ICEGLOW);

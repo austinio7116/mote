@@ -737,6 +737,50 @@ def snow_monster():
         mz.face('tooth2', p1, bk, tip); mz.face('tooth2', bk, p0, tip)
     mz.write('snowmon_maw', {'snow': (236, 240, 255), 'lip': (200, 206, 246), 'cave': (60, 34, 104), 'deep': (18, 8, 40),
                              'tooth': (242, 252, 255), 'tooth2': (150, 210, 250)})
+    # the mouth, carved into the face like a jack-o'-lantern's: a wide grin, corners swept up, the
+    # lower edge a deep curve, jagged icicle teeth notched in from both edges. Two meshes in the
+    # face's plane (x across, y up, wrapped back round the face in z), origin at the mouth's
+    # middle: the upper lip with its teeth, and the jaw (its teeth, and the dark inside reaching
+    # up behind the lip) which the game drops to open the mouth.
+    HW = 0.72
+    def wz(x): return -0.4 * (x / HW) ** 2               # wrapped round the face
+    def top_y(x): return 0.1 + 0.05 * math.cos(math.pi * x / (2 * HW)) + 0.1 * (x / HW) ** 4
+    def bot_y(x): return 0.14 - 0.5 * max(0.0, math.cos(math.pi * x / (2 * HW))) ** 0.7
+    NX = 14
+    xs = [-HW + 2 * HW * i / NX for i in range(NX + 1)]
+    up = Obj()
+    for i in range(NX):                                   # a sliver of dark under the lip
+        x0, x1 = xs[i], xs[i + 1]
+        a = up.vert((x0, top_y(x0), wz(x0) + 0.01)); b = up.vert((x1, top_y(x1), wz(x1) + 0.01))
+        dd = 0.36 * max(0.0, math.cos(math.pi * (x0 + x1) / 2 / (2 * HW))) + 0.04     # deep enough to stay dark behind the teeth when the jaw drops
+        c = up.vert((x1, top_y(x1) - dd, wz(x1) + 0.005)); d = up.vert((x0, top_y(x0) - dd, wz(x0) + 0.005))
+        up.face('dark', a, b, c, d)
+        # the lip: a lumpy band of snow above the edge
+        e = up.vert((x0, top_y(x0) + 0.12, wz(x0) - 0.02)); f = up.vert((x1, top_y(x1) + 0.12, wz(x1) - 0.02))
+        up.face('lip', e, f, b, a)
+    R5 = random.Random(3)
+    for (x, w, ln) in ((-0.5, 0.15, 0.22), (-0.27, 0.13, 0.17), (-0.06, 0.15, 0.24), (0.16, 0.13, 0.18), (0.38, 0.15, 0.21), (0.58, 0.1, 0.14)):
+        l = ln * (0.9 + 0.2 * R5.random())
+        a = up.vert((x - w / 2, top_y(x - w / 2), wz(x - w / 2) + 0.02)); b = up.vert((x + w / 2, top_y(x + w / 2), wz(x + w / 2) + 0.02))
+        t = up.vert((x + 0.01, top_y(x) - l, wz(x) + 0.03)); k = up.vert((x, top_y(x), wz(x) - 0.03))
+        up.face('tooth', a, b, t); up.face('tooth2', b, k, t); up.face('tooth2', k, a, t)
+    up.write('snowmon_lip', {'dark': (40, 20, 72), 'lip': (226, 230, 252), 'tooth': (242, 252, 255), 'tooth2': (160, 212, 250)})
+    jw = Obj()
+    for i in range(NX):
+        x0, x1 = xs[i], xs[i + 1]
+        # the dark inside: from up behind the lip down to the jaw's edge, darkest in the middle
+        a = jw.vert((x0, top_y(x0) + 0.02, wz(x0))); b = jw.vert((x1, top_y(x1) + 0.02, wz(x1)))
+        c = jw.vert((x1, bot_y(x1), wz(x1))); d = jw.vert((x0, bot_y(x0), wz(x0)))
+        jw.face('dark' if abs(x0 + x1) / 2 > 0.4 else 'deep', a, b, c, d)
+        # the chin: a band of snow below the edge
+        e = jw.vert((x0, bot_y(x0) - 0.14, wz(x0) - 0.03)); f = jw.vert((x1, bot_y(x1) - 0.14, wz(x1) - 0.03))
+        jw.face('lip', d, c, f, e)
+    for (x, w, ln) in ((-0.4, 0.15, 0.16), (-0.16, 0.14, 0.2), (0.08, 0.15, 0.17), (0.32, 0.14, 0.19), (0.52, 0.11, 0.12)):
+        l = ln * (0.9 + 0.2 * R5.random())
+        a = jw.vert((x - w / 2, bot_y(x - w / 2), wz(x - w / 2) + 0.02)); b = jw.vert((x + w / 2, bot_y(x + w / 2), wz(x + w / 2) + 0.02))
+        t = jw.vert((x - 0.01, bot_y(x) + l, wz(x) + 0.03)); k = jw.vert((x, bot_y(x), wz(x) - 0.03))
+        jw.face('tooth', a, b, t); jw.face('tooth2', b, k, t); jw.face('tooth2', k, a, t)
+    jw.write('snowmon_jawlow', {'dark': (40, 20, 72), 'deep': (16, 6, 34), 'lip': (226, 230, 252), 'tooth': (242, 252, 255), 'tooth2': (160, 212, 250)})
     # the mouth, made to be seen from the front: a wide jagged opening facing +z (origin at its
     # centre), a lumpy snow lip round it, a dark cave going to black at the back, big uneven
     # icicle teeth from the top and bottom with long fangs at the corners. The game stretches

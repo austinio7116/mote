@@ -1,0 +1,12 @@
+newmtl dark
+Kd 0.157 0.078 0.282
+
+newmtl lip
+Kd 0.886 0.902 0.988
+
+newmtl tooth
+Kd 0.949 0.988 1.000
+
+newmtl tooth2
+Kd 0.627 0.831 0.980
+
