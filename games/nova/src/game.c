@@ -842,10 +842,13 @@ static void draw_flurry(Vec3 base, const Mat3 *m, float t, float h) {
         ball(at(c, m, sx * 0.08f, 0.05f, 0.19f), 0.05f, m, T_WHITE);
         ball(at(c, m, sx * 0.08f, 0.05f, 0.23f), 0.025f, m, T_BLACK);
         spike_at(at(c, m, sx * 0.1f, 0.14f, 0), v3_add(m->r[1], v3_scale(m->r[0], sx * 0.45f)), m->r[2], 0.26f);
-        Mat3 w = roll_frame(m, sx * (0.3f + 0.7f * sinf(t * 14)));
-        if (sx < 0) w.r[0] = v3_scale(w.r[0], -1);
-        Mat3 wr = w; Vec3 tmp = wr.r[1]; wr.r[1] = wr.r[0]; wr.r[0] = v3_scale(tmp, -1);
-        toon_mesh(&wing_mesh, at(c, m, sx * 0.16f, 0.02f, -0.02f), &w, 2.2f);
+        /* bat wings: a fan of ice struts, flapping */
+        float flap = 0.5f * sinf(t * 12);
+        for (int q = 0; q < 3; q++) {
+            Vec3 d = v3_add(v3_scale(m->r[0], sx), v3_add(v3_scale(m->r[1], 0.5f - 0.45f * q + flap), v3_scale(m->r[2], -0.15f * q)));
+            spike_at(at(c, m, sx * 0.17f, 0.02f, -0.02f), d, m->r[2], 0.5f - 0.08f * q);
+        }
+        ball(at(c, m, sx * 0.3f, 0.02f + flap * 0.12f, -0.04f), 0.09f, m, T_LILAC);
     }
     Mat3 fm = *m;
     for (int k = -1; k <= 1; k += 2) toon_mesh(&fang_mesh, at(c, m, k * 0.05f, -0.07f, 0.2f), &fm, 0.5f);
@@ -902,10 +905,10 @@ static void draw_icicles(Vec3 base, const Mat3 *m, float t) {
         float y = 0.65f + 0.48f * k, rr = 0.62f - 0.15f * k;
         ball(at(base, m, 0, y, 0), rr, m, T_PINE);
         ball(at(base, m, 0.1f * rr, y + rr * 0.55f, 0.05f * rr), rr * 0.6f, m, T_WHITE);
-        for (int q = 0; q < 5; q++) { float a = q * 1.2566f + k; spike_at(at(base, m, cosf(a) * rr * 0.85f, y - rr * 0.35f, sinf(a) * rr * 0.85f), v3_scale(m->r[1], -1), m->r[2], 0.28f); }
+        for (int q = 0; q < 6; q++) { float a = q * 1.047f + k; spike_at(at(base, m, cosf(a) * rr * 0.9f, y - rr * 0.3f, sinf(a) * rr * 0.9f), v3_scale(m->r[1], -1), m->r[2], 0.42f + 0.1f * (q & 1)); }
     }
     float ph = fmodf(t * 0.5f, 1.0f), h = 2.0f * (1 - ph * ph);
-    spike_at(at(base, m, 0.9f, 0.1f + h, 0.3f), v3_scale(m->r[1], -1), m->r[2], 0.4f);
+    spike_at(at(base, m, 0.9f, 0.1f + h, 0.3f), v3_scale(m->r[1], -1), m->r[2], 0.6f);
 }
 static void draw_aurora_beam(Vec3 c, Vec3 axis, float r, float t) {
     /* a wall of aurora light standing round the planet on a great circle that turns about `axis` */
@@ -914,9 +917,9 @@ static void draw_aurora_beam(Vec3 c, Vec3 axis, float r, float t) {
     for (int k = 0; k < 48; k++) {
         float a0 = spin + k * 0.1309f, a1 = a0 + 0.1309f;
         Vec3 d0 = v3_add(v3_scale(f.r[0], cosf(a0)), v3_scale(f.r[2], sinf(a0))), d1 = v3_add(v3_scale(f.r[0], cosf(a1)), v3_scale(f.r[2], sinf(a1)));
-        for (int h = 0; h < 4; h++) {
-            float hh = 0.15f + 0.22f * h;
-            uint16_t col = mix565(MOTE_RGB565(110, 255, 190), MOTE_RGB565(255, 150, 230), h / 3.0f);
+        for (int h = 0; h < 10; h++) {
+            float hh = 0.08f + 0.09f * h + 0.05f * sinf(a0 * 3 + t * 2 + h);
+            uint16_t col = mix565(MOTE_RGB565(110, 255, 190), MOTE_RGB565(255, 150, 230), h / 9.0f);
             mote->scene_add_line(v3_add(c, v3_scale(d0, r + hh)), v3_add(c, v3_scale(d1, r + hh)), col);
         }
     }
@@ -2652,7 +2655,7 @@ static void g_overlay(uint16_t *fb) {
 
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .max_lines = 256, .max_tris = 2800, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
+    .config = { .max_lines = 600, .max_tris = 2800, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");
