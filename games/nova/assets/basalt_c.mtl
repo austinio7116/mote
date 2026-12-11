@@ -1,0 +1,9 @@
+newmtl a
+Kd 0.306 0.329 0.431
+
+newmtl b
+Kd 0.243 0.259 0.361
+
+newmtl top
+Kd 1.000 0.549 0.471
+

@@ -1,0 +1,12 @@
+newmtl rock
+Kd 0.235 0.196 0.227
+
+newmtl rock2
+Kd 0.165 0.141 0.173
+
+newmtl rim
+Kd 0.353 0.282 0.314
+
+newmtl glow
+Kd 1.000 0.824 0.275
+

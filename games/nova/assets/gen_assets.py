@@ -370,6 +370,106 @@ def frost_flowers():
     a = np.array(small); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'frost_flowers.png'))
 
+LAVA_KEY = (255, 32, 0)          # painted where lava is: the game draws it moving and glowing
+
+def ember_planet(name, rock, rock2, rock3, speck, seed=51, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7)):
+    """an Ember Isles planet: rock in three tones, split by glowing veins, a winding lava river
+    and a lava lake (all painted LAVA_KEY), a few hot specks"""
+    w, h = 256, 128
+    x, y, z = dirs(w, h)
+    n = noise3(x, y, z, 4.0, seed)
+    img = np.zeros((h, w, 3)); img[:] = rock
+    img[n > 0.2] = rock2
+    img[n < -0.25] = rock3
+    n2 = noise3(x, y, z, 7.0, seed + 3)
+    img[np.abs(n2) < 0.022] = LAVA_KEY                       # veins
+    t = (x * tilt[0] + y * tilt[1] + z * tilt[2])
+    wav = 0.09 * np.sin(np.arctan2(z, x) * 3)
+    img[np.abs(t - wav) < 0.032] = LAVA_KEY                   # a river of lava
+    pa = ang(x, y, z, pond_dir)
+    img[pa < 0.36] = rock3
+    img[pa < 0.3] = LAVA_KEY                                  # the lake
+    k = rng.random((h, w))
+    img[(k > 0.994) & (pa > 0.4)] = speck
+    save(img, name)
+
+def ember_flowers():
+    """fire flowers for Ember Isles, four cells: a flame tulip, a gold star flower, a red spike,
+    and a charred tuft with a glowing tip"""
+    S = 8; W, H = 16, 16
+    sheet = Image.new('RGBA', (W * 4 * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sheet)
+    def cell(i): return i * W * S
+    cx = cell(0) + W * S // 2
+    d.line([(cx, 15 * S), (cx, 8 * S)], fill=(90, 60, 50, 255), width=S)
+    d.polygon([(cx - 4 * S, 4 * S), (cx - 2 * S, 7 * S), (cx, 1 * S), (cx + 2 * S, 7 * S), (cx + 4 * S, 4 * S), (cx + 3 * S, 9 * S), (cx - 3 * S, 9 * S)], fill=(255, 110, 40, 255))
+    d.polygon([(cx - 2 * S, 6 * S), (cx, 3 * S), (cx + 2 * S, 6 * S), (cx + 1.5 * S, 8.5 * S), (cx - 1.5 * S, 8.5 * S)], fill=(255, 220, 90, 255))
+    cx = cell(1) + W * S // 2
+    d.line([(cx, 15 * S), (cx, 8 * S)], fill=(90, 60, 50, 255), width=S)
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5; r = (4 if k % 2 == 0 else 1.8) * S
+        pts.append((cx + math.cos(a) * r, 5 * S + math.sin(a) * r))
+    d.polygon(pts, fill=(255, 200, 60, 255)); d.ellipse([cx - S, 4 * S, cx + S, 6 * S], fill=(255, 120, 40, 255))
+    cx = cell(2) + W * S // 2
+    d.polygon([(cx - 2 * S, 15 * S), (cx + 2 * S, 15 * S), (cx, 3 * S)], fill=(230, 60, 50, 255))
+    d.polygon([(cx - 1 * S, 14 * S), (cx + 1 * S, 14 * S), (cx, 6 * S)], fill=(255, 160, 70, 255))
+    cx = cell(3)
+    for k in range(5):
+        x0 = cx + (3 + k * 2.4) * S
+        tip = (x0 + (k - 2) * 0.8 * S, (6 + abs(k - 2)) * S)
+        d.polygon([(x0 - S, 15 * S), (x0 + S, 15 * S), tip], fill=(70, 50, 50, 255))
+        d.ellipse([tip[0] - S, tip[1] - S, tip[0] + S, tip[1] + S], fill=(255, 140, 50, 255))
+    small = sheet.resize((W * 4, H), Image.LANCZOS)
+    a = np.array(small); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'ember_flowers.png'))
+
+def smoke():
+    """a soft grey puff of smoke (billboard)"""
+    S = 8; W = 16
+    im = Image.new('RGBA', (W * S, W * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for (cx, cy, r, c) in ((64, 74, 40, (96, 86, 96)), (44, 60, 28, (120, 108, 118)), (82, 54, 30, (130, 118, 128)), (60, 44, 26, (150, 138, 146))):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=c + (255,))
+    small = im.resize((W, W), Image.LANCZOS)
+    a = np.array(small); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'smoke.png'))
+
+def volcano(name, rock, rock2, rim, glow):
+    """a volcano (Ember Isles' launcher): a ridged cone, a ragged rim, a glowing throat in the
+    crater. Origin at its foot, 2.6 tall"""
+    o = Obj()
+    R = random.Random(17)
+    N = 14
+    prof = [(0.0, 2.3), (0.7, 1.85), (1.4, 1.35), (2.05, 0.95), (2.5, 0.82)]
+    rings = []
+    for (yy, rr) in prof:
+        rings.append([o.vert((math.cos(2 * math.pi * k / N) * rr * (1 + 0.08 * (R.random() - 0.5)), yy + (0.06 * (R.random() - 0.5) if yy > 2.4 else 0),
+                              math.sin(2 * math.pi * k / N) * rr * (1 + 0.08 * (R.random() - 0.5)))) for k in range(N)])
+    inner = [[o.vert((math.cos(2 * math.pi * k / N) * rr, yy, math.sin(2 * math.pi * k / N) * rr)) for k in range(N)] for (yy, rr) in ((2.45, 0.62), (2.15, 0.42))]
+    for i in range(len(rings) - 1):
+        for k in range(N):
+            k2 = (k + 1) % N
+            o.face('rock' if (k + i) % 3 else 'rock2', rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k])
+    for k in range(N):
+        k2 = (k + 1) % N
+        o.face('rim', rings[-1][k], rings[-1][k2], inner[0][k2], inner[0][k])
+        o.face('glow', inner[0][k], inner[0][k2], inner[1][k2], inner[1][k])
+    c = o.vert((0, 2.05, 0))
+    for k in range(N): o.face('glow', inner[1][k], inner[1][(k + 1) % N], c)
+    o.write(name, {'rock': rock, 'rock2': rock2, 'rim': rim, 'glow': glow})
+
+def basalt(name, col, col2, top):
+    """a cluster of basalt columns: six-sided, of different heights"""
+    o = Obj()
+    for (cx, cz, hh, rr) in ((0, 0, 1.6, 0.26), (0.42, 0.12, 1.1, 0.24), (-0.36, 0.22, 1.3, 0.23), (0.1, -0.42, 0.8, 0.25), (-0.3, -0.3, 0.55, 0.22)):
+        bot = [o.vert((cx + math.cos(k * math.pi / 3) * rr, 0, cz + math.sin(k * math.pi / 3) * rr)) for k in range(6)]
+        tp = [o.vert((cx + math.cos(k * math.pi / 3) * rr, hh, cz + math.sin(k * math.pi / 3) * rr)) for k in range(6)]
+        for k in range(6):
+            o.face('a' if k % 2 else 'b', bot[k], bot[(k + 1) % 6], tp[(k + 1) % 6], tp[k])
+        c = o.vert((cx, hh + 0.02, cz))
+        for k in range(6): o.face('top', tp[k], tp[(k + 1) % 6], c)
+    o.write(name, {'a': col, 'b': col2, 'top': top})
+
 def cloud():
     S = 8; W, H = 48, 24
     im = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -837,16 +937,13 @@ def snow_monster():
              (-1.9, 0.5, 0.5, 0, 0.18), (-2.3, 0.52, 0.48, 0, 0.2), (-2.55, 0.36, 0.34, 0, 0.18)],
          'snow', n=10, p=2.2, lo=0.3, hi=-2.66)
     a.write('snowmon_arm', {'snow': (236, 240, 255)})
-    # an ice spike: a sharp four-sided shard, base at the origin, 1.0 long up +y
+    # an ice spike: a sharp four-sided shard, base at the origin, 1.0 long up +y (4 faces: cheap,
+    # there are dozens of these about)
     sp = Obj()
     b = [sp.vert((0.11, 0, 0)), sp.vert((0, 0, 0.11)), sp.vert((-0.11, 0, 0)), sp.vert((0, 0, -0.11))]
-    mid = [sp.vert((0.07, 0.45, 0.02)), sp.vert((-0.01, 0.45, 0.08)), sp.vert((-0.07, 0.45, 0)), sp.vert((0.01, 0.45, -0.07))]
     tip = sp.vert((0.02, 1.0, 0.0))
     for k in range(4):
-        k2 = (k + 1) % 4
-        m1 = 'ice' if k % 2 == 0 else 'ice2'
-        sp.face(m1, b[k], b[k2], mid[k2], mid[k])
-        sp.face('ice2' if k % 2 == 0 else 'ice', mid[k], mid[k2], tip)
+        sp.face('ice' if k % 2 == 0 else 'ice2', b[k], b[(k + 1) % 4], tip)
     sp.write('ice_spike', {'ice': (150, 226, 255), 'ice2': (90, 170, 240)})
     # a fang: a small downward icicle (base at origin, pointing -y)
     fg = Obj()
@@ -865,6 +962,19 @@ def main():
            (140, 196, 250), (255, 255, 255), path=(226, 236, 250), seed=43, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
     planet('frost_c.png', (202, 210, 244), (214, 222, 250), (186, 192, 236), [(255, 255, 255), (170, 255, 230), (255, 190, 240)],
            (120, 236, 230), (220, 228, 255), path=(176, 186, 232), seed=47, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
+    # Ember Isles look candidates: A sunset ember, B obsidian inferno, C magma twilight
+    ember_planet('ember_a.png', (214, 136, 116), (232, 166, 140), (176, 104, 96), (255, 220, 140), seed=51)
+    ember_planet('ember_b.png', (52, 44, 52), (74, 62, 70), (34, 28, 38), (255, 190, 90), seed=53)
+    ember_planet('ember_c.png', (88, 96, 120), (110, 118, 142), (64, 68, 94), (255, 170, 200), seed=57)
+    volcano('volcano_a', (196, 116, 100), (170, 96, 88), (230, 150, 120), (255, 200, 60))
+    volcano('volcano_b', (60, 50, 58), (42, 36, 44), (90, 72, 80), (255, 210, 70))
+    volcano('volcano_c', (90, 96, 124), (70, 74, 100), (120, 126, 156), (255, 200, 70))
+    crystal('obsidian_a', (120, 70, 80), (160, 96, 100), (255, 170, 90))
+    crystal('obsidian_b', (40, 30, 48), (70, 54, 76), (255, 130, 40))
+    crystal('obsidian_c', (60, 40, 90), (96, 70, 130), (255, 110, 170))
+    basalt('basalt_a', (150, 96, 92), (126, 80, 80), (200, 130, 110))
+    basalt('basalt_b', (58, 52, 62), (42, 38, 48), (255, 150, 60))
+    basalt('basalt_c', (78, 84, 110), (62, 66, 92), (255, 140, 120))
     crystal('crystal_a', (200, 190, 250), (232, 224, 255), (170, 160, 236))
     crystal('crystal_b', (170, 214, 255), (214, 238, 255), (130, 184, 246))
     crystal('crystal_c', (120, 250, 230), (200, 255, 246), (255, 160, 236))
@@ -886,7 +996,7 @@ def main():
            (150, 196, 255), (246, 240, 236), path=(244, 222, 196), seed=31, pond_dir=(0.1, 0.9, 0.4), tilt=(0.2, 0.3, 0.95))
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
-    flowers(); frost_flowers(); cloud(); sparkle(); coin()
+    flowers(); frost_flowers(); ember_flowers(); smoke(); cloud(); sparkle(); coin()
     ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
     soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
     soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)
