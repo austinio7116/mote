@@ -181,7 +181,7 @@ static uint16_t look_shade(Vec3 nl, Vec3 nw, float diff, float spec, float nz, v
 
 enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_BEEB, T_BEEH, T_LSHELL, T_LHEAD, T_SNAP, T_SSHELL, T_SBODY, T_MOLE, T_BURR, T_THISTLE,
        T_LEAF, T_BLOSS, T_PINE,
-       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_COUNT };
+       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_ICE, T_ICEDEEP, T_ICEGLOW, T_COUNT };
 static MoteSphereTex s_tex[T_COUNT];
 static Look s_look[T_COUNT];
 static void textures(void) {
@@ -193,7 +193,8 @@ static void textures(void) {
                                      [T_PINK] = MOTE_RGB565(255, 150, 176), [T_GREEN] = MOTE_RGB565(120, 200, 130), [T_BROWN] = MOTE_RGB565(160, 108, 70),
                                      [T_DIRT] = MOTE_RGB565(150, 120, 100), [T_SNAILSKIN] = MOTE_RGB565(190, 230, 160), [T_WATER] = MOTE_RGB565(170, 220, 255),
                                      [T_APPLE] = MOTE_RGB565(240, 70, 80), [T_PETAL] = MOTE_RGB565(255, 196, 220),
-                                     [T_GOLD] = MOTE_RGB565(252, 206, 84), [T_THROAT] = MOTE_RGB565(150, 36, 70) };
+                                     [T_GOLD] = MOTE_RGB565(252, 206, 84), [T_THROAT] = MOTE_RGB565(150, 36, 70),
+                                     [T_ICE] = MOTE_RGB565(200, 236, 250), [T_ICEDEEP] = MOTE_RGB565(30, 80, 120), [T_ICEGLOW] = MOTE_RGB565(150, 255, 236) };
     for (int i = 0; i < T_COUNT; i++) {
         s_look[i] = (Look){ .img = i < T_FUR ? img[i] : 0, .col = flat[i],
                             .matte = i == T_LEAF || i == T_BLOSS || i == T_PINE || i == T_CANOPY || i == T_BLOSSOM };
@@ -213,7 +214,7 @@ static const FrostLook FROST[3] = {
     { &frost_b_img, { { 90, 160, 240 }, { 170, 214, 250 }, { 236, 246, 255 } }, MOTE_RGB565(96, 164, 236), MOTE_RGB565(200, 232, 255), MOTE_RGB565(255, 255, 255), MOTE_RGB565(246, 250, 255), &crystal_b, 0 },
     { &frost_c_img, { { 24, 22, 70 }, { 70, 54, 130 }, { 150, 110, 180 } }, MOTE_RGB565(40, 170, 180), MOTE_RGB565(150, 250, 236), MOTE_RGB565(220, 228, 255), MOTE_RGB565(196, 204, 240), &crystal_c, 1 },
 };
-static int s_frost;                /* which look (NOVA_FROST while choosing) */
+static int s_frost = 2;            /* Frost Drift's look: C, aurora night (NOVA_FROST to compare) */
 static int s_skygal = -1;          /* the sky built for: 0 the Garden, 1 Frost Drift */
 static void sky_build(void) {
     static const uint8_t KG[3][3] = { { 150, 170, 240 }, { 220, 206, 250 }, { 255, 222, 220 } };
@@ -647,6 +648,7 @@ static void draw_frost_scenery(int pl) {
         Vec3 d = v3_norm(v3(rr0 * cosf(th), yy, rr0 * sinf(th)));
         if (ang_between(d, pond_dir(pl)) < PL[pl].prad + 0.2f) continue;
         if (ang_between(d, dir3(START[pl])) < 0.3f) continue;
+        if (ang_between(d, dir3(SHROOM[pl])) * PL[pl].r < 2.6f) continue;         /* the launcher's clearing */
         if (v3_dot(d, tocam) < 0.05f) continue;                                 /* round the back */
         Mat3 m = frame_on(d, v3(sinf(i * 2.1f), 0.3f, cosf(i * 2.1f)));
         Vec3 base = on_planet(pl, d, -0.05f);
@@ -696,6 +698,65 @@ static void draw_frost_scenery(int pl) {
         Vec3 base = on_planet(pl, d, 0);
         ball(at(base, &m, 0, -0.25f, 0), 0.45f, &m, T_WHITE);
         ball(at(base, &m, 0.35f, -0.28f, 0.1f), 0.35f, &m, T_WHITE);
+    }
+}
+/* ---- Frost Drift's launcher, the ice jet (design candidates v = 0 A crystal geyser, 1 B frozen
+ * fountain, 2 C ice flower). charge 0..1 builds up (frost wisps, a shake), blast > 0 is the jet. */
+static void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, float blast) {
+    float sh = charge > 0 && blast <= 0 ? 0.03f * charge * sinf(t * 60) : 0;
+    Vec3 b = v3_add(base, v3_scale(m->r[0], sh));
+    float top = 0.05f;                                         /* where the jet comes out */
+    if (v == 0) {
+        /* A: a glowing vent ringed with snow, crystals leaning out round it */
+        ball(at(b, m, 0, -0.42f, 0), 0.5f, m, T_ICEDEEP);
+        ball(at(b, m, 0, -0.38f, 0), 0.38f, m, T_ICEGLOW);
+        for (int k = 0; k < 10; k++) { float a = k * 0.628f; ball(at(b, m, cosf(a) * 0.62f, -0.12f, sinf(a) * 0.62f), 0.2f, m, T_WHITE); }
+        for (int k = 0; k < 6; k++) {
+            float a = k * 1.047f + 0.3f;
+            Vec3 dir = v3_add(m->r[1], v3_scale(v3_add(v3_scale(m->r[0], cosf(a)), v3_scale(m->r[2], sinf(a))), 0.55f));
+            Mat3 cm = frame_on(v3_norm(dir), m->r[2]);
+            toon_model(&crystal_c, at(b, m, cosf(a) * 0.82f, -0.05f, sinf(a) * 0.82f), &cm, 0.75f + 0.25f * (k & 1));
+        }
+    } else if (v == 1) {
+        /* B: a frozen fountain: a mound of ice in tiers, icicles round the top, the vent glowing at its peak */
+        ball(at(b, m, 0, -0.1f, 0), 0.85f, m, T_ICE);
+        ball(at(b, m, 0, 0.55f, 0), 0.6f, m, T_ICE);
+        ball(at(b, m, 0, 1.0f, 0), 0.4f, m, T_ICEGLOW);
+        for (int k = 0; k < 8; k++) {
+            float a = k * 0.785f;
+            Mat3 cm = frame_on(v3_scale(m->r[1], -1), m->r[2]);
+            toon_model(&crystal_c, at(b, m, cosf(a) * 0.62f, 0.95f, sinf(a) * 0.62f), &cm, 0.45f);
+        }
+        top = 1.3f;
+    } else {
+        /* C: an ice flower: six long crystal petals round a glowing core; they open as it charges */
+        ball(at(b, m, 0, 0.15f, 0), 0.38f, m, T_ICEGLOW);
+        float open = 0.45f + 0.35f * (blast > 0 ? 1 : charge);
+        for (int k = 0; k < 6; k++) {
+            float a = k * 1.047f;
+            Vec3 dir = v3_add(v3_scale(m->r[1], cosf(open)), v3_scale(v3_add(v3_scale(m->r[0], cosf(a)), v3_scale(m->r[2], sinf(a))), sinf(open)));
+            Mat3 cm = frame_on(v3_norm(dir), m->r[1]);
+            toon_model(&crystal_c, at(b, m, cosf(a) * 0.25f, 0.05f, sinf(a) * 0.25f), &cm, 1.5f);
+        }
+        for (int k = 0; k < 6; k++) { float a = k * 1.047f + 0.52f; ball(at(b, m, cosf(a) * 0.5f, -0.1f, sinf(a) * 0.5f), 0.22f, m, T_WHITE); }
+        top = 0.45f;
+    }
+    /* charging: frost wisps rising off it */
+    if (charge > 0 && blast <= 0)
+        for (int k = 0; k < 6; k++) {
+            float u = fmodf(t * 1.6f + k * 0.17f, 1.0f);
+            mote->scene_add_billboard(at(b, m, 0.3f * sinf(k * 2.1f + t), top + u * 1.2f * charge, 0.3f * cosf(k * 2.1f + t)), &sparkle_img, 0, 0, 0, 0, 0.14f, MOTE_BLEND_ADD);
+        }
+    /* the jet: a column of icy spray, mist rolling out at its foot */
+    if (blast > 0) {
+        float hgt = 6.0f * fminf(1, blast * 3);
+        for (int k = 0; k < 16; k++) {
+            float u = fmodf(k / 16.0f + t * 2.5f, 1.0f);
+            float wob = 0.12f * sinf(k * 1.7f + t * 9);
+            mote->scene_add_billboard(at(b, m, wob, top + u * hgt, wob * 0.7f), &cloud_img, 0, 0, 0, 0, 0.55f + 0.5f * u, MOTE_BLEND_NONE);
+            mote->scene_add_billboard(at(b, m, -wob * 2, top + u * hgt * 0.9f, wob), &sparkle_img, 0, 0, 0, 0, 0.22f, MOTE_BLEND_ADD);
+        }
+        for (int k = 0; k < 6; k++) { float a = k * 1.047f + t; mote->scene_add_billboard(at(b, m, cosf(a) * 0.9f, top * 0.3f + 0.2f, sinf(a) * 0.9f), &cloud_img, 0, 0, 0, 0, 0.6f, MOTE_BLEND_NONE); }
     }
 }
 /* ---- tree designs (candidates) */
@@ -2138,13 +2199,22 @@ static void g_update(float dt) {
         draw_shroom(k);
         if (d < 40) draw_flowers(k);
         if (d < 50 && k == GAL2_PL) draw_frost_scenery(k);
+#ifdef MOTE_HOST
+        if (k == GAL2_PL && getenv("NOVA_JET")) {
+            Vec3 jd = dir3(SHROOM[k]);
+            Mat3 jm = frame_on(jd, v3(0, 0, 1));
+            float ch = getenv("NOVA_JETCH") ? (float)atof(getenv("NOVA_JETCH")) : 0, bl = getenv("NOVA_JETBL") ? (float)atof(getenv("NOVA_JETBL")) : 0;
+            draw_icejet(atoi(getenv("NOVA_JET")), on_planet(k, jd, 0), &jm, s_t, ch, bl);
+            add_shadow(k, jd, 0.9f);
+        }
+#endif
     }
     for (int i = 0; i < NTREE && s_treeview < 0; i++)
         if (v3_len(v3_sub(PL[TREES[i].pl].c, s_cam)) < 70) draw_tree(&TREES[i], i);
     /* clouds drifting in the open sky */
     static const float CL[][4] = { { -24, 4, -30, 8 }, { 34, -4, -36, 10 }, { -34, -10, -14, 9 }, { 2, 30, -40, 7 }, { 38, 10, -12, 8 },
                                    { -30, 30, -72, 9 }, { 36, 26, -84, 10 }, { -14, 50, -110, 8 } };
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8 && N.pl != GAL2_PL; i++) {
         Vec3 cp = v3(CL[i][0] + 0.6f * sinf(s_t * 0.2f + i), CL[i][1], CL[i][2]);
         /* never in the way: not near the camera, nor anywhere along the view to Nova */
         Vec3 a = s_cam, ab = v3_sub(N.pos, s_cam);
