@@ -759,11 +759,21 @@ def snow_monster():
         e = up.vert((x0, top_y(x0) + 0.12, wz(x0) - 0.02)); f = up.vert((x1, top_y(x1) + 0.12, wz(x1) - 0.02))
         up.face('lip', e, f, b, a)
     R5 = random.Random(3)
-    for (x, w, ln) in ((-0.5, 0.15, 0.22), (-0.27, 0.13, 0.17), (-0.06, 0.15, 0.24), (0.16, 0.13, 0.18), (0.38, 0.15, 0.21), (0.58, 0.1, 0.14)):
-        l = ln * (0.9 + 0.2 * R5.random())
-        a = up.vert((x - w / 2, top_y(x - w / 2), wz(x - w / 2) + 0.02)); b = up.vert((x + w / 2, top_y(x + w / 2), wz(x + w / 2) + 0.02))
-        t = up.vert((x + 0.01, top_y(x) - l, wz(x) + 0.03)); k = up.vert((x, top_y(x), wz(x) - 0.03))
-        up.face('tooth', a, b, t); up.face('tooth2', b, k, t); up.face('tooth2', k, a, t)
+    def teeth(o, x0, x1, n, edge, sgn, lens):
+        """a row of teeth edge to edge along a lip from x0 to x1, their roots sunk into the gum
+        (so no dark shows round them), tips pointing into the mouth (sgn -1 down, +1 up)"""
+        cuts = [x0] + [x0 + (x1 - x0) * (i + 0.5 * (R5.random() - 0.5) * 0.5) / n for i in range(1, n)] + [x1]
+        for i in range(n):
+            a_, b_ = cuts[i], cuts[i + 1]
+            xm = (a_ + b_) / 2 + 0.01 * sgn
+            l = lens[i] * (0.9 + 0.2 * R5.random())
+            root = -0.07 * sgn                          # into the gum, behind the lip line
+            pa = o.vert((a_, edge(a_) + root, wz(a_) + 0.02)); pm = o.vert((xm, edge(xm) + root, wz(xm) + 0.025))
+            pb = o.vert((b_, edge(b_) + root, wz(b_) + 0.02))
+            tip = o.vert((xm, edge(xm) + sgn * l, wz(xm) + 0.035))
+            bk = o.vert((xm, edge(xm), wz(xm) - 0.03))
+            o.face('tooth', pa, pm, tip); o.face('tooth2', pm, pb, tip); o.face('tooth2', pb, bk, tip); o.face('tooth2', bk, pa, tip)
+    teeth(up, -0.66, 0.66, 6, top_y, -1, [0.2, 0.17, 0.24, 0.18, 0.22, 0.16])
     up.write('snowmon_lip', {'dark': (40, 20, 72), 'lip': (226, 230, 252), 'tooth': (242, 252, 255), 'tooth2': (160, 212, 250)})
     jw = Obj()
     for i in range(NX):
@@ -775,11 +785,7 @@ def snow_monster():
         # the chin: a band of snow below the edge
         e = jw.vert((x0, bot_y(x0) - 0.14, wz(x0) - 0.03)); f = jw.vert((x1, bot_y(x1) - 0.14, wz(x1) - 0.03))
         jw.face('lip', d, c, f, e)
-    for (x, w, ln) in ((-0.4, 0.15, 0.16), (-0.16, 0.14, 0.2), (0.08, 0.15, 0.17), (0.32, 0.14, 0.19), (0.52, 0.11, 0.12)):
-        l = ln * (0.9 + 0.2 * R5.random())
-        a = jw.vert((x - w / 2, bot_y(x - w / 2), wz(x - w / 2) + 0.02)); b = jw.vert((x + w / 2, bot_y(x + w / 2), wz(x + w / 2) + 0.02))
-        t = jw.vert((x - 0.01, bot_y(x) + l, wz(x) + 0.03)); k = jw.vert((x, bot_y(x), wz(x) - 0.03))
-        jw.face('tooth', a, b, t); jw.face('tooth2', b, k, t); jw.face('tooth2', k, a, t)
+    teeth(jw, -0.56, 0.56, 5, bot_y, 1, [0.14, 0.19, 0.16, 0.19, 0.13])
     jw.write('snowmon_jawlow', {'dark': (40, 20, 72), 'deep': (16, 6, 34), 'lip': (226, 230, 252), 'tooth': (242, 252, 255), 'tooth2': (160, 212, 250)})
     # the mouth, made to be seen from the front: a wide jagged opening facing +z (origin at its
     # centre), a lumpy snow lip round it, a dark cave going to black at the back, big uneven
