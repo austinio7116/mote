@@ -70,6 +70,7 @@ MOTE_MODULE_HEADER();
 
 #define NEAR 0.1f
 static float s_t;
+static float s_fov = 60.0f;      /* the camera's field of view (the tracer must match) */
 static int s_cur_pl;            /* the planet Nova's on, this frame */
 static Vec3 s_sun, s_cam;
 static Mat3 s_camb;
@@ -512,7 +513,7 @@ static void lineup_place(Vec3 *tp, Vec3 *tup, Mat3 *tm) {
 static void trace_band(uint16_t *fb, int by0, int by1) {
     uint16_t *depth = mote->depth_buffer ? (uint16_t *)mote->depth_buffer() : 0;
     if (!depth) return;
-    const float f = 64.0f / tanf(30.0f * 3.14159265f / 180.0f);     /* fov 60 */
+    const float f = 64.0f / tanf(s_fov * 0.5f * 3.14159265f / 180.0f);     /* fov 60 */
     const float K = 65535.0f * NEAR;
     /* far planets first, so a near one is laid over them */
     int order[NPL]; float dist[NPL];
@@ -1166,6 +1167,24 @@ static void camera_update(const MoteInput *in, float dt) {
         Vec3 rr = v3_norm(v3_cross(s_cup, ff));
         s_camb.r[0] = rr; s_camb.r[1] = v3_cross(ff, rr); s_camb.r[2] = ff;
     }
+#ifdef MOTE_HOST
+    /* a posed shot for pictures: "back up side look fov", relative to Nova and her heading */
+    if (getenv("NOVA_CAM")) {
+        float b = 3, h = 1, sd = 0, lk = 0.6f, fv = 60;
+        sscanf(getenv("NOVA_CAM"), "%f %f %f %f %f", &b, &h, &sd, &lk, &fv);
+        Vec3 up = N.st == ST_FLY ? s_cup : v3_norm(v3_sub(N.pos, PL[N.pl].c));
+        Mat3 nf = frame_on(up, N.fwd);
+        s_campos = v3_add(N.pos, v3_add(v3_scale(nf.r[2], -b), v3_add(v3_scale(up, h), v3_scale(nf.r[0], sd))));
+        Vec3 ff = v3_norm(v3_sub(v3_add(N.pos, v3_scale(up, lk)), s_campos));
+        Vec3 rr = v3_norm(v3_cross(up, ff));
+        s_camb.r[0] = rr; s_camb.r[1] = v3_cross(ff, rr); s_camb.r[2] = ff;
+        s_cam = s_campos;
+        s_fov = fv; mote->scene_camera(&s_camb, s_campos, fv);
+        s_sun = v3_norm(v3_add(v3_add(v3_scale(s_camb.r[2], -0.55f), v3_scale(s_camb.r[1], 0.75f)), v3_scale(s_camb.r[0], -0.35f)));
+        mote->scene_set_sun(s_sun);
+        return;
+    }
+#endif
     s_cam = s_campos;
     mote->scene_camera(&s_camb, s_campos, 60.0f);
     /* the light rides with the camera: from above, behind and a little left of the
@@ -1280,7 +1299,7 @@ static void g_overlay(uint16_t *fb) {
         Vec3 hp = v3_add(N.pos, v3_scale(up, 0.8f));
         Vec3 w = v3_sub(hp, s_cam);
         float z = v3_dot(w, s_camb.r[2]);
-        float f = 64.0f / tanf(30.0f * 3.14159265f / 180.0f);
+        float f = 64.0f / tanf(s_fov * 0.5f * 3.14159265f / 180.0f);
         int sx = (int)(64 + f * v3_dot(w, s_camb.r[0]) / z), sy = (int)(64 - f * v3_dot(w, s_camb.r[1]) / z);
         const uint16_t *dep = mote->depth_buffer();
         if (sx >= 0 && sx < 128 && sy >= 0 && sy < 128)
@@ -1291,9 +1310,13 @@ static void g_overlay(uint16_t *fb) {
     { static int prof = -1, fr; static uint32_t acc; if (prof < 0) prof = getenv("NOVA_PROF") != 0;
       clock_gettime(CLOCK_MONOTONIC, &ts1); acc += (uint32_t)((ts1.tv_sec - ts0.tv_sec) * 1000000 + (ts1.tv_nsec - ts0.tv_nsec) / 1000); if (prof && ++fr % 30 == 0) { fprintf(stderr, "trace %u us/frame\n", acc / 30); acc = 0; } }
 #endif
-    if (s_lineup < 0)
+    int hud = s_lineup < 0;
+#ifdef MOTE_HOST
+    if (getenv("NOVA_CAM")) hud = 0;
+#endif
+    if (hud)
         for (int k = 0; k < 3; k++) heart(fb, 3 + k * 9, 3, k < N.hearts ? MOTE_RGB565(255, 90, 120) : MOTE_RGB565(120, 100, 140));
-    if (s_msg_t > 0 && s_msg && s_lineup < 0) {
+    if (s_msg_t > 0 && s_msg && hud) {
         const MoteFont *f = mote->ui_font ? mote->ui_font(MOTE_FONT_MED) : 0;
         mote_ftextc(mote, fb, f, 64, 10, MOTE_RGB565(255, 255, 255), s_msg);
     }
