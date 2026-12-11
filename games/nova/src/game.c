@@ -365,8 +365,12 @@ static Mat3 roll_frame(const Mat3 *m, float a) {          /* turned about the fo
     e.r[1] = v3_add(v3_scale(m->r[0], sinf(a)), v3_scale(m->r[1], cosf(a)));
     return e;
 }
+/* a baddie's pose, set by the game for the one being drawn: height, the snap's reach,
+ * how far up out of the ground, the warning mound. on = 0 in the model viewer, where
+ * each animates by its own clock instead. */
+static struct { int on; float h, lunge, up, mound; } s_pose;
 static void draw_bumble(Vec3 base, const Mat3 *m, float t) {
-    float h = 1.1f + 0.1f * sinf(t * 3.0f);
+    float h = s_pose.on ? s_pose.h : 1.1f + 0.1f * sinf(t * 3.0f);
     Mat3 ob = *m; ob.r[1] = m->r[2]; ob.r[2] = v3_scale(m->r[1], -1);   /* stripes run along the body */
     ball(at(base, m, 0, h, -0.06f), 0.3f, &ob, T_BEEB);
     ball(at(base, m, 0, h + 0.08f, 0.3f), 0.21f, m, T_BEEH);
@@ -389,8 +393,17 @@ static void draw_snapper(Vec3 base, const Mat3 *m, float t) {
     Mat3 st = *m; st.r[1] = v3_scale(m->r[1], 1.6f);
     toon_mesh(&fstem_mesh, base, &st, 1.0f);
     for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.2f, 0.1f, 0.05f), 0.16f, m, T_GREEN);
-    float lunge = 0.15f * fmaxf(0, sinf(t * 2.5f));
-    ball(at(base, m, 0, 0.95f, lunge), 0.33f, m, T_SNAP);
+    float lunge = s_pose.on ? s_pose.lunge : 0.15f * fmaxf(0, sinf(t * 2.5f));
+    /* the stem bends out to the head as it reaches */
+    /* the neck: a chain of green from the top of the stem out to the head, close enough to read as one */
+    if (lunge > 0.04f) {
+        int nk = 2 + (int)(lunge * 7);
+        for (int k = 1; k <= nk; k++) {
+            float u = k / (float)(nk + 1);
+            ball(at(base, m, 0, 0.78f + (0.95f - lunge * 0.28f - 0.78f) * u + 0.08f * sinf(u * 3.1416f), lunge * u), 0.085f, m, T_GREEN);
+        }
+    }
+    ball(at(base, m, 0, 0.95f - fmaxf(0, lunge) * 0.28f, lunge), 0.33f, m, T_SNAP);     /* dipping as it reaches */
 }
 static void draw_shellby(Vec3 base, const Mat3 *m, float t) {
     float crawl = 0.03f * sinf(t * 4.0f);
@@ -404,8 +417,11 @@ static void draw_shellby(Vec3 base, const Mat3 *m, float t) {
     ball(at(base, m, 0, 0.44f, -0.12f), 0.34f, m, T_SSHELL);
 }
 static void draw_pop(Vec3 base, const Mat3 *m, float t) {
-    float up = 0.5f + 0.5f * sinf(t * 1.5f);                         /* up out of the hole and down again */
-    ball(at(base, m, 0, -0.25f, 0), 0.55f, m, T_DIRT);                 /* the mound */
+    float up = s_pose.on ? s_pose.up : 0.5f + 0.5f * sinf(t * 1.5f);  /* up out of the hole and down again */
+    float mound = s_pose.on ? s_pose.mound : 1.0f;
+    if (mound <= 0) return;
+    ball(at(base, m, 0, -0.25f - 0.3f * (1 - mound), 0), 0.55f * (0.5f + 0.5f * mound), m, T_DIRT);   /* the mound */
+    if (up <= 0.02f) return;
     ball(at(base, m, 0, -0.05f + up * 0.3f, 0.05f), 0.3f, m, T_MOLE);
     for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.22f, 0.08f + up * 0.25f, 0.24f), 0.08f, m, T_PINK);
 }
@@ -971,7 +987,11 @@ static struct {
     uint8_t type, pl, alive;
     Vec3 d, f, d0, f0;        /* where on the planet (unit direction) and heading; and at the start */
     float ph;                 /* its own clock offset */
-    float charge;             /* Clunk: charging time left */
+    float charge;             /* Clunk: spotted you (for its sound) */
+    uint8_t st;               /* what it is doing: see each one in foes_update */
+    float tm;                 /* time in that */
+    float hv;                 /* Bumble: height; Snapper: reach */
+    Vec3 aim;                 /* where it is going for (a direction on the planet) */
 } s_foe[NFOE];
 static int s_nfoe;
 #define NSLIME 12
@@ -1003,9 +1023,24 @@ static void foes_place(void) {
             s_nfoe++;
         }
 }
+#ifdef MOTE_HOST
+/* NOVA_FOETEST=type: one baddie of that type a few steps in front of Nova on the first planet, the rest gone */
+static void foes_test(void) {
+    if (!getenv("NOVA_FOETEST")) return;
+    int ty = atoi(getenv("NOVA_FOETEST"));
+    float ahead = getenv("NOVA_FOEDIST") ? (float)atof(getenv("NOVA_FOEDIST")) : 4.0f;
+    Vec3 sd = dir3(START[0]);
+    Mat3 m = frame_on(sd, v3(0, -0.3f, -1));            /* Nova's heading at the start */
+    s_foe[0].type = (uint8_t)ty; s_foe[0].pl = 0;
+    s_foe[0].d0 = v3_norm(v3_add(sd, v3_scale(m.r[2], ahead / PL[0].r)));
+    s_foe[0].f0 = v3_scale(m.r[2], -1); s_foe[0].ph = 0;
+    s_nfoe = 1;
+}
+#endif
 static void foes_reset(int pl) {
     for (int i = 0; i < s_nfoe; i++)
-        if (s_foe[i].pl == pl) { s_foe[i].alive = 1; s_foe[i].d = s_foe[i].d0; s_foe[i].f = s_foe[i].f0; s_foe[i].charge = 0; }
+        if (s_foe[i].pl == pl) { s_foe[i].alive = 1; s_foe[i].d = s_foe[i].d0; s_foe[i].f = s_foe[i].f0; s_foe[i].charge = 0;
+                                 s_foe[i].st = 0; s_foe[i].tm = 0; s_foe[i].hv = s_foe[i].type == F_BUMBLE ? 1.3f : 0; }
     s_nslime = 0; s_slime_pl = pl;
 }
 /* ================================================================ coins */
@@ -1176,14 +1211,14 @@ static void slide(Vec3 *d, Vec3 *f, float r, float speed, float turn, float dt) 
 }
 /* its body for hits: centre height, radius, and the top (for stomps); stompable? */
 static int body(int i, float t, float *ch, float *cr, float *top, float *fwd_off) {
-    *fwd_off = 0;
+    (void)t; *fwd_off = 0;
     switch (s_foe[i].type) {
-    case F_BUMBLE:  *ch = 1.1f + 0.1f * sinf(t * 3.0f); *cr = 0.38f; *top = *ch + 0.38f; return 1;
+    case F_BUMBLE:  *ch = s_foe[i].hv; *cr = 0.38f; *top = *ch + 0.38f; return 1;
     case F_CLUNK:   *ch = 0.24f; *cr = 0.42f; *top = 0.64f; return 1;
-    case F_SNAPPER: *ch = 0.95f; *cr = 0.36f; *top = 1.3f; *fwd_off = 0.15f * fmaxf(0, sinf(t * 2.5f)); return 1;
+    case F_SNAPPER: *ch = 0.95f - 0.28f * fmaxf(0, s_foe[i].hv); *cr = 0.38f; *top = *ch + 0.35f; *fwd_off = s_foe[i].hv; return 1;   /* the head, where it is drawn */
     case F_SHELLBY: *ch = 0.42f; *cr = 0.38f; *top = 0.8f; return 1;
-    case F_POP: {   float up = 0.5f + 0.5f * sinf(t * 1.5f);
-                    if (up < 0.55f) return -1;            /* down its hole: nothing to hit */
+    case F_POP: {   if (s_foe[i].st != 2) return -1;      /* underground: nothing to hit */
+                    float up = fminf(1, s_foe[i].tm / 0.15f);
                     *ch = -0.05f + up * 0.3f; *cr = 0.34f; *top = *ch + 0.32f; return 1; }
     case F_BURR:    *ch = 0.4f; *cr = 0.48f; *top = 0.85f; return 0;
     case F_THISTLE: *ch = 0.4f; *cr = 0.6f; *top = 0.9f; return 0;
@@ -1192,6 +1227,10 @@ static int body(int i, float t, float *ch, float *cr, float *top, float *fwd_off
     return -1;
 }
 static void foes_update(float dt) {
+#ifdef MOTE_HOST
+    if (getenv("NOVA_FOETEST")) { static int fr; if (++fr % 5 == 0) fprintf(stderr, "foe st %d tm %.2f hv %.2f dist %.2f hearts %d alive %d\n",
+        s_foe[0].st, s_foe[0].tm, s_foe[0].hv, ang_between(v3_norm(v3_sub(N.pos, PL[0].c)), s_foe[0].d) * PL[0].r, N.hearts, s_foe[0].alive); }
+#endif
     if (N.inv > 0) N.inv -= dt;
     N.slip = 0;
     int pl = N.pl;
@@ -1205,20 +1244,83 @@ static void foes_update(float dt) {
         Vec3 to = v3_sub(nup, v3_scale(*d, v3_dot(nup, *d)));
         float dist = ang_between(nup, *d) * r;
         switch (s_foe[i].type) {
-        case F_BUMBLE: slide(d, f, r, 1.6f, 0.55f, dt); break;
-        case F_CLUNK:
-            if (dist < 7.0f && N.st != ST_FLY) {
-                /* spotted you: turn and charge */
-                if (s_foe[i].charge <= 0) SND(alert);
-                s_foe[i].charge = 1;
-                float side = v3_dot(to, v3_cross(*d, *f));
-                slide(d, f, r, dist < 7.0f ? 3.0f : 0.8f, side > 0 ? 2.5f : -2.5f, dt);
-            } else { slide(d, f, r, 0.8f, 0.4f * sinf(t * 0.3f), dt); if (dist > 9.0f) s_foe[i].charge = 0; }
+        case F_BUMBLE: {
+            /* 0 patrol: circles. 1 chase: drifts after you, slowly. 2 wind-up: rises and shakes.
+             * 3 sting: dives at where you were. 4 back up, and a rest before it chases again. */
+            float side = v3_dot(to, v3_cross(*d, *f));
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm, *hv = &s_foe[i].hv;
+            *tm += dt;
+            if (*st == 0) {
+                slide(d, f, r, 1.6f, 0.55f, dt); *hv += (1.3f + 0.1f * sinf(t * 3) - *hv) * fminf(1, 3 * dt);
+                if (dist < 8.0f && N.st != ST_FLY) { *st = 1; *tm = 0; }
+            } else if (*st == 1) {
+                slide(d, f, r, dist > 1.1f ? 1.3f : 0, side > 0 ? 2.2f : -2.2f, dt);
+                *hv += (1.3f + 0.1f * sinf(t * 3) - *hv) * fminf(1, 3 * dt);
+                if (dist > 11.0f || N.st == ST_FLY) { *st = 0; *tm = 0; }
+                else if (dist < 1.6f && *tm > 1.0f) { *st = 2; *tm = 0; s_foe[i].aim = nup; }
+            } else if (*st == 2) {
+                *hv += (1.75f - *hv) * fminf(1, 6 * dt);
+                slide(d, f, r, 0, side > 0 ? 3.0f : -3.0f, dt);
+                if (*tm > 0.55f) { *st = 3; *tm = 0; s_foe[i].aim = nup; SND(alert); }
+            } else if (*st == 3) {
+                /* the dive: down and across to where you stood */
+                float a = ang_between(*d, s_foe[i].aim) * r;
+                if (a > 0.05f) { Vec3 g = v3_norm(v3_sub(s_foe[i].aim, v3_scale(*d, v3_dot(s_foe[i].aim, *d))));
+                                 *d = v3_norm(v3_add(*d, v3_scale(g, fminf(a, 6.0f * dt) / r))); }
+                *hv += (0.45f - *hv) * fminf(1, 10 * dt);
+                if (*tm > 0.4f) { *st = 4; *tm = 0; }
+            } else {
+                *hv += (1.3f - *hv) * fminf(1, 2 * dt);
+                if (*tm > 1.4f) { *st = 1; *tm = 0; }
+            }
             break;
-        case F_SNAPPER:
-            if (dist < 6.0f && sinf((t - dt) * 2.5f) <= 0 && sinf(t * 2.5f) > 0) SND(snap);
-            if (dist < 6.0f) { float side = v3_dot(to, v3_cross(*d, *f)); slide(d, f, r, 0, side > 0 ? 2.0f : -2.0f, dt); }
+        }
+        case F_CLUNK: {
+            /* 0 wander. 1 spotted you: turns to you and wiggles. 2 charge, straight on.
+             * 3 dizzy: a rest before it can spot you again. */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            float side = v3_dot(to, v3_cross(*d, *f));
+            *tm += dt;
+            if (*st == 0) {
+                slide(d, f, r, 0.8f, 0.4f * sinf(t * 0.3f), dt);
+                if (dist < 6.0f && N.st != ST_FLY) { *st = 1; *tm = 0; SND(alert); }
+            } else if (*st == 1) {
+                slide(d, f, r, 0, side > 0 ? 3.0f : -3.0f, dt);
+                if (*tm > 0.8f) { *st = 2; *tm = 0; }
+            } else if (*st == 2) {
+                slide(d, f, r, 4.5f, side > 0 ? 0.35f : -0.35f, dt);
+                if (*tm > 2.0f) { *st = 3; *tm = 0; }
+            } else {
+                slide(d, f, r, 0, 2.0f, dt);                                 /* spins on the spot, dizzy */
+                if (*tm > 1.2f) { *st = 0; *tm = 0; }
+            }
             break;
+        }
+        case F_SNAPPER: {
+            /* rooted. Faces you; 1 when you are close in front, pulls its head back and shakes,
+             * 2 snaps out a long way, 3 holds, 4 draws back; then a short rest. */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm, *hv = &s_foe[i].hv;
+            float side = v3_dot(to, v3_cross(*d, *f));
+            float ahead = v3_dot(v3_norm(to), *f);
+            *tm += dt;
+            if (*st == 0) {
+                if (dist < 6.0f) slide(d, f, r, 0, side > 0 ? 2.0f : -2.0f, dt);
+                *hv += (0 - *hv) * fminf(1, 6 * dt);
+                if (dist < 2.1f && ahead > 0.6f && *tm > 0.6f) { *st = 1; *tm = 0; }
+            } else if (*st == 1) {
+                *hv = -0.22f + 0.04f * sinf(*tm * 60);
+                if (*tm > 0.45f) { *st = 2; *tm = 0; SND(snap); }
+            } else if (*st == 2) {
+                *hv = -0.22f + 1.52f * fminf(1, *tm / 0.12f);           /* out to 1.3 m: reaches all it set off for */
+                if (*tm > 0.12f) { *st = 3; *tm = 0; }
+            } else if (*st == 3) {
+                if (*tm > 0.3f) { *st = 4; *tm = 0; }
+            } else {
+                *hv = 1.3f * (1 - fminf(1, *tm / 0.6f));
+                if (*tm > 0.6f) { *st = 0; *tm = 0; }
+            }
+            break;
+        }
         case F_SHELLBY:
             slide(d, f, r, 0.45f, 0.25f, dt);
             /* the slime trail */
@@ -1226,7 +1328,28 @@ static void foes_update(float dt) {
             if (s_slime_t <= 0) { s_slime_t = 0.5f; s_slime[s_nslime % NSLIME] = *d; s_nslime++; }
             break;
         case F_BURR: slide(d, f, r, 2.8f, 0.15f, dt); break;
-        case F_POP: if (dist < 7.0f && sinf((t - dt) * 1.5f) <= 0.1f && sinf(t * 1.5f) > 0.1f) SFX(popup); break;
+        case F_POP: {
+            /* 0 hidden underground (nothing shows). When you come near it tunnels under where you
+             * stand: 1 the ground there shakes and heaps up, 2 it bursts out (and throws you if you
+             * are still on it), stays up to be bopped, 3 sinks away, and rests. */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            *tm += dt;
+            if (*st == 0) {
+                if (dist < 6.0f && *tm > 1.8f && N.st == ST_WALK) { *st = 1; *tm = 0; *d = nup; s_foe[i].f = frame_on(nup, N.fwd).r[2]; *f = v3_scale(s_foe[i].f, -1);
+                    if (mote->rumble) mote->rumble(0.35f, 900); }
+            } else if (*st == 1) {
+                if (*tm > 1.0f) {
+                    *st = 2; *tm = 0; SFX(popup); burst(on_planet(pl, *d, 0.2f));
+                    float under = ang_between(nup, *d) * r;
+                    if (under < 0.7f && nh < 0.4f) hurt(on_planet(pl, *d, 0));
+                }
+            } else if (*st == 2) {
+                if (*tm > 2.2f) { *st = 3; *tm = 0; }
+            } else {
+                if (*tm > 0.4f) { *st = 0; *tm = 0; }
+            }
+            break;
+        }
         default: break;
         }
         /* touching Nova? */
@@ -1243,7 +1366,7 @@ static void foes_update(float dt) {
             continue;
         }
         float feet = v3_dot(v3_sub(N.pos, base), *d);
-        if (kind == 1 && N.vu < 0 && feet > top - 0.35f && flat < cr + 0.3f) {
+        if (kind == 1 && N.vu < 0 && N.inv < 0.8f && feet > top - 0.35f && flat < cr + 0.3f) {   /* not straight after a hit */
             /* a bop on the head */
             s_foe[i].alive = 0;
             coins_drop(pl, c, s_foe[i].type == F_BUMBLE ? 2 : 3);
@@ -1291,7 +1414,39 @@ static void foes_draw(void) {
         Vec3 base = on_planet(pl, d, 0);
         float t = s_t + s_foe[i].ph;
         static const DrawFn FN[F_NTYPE] = { draw_bumble, draw_clunk, draw_snapper, draw_shellby, draw_pop, draw_burr, draw_thistles, draw_sprinkler };
+        int st = s_foe[i].st; float tm = s_foe[i].tm;
+        s_pose.on = 1; s_pose.h = s_foe[i].hv; s_pose.lunge = s_foe[i].hv; s_pose.up = 0; s_pose.mound = 0;
+        switch (s_foe[i].type) {
+        case F_BUMBLE:
+            if (st == 2) base = v3_add(base, v3_scale(m.r[0], 0.05f * sinf(tm * 70)));        /* shaking: about to sting */
+            if (st == 3) m = frame_on(d, v3_add(s_foe[i].f, v3_scale(d, -0.8f)));              /* nose down in the dive */
+            break;
+        case F_CLUNK:
+            if (st == 1) {                                                                     /* the wiggle, and a hop */
+                float w = 0.45f * sinf(tm * 26);
+                m = frame_on(d, v3_add(m.r[2], v3_scale(m.r[0], w)));
+                m = roll_frame(&m, 0.25f * sinf(tm * 26 + 1));
+                base = v3_add(base, v3_scale(d, 0.12f * fabsf(sinf(tm * 13))));
+            } else if (st == 3) base = v3_add(base, v3_scale(d, 0.03f * fabsf(sinf(tm * 20))));
+            break;
+        case F_POP:
+            if (st == 0) { s_pose.on = 0; continue; }                                          /* underground */
+            if (st == 1) {                                                                     /* the warning */
+                s_pose.mound = 0.3f + 0.7f * fminf(1, tm / 1.0f); s_pose.up = 0;
+                base = v3_add(base, v3_scale(m.r[0], 0.06f * sinf(tm * 55)));
+                if (((int)(tm * 12)) != ((int)((tm - 0.034f) * 12))) {
+                    uint32_t h = hash32((uint32_t)(tm * 1000) + i * 77);
+                    Vec3 j = v3_add(v3_scale(m.r[0], ((h & 255) / 255.0f - 0.5f) * 1.0f), v3_scale(m.r[2], (((h >> 8) & 255) / 255.0f - 0.5f) * 1.0f));
+                    s_trail[s_trail_next].p = v3_add(on_planet(pl, d, 0.1f), j); s_trail[s_trail_next].t = 0.35f;
+                    s_trail_next = (s_trail_next + 1) % NTRAIL;
+                }
+            } else if (st == 2) { s_pose.mound = 1; s_pose.up = fminf(1, tm / 0.15f) * (1 + 0.15f * sinf(fminf(tm, 0.6f) * 15) * (0.6f - fminf(tm, 0.6f))); }
+            else { s_pose.mound = 1 - tm / 0.4f; s_pose.up = 1 - tm / 0.4f; }
+            break;
+        default: break;
+        }
         FN[s_foe[i].type](base, &m, t);
+        s_pose.on = 0;
         add_shadow(pl, d, s_foe[i].type == F_BUMBLE ? 0.3f : 0.42f);
     }
     /* slime: glistening patches on the ground */
@@ -1355,12 +1510,12 @@ static void camera_update(const MoteInput *in, float dt) {
 #ifdef MOTE_HOST
     /* a posed shot for pictures: "back up side look fov", relative to Nova and her heading */
     if (getenv("NOVA_CAM")) {
-        float b = 3, h = 1, sd = 0, lk = 0.6f, fv = 60;
-        sscanf(getenv("NOVA_CAM"), "%f %f %f %f %f", &b, &h, &sd, &lk, &fv);
+        float b = 3, h = 1, sd = 0, lk = 0.6f, fv = 60, ah = 0;
+        sscanf(getenv("NOVA_CAM"), "%f %f %f %f %f %f", &b, &h, &sd, &lk, &fv, &ah);     /* ...and how far ahead of her to look */
         Vec3 up = N.st == ST_FLY ? s_cup : v3_norm(v3_sub(N.pos, PL[N.pl].c));
         Mat3 nf = frame_on(up, N.fwd);
         s_campos = v3_add(N.pos, v3_add(v3_scale(nf.r[2], -b), v3_add(v3_scale(up, h), v3_scale(nf.r[0], sd))));
-        Vec3 ff = v3_norm(v3_sub(v3_add(N.pos, v3_scale(up, lk)), s_campos));
+        Vec3 ff = v3_norm(v3_sub(v3_add(v3_add(N.pos, v3_scale(up, lk)), v3_scale(nf.r[2], ah)), s_campos));
         Vec3 rr = v3_norm(v3_cross(up, ff));
         s_camb.r[0] = rr; s_camb.r[1] = v3_cross(ff, rr); s_camb.r[2] = ff;
         s_cam = s_campos;
@@ -1384,6 +1539,9 @@ static void g_init(void) {
 #endif
     galaxy_layout();
     foes_place();
+#ifdef MOTE_HOST
+    foes_test();
+#endif
     coins_place();
     N.hearts = 3; N.pl = -1;
     textures(); sky_build(); warts_build();
