@@ -1,0 +1,9 @@
+newmtl stalk
+Kd 0.980 0.949 0.894
+
+newmtl cap
+Kd 0.941 0.431 0.549
+
+newmtl gills
+Kd 0.925 0.824 0.769
+

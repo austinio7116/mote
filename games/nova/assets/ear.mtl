@@ -1,0 +1,9 @@
+newmtl fur
+Kd 0.957 0.502 0.204
+
+newmtl inner
+Kd 1.000 0.745 0.686
+
+newmtl tip
+Kd 0.275 0.173 0.173
+
