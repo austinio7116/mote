@@ -73,6 +73,8 @@ def chord(notes, voice, **kw): return mix([(0, voice(n, **kw), 1.0 / len(notes) 
 def S(r, words): return ('sfx', r, words)          # one recipe: streams, tiny
 def W(x, words): return ('wav', x, words)          # layered: a baked sample
 
+def boing(i):                                              # the picked bounce (A), the i-th of three, a third higher each
+    return ren(rec(wave=2, base_freq=hz(note(60 + 4 * i)), freq_ramp=glide(1.3), vib_strength=0.35, vib_speed=0.42, **env(0, 0.12, 0.2)))
 EV = []
 def ev(key, title, what, group, opts): EV.append(dict(key=key, title=title, what=what, group=group, opts=opts))
 
@@ -105,7 +107,7 @@ ev('splash', 'Into the pond', 'Stepping into the water: Nova wades, so it is gen
     W(room(mix([(0, puff(0.05, 0.8, 1.0, -0.3, 0.35), 0.7), (0.03, run([91, 95, 98], 0.04, bell, s=0.0, d=0.2), 0.3)]), 0.14), 'a bright splash with a sprinkle of bells'),
 ])
 ev('bounce', 'Toadstool bounce', 'The fly agaric springs you up. Plays three times, a little higher each bounce (heard here as 1, 2, 3).', G2, [
-    W(mix([(i * 0.45, ren(rec(wave=2, base_freq=hz(note(60 + 4 * i)), freq_ramp=glide(1.3), vib_strength=0.35, vib_speed=0.42, **env(0, 0.12, 0.2))), 1.0) for i in range(3)]), 'a classic sprung boing'),
+    W(mix([(i * 0.45, boing(i), 1.0) for i in range(3)]), 'a classic sprung boing'),
     W(mix([(i * 0.45, ren(rec(hpf_freq=0.1, wave=0, duty=0.15, base_freq=hz(note(55 + 4 * i)), freq_ramp=glide(1.6), vib_strength=0.25, vib_speed=0.5, lpf_freq=0.5, lpf_resonance=0.4, **env(0, 0.1, 0.22))), 1.0) for i in range(3)]), 'a rubbery bwoing, rounder and lower'),
     W(mix([(i * 0.45, run([60 + 5 * i, 67 + 5 * i], 0.05, pluck, d=0.22), 1.0) for i in range(3)]), 'a springy two-note pluck, climbing'),
 ])
@@ -190,11 +192,18 @@ ev('confirm', 'Menu confirm', 'Choosing something.', G5, [
     W(room(bell(84, 0.04, 0.45), 0.15), 'one clear bell'),
 ])
 
-def wr(path, x):
-    w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
+def wr(path, x, rate=R):
+    if rate != R: x = [0.5 * (x[i] + x[i + 1]) for i in range(0, len(x) - 1, 2)]     # 2:1 down (averaged)
+    w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
     w.writeframes(b''.join(int(max(-1, min(1, v)) * 32767).to_bytes(2, 'little', signed=True) for v in x)); w.close()
+def trim(x, floor=0.012, fade=0.03):
+    """cut the tail once it has fallen under floor of the peak, with a short fade so it doesn't click"""
+    m = max(abs(v) for v in x); end = len(x)
+    while end > 1 and abs(x[end - 1]) < floor * m: end -= 1
+    x = x[:end]; nf = min(len(x), int(fade * R))
+    return x[:len(x) - nf] + [v * (1 - k / nf) for k, v in enumerate(x[len(x) - nf:])]
 
-PICK = dict(x.split() for x in 'jump A, bounce A, launch A, arrive C, coin B, coins_out A, heart C, bop B, hurt C, fail B, alert A, snap A, popup A, sprinkler A, acorn C, clear B, menu A, confirm C'.split(', '))   # Mark's picks, 12-11
+PICK = dict(x.split() for x in 'flap C, land B, splash D, jump A, bounce A, launch A, arrive C, coin B, coins_out A, heart C, bop B, hurt C, fail B, alert A, snap A, popup A, sprinkler A, acorn C, clear B, menu A, confirm C'.split(', '))   # Mark's picks, 12-11
 
 if __name__ == '__main__':
     HERE = os.path.dirname(os.path.abspath(__file__))
@@ -203,12 +212,19 @@ if __name__ == '__main__':
         for e in EV:
             if e['key'] not in PICK: continue
             kind, x, words = e['opts']['ABCDE'.index(PICK[e['key']])]
+            name = 'sfx_' + e['key']                     # sfx_ so no sound shares a name with a picture
             for ext in ('.sfx', '.wav'):
-                p = os.path.join(A, e['key'] + ext)
+                p = os.path.join(A, name + ext)
                 if os.path.exists(p): os.remove(p)
-            if kind == 'sfx': open(os.path.join(A, e['key'] + '.sfx'), 'w').write(sfxr.text(x))
-            else: wr(os.path.join(A, e['key'] + '.wav'), norm(x, 0.8))
-            print(e['key'], PICK[e['key']], kind)
+            if e['key'] == 'bounce':                      # three files, one a bounce, a third higher each
+                for i in range(3): wr(os.path.join(A, 'sfx_bounce%d.wav' % (i + 1)), trim(norm(boing(i), 0.8)), R // 2)
+                print('bounce: sfx_bounce1..3'); continue
+            if kind == 'sfx': open(os.path.join(A, name + '.sfx'), 'w').write(sfxr.text(x))
+            else:
+                y = trim(norm(x, 0.8))
+                rate = R if len(y) < R * 0.35 else R // 2          # short and sharp at full rate; long and soft at half
+                wr(os.path.join(A, name + '.wav'), y, rate)
+            print(name, PICK[e['key']], kind)
         sys.exit(0)
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     only = sys.argv[2:]

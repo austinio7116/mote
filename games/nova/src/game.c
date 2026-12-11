@@ -41,6 +41,32 @@
 #include "cloud.h"
 #include "sparkle.h"
 #include "coin.h"
+#include "sfx_acorn.h"
+#include "sfx_alert.h"
+#include "sfx_arrive.h"
+#include "sfx_bop.h"
+#include "sfx_bounce1.h"
+#include "sfx_bounce2.h"
+#include "sfx_bounce3.h"
+#include "sfx_clear.h"
+#include "sfx_coin.h"
+#include "sfx_coins_out.h"
+#include "sfx_confirm.h"
+#include "sfx_fail.h"
+#include "sfx_flap.h"
+#include "sfx_heart.h"
+#include "sfx_launch.h"
+#include "sfx_snap.h"
+#include "sfx_splash.h"
+#include "sfx_hurt.sfx.h"
+#include "sfx_jump.sfx.h"
+#include "sfx_land.sfx.h"
+#include "sfx_menu.sfx.h"
+#include "sfx_popup.sfx.h"
+#include "sfx_sprinkler.sfx.h"
+/* the sounds: a baked sample, or a synth recipe streamed live */
+#define SND(n)  mote->audio_play(&sfx_##n##_snd, 1.0f)
+#define SFX(n)  mote->audio_play_sfx(&sfx_##n##_sfx, 1.0f)
 #include "ear.h"
 #include "scarf.h"
 #include "trunk.h"
@@ -822,6 +848,7 @@ static void nova_update(const MoteInput *in, float dt) {
         N.fwd = v3_norm(tan);
         if (N.ft >= 1) {
             foes_reset(N.fto);
+            SND(arrive);
             N.pl = N.fto; N.st = ST_AIR; N.vu = -1.0f; N.vt = v3(0, 0, 0); N.bounces = 0; N.flapped = 1;
             /* facing on along the camera's view, so the camera is behind her */
             N.fwd = frame_on(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_camb.r[2]).r[2];
@@ -846,8 +873,8 @@ static void nova_update(const MoteInput *in, float dt) {
     float acc = N.st == ST_WALK ? (N.slip > 0 ? 1.6f : 14.0f) : 5.0f;     /* slime: she slides */
     N.vt = v3_add(N.vt, v3_scale(v3_sub(target_v, N.vt), fminf(1, acc * dt)));
     if (mote_just_pressed(in, MOTE_BTN_A)) {
-        if (N.st == ST_WALK) { N.vu = 7.0f; N.st = ST_AIR; N.flapped = 0; }
-        else if (!N.flapped) { N.vu = fmaxf(N.vu, 0) + 5.2f; N.flapped = 1; N.flap_t = 0.45f; }
+        if (N.st == ST_WALK) { N.vu = 7.0f; N.st = ST_AIR; N.flapped = 0; SFX(jump); }
+        else if (!N.flapped) { N.vu = fmaxf(N.vu, 0) + 5.2f; N.flapped = 1; N.flap_t = 0.45f; SND(flap); }
     }
     if (N.st == ST_AIR) N.vu -= GRAV * dt;
     N.pos = v3_add(N.pos, v3_scale(v3_add(N.vt, v3_scale(up, N.vu)), dt));
@@ -867,9 +894,12 @@ static void nova_update(const MoteInput *in, float dt) {
     /* the ground: exactly the sphere */
     if (dl <= PL[N.pl].r && N.vu <= 0) {
         N.pos = v3_add(c, v3_scale(nup, PL[N.pl].r));
+        if (N.st == ST_AIR) { if (on_water(N.pl, nup)) SND(splash); else SFX(land); }
         N.st = ST_WALK; N.vu = 0; N.flapped = 0; N.bounces = 0;
     } else if (N.st == ST_WALK) N.pos = v3_add(c, v3_scale(nup, PL[N.pl].r));
     if (N.st == ST_WALK) N.anim += v3_len(N.vt) * 0.4f * dt * 4.0f;
+    /* walking into the pond */
+    { static int wet; int w = N.st == ST_WALK && on_water(N.pl, nup); if (w && !wet) SND(splash); wet = w; }
     /* trees: round trunks to walk round */
     for (int i = 0; i < NTREE; i++) {
         const Tree *t = &TREES[i];
@@ -889,6 +919,8 @@ static void nova_update(const MoteInput *in, float dt) {
         float hgt = v3_dot(dd, sd);
         if (N.vu <= 0 && hgt < 0.15f && hgt > -0.8f && v3_len(flat) < 1.15f) {
             N.bounces++; s_squash = 1.0f;
+            if (N.bounces == 1) SND(bounce1); else if (N.bounces == 2) SND(bounce2);
+            else if (N.pl < NPL - 1) SND(launch); else SND(clear);
             if (N.bounces >= 3 && N.pl < NPL - 1) {
                 /* the third: up and away to the next planet */
                 N.st = ST_FLY; N.fto = N.pl + 1; N.ft = 0;
@@ -912,7 +944,8 @@ static void nova_update(const MoteInput *in, float dt) {
     /* drifted off into space: back to where you landed */
     if (v3_len(v3_sub(N.pos, PL[N.pl].c)) > PL[N.pl].r + 30) {
         N.hearts--;
-        if (N.hearts <= 0) { N.hearts = 3; s_msg = "OH NO! FROM THE TOP"; }
+        if (N.hearts <= 0) { N.hearts = 3; s_msg = "OH NO! FROM THE TOP"; SND(fail); }
+        else SFX(hurt);
         place_on(N.pl);
         s_msg_t = 2.0f;
     }
@@ -1055,12 +1088,13 @@ static void coins_drop(int pl, Vec3 at, int n) {          /* a knocked-out baddi
     }
 }
 static void got_coin(Vec3 p) {
+    SND(coin);
     s_coins++; s_coin_flash = 0.25f;
 #ifdef MOTE_HOST
     if (getenv("NOVA_DBG")) fprintf(stderr, "coin %d\n", s_coins);
 #endif
     s_trail[s_trail_next].p = p; s_trail[s_trail_next].t = 0.5f; s_trail_next = (s_trail_next + 1) % NTRAIL;
-    if (s_coins % 50 == 0 && N.hearts < 3) { N.hearts++; s_msg = "A HEART BACK!"; s_msg_t = 1.2f; }
+    if (s_coins % 50 == 0 && N.hearts < 3) { N.hearts++; s_msg = "A HEART BACK!"; s_msg_t = 1.2f; SND(heart); }
 }
 static void coins_update(float dt) {
     if (s_coin_flash > 0) s_coin_flash -= dt;
@@ -1130,8 +1164,8 @@ static void hurt(Vec3 from) {
     N.vt = l > 1e-3f ? v3_scale(away, 4.5f / l) : v3_scale(N.fwd, -4.5f);
     N.vu = 5.0f; N.st = ST_AIR; N.flapped = 1;
     if (mote->rumble) mote->rumble(0.6f, 120);
-    if (N.hearts <= 0) { N.hearts = 3; place_on(N.pl); s_msg = "OH NO! FROM THE TOP"; s_msg_t = 2.0f; }
-    else { s_msg = "OUCH!"; s_msg_t = 0.8f; }
+    if (N.hearts <= 0) { N.hearts = 3; place_on(N.pl); s_msg = "OH NO! FROM THE TOP"; s_msg_t = 2.0f; SND(fail); }
+    else { s_msg = "OUCH!"; s_msg_t = 0.8f; SFX(hurt); }
 }
 /* move a thing along its planet's surface: forward, turning */
 static void slide(Vec3 *d, Vec3 *f, float r, float speed, float turn, float dt) {
@@ -1174,11 +1208,14 @@ static void foes_update(float dt) {
         case F_CLUNK:
             if (dist < 7.0f && N.st != ST_FLY) {
                 /* spotted you: turn and charge */
+                if (s_foe[i].charge <= 0) SND(alert);
+                s_foe[i].charge = 1;
                 float side = v3_dot(to, v3_cross(*d, *f));
                 slide(d, f, r, dist < 7.0f ? 3.0f : 0.8f, side > 0 ? 2.5f : -2.5f, dt);
-            } else slide(d, f, r, 0.8f, 0.4f * sinf(t * 0.3f), dt);
+            } else { slide(d, f, r, 0.8f, 0.4f * sinf(t * 0.3f), dt); if (dist > 9.0f) s_foe[i].charge = 0; }
             break;
         case F_SNAPPER:
+            if (dist < 6.0f && sinf((t - dt) * 2.5f) <= 0 && sinf(t * 2.5f) > 0) SND(snap);
             if (dist < 6.0f) { float side = v3_dot(to, v3_cross(*d, *f)); slide(d, f, r, 0, side > 0 ? 2.0f : -2.0f, dt); }
             break;
         case F_SHELLBY:
@@ -1188,6 +1225,7 @@ static void foes_update(float dt) {
             if (s_slime_t <= 0) { s_slime_t = 0.5f; s_slime[s_nslime % NSLIME] = *d; s_nslime++; }
             break;
         case F_BURR: slide(d, f, r, 2.8f, 0.15f, dt); break;
+        case F_POP: if (dist < 7.0f && sinf((t - dt) * 1.5f) <= 0.1f && sinf(t * 1.5f) > 0.1f) SFX(popup); break;
         default: break;
         }
         /* touching Nova? */
@@ -1200,7 +1238,7 @@ static void foes_update(float dt) {
         Vec3 rel = v3_sub(nc, c);
         float flat = v3_len(v3_sub(rel, v3_scale(*d, v3_dot(rel, *d))));
         if (kind == 2) {                                  /* a sprinkler: when it's on, up you go */
-            if (sinf(t * 1.2f) > -0.2f && flat < 0.75f && nh < 0.6f) { N.vu = 11.0f; N.st = ST_AIR; N.flapped = 0; s_msg = "WHOOSH!"; s_msg_t = 0.8f; }
+            if (sinf(t * 1.2f) > -0.2f && flat < 0.75f && nh < 0.6f) { SFX(sprinkler); N.vu = 11.0f; N.st = ST_AIR; N.flapped = 0; s_msg = "WHOOSH!"; s_msg_t = 0.8f; }
             continue;
         }
         float feet = v3_dot(v3_sub(N.pos, base), *d);
@@ -1208,6 +1246,7 @@ static void foes_update(float dt) {
             /* a bop on the head */
             s_foe[i].alive = 0;
             coins_drop(pl, c, s_foe[i].type == F_BUMBLE ? 2 : 3);
+            SND(bop); SND(coins_out);
             burst(c);
             N.vu = 6.5f; N.st = ST_AIR; N.flapped = 0;
             s_msg = "BOP!"; s_msg_t = 0.6f;
@@ -1235,6 +1274,7 @@ static void foes_update(float dt) {
             Vec3 drop = v3_norm(v3_add(td, v3_scale(m0, 0.7f / PL[pl].r)));
             if (ang_between(drop, nup) * PL[pl].r < 0.55f && nh < 0.5f) hurt(on_planet(pl, drop, 0));
             burst(on_planet(pl, drop, 0.2f));
+            SND(acorn);
             s_acorn.tree = -1; s_acorn_cd = 2.5f;
         }
     }
@@ -1301,8 +1341,11 @@ static void camera_update(const MoteInput *in, float dt) {
     if (s_lineup >= 0) {
         Vec3 tp, tup; Mat3 tm;
         lineup_place(&tp, &tup, &tm);
-        float back = s_treeview >= 0 ? 5.0f : 3.0f, hi = s_treeview >= 0 ? 1.8f : 1.4f, look = s_treeview >= 0 ? 1.3f : 0.55f;
-        s_campos = v3_add(tp, v3_add(v3_scale(tm.r[2], back), v3_add(v3_scale(tup, hi), v3_scale(tm.r[0], -0.6f))));
+        float back = s_treeview >= 0 ? 5.0f : 3.0f, hi = s_treeview >= 0 ? 1.8f : 1.4f, look = s_treeview >= 0 ? 1.3f : 0.55f, side = -0.6f;
+#ifdef MOTE_HOST
+        if (getenv("NOVA_REVIEW")) { back = 2.1f; hi = 0.95f; look = 0.5f; side = 0; }
+#endif
+        s_campos = v3_add(tp, v3_add(v3_scale(tm.r[2], back), v3_add(v3_scale(tup, hi), v3_scale(tm.r[0], side))));
         s_cup = tup;
         Vec3 ff = v3_norm(v3_sub(v3_add(tp, v3_scale(tup, look)), s_campos));
         Vec3 rr = v3_norm(v3_cross(s_cup, ff));
@@ -1389,7 +1432,11 @@ static void g_update(float dt) {
     camera_update(in, dt);
     s_nsh = 0; s_ncap = 0; s_cur_pl = N.pl;
     /* Nova first: she always gets her spheres, whatever else is in view */
-    if (N.inv <= 0 || ((int)(s_t * 12) & 1)) draw_nova();
+    int show_nova = N.inv <= 0 || ((int)(s_t * 12) & 1);
+#ifdef MOTE_HOST
+    if (getenv("NOVA_REVIEW")) show_nova = 0;
+#endif
+    if (show_nova) draw_nova();
     for (int k = 0; k < NPL; k++) {
         float d = v3_len(v3_sub(PL[k].c, s_cam));
         if (d > 70) continue;
@@ -1420,7 +1467,17 @@ static void g_update(float dt) {
         Vec3 tp, tup; Mat3 tm;
         lineup_place(&tp, &tup, &tm);
         if (s_treeview >= 0) { tree_style(s_treeview, tp, &tm, 1.0f, s_t); add_shadow(0, tup, 0.95f); }
-        else { THINGS[s_lineup].fn(tp, &tm, s_t); add_shadow(0, tup, 0.45f); }
+        else {
+            Mat3 dm = tm; float tt = s_t;
+#ifdef MOTE_HOST
+            if (getenv("NOVA_YAW")) {             /* turn the model (not the camera) to see another side */
+                float y = (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f;
+                dm = frame_on(tup, v3_add(v3_scale(tm.r[2], cosf(y)), v3_scale(tm.r[0], sinf(y))));
+            }
+            if (getenv("NOVA_REVIEW") && THINGS[s_lineup].fn == draw_acorn) tt = 1.9f;    /* just landing */
+#endif
+            THINGS[s_lineup].fn(tp, &dm, tt); add_shadow(0, tup, 0.45f);
+        }
     }
     if (s_lineup < 0) { foes_draw(); coins_draw(); }
     trail_draw();

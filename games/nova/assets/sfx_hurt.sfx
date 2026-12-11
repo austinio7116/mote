@@ -1,0 +1,10 @@
+# Mote SFX recipe
+wave 2
+freq 0.383917 0 -0.157801 0
+duty 0 0
+vib 0.4 0.6
+env 0 0.230043 0 0.281745
+lpf 1 0 0
+hpf 0 0
+pha 0 0
+arp 0 0
