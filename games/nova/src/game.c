@@ -313,7 +313,7 @@ static Planet PL[NPL] = {
     { {   0,  0,    0 },  6.5f, &planet_b2_img, -0.6f, -0.3f, 0.7f, 0.3f, 17 },
     { {   0,  0,    0 }, 11.0f, &planet_b3_img, 0.1f, 0.9f, 0.4f, 0.3f, 19 },
     { {   0,  0,    0 },  8.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.22f, 16 },     /* Queen Bloomjaw's */
-    { {   0,  0,    0 },  7.0f, &frost_a_img,  0.5f, 0.35f, -0.8f, 0.3f, 45 },      /* galaxy 2: Frost Drift (its first planet, far off) */
+    { {   0,  0,    0 },  9.0f, &frost_a_img,  0.5f, 0.35f, -0.8f, 0.24f, 45 },     /* galaxy 2: Frost Drift (its first planet, far off) */
 };
 static int s_water[NPL][16];                     /* which palette entries are water */
 static Vec3 pond_dir(int k) { return v3_norm(v3(PL[k].px, PL[k].py, PL[k].pz)); }
@@ -1380,14 +1380,17 @@ static struct {
     float anim, flap_t;
     Vec3 f0, f1, fc; float ft, fdur; int fto;    /* the flight between planets */
     int hearts; float inv, slip;                 /* health; flashing after a hit; on slime */
+    float frozen; int carry;                     /* frozen stiff (Frostbite); carrying a snowball */
 } N;
 static void foes_reset(int pl);
+static float s_grace;          /* just arrived: a moment's grace before anything can hurt you */
 
 static Vec3 s_cfwd, s_cup, s_ctgt, s_campos;     /* the camera's heading along the surface, its up */
 static float s_msg_t; static const char *s_msg;
 
 static void place_on(int pl) {
     if (pl != N.pl || N.hearts <= 0) foes_reset(pl);
+    s_grace = 2.5f;
     N.pl = pl; N.st = ST_WALK;
     Vec3 d = dir3(START[pl]);
     N.pos = on_planet(pl, d, 0);
@@ -1473,12 +1476,13 @@ static void nova_update(const MoteInput *in, float dt) {
         N.fwd = v3_norm(tan);
         if (N.ft >= 1) {
             foes_reset(N.fto);
+            s_grace = 2.5f;
             SND(arrive);
             N.pl = N.fto; N.st = ST_AIR; N.vu = -1.0f; N.vt = v3(0, 0, 0); N.bounces = 0; N.flapped = 1;
             /* facing on along the camera's view, so the camera is behind her */
             N.fwd = frame_on(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_camb.r[2]).r[2];
             s_cfwd = N.fwd;
-            s_msg = N.pl == BOSS_PL ? "QUEEN BLOOMJAW!" : N.pl == GAL2_PL ? "GALAXY 2: COMING SOON" : "FIND THE TOADSTOOL"; s_msg_t = N.pl == GAL2_PL ? 6.0f : 2.5f;
+            s_msg = N.pl == BOSS_PL ? "QUEEN BLOOMJAW!" : N.pl == GAL2_PL ? "FROST DRIFT!" : "FIND THE TOADSTOOL"; s_msg_t = N.pl == GAL2_PL ? 6.0f : 2.5f;
         }
         return;
     }
@@ -1591,14 +1595,16 @@ static void nova_update(const MoteInput *in, float dt) {
 }
 
 /* ================================================================ baddies and hazards, in play */
-enum { F_BUMBLE, F_CLUNK, F_SNAPPER, F_SHELLBY, F_POP, F_BURR, F_THISTLE, F_SPRINKLER, F_NTYPE };
+enum { F_BUMBLE, F_CLUNK, F_SNAPPER, F_SHELLBY, F_POP, F_BURR, F_THISTLE, F_SPRINKLER,
+       F_SLIDEY, F_FROSTBITE, F_FLURRY, F_ROLLO, F_PUFFLE, F_BIGSNOW, F_ICEPINE, F_BEAM, F_THINICE, F_NTYPE };
 /* what lives on each planet */
-static const uint8_t PLANET_FOES[NPL][10] = {
+static const uint8_t PLANET_FOES[NPL][16] = {
     { F_BUMBLE, F_BUMBLE, F_CLUNK, F_CLUNK, F_POP, F_POP, F_THISTLE, F_SNAPPER, 255 },
     { F_SNAPPER, F_SNAPPER, F_SHELLBY, F_BUMBLE, F_SPRINKLER, F_SPRINKLER, 255 },
     { F_BURR, F_BURR, F_CLUNK, F_CLUNK, F_POP, F_BUMBLE, F_THISTLE, F_THISTLE, F_SPRINKLER, 255 },
     { 255 },                                   /* the last planet: only the Queen */
-    { 255 },                                   /* galaxy 2: to come */
+    { F_SLIDEY, F_SLIDEY, F_FROSTBITE, F_FROSTBITE, F_FLURRY, F_FLURRY, F_ROLLO, F_PUFFLE, F_PUFFLE, F_BIGSNOW,   /* Frost Drift */
+      F_ICEPINE, F_ICEPINE, F_BEAM, F_THINICE, F_THINICE, 255 },
 };
 #define NFOE 40
 static struct {
@@ -1610,6 +1616,8 @@ static struct {
     float tm;                 /* time in that */
     float hv;                 /* Bumble: height; Snapper: reach */
     Vec3 aim;                 /* where it is going for (a direction on the planet) */
+    int hp;                   /* Frostbite: 2 with its shell, 1 cracked */
+    float size;               /* Rollo / the giant snowball: how big it has grown */
 } s_foe[NFOE];
 static int s_nfoe;
 #define NSLIME 12
@@ -1620,7 +1628,7 @@ static float s_acorn_cd;
 static void foes_place(void) {
     s_nfoe = 0;
     for (int k = 0; k < NPL; k++)
-        for (int i = 0; i < 10 && PLANET_FOES[k][i] != 255 && s_nfoe < NFOE; i++) {
+        for (int i = 0; i < 16 && PLANET_FOES[k][i] != 255 && s_nfoe < NFOE; i++) {
             /* a spot clear of the landing place, the toadstool, the pond and the others */
             float clear = 2.4f / PL[k].r;
             Vec3 d = v3(0, 1, 0);
@@ -1646,10 +1654,11 @@ static void foes_test(void) {
     if (!getenv("NOVA_FOETEST")) return;
     int ty = atoi(getenv("NOVA_FOETEST"));
     float ahead = getenv("NOVA_FOEDIST") ? (float)atof(getenv("NOVA_FOEDIST")) : 4.0f;
-    Vec3 sd = dir3(START[0]);
+    int tp = getenv("NOVA_PLANET") ? atoi(getenv("NOVA_PLANET")) : 0;
+    Vec3 sd = dir3(START[tp]);
     Mat3 m = frame_on(sd, v3(0, -0.3f, -1));            /* Nova's heading at the start */
-    s_foe[0].type = (uint8_t)ty; s_foe[0].pl = 0;
-    s_foe[0].d0 = v3_norm(v3_add(sd, v3_scale(m.r[2], ahead / PL[0].r)));
+    s_foe[0].type = (uint8_t)ty; s_foe[0].pl = (uint8_t)tp;
+    s_foe[0].d0 = v3_norm(v3_add(sd, v3_scale(m.r[2], ahead / PL[tp].r)));
     s_foe[0].f0 = v3_scale(m.r[2], -1); s_foe[0].ph = 0;
     s_nfoe = 1;
 }
@@ -1659,7 +1668,8 @@ static void foes_reset(int pl) {
     if (pl == BOSS_PL) boss_reset();
     for (int i = 0; i < s_nfoe; i++)
         if (s_foe[i].pl == pl) { s_foe[i].alive = 1; s_foe[i].d = s_foe[i].d0; s_foe[i].f = s_foe[i].f0; s_foe[i].charge = 0;
-                                 s_foe[i].st = 0; s_foe[i].tm = 0; s_foe[i].hv = s_foe[i].type == F_BUMBLE ? 1.3f : 0; }
+                                 s_foe[i].st = 0; s_foe[i].tm = 0; s_foe[i].hv = s_foe[i].type == F_BUMBLE ? 1.3f : s_foe[i].type == F_FLURRY ? 1.6f : 0;
+                                 s_foe[i].hp = 2; s_foe[i].size = s_foe[i].type == F_BIGSNOW ? 0.7f : 1.0f; }
     s_nslime = 0; s_slime_pl = pl;
 }
 /* ================================================================ coins */
@@ -1811,7 +1821,7 @@ static void burst(Vec3 p) {                    /* a puff of sparkles */
     }
 }
 static void hurt(Vec3 from) {
-    if (N.inv > 0) return;
+    if (N.inv > 0 || s_grace > 0) return;
     N.hearts--; N.inv = 1.6f;
     Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c));
     Vec3 away = v3_sub(N.pos, from); away = v3_sub(away, v3_scale(up, v3_dot(away, up)));
@@ -1842,13 +1852,126 @@ static int body(int i, float t, float *ch, float *cr, float *top, float *fwd_off
     case F_BURR:    *ch = 0.4f; *cr = 0.48f; *top = 0.85f; return 0;
     case F_THISTLE: *ch = 0.4f; *cr = 0.6f; *top = 0.9f; return 0;
     case F_SPRINKLER: *ch = 0.2f; *cr = 0.55f; *top = 0.3f; return 2;
+    case F_SLIDEY:  if (s_foe[i].st == 2) { *ch = 0.35f; *cr = 0.45f; *top = 0.7f; return 0; }   /* sliding: can't be bopped */
+                    *ch = 0.5f; *cr = 0.36f; *top = 1.05f; return 1;
+    case F_FROSTBITE: *ch = 0.3f; *cr = 0.42f; *top = s_foe[i].hp > 1 ? 0.95f : 0.62f; return s_foe[i].hp > 1 ? 0 : 1;
+    case F_FLURRY:  *ch = s_foe[i].hv; *cr = 0.3f; *top = *ch + 0.28f; return 1;
+    case F_ROLLO:   if (s_foe[i].st == 2) { *ch = 0.5f * s_foe[i].size; *cr = 0.5f * s_foe[i].size; *top = 2 * *ch; return 0; }
+                    *ch = 0.42f; *cr = 0.42f; *top = 0.86f; return s_foe[i].st == 3 ? 1 : 0;   /* only dizzy can it be bopped */
+    case F_PUFFLE:  *ch = 1.3f; *cr = 0.38f; *top = 1.62f; return 1;
+    case F_BIGSNOW: *ch = s_foe[i].size; *cr = s_foe[i].size; *top = 2 * s_foe[i].size; return 0;
+    case F_ICEPINE: case F_BEAM: case F_THINICE: return -1;                     /* handled in their own ways */
     }
     return -1;
 }
+static void foe_ko(int i, Vec3 c) {
+    s_foe[i].alive = 0;
+    coins_drop(s_foe[i].pl, c, s_foe[i].type == F_BUMBLE ? 2 : 3);
+    SND(bop); SND(coins_out);
+    burst(c);
+}
+/* ---- snowballs: lying about Frost Drift to pick up (walk over one), B throws it; where it
+ * lands it lies again. A hit knocks out most baddies; Frostbite's shell takes one to crack. */
+#define NSB 10
+static struct { int pl; Vec3 d; int on; } s_sb[NSB];
+static struct { int on, pl; Vec3 p, v; } s_throw;
+static void snowballs_place(void) {
+    for (int i = 0; i < NSB; i++) {
+        uint32_t h = hash32((uint32_t)i * 7717u + 99);
+        Vec3 d = v3_norm(v3((h & 255) / 127.5f - 1, ((h >> 8) & 255) / 127.5f - 1, ((h >> 16) & 255) / 127.5f - 1));
+        if (i < 3) {                                 /* a few right by where you land */
+            Vec3 st = dir3(START[GAL2_PL]); Mat3 m = frame_on(st, v3(0, 0, 1));
+            d = v3_norm(v3_add(st, v3_scale(v3_add(v3_scale(m.r[0], cosf(i * 2.1f)), v3_scale(m.r[2], sinf(i * 2.1f))), 1.8f / PL[GAL2_PL].r)));
+        }
+        s_sb[i].pl = GAL2_PL; s_sb[i].d = d; s_sb[i].on = 1;
+    }
+    s_throw.on = 0;
+}
+static void snowballs_update(const MoteInput *in, float dt) {
+    if (N.st == ST_FLY) return;
+    int pl = N.pl;
+    Vec3 nup = v3_norm(v3_sub(N.pos, PL[pl].c));
+    if (!N.carry)
+        for (int i = 0; i < NSB; i++)
+            if (s_sb[i].on && s_sb[i].pl == pl && ang_between(s_sb[i].d, nup) * PL[pl].r < 0.6f && N.st == ST_WALK) {
+                s_sb[i].on = 0; N.carry = 1; SND(confirm); break;
+            }
+    if (N.carry && mote_just_pressed(in, MOTE_BTN_B) && !s_throw.on && N.frozen <= 0) {
+        N.carry = 0; s_throw.on = 1; s_throw.pl = pl;
+        s_throw.p = v3_add(N.pos, v3_scale(nup, 1.3f));
+        s_throw.v = v3_add(v3_add(v3_scale(N.fwd, 10.0f), v3_scale(nup, 3.0f)), v3_scale(N.vt, 0.5f));
+        /* a helping hand: if a baddie is ahead and in range, the throw arcs onto it */
+        int best = -1; float bd = 9.5f;
+        for (int i = 0; i < s_nfoe; i++) {
+            if (!s_foe[i].alive || s_foe[i].pl != pl) continue;
+            float ch, cr, top, fo;
+            if (body(i, s_t, &ch, &cr, &top, &fo) < 0) continue;
+            Vec3 c = v3_add(v3_add(on_planet(pl, s_foe[i].d, 0), v3_scale(s_foe[i].d, ch)), v3_scale(s_foe[i].f, fo));
+            Vec3 to = v3_sub(c, s_throw.p);
+            float l = v3_len(to);
+            Vec3 flat = v3_sub(to, v3_scale(nup, v3_dot(to, nup)));
+            if (l < bd && v3_len(flat) > 0.3f && v3_dot(v3_norm(flat), N.fwd) > 0.8f) { bd = l; best = i; s_throw.v = c; }
+        }
+        if (best >= 0) {
+            Vec3 c = s_throw.v;
+            float T = 0.25f + bd / 12.0f;
+            Vec3 g = v3_scale(v3_norm(v3_sub(v3_scale(v3_add(s_throw.p, c), 0.5f), PL[pl].c)), -GRAV);
+            s_throw.v = v3_sub(v3_scale(v3_sub(c, s_throw.p), 1.0f / T), v3_scale(g, 0.5f * T));
+        }
+        SFX(jump);
+    }
+    if (!s_throw.on) return;
+    const Planet *P = &PL[s_throw.pl];
+    Vec3 e = v3_sub(s_throw.p, P->c);
+    s_throw.v = v3_sub(s_throw.v, v3_scale(v3_norm(e), GRAV * dt));
+    s_throw.p = v3_add(s_throw.p, v3_scale(s_throw.v, dt));
+    /* a hit? */
+    for (int i = 0; i < s_nfoe; i++) {
+        if (!s_foe[i].alive || s_foe[i].pl != s_throw.pl) continue;
+        float ch, cr, top, fo;
+        if (body(i, s_t, &ch, &cr, &top, &fo) < 0 && s_foe[i].type != F_POP) continue;
+        Vec3 c = v3_add(v3_add(on_planet(s_throw.pl, s_foe[i].d, 0), v3_scale(s_foe[i].d, ch)), v3_scale(s_foe[i].f, fo));
+        if (v3_len(v3_sub(c, s_throw.p)) < cr + 0.25f) {
+            int ty = s_foe[i].type;
+            if (ty == F_BIGSNOW || ty == F_THISTLE || ty == F_SPRINKLER || ty == F_BURR) { burst(s_throw.p); }      /* it just bounces off these */
+            else if (ty == F_FROSTBITE && s_foe[i].hp > 1) { s_foe[i].hp = 1; burst(c); SND(snap); s_msg = "CRACK!"; s_msg_t = 0.8f; }
+            else if (ty == F_ROLLO && s_foe[i].st == 2) { s_foe[i].st = 3; s_foe[i].tm = 0; burst(c); SND(bop); }   /* stopped mid-roll */
+            else { foe_ko(i, c); s_msg = "SPLAT!"; s_msg_t = 0.6f; }
+            s_throw.on = 0;
+            /* the snow lands at its feet */
+            for (int k = 0; k < NSB; k++) if (!s_sb[k].on) { s_sb[k].on = 1; s_sb[k].pl = s_throw.pl; s_sb[k].d = v3_norm(v3_sub(c, P->c)); break; }
+            return;
+        }
+    }
+    if (v3_len(v3_sub(s_throw.p, P->c)) < P->r + 0.2f) {
+        s_throw.on = 0; burst(s_throw.p); SFX(land);
+        for (int k = 0; k < NSB; k++) if (!s_sb[k].on) { s_sb[k].on = 1; s_sb[k].pl = s_throw.pl; s_sb[k].d = v3_norm(v3_sub(s_throw.p, P->c)); break; }
+    }
+}
+static void snowballs_draw(void) {
+    for (int i = 0; i < NSB; i++) {
+        if (!s_sb[i].on || v3_len(v3_sub(PL[s_sb[i].pl].c, s_cam)) > 50) continue;
+        if (v3_dot(s_sb[i].d, v3_norm(v3_sub(s_cam, PL[s_sb[i].pl].c))) < -0.2f) continue;
+        Mat3 m = frame_on(s_sb[i].d, v3(0, 0, 1));
+        ball(on_planet(s_sb[i].pl, s_sb[i].d, 0.2f), 0.24f, &m, T_WHITE);
+        if (((int)(s_t * 2 + i)) % 3 == 0) mote->scene_add_billboard(on_planet(s_sb[i].pl, s_sb[i].d, 0.5f), &sparkle_img, 0, 0, 0, 0, 0.12f, MOTE_BLEND_ADD);
+        add_shadow(s_sb[i].pl, s_sb[i].d, 0.25f);
+    }
+    if (s_throw.on) { Mat3 m = frame_on(v3_norm(v3_sub(s_throw.p, PL[s_throw.pl].c)), v3(0, 0, 1)); ball(s_throw.p, 0.24f, &m, T_WHITE); }
+    if (N.carry && N.st != ST_FLY) {
+        Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c)); Mat3 m = frame_on(up, N.fwd);
+        ball(v3_add(N.pos, v3_scale(up, 1.5f)), 0.26f, &m, T_WHITE);
+    }
+    if (N.frozen > 0) {                              /* frozen stiff: shards of ice round her */
+        Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c)); Mat3 m = frame_on(up, N.fwd);
+        for (int k = 0; k < 7; k++) { float a = k * 0.8976f; spike_at(at(N.pos, &m, cosf(a) * 0.42f, 0.1f + 0.25f * (k & 1), sinf(a) * 0.42f), v3_add(up, v3_scale(v3_add(v3_scale(m.r[0], cosf(a)), v3_scale(m.r[2], sinf(a))), 0.4f)), m.r[2], 0.7f); }
+    }
+}
 static void foes_update(float dt) {
+    if (s_grace > 0) s_grace -= dt;
 #ifdef MOTE_HOST
     if (getenv("NOVA_FOETEST")) { static int fr; if (++fr % 5 == 0) fprintf(stderr, "foe st %d tm %.2f hv %.2f dist %.2f hearts %d alive %d\n",
-        s_foe[0].st, s_foe[0].tm, s_foe[0].hv, ang_between(v3_norm(v3_sub(N.pos, PL[0].c)), s_foe[0].d) * PL[0].r, N.hearts, s_foe[0].alive); }
+        s_foe[0].st, s_foe[0].tm + 100 * s_foe[0].hp + 1000 * N.carry + 10000 * (N.frozen > 0), s_foe[0].hv, ang_between(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_foe[0].d) * PL[N.pl].r, N.hearts, s_foe[0].alive); }
 #endif
     if (N.inv > 0) N.inv -= dt;
     N.slip = 0;
@@ -1969,6 +2092,121 @@ static void foes_update(float dt) {
             }
             break;
         }
+        case F_SLIDEY: {
+            /* 0 waddles about; seeing you: 1 crouches and wiggles, 2 belly-slides straight at you,
+             * 3 gets up (bop it now), then back to waddling */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            float side = v3_dot(to, v3_cross(*d, *f));
+            *tm += dt;
+            if (*st == 0) { slide(d, f, r, 0.6f, dist < 8 ? (side > 0 ? 2.0f : -2.0f) : 0.3f * sinf(t * 0.4f), dt);
+                            if (dist < 8.0f && *tm > 1.6f && N.st != ST_FLY) { *st = 1; *tm = 0; } }
+            else if (*st == 1) { slide(d, f, r, 0, side > 0 ? 3.0f : -3.0f, dt); if (*tm > 0.45f) { *st = 2; *tm = 0; SFX(land); } }
+            else if (*st == 2) { slide(d, f, r, 6.0f, 0, dt); if (*tm > 1.4f) { *st = 3; *tm = 0; } }
+            else if (*tm > 1.0f) { *st = 0; *tm = 0; }
+            break;
+        }
+        case F_FROSTBITE: {
+            /* trundles after you when you are near; its icy shell freezes you if you touch it */
+            float side = v3_dot(to, v3_cross(*d, *f));
+            if (dist < 7.0f) slide(d, f, r, 0.9f, side > 0 ? 1.5f : -1.5f, dt);
+            else slide(d, f, r, 0.4f, 0.3f * sinf(t * 0.3f), dt);
+            break;
+        }
+        case F_FLURRY: {
+            /* 0 circles high; near you: 1 rises and hovers, 2 dives at where you were,
+             * 3 lingers low (bop it now), 4 climbs back up */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm, *hv = &s_foe[i].hv;
+            float side = v3_dot(to, v3_cross(*d, *f));
+            *tm += dt;
+            if (*st == 0) { slide(d, f, r, 2.0f, dist < 9 ? (side > 0 ? 1.2f : -1.2f) : 0.8f, dt); *hv += (1.7f - *hv) * fminf(1, 3 * dt);
+                            if (dist < 5.0f && *tm > 1.2f && N.st != ST_FLY) { *st = 1; *tm = 0; } }
+            else if (*st == 1) { *hv += (2.3f - *hv) * fminf(1, 5 * dt); slide(d, f, r, 0, side > 0 ? 3.0f : -3.0f, dt);
+                                 if (*tm > 0.5f) { *st = 2; *tm = 0; s_foe[i].aim = nup; SND(alert); } }
+            else if (*st == 2) { float a = ang_between(*d, s_foe[i].aim) * r;
+                                 if (a > 0.05f) { Vec3 g = v3_norm(v3_sub(s_foe[i].aim, v3_scale(*d, v3_dot(s_foe[i].aim, *d))));
+                                                  *d = v3_norm(v3_add(*d, v3_scale(g, fminf(a, 7.0f * dt) / r))); }
+                                 *hv += (0.45f - *hv) * fminf(1, 8 * dt); if (*tm > 0.5f) { *st = 3; *tm = 0; } }
+            else if (*st == 3) { if (*tm > 1.1f) { *st = 4; *tm = 0; } }
+            else { *hv += (1.7f - *hv) * fminf(1, 2 * dt); if (*tm > 1.0f) { *st = 0; *tm = 0; } }
+            break;
+        }
+        case F_ROLLO: {
+            /* 0 pootles about; seeing you: 1 curls up, 2 rolls at you, growing (jump it!),
+             * 3 uncurls dizzy (bop it now) */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            float side = v3_dot(to, v3_cross(*d, *f));
+            *tm += dt;
+            if (*st == 0) { s_foe[i].size = 1; slide(d, f, r, 0.5f, 0.4f * sinf(t * 0.5f), dt);
+                            if (dist < 8.0f && *tm > 1.5f && N.st != ST_FLY) { *st = 1; *tm = 0; } }
+            else if (*st == 1) { slide(d, f, r, 0, side > 0 ? 3.0f : -3.0f, dt); if (*tm > 0.5f) { *st = 2; *tm = 0; } }
+            else if (*st == 2) { slide(d, f, r, 4.5f, side > 0 ? 0.25f : -0.25f, dt); s_foe[i].size = 1.0f + 0.25f * *tm;
+                                 if (*tm > 2.6f) { *st = 3; *tm = 0; burst(on_planet(pl, *d, 0.5f)); } }
+            else if (*tm > 2.2f) { *st = 0; *tm = 0; }
+            break;
+        }
+        case F_PUFFLE: {
+            /* floats near home, turning to face you; every so often it blows a freezing gust that
+             * pushes you along (towards the thin ice, over the edge of things) */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            float side = v3_dot(to, v3_cross(*d, *f));
+            *tm += dt;
+            slide(d, f, r, 0, side > 0 ? 1.5f : -1.5f, dt);
+            if (*st == 0) { if (*tm > 2.0f && dist < 7.0f) { *st = 1; *tm = 0; SFX(sprinkler); } }
+            else {
+                float ahead = v3_dot(v3_norm(to), *f);
+                if (dist < 6.5f && ahead > 0.6f && N.st != ST_FLY) {
+                    Vec3 push = v3_sub(*f, v3_scale(nup, v3_dot(*f, nup)));
+                    N.vt = v3_add(N.vt, v3_scale(push, 9.0f * dt));
+                }
+                if (*tm > 2.0f) { *st = 0; *tm = 0; }
+            }
+            break;
+        }
+        case F_BIGSNOW:
+            /* rolls round and round the planet, growing, until it crumbles and starts again small */
+            slide(d, f, r, 2.6f, 0.08f, dt);
+            s_foe[i].size += 0.08f * dt;
+            if (s_foe[i].size > 1.5f) { burst(on_planet(pl, *d, 1.0f)); s_foe[i].size = 0.6f; }
+            break;
+        case F_ICEPINE: {
+            /* a snowy pine hung with icicles: linger under it and one drops (its shadow grows first) */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            *tm += dt;
+            Vec3 drop = v3_norm(v3_add(*d, v3_scale(*f, 0.85f / r)));
+            if (*st == 0) { if (ang_between(nup, *d) * r < 1.7f && N.st == ST_WALK) { *st = 1; *tm = 0; s_foe[i].aim = drop; } }
+            else if (*st == 1) {
+                if (*tm > 1.2f) {
+                    if (ang_between(s_foe[i].aim, nup) * r < 0.55f && nh < 0.5f) hurt(on_planet(pl, s_foe[i].aim, 0));
+                    burst(on_planet(pl, s_foe[i].aim, 0.2f)); SND(acorn);
+                    *st = 2; *tm = 0;
+                }
+            } else if (*tm > 2.5f) { *st = 0; *tm = 0; }
+            /* its trunk is solid */
+            Vec3 tp = on_planet(pl, *d, 0), dd = v3_sub(N.pos, tp);
+            Vec3 fl = v3_sub(dd, v3_scale(nup, v3_dot(dd, nup)));
+            float l = v3_len(fl);
+            if (l < 0.35f && l > 1e-4f) N.pos = v3_add(N.pos, v3_scale(fl, (0.35f - l) / l));
+            continue;
+        }
+        case F_BEAM: {
+            /* an arc of aurora light from pole to pole (d), sweeping round; jump it as it passes */
+            Mat3 fr = frame_on(*d, *f);
+            float ph = s_t * 0.45f + s_foe[i].ph;
+            Vec3 nrm = v3_add(v3_scale(fr.r[0], -sinf(ph)), v3_scale(fr.r[2], cosf(ph)));    /* the arc's plane */
+            Vec3 tow = v3_add(v3_scale(fr.r[0], cosf(ph)), v3_scale(fr.r[2], sinf(ph)));      /* its side of the planet */
+            float off = fabsf(v3_dot(nup, nrm)) * r;
+            if (off < 0.3f && v3_dot(nup, tow) > 0 && fabsf(v3_dot(nup, *d)) < 0.88f && nh < 0.95f && N.st != ST_FLY) hurt(N.pos);
+            continue;
+        }
+        case F_THINICE: {
+            /* thin ice: it cracks while you stand on it, and gives way after a moment; it freezes over again */
+            uint8_t *st = &s_foe[i].st; float *tm = &s_foe[i].tm;
+            float on = ang_between(nup, *d) * r < 1.0f && nh < 0.05f && N.st == ST_WALK;
+            if (*st == 0) { if (on) { s_foe[i].hv += dt; if (s_foe[i].hv > 1.1f) { *st = 1; *tm = 0; SND(splash); hurt(on_planet(pl, *d, 0)); N.vu = 7; N.st = ST_AIR; } }
+                            else s_foe[i].hv = fmaxf(0, s_foe[i].hv - dt * 0.3f); }
+            else { *tm += dt; if (*tm > 4.0f) { *st = 0; s_foe[i].hv = 0; } }
+            continue;
+        }
         default: break;
         }
         /* touching Nova? */
@@ -1987,16 +2225,17 @@ static void foes_update(float dt) {
         float feet = v3_dot(v3_sub(N.pos, base), *d);
         if (kind == 1 && N.vu < 0 && N.inv < 0.8f && feet > top - 0.35f && flat < cr + 0.3f) {   /* not straight after a hit */
             /* a bop on the head */
-            s_foe[i].alive = 0;
-            coins_drop(pl, c, s_foe[i].type == F_BUMBLE ? 2 : 3);
-            SND(bop); SND(coins_out);
-            burst(c);
+            foe_ko(i, c);
             N.vu = 6.5f; N.st = ST_AIR; N.flapped = 0;
             s_msg = "BOP!"; s_msg_t = 0.6f;
             continue;
         }
-        if (v3_len(rel) < cr + 0.3f) hurt(c);
+        if (v3_len(rel) < cr + 0.3f) {
+            if (s_foe[i].type == F_FROSTBITE && s_foe[i].hp > 1 && N.inv <= 0) { N.frozen = 1.0f; s_msg = "BRR! FROZEN!"; s_msg_t = 1.0f; }
+            hurt(c);
+        }
     }
+    if (pl == GAL2_PL && N.st == ST_WALK && on_water(pl, nup)) N.slip = 1;     /* the frozen pond */
     /* on Shellby's slime? */
     if (s_slime_pl == pl && N.st == ST_WALK)
         for (int k = 0; k < NSLIME && k < s_nslime; k++) if (ang_between(nup, s_slime[k]) * PL[pl].r < 0.45f) N.slip = 1;
@@ -2028,10 +2267,76 @@ static void foes_draw(void) {
         int pl = s_foe[i].pl;
         if (v3_len(v3_sub(PL[pl].c, s_cam)) > 60) continue;
         Vec3 d = s_foe[i].d;
+        if (s_foe[i].type == F_BEAM) {
+            Mat3 fr = frame_on(d, s_foe[i].f);
+            float ph = s_t * 0.45f + s_foe[i].ph;
+            Vec3 tow = v3_add(v3_scale(fr.r[0], cosf(ph)), v3_scale(fr.r[2], sinf(ph)));
+            /* the arc from near one pole to near the other, through `tow` */
+            for (int k = 0; k < 22; k++) {
+                float a0 = 0.5f + k * 0.0985f, a1 = a0 + 0.0985f;
+                Vec3 d0 = v3_add(v3_scale(d, cosf(a0)), v3_scale(tow, sinf(a0))), d1 = v3_add(v3_scale(d, cosf(a1)), v3_scale(tow, sinf(a1)));
+                if (v3_dot(d0, v3_norm(v3_sub(s_cam, PL[pl].c))) < -0.2f) continue;
+                for (int hh = 0; hh < 10; hh++) {
+                    float h = 0.08f + 0.09f * hh + 0.04f * sinf(a0 * 5 + s_t * 3 + hh);
+                    uint16_t col = mix565(MOTE_RGB565(110, 255, 190), MOTE_RGB565(255, 150, 230), hh / 9.0f);
+                    mote->scene_add_line(on_planet(pl, d0, h), on_planet(pl, d1, h), col);
+                }
+            }
+            continue;
+        }
         if (v3_dot(d, v3_norm(v3_sub(s_cam, PL[pl].c))) < -0.3f) continue;     /* round the back */
         Mat3 m = frame_on(d, s_foe[i].f);
         Vec3 base = on_planet(pl, d, 0);
         float t = s_t + s_foe[i].ph;
+        if (s_foe[i].type >= F_SLIDEY) {
+            int st = s_foe[i].st; float tm = s_foe[i].tm;
+            switch (s_foe[i].type) {
+            case F_SLIDEY:
+                if (st == 1) m = roll_frame(&m, 0.3f * sinf(tm * 30));
+                draw_slidey(base, &m, t, st == 2); break;
+            case F_FROSTBITE: draw_frostbite(base, &m, t, s_foe[i].hp < 2); break;
+            case F_FLURRY:
+                if (st == 1) base = v3_add(base, v3_scale(m.r[0], 0.05f * sinf(tm * 60)));
+                draw_flurry(base, &m, t, s_foe[i].hv - 0.1f); break;
+            case F_ROLLO:
+                if (st == 3) m = frame_on(d, v3_add(m.r[2], v3_scale(m.r[0], sinf(tm * 8))));      /* dizzy: wobbling round */
+                draw_rollo(base, &m, t * (st == 2 ? 2.0f : 1.0f), st == 1 || st == 2, s_foe[i].size); break;
+            case F_PUFFLE: draw_puffle(base, &m, t, st == 1); break;
+            case F_BIGSNOW: draw_bigsnowball(base, &m, s_t * 2.6f / s_foe[i].size, s_foe[i].size); break;
+            case F_ICEPINE: {
+                toon_mesh(&trunk_mesh, base, &m, 0.7f);
+                for (int k = 0; k < 3; k++) {
+                    float y = 0.65f + 0.48f * k, rr = 0.62f - 0.15f * k;
+                    ball(at(base, &m, 0, y, 0), rr, &m, T_PINE);
+                    ball(at(base, &m, 0.1f * rr, y + rr * 0.55f, 0.05f * rr), rr * 0.6f, &m, T_WHITE);
+                    for (int q = 0; q < 6; q++) { float a = q * 1.047f + k; spike_at(at(base, &m, cosf(a) * rr * 0.9f, y - rr * 0.3f, sinf(a) * rr * 0.9f), v3_scale(m.r[1], -1), m.r[2], 0.42f + 0.1f * (q & 1)); }
+                }
+                if (st == 1) {                       /* one falling, its shadow growing */
+                    float ph = tm / 1.2f, h = 1.7f * (1 - ph * ph);
+                    Mat3 am = frame_on(s_foe[i].aim, v3(0, 0, 1));
+                    spike_at(at(on_planet(pl, s_foe[i].aim, 0), &am, 0, 0.1f + h, 0), v3_scale(am.r[1], -1), am.r[2], 0.6f);
+                    add_shadow(pl, s_foe[i].aim, 0.12f + 0.3f * ph);
+                }
+                add_shadow(pl, d, 0.7f);
+                continue;
+            }
+            case F_THINICE: {
+                float crack = st ? 1 : s_foe[i].hv / 1.1f;
+                if (st == 1) { ball(at(base, &m, 0, -1.9f, 0), 2.0f, &m, T_ICEDEEP); continue; }   /* broken through: dark water */
+                ball(at(base, &m, 0, -1.94f, 0), 2.0f, &m, T_ICE);                              /* a glassy sheet */
+                int nk = 3 + (int)(crack * 5);
+                for (int k = 0; k < nk; k++) {
+                    float a = k * 0.8976f + 0.2f, L = 0.35f + 0.6f * crack;
+                    mote->scene_add_line(at(base, &m, 0, 0.07f, 0), at(base, &m, cosf(a) * L, 0.07f, sinf(a) * L), MOTE_RGB565(255, 255, 255));
+                    mote->scene_add_line(at(base, &m, cosf(a) * L, 0.07f, sinf(a) * L), at(base, &m, cosf(a + 0.35f) * L * 1.3f, 0.07f, sinf(a + 0.35f) * L * 1.3f), MOTE_RGB565(70, 120, 200));
+                }
+                continue;
+            }
+            default: break;
+            }
+            add_shadow(pl, d, s_foe[i].type == F_FLURRY || s_foe[i].type == F_PUFFLE ? 0.3f : s_foe[i].type == F_BIGSNOW ? s_foe[i].size : 0.42f);
+            continue;
+        }
         static const DrawFn FN[F_NTYPE] = { draw_bumble, draw_clunk, draw_snapper, draw_shellby, draw_pop, draw_burr, draw_thistles, draw_sprinkler };
         int st = s_foe[i].st; float tm = s_foe[i].tm;
         s_pose.on = 1; s_pose.h = s_foe[i].hv; s_pose.lunge = s_foe[i].hv; s_pose.up = 0; s_pose.mound = 0;
@@ -2411,6 +2716,10 @@ static void g_init(void) {
     foes_test();
 #endif
     coins_place();
+    snowballs_place();
+#ifdef MOTE_HOST
+    if (getenv("NOVA_CARRY")) N.carry = 1;
+#endif
     N.hearts = 3; N.pl = -1;
     textures(); sky_build(); warts_build();
     for (int k = 0; k < NPL; k++)
@@ -2499,8 +2808,9 @@ static void g_update(float dt) {
         in = &bot;
     }
 #endif
+    if (N.frozen > 0) { static MoteInput still; N.frozen -= dt; N.vt = v3(0, 0, 0); in = &still; }   /* frozen stiff */
     nova_update(in, dt);
-    if (s_lineup < 0) { foes_update(dt); coins_update(dt); boss_update(dt); }
+    if (s_lineup < 0) { foes_update(dt); coins_update(dt); boss_update(dt); snowballs_update(in, dt); }
     trail_update(dt, N.st == ST_FLY, v3_add(N.pos, v3_scale(s_cup, 0.5f)));
     camera_update(in, dt);
     s_nsh = 0; s_ncap = 0; s_cur_pl = N.pl;
@@ -2515,7 +2825,18 @@ static void g_update(float dt) {
         if (d > 70) continue;
         draw_shroom(k);
         if (d < 40) draw_flowers(k);
-        if (d < 50 && k == GAL2_PL) draw_frost_scenery(k);
+        if (d < 50 && k == GAL2_PL) {
+            draw_frost_scenery(k);
+#ifdef MOTE_HOST
+            if (!getenv("NOVA_JET") && !getenv("NOVA_SNOWBOSS") && !getenv("NOVA_FROSTTHING"))
+#endif
+            {
+                Vec3 jd = dir3(SHROOM[k]); Mat3 jm = frame_on(jd, v3(0, 0, 1));
+                float on = N.pl == k && ang_between(v3_norm(v3_sub(N.pos, PL[k].c)), jd) * PL[k].r < 1.0f ? 0.8f : 0;
+                draw_icejet(0, on_planet(k, jd, 0), &jm, s_t, on, 0);
+                add_shadow(k, jd, 0.9f);
+            }
+        }
 #ifdef MOTE_HOST
         if (k == GAL2_PL && getenv("NOVA_FROSTTHING")) {
             Vec3 jd = dir3(SHROOM[k]);
@@ -2599,7 +2920,7 @@ static void g_update(float dt) {
             THINGS[s_lineup].fn(tp, &dm, tt); add_shadow(0, tup, 0.45f);
         }
     }
-    if (s_lineup < 0) { foes_draw(); coins_draw(); boss_draw(); }
+    if (s_lineup < 0) { foes_draw(); coins_draw(); boss_draw(); snowballs_draw(); }
     trail_draw();
 }
 
