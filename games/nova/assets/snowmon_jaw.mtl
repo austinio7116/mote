@@ -1,0 +1,15 @@
+newmtl out
+Kd 0.933 0.949 1.000
+
+newmtl cave
+Kd 0.173 0.102 0.306
+
+newmtl lip
+Kd 0.471 0.392 0.667
+
+newmtl tooth
+Kd 0.925 0.973 1.000
+
+newmtl tooth2
+Kd 0.690 0.839 0.980
+

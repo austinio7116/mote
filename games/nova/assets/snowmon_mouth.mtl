@@ -1,0 +1,18 @@
+newmtl lip
+Kd 0.925 0.941 1.000
+
+newmtl lip2
+Kd 0.745 0.769 0.925
+
+newmtl cave
+Kd 0.204 0.118 0.361
+
+newmtl deep
+Kd 0.063 0.031 0.133
+
+newmtl tooth
+Kd 0.941 0.980 1.000
+
+newmtl tooth2
+Kd 0.690 0.847 0.988
+

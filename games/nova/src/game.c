@@ -37,6 +37,14 @@
 #include "planet_b3.h"
 #include "planet_c.h"
 #include "frost_a.h"
+#include "snow_monster.h"
+#include "snowmon_arm.h"
+#include "snowmon_legs.h"
+#include "snowmon_jaw.h"
+#include "snowmon_mouth.h"
+#include "snowmon_maw.h"
+#include "ice_spike.h"
+#include "fang.h"
 #include "frost_flowers.h"
 #include "frost_b.h"
 #include "frost_c.h"
@@ -181,7 +189,7 @@ static uint16_t look_shade(Vec3 nl, Vec3 nw, float diff, float spec, float nz, v
 
 enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_BEEB, T_BEEH, T_LSHELL, T_LHEAD, T_SNAP, T_SSHELL, T_SBODY, T_MOLE, T_BURR, T_THISTLE,
        T_LEAF, T_BLOSS, T_PINE,
-       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_ICE, T_ICEDEEP, T_ICEGLOW, T_COUNT };
+       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_ICE, T_ICEDEEP, T_ICEGLOW, T_MOUTH, T_THROATDK, T_COUNT };
 static MoteSphereTex s_tex[T_COUNT];
 static Look s_look[T_COUNT];
 static void textures(void) {
@@ -194,7 +202,8 @@ static void textures(void) {
                                      [T_DIRT] = MOTE_RGB565(150, 120, 100), [T_SNAILSKIN] = MOTE_RGB565(190, 230, 160), [T_WATER] = MOTE_RGB565(170, 220, 255),
                                      [T_APPLE] = MOTE_RGB565(240, 70, 80), [T_PETAL] = MOTE_RGB565(255, 196, 220),
                                      [T_GOLD] = MOTE_RGB565(252, 206, 84), [T_THROAT] = MOTE_RGB565(150, 36, 70),
-                                     [T_ICE] = MOTE_RGB565(200, 236, 250), [T_ICEDEEP] = MOTE_RGB565(30, 80, 120), [T_ICEGLOW] = MOTE_RGB565(150, 255, 236) };
+                                     [T_ICE] = MOTE_RGB565(200, 236, 250), [T_ICEDEEP] = MOTE_RGB565(30, 80, 120), [T_ICEGLOW] = MOTE_RGB565(150, 255, 236),
+                                     [T_MOUTH] = MOTE_RGB565(54, 40, 92), [T_THROATDK] = MOTE_RGB565(22, 12, 44) };
     for (int i = 0; i < T_COUNT; i++) {
         s_look[i] = (Look){ .img = i < T_FUR ? img[i] : 0, .col = flat[i],
                             .matte = i == T_LEAF || i == T_BLOSS || i == T_PINE || i == T_CANOPY || i == T_BLOSSOM };
@@ -277,7 +286,10 @@ static void toon_mesh(const Mesh *ch, Vec3 pos, const Mat3 *m, float s) {
         if (facing < 0) { n = v3_scale(n, -1); facing = -facing; }      /* thin parts: light the side we see */
         float diff = v3_dot(n, s_sun); if (diff < 0) diff = 0;
         float spec = v3_dot(n, v3_norm(v3_add(s_sun, view)));
-        mote->scene_add_tri(p[0], p[1], p[2], shade(ch->face_colors ? ch->face_colors[i] : ch->color, diff, spec, facing), 0);
+        uint16_t col = ch->face_colors ? ch->face_colors[i] : ch->color;
+        /* very dark colours (a throat, a cave) stay dark: no rim light, no lift */
+        if ((col >> 11) < 10 && ((col >> 5) & 63) < 18) { mote->scene_add_tri(p[0], p[1], p[2], col, 0); continue; }
+        mote->scene_add_tri(p[0], p[1], p[2], shade(col, diff, spec, facing), 0);
     }
 }
 static void toon_model(const MoteModel *md, Vec3 pos, const Mat3 *m, float s) {
@@ -757,6 +769,86 @@ static void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, 
             mote->scene_add_billboard(at(b, m, -wob * 2, top + u * hgt * 0.9f, wob), &sparkle_img, 0, 0, 0, 0, 0.22f, MOTE_BLEND_ADD);
         }
         for (int k = 0; k < 6; k++) { float a = k * 1.047f + t; mote->scene_add_billboard(at(b, m, cosf(a) * 0.9f, top * 0.3f + 0.2f, sinf(a) * 0.9f), &cloud_img, 0, 0, 0, 0, 0.6f, MOTE_BLEND_NONE); }
+    }
+}
+/* ---- Frost Drift's boss: a hulking snow brute bristling with ice spikes (meshes from gen_assets.py
+ * snow_monster()). wind: -1 the follow-through of a throw .. 0 arms hanging .. 1 the right arm
+ * raised up and back with a snowball in its fist. */
+static void spike_at(Vec3 p, Vec3 dir, Vec3 hint, float len) {
+    Mat3 sm = frame_on(v3_norm(dir), hint);
+    toon_model(&ice_spike, p, &sm, len);
+}
+/* a point on the body's surface (the rings of gen_assets.py snow_monster(), smoothed): height y,
+ * angle a round it (0 = straight ahead), and its outward direction */
+static void snowmon_surface(float y, float a, Vec3 *p, Vec3 *n) {
+    static const float RY[8][3] = { { 0.95f, 0.75f, 0.66f }, { 1.35f, 1.0f, 0.86f }, { 1.8f, 1.18f, 0.98f }, { 2.25f, 1.3f, 1.02f },
+                                    { 2.6f, 1.26f, 0.98f }, { 2.88f, 1.08f, 0.88f }, { 3.08f, 0.8f, 0.7f }, { 3.2f, 0.45f, 0.42f } };
+    int k = 0;
+    while (k < 6 && y > RY[k + 1][0]) k++;
+    float u = (y - RY[k][0]) / (RY[k + 1][0] - RY[k][0]); u = u < 0 ? 0 : u > 1 ? 1 : u;
+    float rx = RY[k][1] + (RY[k + 1][1] - RY[k][1]) * u, rz = RY[k][2] + (RY[k + 1][2] - RY[k][2]) * u;
+    float z0 = -0.15f + (y - 0.95f) * 0.42f;
+    *p = v3(sinf(a) * rx, y, z0 + cosf(a) * rz);
+    *n = v3_norm(v3(sinf(a) / rx, 0.25f, cosf(a) / rz));
+}
+static void draw_snowmon(Vec3 base, const Mat3 *m, float t, float wind) {
+    float breathe = 0.03f * sinf(t * 1.8f);
+    Mat3 bm = *m; bm.r[1] = v3_scale(m->r[1], 1.0f + breathe);
+    toon_model(&snow_monster, base, &bm, 1.0f);
+    toon_mesh(&snowmon_legs_mesh, base, m, 1.0f);
+    /* ice shards growing all over it: big along the back and shoulders, smaller round the sides */
+    static const float SH[][4] = {         /* height, angle round (0 = front), length, tilt up */
+        { 3.15f, 3.14f, 1.0f, 0.9f }, { 2.9f, 2.7f, 1.05f, 0.7f }, { 2.9f, -2.7f, 1.05f, 0.7f }, { 2.6f, 3.14f, 1.1f, 0.4f },
+        { 2.55f, 2.3f, 0.9f, 0.5f }, { 2.55f, -2.3f, 0.9f, 0.5f }, { 2.2f, 2.85f, 0.85f, 0.3f }, { 2.2f, -2.85f, 0.85f, 0.3f },
+        { 1.8f, 3.14f, 0.7f, 0.1f }, { 1.7f, 2.4f, 0.6f, 0.1f }, { 1.7f, -2.4f, 0.6f, 0.1f },
+        { 3.0f, 1.6f, 0.9f, 1.2f }, { 3.0f, -1.6f, 0.9f, 1.2f }, { 2.85f, 2.05f, 0.8f, 1.0f }, { 2.85f, -2.05f, 0.8f, 1.0f },
+        { 3.18f, 0.9f, 0.6f, 1.4f }, { 3.18f, -0.9f, 0.6f, 1.4f }, { 3.22f, 0.3f, 0.5f, 1.6f }, { 3.22f, -0.3f, 0.5f, 1.6f },
+        { 2.3f, 1.5f, 0.45f, 0.2f }, { 2.3f, -1.5f, 0.45f, 0.2f }, { 1.6f, 1.3f, 0.4f, 0.0f }, { 1.6f, -1.3f, 0.4f, 0.0f },
+        { 1.3f, 1.9f, 0.45f, 0.0f }, { 1.3f, -1.9f, 0.45f, 0.0f },
+    };
+    for (unsigned k = 0; k < sizeof SH / sizeof SH[0]; k++) {
+        Vec3 p, n;
+        snowmon_surface(SH[k][0], SH[k][1], &p, &n);
+        n = v3_norm(v3_add(n, v3(0, SH[k][3], 0)));
+        Vec3 wp = at(base, m, p.x * 0.96f, p.y * (1 + breathe), p.z * 0.96f);
+        Vec3 wd = v3_add(v3_add(v3_scale(m->r[0], n.x), v3_scale(m->r[1], n.y)), v3_scale(m->r[2], n.z));
+        spike_at(wp, wd, m->r[2], SH[k][2]);
+    }
+    /* the maw: a funnel pushing out of its face, forward and a little down; it gapes wider as it
+     * winds up, and roars as it throws */
+    float gape = 1.0f + 0.05f * sinf(t * 2.2f) + 0.35f * fabsf(wind);
+    Vec3 fwd = v3_norm(v3_add(m->r[2], v3_scale(m->r[1], -0.55f + 0.3f * fabsf(wind))));
+    Mat3 mm; mm.r[1] = fwd; mm.r[0] = v3_scale(m->r[0], 1.45f + 0.1f * (gape - 1)); mm.r[2] = v3_scale(v3_norm(v3_cross(fwd, m->r[0])), 0.62f * gape);
+    toon_model(&snowmon_maw, at(base, m, 0, 2.28f, 1.62f), &mm, 1.2f);       /* out in front of the chest, so the throat shows */
+    /* glowing eyes deep under the brow */
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(base, m, sx * 0.34f, 3.0f, 1.66f), 0.14f, m, T_ICEGLOW);
+        spike_at(at(base, m, sx * 0.12f, 3.14f, 1.64f), v3_add(v3_scale(m->r[0], sx), v3_add(v3_scale(m->r[1], 0.45f), v3_scale(m->r[2], 0.3f))), m->r[2], 0.5f);   /* a brow of ice */
+    }
+    /* the arms: reaching forward, hands spread into claws of ice; the right swings up to throw */
+    for (int sx = -1; sx <= 1; sx += 2) {
+        float w = sx > 0 ? wind : 0;
+        Mat3 am = roll_frame(m, -sx * (0.35f + 0.04f * sinf(t * 1.5f + sx)));
+        float a = w > 0 ? 0.6f + w * 2.4f : 0.6f + w * 0.9f;           /* forward-reaching .. raised overhead */
+        am = pitch_frame(&am, a + 0.08f * sinf(t * 1.3f + sx));
+        Vec3 sh = at(base, m, sx * 1.15f, 2.5f, 0.45f);
+        toon_mesh(&snowmon_arm_mesh, sh, &am, 0.95f);
+        spike_at(at(sh, &am, sx * 0.25f, -1.1f, -0.25f), v3_add(v3_scale(am.r[2], -1), v3_scale(am.r[0], sx * 0.5f)), am.r[1], 0.6f);
+        spike_at(at(sh, &am, sx * 0.3f, -0.5f, -0.1f), v3_add(v3_scale(am.r[2], -0.5f), v3_add(v3_scale(am.r[0], sx), v3_scale(am.r[1], 0.4f))), am.r[1], 0.5f);
+        /* the claws: four long shards fanning out of the hand */
+        Vec3 hand = at(sh, &am, 0, -2.35f, 0.2f);
+        for (int c = 0; c < 4; c++) {
+            float f = (c - 1.5f) * 0.38f;
+            Vec3 cd = v3_add(v3_scale(am.r[1], -1), v3_add(v3_scale(am.r[0], sx * f), v3_scale(am.r[2], 0.55f)));
+            spike_at(at(hand, &am, sx * f * 0.3f, -0.2f, 0.15f), cd, am.r[2], 0.75f + 0.15f * (c == 1 || c == 2));
+        }
+        spike_at(at(hand, &am, -sx * 0.3f, 0, 0.2f), v3_add(v3_scale(am.r[0], -sx), v3_scale(am.r[2], 0.6f)), am.r[1], 0.5f);   /* a thumb */
+        if (sx > 0 && w > 0.05f) ball(at(hand, &am, 0, -0.2f, 0.45f), 0.45f, &am, T_WHITE);   /* the snowball in its grip */
+        /* crystals round each foot */
+        for (int c = 0; c < 3; c++) {
+            float aa = (c - 1) * 0.7f;
+            spike_at(at(base, m, sx * 0.72f + sinf(aa) * 0.5f, 0.1f, 0.15f + cosf(aa) * 0.5f), v3_add(m->r[1], v3_add(v3_scale(m->r[0], sinf(aa) * 0.8f), v3_scale(m->r[2], cosf(aa) * 0.8f))), m->r[2], 0.45f);
+        }
     }
 }
 /* ---- Frost Drift's boss, the snowball thrower (design candidates v = 0 A ice snowman, 1 B yeti,
@@ -2284,7 +2376,9 @@ static void g_update(float dt) {
             Vec3 jd = dir3(SHROOM[k]);
             float y = getenv("NOVA_YAW") ? (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f : 0;
             Mat3 jm = frame_on(jd, v3(cosf(y), 0, sinf(y)));
-            draw_snowboss(atoi(getenv("NOVA_SNOWBOSS")), on_planet(k, jd, 0), &jm, s_t, getenv("NOVA_WIND") ? (float)atof(getenv("NOVA_WIND")) : 0);
+            float wv = getenv("NOVA_WIND") ? (float)atof(getenv("NOVA_WIND")) : 0;
+            if (atoi(getenv("NOVA_SNOWBOSS")) == 3) draw_snowmon(on_planet(k, jd, 0), &jm, s_t, wv);
+            else draw_snowboss(atoi(getenv("NOVA_SNOWBOSS")), on_planet(k, jd, 0), &jm, s_t, wv);
             add_shadow(k, jd, 1.4f);
         }
         if (k == GAL2_PL && getenv("NOVA_JET")) {
@@ -2397,7 +2491,7 @@ static void g_overlay(uint16_t *fb) {
 
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .max_tris = 2200, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
+    .config = { .max_tris = 2800, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");

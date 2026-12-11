@@ -14,7 +14,7 @@ surface direction, so faces land where they should (+z is forward).
 
 Re-run, then `mote bake games/nova`.
 """
-import math, os
+import math, random, os
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -624,8 +624,190 @@ def crystal(name, col, col2, col3):
         o.face(('c', 'a', 'b')[k % 3], t[k], tip, t[k2])
     o.write(name, {'a': col, 'b': col2, 'c': col3})
 
+def loft(o, rings, mat, n=12, p=2.6, cap_lo=True, cap_hi=True, lo=None, hi=None):
+    """a body made of cross-sections: rings (y, rx, rz, x0, z0), each a rounded-box (superellipse)
+    loop in the XZ plane; joined into bands, capped at the ends"""
+    loops = []
+    for (y, rx, rz, x0, z0) in rings:
+        L = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            c, sn = math.cos(a), math.sin(a)
+            ex = abs(c) ** (2 / p) * (1 if c >= 0 else -1); ez = abs(sn) ** (2 / p) * (1 if sn >= 0 else -1)
+            L.append(o.vert((x0 + rx * ex, y, z0 + rz * ez)))
+        loops.append(L)
+    for i in range(len(loops) - 1):
+        for k in range(n):
+            k2 = (k + 1) % n
+            o.face(mat, loops[i][k], loops[i][k2], loops[i + 1][k2], loops[i + 1][k])
+    if cap_lo:
+        y, rx, rz, x0, z0 = rings[0]; c = o.vert((x0, y if lo is None else lo, z0))
+        for k in range(n): o.face(mat, c, loops[0][(k + 1) % n], loops[0][k])
+    if cap_hi:
+        y, rx, rz, x0, z0 = rings[-1]; c = o.vert((x0, y if hi is None else hi, z0))
+        for k in range(n): o.face(mat, c, loops[-1][k], loops[-1][(k + 1) % n])
+
+def snow_monster():
+    """Frost Drift's boss: a hulking snow brute. Origin between its feet, facing +z, about 3.6 m
+    tall: a great rounded hunched body, a small head low at the front, short thick legs. The body
+    and legs are two meshes (a mesh holds at most 256 points); the arms (snowmon_arm) are separate
+    so the game can swing them; the ice spikes are placed by the game."""
+    o = Obj()
+    # the body: a lumpy, hunched mass leaning forward, the head sunk into its shoulders
+    R3 = random.Random(5)
+    rings = []
+    for (y, rx, rz) in ((0.95, 0.75, 0.66), (1.35, 1.0, 0.86), (1.8, 1.18, 0.98), (2.25, 1.3, 1.02), (2.6, 1.26, 0.98),
+                        (2.88, 1.08, 0.88), (3.08, 0.8, 0.7), (3.2, 0.45, 0.42)):
+        lean = (y - 0.95) * 0.42                  # forward over the top
+        rings.append((y, rx * (0.95 + 0.1 * R3.random()), rz * (0.95 + 0.1 * R3.random()), 0, -0.15 + lean))
+    loft(o, rings, 'snow', n=16, p=2.0, lo=0.85, hi=3.26)
+    # the belly
+    loft(o, [(1.2, 0.62, 0.36, 0, 0.6), (1.65, 0.76, 0.44, 0, 0.82), (2.1, 0.74, 0.42, 0, 1.02)], 'belly', n=10, p=2.0)
+    # the brow: a heavy ledge out over the muzzle, where the eyes glint
+    loft(o, [(2.96, 0.62, 0.16, 0, 1.36), (3.1, 0.66, 0.2, 0, 1.3)], 'snow2', n=8, p=2.6)
+    o.write('snow_monster', {'snow': (240, 244, 255), 'belly': (214, 228, 252), 'snow2': (226, 228, 250)})
+    lg = Obj()
+    for sx in (-1, 1):
+        loft(lg, [(0.02, 0.55, 0.62, sx * 0.72, 0.15), (0.32, 0.5, 0.52, sx * 0.72, 0.08), (0.7, 0.46, 0.48, sx * 0.64, -0.05), (1.05, 0.46, 0.5, sx * 0.52, -0.1)],
+             'snow2', n=10, p=2.0, lo=0.0)
+    lg.write('snowmon_legs', {'snow2': (226, 228, 250)})
+    # the jaws: a wide shell hinged at the back (origin), reaching forward +z, opening downward:
+    # snow outside, a dark cave inside, a ragged row of icicle teeth round the rim, fangs at the
+    # corners. The game draws it as the upper jaw, and mirrored as the lower.
+    j = Obj()
+    L, W, H = 0.8, 1.15, 0.34
+    NT, NP = 3, 16
+    def pt(th, ph, k):
+        return (math.sin(th) * math.sin(ph) * W / 2 * k, math.cos(th) * H * k, L / 2 + math.sin(th) * math.cos(ph) * L / 2 * k)
+    rims = {}
+    for mat, k, flip in (('out', 1.0, False), ('cave', 0.9, True)):
+        top = j.vert(pt(0, 0, k)); rings = []
+        for i in range(1, NT + 1):
+            rings.append([j.vert(pt((math.pi / 2) * i / NT, 2 * math.pi * q / NP, k)) for q in range(NP)])
+        for q in range(NP):
+            q2 = (q + 1) % NP
+            j.face(mat, *((top, rings[0][q2], rings[0][q]) if not flip else (top, rings[0][q], rings[0][q2])))
+            for i in range(NT - 1):
+                f4 = (rings[i][q], rings[i][q2], rings[i + 1][q2], rings[i + 1][q])
+                j.face(mat, *(f4 if flip else f4[::-1]))
+        rims[mat] = rings[-1]
+    for q in range(NP):
+        q2 = (q + 1) % NP
+        j.face('lip', rims['out'][q], rims['out'][q2], rims['cave'][q2], rims['cave'][q])
+    R = random.Random(7)
+    nt = 11
+    sp_ = 4.7 / nt
+    for t in range(nt):
+        ph = -2.35 + sp_ * (t + 0.5)
+        corner = abs(ph) > 1.6
+        ln = (0.36 if corner else 0.14 + 0.1 * R.random()) * (1.25 if t % 3 == 1 else 1)
+        wd = sp_ * 0.5                                    # broad triangles, edge to edge: a saw of teeth
+        a = pt(math.pi / 2, ph - wd, 0.95); b = pt(math.pi / 2, ph + wd, 0.95); c = pt(math.pi / 2, ph, 0.88)
+        tip = (c[0] * 0.95, -ln, c[2] * 0.97)
+        back = (c[0] * 0.9, 0, c[2] * 0.9)
+        va, vb, vt, vk = j.vert(a), j.vert(b), j.vert(tip), j.vert(back)
+        j.face('tooth', va, vb, vt); j.face('tooth2', vb, vk, vt); j.face('tooth2', vk, va, vt)
+    j.write('snowmon_jaw', {'out': (238, 242, 255), 'cave': (44, 26, 78), 'lip': (120, 100, 170), 'tooth': (236, 248, 255), 'tooth2': (176, 214, 250)})
+    # the maw: a great funnel pushing out of the face (built along +y, which the game points
+    # forward and a little down): snow outside, a rolled lip, and inside a dark throat; ragged
+    # icicle teeth all round the inside of the lip, longest at the top and the corners.
+    mz = Obj()
+    R4 = random.Random(23)
+    NZ = 16
+    def ring_(y, w, h, jit=0.0):
+        return [mz.vert((math.cos(2 * math.pi * k / NZ) * w * (1 + jit * (R4.random() - 0.5)), y, math.sin(2 * math.pi * k / NZ) * h * (1 + jit * (R4.random() - 0.5)))) for k in range(NZ)]
+    def band_(a, b, m):
+        for k in range(NZ):
+            k2 = (k + 1) % NZ
+            mz.face(m, a[k], a[k2], b[k2], b[k])
+    r0 = ring_(-0.1, 0.5, 0.42); r1 = ring_(0.25, 0.6, 0.52); r2 = ring_(0.5, 0.74, 0.66, 0.12)
+    r3 = ring_(0.56, 0.62, 0.54, 0.1); r4 = ring_(0.3, 0.5, 0.42); r5 = ring_(0.0, 0.34, 0.28)
+    band_(r0, r1, 'snow'); band_(r1, r2, 'snow'); band_(r2, r3, 'lip'); band_(r3, r4, 'cave'); band_(r4, r5, 'deep')
+    back_ = mz.vert((0, -0.15, 0))
+    for k in range(NZ): mz.face('deep', r5[k], r5[(k + 1) % NZ], back_)
+    for k in range(NZ):                              # teeth from the inner lip, pointing into the throat
+        a = 2 * math.pi * (k + 0.5) / NZ
+        c, sn = math.cos(a), math.sin(a)
+        top = sn > 0.3; corner = abs(c) > 0.8
+        ln = (0.34 if corner else 0.22 + 0.14 * R4.random()) * (1.3 if top else 0.9)
+        p0, p1 = r3[k], r3[(k + 1) % NZ]
+        tip = mz.vert((c * 0.62 * (1 - ln * 1.1), 0.5 - ln * 0.35, sn * 0.54 * (1 - ln * 1.1)))
+        mz.face('tooth', p0, p1, tip)
+        bk = mz.vert((c * 0.56, 0.42, sn * 0.48))
+        mz.face('tooth2', p1, bk, tip); mz.face('tooth2', bk, p0, tip)
+    mz.write('snowmon_maw', {'snow': (236, 240, 255), 'lip': (200, 206, 246), 'cave': (60, 34, 104), 'deep': (18, 8, 40),
+                             'tooth': (242, 252, 255), 'tooth2': (150, 210, 250)})
+    # the mouth, made to be seen from the front: a wide jagged opening facing +z (origin at its
+    # centre), a lumpy snow lip round it, a dark cave going to black at the back, big uneven
+    # icicle teeth from the top and bottom with long fangs at the corners. The game stretches
+    # it taller to open it.
+    mo = Obj()
+    R2 = random.Random(11)
+    NM = 20
+    W2, H2 = 0.66, 0.36
+    jag = [1.0 + 0.08 * (R2.random() - 0.5) for _ in range(NM)]
+    def rim(k, sc, z):
+        a = 2 * math.pi * k / NM
+        return (math.cos(a) * W2 * sc * jag[k], math.sin(a) * H2 * sc * jag[k], z)
+    lip_o = [mo.vert(rim(k, 1.32 + 0.06 * R2.random(), 0.02)) for k in range(NM)]
+    lip_t = [mo.vert(rim(k, 1.14, 0.13)) for k in range(NM)]
+    rim_i = [mo.vert(rim(k, 0.98, 0.08)) for k in range(NM)]
+    mid = [mo.vert(rim(k, 0.62, -0.02)) for k in range(NM)]
+    back = mo.vert((0, -0.02, -0.12))
+    for k in range(NM):
+        k2 = (k + 1) % NM
+        mo.face('lip', lip_o[k], lip_o[k2], lip_t[k2], lip_t[k])
+        mo.face('lip2', lip_t[k], lip_t[k2], rim_i[k2], rim_i[k])
+        mo.face('cave', rim_i[k], rim_i[k2], mid[k2], mid[k])
+        mo.face('deep', mid[k], mid[k2], back)
+    def tooth(a0, a1, ln, up):
+        # a triangle tooth on the rim between angles a0..a1, pointing towards the middle
+        p0 = (math.cos(a0) * W2 * 0.99, math.sin(a0) * H2 * 0.99, 0.1)
+        p1 = (math.cos(a1) * W2 * 0.99, math.sin(a1) * H2 * 0.99, 0.1)
+        am = (a0 + a1) / 2
+        bx, by = math.cos(am) * W2 * 0.99, math.sin(am) * H2 * 0.99
+        tip = (bx * (1 - ln * 0.9), by - (ln if up else -ln) * 0.95, 0.07)
+        bk = (bx * 0.96, by * 0.96, 0.03)
+        v0, v1, vt, vb = mo.vert(p0), mo.vert(p1), mo.vert(tip), mo.vert(bk)
+        mo.face('tooth', v0, v1, vt); mo.face('tooth2', v1, vb, vt); mo.face('tooth2', vb, v0, vt)
+    # upper teeth (angles 0..pi run across the top), lower (pi..2pi)
+    top = [0.18, 0.42, 0.64, 0.86, 1.08, 1.3, 1.52, 1.74, 1.96, 2.18, 2.42, 2.66, 2.96]
+    for i in range(len(top) - 1):
+        corner = i == 0 or i == len(top) - 2
+        tooth(top[i], top[i + 1], (0.4 if corner else 0.15 + 0.15 * R2.random()), True)
+    bot = [3.3, 3.58, 3.84, 4.1, 4.36, 4.62, 4.88, 5.14, 5.4, 5.66, 5.94, 6.12]
+    for i in range(len(bot) - 1):
+        corner = i == 0 or i == len(bot) - 2
+        tooth(bot[i], bot[i + 1], (0.34 if corner else 0.12 + 0.12 * R2.random()), False)
+    mo.write('snowmon_mouth', {'lip': (236, 240, 255), 'lip2': (190, 196, 236), 'cave': (52, 30, 92), 'deep': (16, 8, 34),
+                               'tooth': (240, 250, 255), 'tooth2': (176, 216, 252)})
+    # an arm: from the shoulder (origin) hanging down -y; a bent elbow, a huge mitt of a hand
+    a = Obj()
+    loft(a, [(0.15, 0.42, 0.42, 0, 0), (-0.55, 0.36, 0.36, 0, 0.0), (-1.05, 0.33, 0.33, 0, 0.04), (-1.5, 0.36, 0.36, 0, 0.12),
+             (-1.9, 0.5, 0.5, 0, 0.18), (-2.3, 0.52, 0.48, 0, 0.2), (-2.55, 0.36, 0.34, 0, 0.18)],
+         'snow', n=10, p=2.2, lo=0.3, hi=-2.66)
+    a.write('snowmon_arm', {'snow': (236, 240, 255)})
+    # an ice spike: a sharp four-sided shard, base at the origin, 1.0 long up +y
+    sp = Obj()
+    b = [sp.vert((0.11, 0, 0)), sp.vert((0, 0, 0.11)), sp.vert((-0.11, 0, 0)), sp.vert((0, 0, -0.11))]
+    mid = [sp.vert((0.07, 0.45, 0.02)), sp.vert((-0.01, 0.45, 0.08)), sp.vert((-0.07, 0.45, 0)), sp.vert((0.01, 0.45, -0.07))]
+    tip = sp.vert((0.02, 1.0, 0.0))
+    for k in range(4):
+        k2 = (k + 1) % 4
+        m1 = 'ice' if k % 2 == 0 else 'ice2'
+        sp.face(m1, b[k], b[k2], mid[k2], mid[k])
+        sp.face('ice2' if k % 2 == 0 else 'ice', mid[k], mid[k2], tip)
+    sp.write('ice_spike', {'ice': (150, 226, 255), 'ice2': (90, 170, 240)})
+    # a fang: a small downward icicle (base at origin, pointing -y)
+    fg = Obj()
+    fb = [fg.vert((0.05, 0, 0)), fg.vert((-0.05, 0, 0)), fg.vert((0, 0, 0.05))]
+    ft = fg.vert((0, -0.18, 0.01))
+    for k in range(3): fg.face('fang', fb[k], fb[(k + 1) % 3], ft)
+    fg.write('fang', {'fang': (246, 252, 255)})
+
 def main():
     nova_head(); nova_body(); pom()
+    snow_monster()
     # Frost Drift look candidates: A mint and lilac, B crisp winter, C aurora night
     planet('frost_a.png', (236, 248, 246), (246, 255, 252), (224, 232, 248), [(255, 255, 255), (200, 236, 255), (230, 210, 255)],
            (176, 236, 240), (250, 255, 255), path=(214, 236, 232), seed=41, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
