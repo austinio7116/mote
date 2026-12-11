@@ -103,6 +103,73 @@ def pom():
     img[beak] = (250, 170, 60)
     save(img, 'pom.png')
 
+# ---------------------------------------------------------------- trees (second go)
+def soft_canopy(name, base, light, under=None, freq=2.6, seed=4, thresh=0.12):
+    """a clean canopy: two tones in big soft clumps, lighter on top, an optional
+    deeper tone underneath"""
+    w, h = 64, 32
+    x, y, z = dirs(w, h)
+    n = noise3(x, y, z, freq, seed) + y * 0.35
+    img = np.zeros((h, w, 3)); img[:] = base
+    img[n > thresh] = light
+    if under is not None: img[y < -0.45] = under
+    save(img, name)
+
+def flower_canopy(name, base, light, dots, seed=12):
+    """a flowering bush: two greens with little flowers dotted over it"""
+    w, h = 64, 32
+    x, y, z = dirs(w, h)
+    n = noise3(x, y, z, 2.6, seed) + y * 0.35
+    img = np.zeros((h, w, 3)); img[:] = base
+    img[n > 0.12] = light
+    k = np.random.default_rng(seed).random((h, w))
+    for i, c in enumerate(dots):
+        img[(k > 0.9 - i * 0.06) & (k < 0.93 - i * 0.06) & (y > -0.3)] = c
+    save(img, name)
+
+def birch():
+    """a birch trunk: slim, white, with dark bands; two slim branches"""
+    o = Obj()
+    N = 6
+    prof = [(0.0, 0.13), (0.3, 0.09), (0.7, 0.08), (1.1, 0.07), (1.5, 0.055), (1.9, 0.045)]
+    rings = [[o.vert((math.cos(2 * math.pi * k / N) * r, y, math.sin(2 * math.pi * k / N) * r)) for k in range(N)] for y, r in prof]
+    for i in range(len(rings) - 1):
+        for k in range(N):
+            k2 = (k + 1) % N
+            m = 'mark' if (i * 3 + k) % 5 == 0 else 'birch'
+            o.face(m, rings[i][k], rings[i + 1][k], rings[i + 1][k2], rings[i][k2])
+    for (ang_, y0) in ((0.8, 1.2), (3.9, 1.45)):
+        bx, bz = math.cos(ang_), math.sin(ang_)
+        b0 = [o.vert((bx * 0.04 + math.cos(2 * math.pi * k / 4) * 0.03, y0 + math.sin(2 * math.pi * k / 4) * 0.03, bz * 0.04)) for k in range(4)]
+        tip = o.vert((bx * 0.4, y0 + 0.35, bz * 0.4))
+        for k in range(4): o.face('birch', b0[k], b0[(k + 1) % 4], tip)
+    o.write('birch', {'birch': (246, 244, 238), 'mark': (70, 60, 64)})
+
+def trunk2():
+    """a proper trunk: eight-sided, tapering, a flared root base and a gentle lean;
+    two short branches reaching up into the canopy"""
+    o = Obj()
+    N = 8
+    prof = [(0.0, 0.2, 0.0), (0.12, 0.13, 0.0), (0.5, 0.1, 0.02), (0.95, 0.085, 0.05), (1.25, 0.07, 0.06)]
+    rings = [[o.vert((lean + math.cos(2 * math.pi * k / N) * r, y, math.sin(2 * math.pi * k / N) * r)) for k in range(N)] for y, r, lean in prof]
+    for i in range(len(rings) - 1):
+        for k in range(N):
+            k2 = (k + 1) % N
+            o.face('bark', rings[i][k], rings[i + 1][k], rings[i + 1][k2], rings[i][k2])
+    # roots: three little wedges at the foot
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.4
+        p0 = o.vert((math.cos(a) * 0.17, 0.12, math.sin(a) * 0.17)); p1 = o.vert((math.cos(a) * 0.36, 0.0, math.sin(a) * 0.36))
+        p2 = o.vert((math.cos(a + 0.35) * 0.18, 0.0, math.sin(a + 0.35) * 0.18)); p3 = o.vert((math.cos(a - 0.35) * 0.18, 0.0, math.sin(a - 0.35) * 0.18))
+        o.face('bark', p0, p2, p1); o.face('bark', p0, p1, p3)
+    # two branches
+    for (ang_, tilt) in ((0.6, 0.7), (3.6, 0.6)):
+        bx, bz = math.cos(ang_), math.sin(ang_)
+        b0 = [o.vert((0.03 + bx * 0.05 + math.cos(2 * math.pi * k / 4) * 0.04, 0.8 + math.sin(2 * math.pi * k / 4) * 0.04, bz * 0.05)) for k in range(4)]
+        tip = o.vert((0.03 + bx * 0.42, 0.8 + tilt * 0.45, bz * 0.42))
+        for k in range(4): o.face('bark', b0[k], b0[(k + 1) % 4], tip)
+    o.write('trunk2', {'bark': (160, 112, 84)})
+
 # ---------------------------------------------------------------- the baddies
 def eyes(img, x, y, z, ex, ey, rx, ry, pupil=(30, 26, 40), white=(255, 255, 255), look=0.0):
     for sx in (-1, 1):
@@ -442,7 +509,18 @@ def main():
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
     flowers(); cloud(); sparkle()
-    ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing()
+    ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
+    soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
+    soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)
+    soft_canopy('pine_soft.png', (84, 170, 130), (118, 200, 150), under=(66, 146, 120), freq=3.5, seed=8)
+    soft_canopy('leaf_yg.png', (150, 206, 104), (190, 226, 130), under=(120, 180, 96), seed=14)
+    soft_canopy('leaf_bg.png', (92, 180, 150), (130, 210, 170), under=(74, 154, 136), seed=17)
+    soft_canopy('blossom_white.png', (250, 244, 240), (255, 255, 255), under=(226, 214, 230), seed=19)
+    soft_canopy('lilac.png', (200, 170, 240), (226, 204, 252), under=(170, 140, 220), seed=21)
+    soft_canopy('birch_leaf.png', (176, 222, 120), (210, 238, 150), under=(140, 196, 110), freq=3.2, seed=23)
+    soft_canopy('bush.png', (90, 170, 110), (120, 196, 120), under=(70, 140, 100), freq=3.0, seed=25)
+    flower_canopy('flowerbush.png', (96, 176, 112), (126, 200, 124), [(255, 160, 200), (255, 236, 130), (255, 255, 255)])
+    birch()
     baddie_textures()
     stem('dstem', 1.7, 0.06, (140, 210, 140), bend=0.15)
     stem('fstem', 0.5, 0.09, (110, 196, 120))
