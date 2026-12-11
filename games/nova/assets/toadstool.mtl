@@ -1,9 +1,15 @@
 newmtl stalk
-Kd 0.980 0.949 0.894
+Kd 0.988 0.957 0.902
+
+newmtl skirt
+Kd 0.965 0.925 0.863
 
 newmtl cap
-Kd 0.941 0.431 0.549
+Kd 0.941 0.408 0.533
 
 newmtl gills
-Kd 0.925 0.824 0.769
+Kd 0.925 0.808 0.769
+
+newmtl spot
+Kd 1.000 0.980 0.925
 

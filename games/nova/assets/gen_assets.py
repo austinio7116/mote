@@ -311,28 +311,52 @@ def stem(name, h, r, col, bend=0.0):
     o.write(name, {'stem': col})
 
 def toadstool():
-    """a toadstool trampoline: a fat cream stalk and a domed pink cap"""
+    """the launcher: a classic toadstool. A fat stalk, slightly bellied, with a
+    little skirt; a smooth domed cap (16 around) whose rim curls under, flat cream
+    spots on top and pale gills underneath. Origin at the foot, cap top ~1.7 m"""
     o = Obj()
-    N = 8
-    st = [[o.vert((math.cos(2 * math.pi * i / N) * r, y, math.sin(2 * math.pi * i / N) * r)) for i in range(N)] for y, r in ((0, 0.3), (0.5, 0.24), (0.8, 0.26))]
-    for k in range(2):
-        for i in range(N):
-            j = (i + 1) % N
-            o.face('stalk', st[k][i], st[k + 1][i], st[k + 1][j], st[k][j])
-    # the cap: a flattened dome from a rim at y 0.75 up to y 1.35
-    rings = []
-    for k, (y, r) in enumerate(((0.75, 0.9), (1.05, 0.92), (1.38, 0.74), (1.6, 0.42))):
-        rings.append([o.vert((math.cos(2 * math.pi * i / N + k * 0.2) * r, y, math.sin(2 * math.pi * i / N + k * 0.2) * r)) for i in range(N)])
-    top = o.vert((0, 1.68, 0))
-    for k in range(3):
-        for i in range(N):
-            j = (i + 1) % N
-            o.face('cap', rings[k][i], rings[k + 1][i], rings[k + 1][j], rings[k][j])
-    for i in range(N): o.face('cap', rings[3][i], top, rings[3][(i + 1) % N])
-    # the gills underneath
-    c = o.vert((0, 0.78, 0))
-    for i in range(N): o.face('gills', rings[0][(i + 1) % N], c, rings[0][i])
-    o.write('toadstool', {'stalk': (250, 242, 228), 'cap': (240, 110, 140), 'gills': (236, 210, 196)})
+    N = 12
+    def ring(y, r, ph=0.0):
+        return [o.vert((math.cos(2 * math.pi * k / N + ph) * r, y, math.sin(2 * math.pi * k / N + ph) * r)) for k in range(N)]
+    def band(a, b, m):
+        for k in range(N):
+            k2 = (k + 1) % N
+            o.face(m, a[k], b[k], b[k2], a[k2])
+    # the stalk: wider at the foot, a belly, narrowing to the cap
+    st = [ring(0.0, 0.36), ring(0.4, 0.32), ring(0.85, 0.27)]
+    for k in range(2): band(st[k], st[k + 1], 'stalk')
+    # the skirt round the stalk, two-thirds up
+    sk0, sk1 = ring(0.6, 0.3), ring(0.5, 0.42)
+    band(sk0, sk1, 'skirt'); band(sk1, sk0, 'skirt')
+    # the cap: a dome from the curled-under rim up to the crown
+    prof = [(0.78, 0.9), (0.9, 1.08), (1.14, 1.1), (1.4, 0.9), (1.6, 0.56)]
+    rings = [ring(y, r) for y, r in prof]
+    for k in range(len(rings) - 1): band(rings[k], rings[k + 1], 'cap')
+    top = o.vert((0, 1.72, 0))
+    for k in range(N): o.face('cap', rings[-1][k], top, rings[-1][(k + 1) % N])
+    # gills under the cap, from the rim in to the stalk
+    gin = ring(0.84, 0.27)
+    band(gin, rings[0], 'gills')
+    # flat cream spots: little discs lying on the cap, just proud of it
+    spots = [(0.0, 0.25, 0.22), (1.1, 0.55, 0.17), (2.3, 0.52, 0.18), (3.5, 0.56, 0.16), (4.6, 0.5, 0.17), (5.6, 0.58, 0.15),
+             (2.9, 0.82, 0.12)]
+    for (az, t, rad) in spots:
+        # a point on the dome at azimuth az, fraction t from the crown down to the rim
+        y = 1.72 - t * (1.72 - 1.0); r = 0.06 + t * 1.06
+        cx, cz = math.cos(az) * r, math.sin(az) * r
+        nrm = (cx * 0.8, (y - 0.4) * 0.8, cz * 0.8); L = math.sqrt(sum(v * v for v in nrm)); nrm = tuple(v / L for v in nrm)
+        # two axes across the dome there
+        ax = (-math.sin(az), 0.0, math.cos(az))
+        bx = (nrm[1] * ax[2] - nrm[2] * ax[1], nrm[2] * ax[0] - nrm[0] * ax[2], nrm[0] * ax[1] - nrm[1] * ax[0])
+        c = o.vert((cx + nrm[0] * 0.03, y + nrm[1] * 0.03, cz + nrm[2] * 0.03))
+        pts = []
+        for k in range(7):
+            a = 2 * math.pi * k / 7
+            pts.append(o.vert((cx + nrm[0] * 0.03 + (ax[0] * math.cos(a) + bx[0] * math.sin(a)) * rad,
+                               y + nrm[1] * 0.03 + (ax[1] * math.cos(a) + bx[1] * math.sin(a)) * rad,
+                               cz + nrm[2] * 0.03 + (ax[2] * math.cos(a) + bx[2] * math.sin(a)) * rad)))
+        for k in range(7): o.face('spot', c, pts[k], pts[(k + 1) % 7])
+    o.write('toadstool', {'stalk': (252, 244, 230), 'skirt': (246, 236, 220), 'cap': (240, 104, 136), 'gills': (236, 206, 196), 'spot': (255, 250, 236)})
 
 def main():
     nova_head(); nova_body(); pom()

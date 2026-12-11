@@ -67,6 +67,16 @@ static uint16_t img_albedo(Vec3 n, const MoteImage *im) {
     int c = im->format == 1 ? (im->indices[i >> 1] >> ((i & 1) ? 0 : 4)) & 15 : im->indices[i];
     return im->palette[c];
 }
+static int img_index(Vec3 n, const MoteImage *im) {
+    float u = atan2f(n.z, n.x) * 0.1591549f + 0.5f;
+    float ny = n.y < -1 ? -1 : n.y > 1 ? 1 : n.y;
+    float v = asinf(ny) * 0.3183099f + 0.5f;
+    int tu = (int)(u * im->w), tv = (int)(v * im->h);
+    if (tu < 0) tu = 0; else if (tu >= im->w) tu = im->w - 1;
+    if (tv < 0) tv = 0; else if (tv >= im->h) tv = im->h - 1;
+    int i = tv * im->w + tu;
+    return im->format == 1 ? (im->indices[i >> 1] >> ((i & 1) ? 0 : 4)) & 15 : im->indices[i];
+}
 /* soft shading for everything: a gentle ramp, shadows leaning lilac, a pale rim
  * of light round the edge, a pin-prick highlight */
 typedef struct { const MoteImage *img; uint16_t col; } Look;
@@ -162,23 +172,30 @@ static void toon_model(const MoteModel *md, Vec3 pos, const Mat3 *m, float s) {
 }
 
 /* ================================================================ the galaxy */
-typedef struct { Vec3 c; float r; const MoteImage *tex; } Planet;
+/* each planet: centre, radius, surface, and its pond (direction + angular radius,
+ * as painted in the texture by gen_assets.py) */
+typedef struct { Vec3 c; float r; const MoteImage *tex; float px, py, pz, prad; } Planet;
 #define NPL 4
 static const Planet PL[NPL] = {
-    { {   0,  0,   0 }, 6.0f, &planet_b_img },
-    { {  12,  7, -28 }, 5.0f, &planet_b2_img },
-    { {  -4, 16, -56 }, 7.0f, &planet_b3_img },
-    { {  10, 26, -82 }, 4.5f, &planet_b_img },
+    { {   0,  0,    0 },  9.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f },
+    { {  15,  9,  -33 },  6.5f, &planet_b2_img, -0.6f, -0.3f, 0.7f, 0.3f },
+    { {  -6, 22,  -69 }, 11.0f, &planet_b3_img, 0.1f, 0.9f, 0.4f, 0.3f },
+    { {  13, 37, -103 },  5.5f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f },
 };
+static int s_water[NPL][16];                     /* which palette entries are water */
+static Vec3 pond_dir(int k) { return v3_norm(v3(PL[k].px, PL[k].py, PL[k].pz)); }
+static int on_water(int k, Vec3 dir) { return acosf(fminf(1, v3_dot(dir, pond_dir(k)))) < PL[k].prad * 0.92f; }
 /* what stands on each planet: trees (direction, size, blossom?) and the toadstool */
 typedef struct { int pl; float x, y, z, s; int blossom; } Tree;
 static const Tree TREES[] = {
     { 0, 0.75f, 0.75f, 0.1f, 1.0f, 1 }, { 0, -0.7f, 0.8f, 0.0f, 1.15f, 0 }, { 0, -0.3f, 0.75f, -0.6f, 0.9f, 1 },
     { 0, 0.45f, 0.7f, -0.55f, 1.05f, 0 }, { 0, -0.75f, 0.35f, 0.55f, 0.85f, 1 }, { 0, 0.2f, -0.2f, -0.95f, 1.1f, 1 },
-    { 0, -0.25f, -0.35f, -0.9f, 0.95f, 0 },
+    { 0, -0.25f, -0.35f, -0.9f, 0.95f, 0 }, { 0, 0.9f, 0.1f, 0.4f, 1.2f, 0 }, { 0, -0.9f, -0.1f, -0.3f, 1.0f, 1 },
+    { 0, 0.3f, 0.55f, 0.8f, 0.9f, 1 }, { 0, -0.4f, -0.8f, 0.3f, 1.1f, 0 }, { 0, 0.6f, -0.7f, 0.2f, 0.95f, 1 },
     { 1, 0.2f, 1, 0.3f, 1.0f, 1 }, { 1, -0.6f, 0.7f, 0.2f, 0.8f, 0 }, { 1, 0.8f, 0.2f, 0.5f, 0.9f, 1 }, { 1, -0.4f, -0.6f, 0.6f, 1.0f, 0 },
     { 2, 0.5f, 0.8f, 0.3f, 1.2f, 0 }, { 2, -0.5f, 0.8f, -0.2f, 1.0f, 1 }, { 2, 0.0f, 0.6f, -0.8f, 1.1f, 1 }, { 2, 0.8f, -0.1f, -0.5f, 0.9f, 0 },
-    { 2, -0.8f, -0.2f, 0.5f, 1.1f, 1 }, { 2, 0.3f, -0.85f, 0.4f, 1.0f, 0 },
+    { 2, -0.8f, -0.2f, 0.5f, 1.1f, 1 }, { 2, 0.3f, -0.85f, 0.4f, 1.0f, 0 }, { 2, 0.7f, 0.5f, -0.4f, 1.2f, 1 },
+    { 2, -0.6f, 0.3f, 0.7f, 1.0f, 0 }, { 2, -0.3f, 0.2f, -0.9f, 1.3f, 0 }, { 2, 0.9f, -0.4f, 0.1f, 1.0f, 1 }, { 2, -0.9f, -0.5f, -0.2f, 1.1f, 1 },
     { 3, 0.4f, 0.9f, 0.1f, 0.9f, 1 }, { 3, -0.5f, 0.8f, 0.3f, 0.8f, 1 },
 };
 #define NTREE (int)(sizeof TREES / sizeof TREES[0])
@@ -219,15 +236,16 @@ static void draw_shroom(int pl) {
     float sq = 1.0f - 0.25f * s_squash;
     Mat3 ms = m; ms.r[1] = v3_scale(m.r[1], sq);
     toon_model(&toadstool, base, &ms, 1.0f);
-    static const float SP[6][3] = { { 0.38f, 1.32f, 0.5f }, { -0.5f, 1.25f, 0.42f }, { 0.0f, 1.62f, 0.18f }, { 0.66f, 1.2f, -0.2f }, { -0.25f, 1.5f, -0.45f }, { -0.7f, 1.15f, -0.1f } };
-    for (int i = 0; i < 6; i++) ball(at(base, &m, SP[i][0], SP[i][1] * sq, SP[i][2]), 0.15f, &m, T_WHITE);
-    add_shadow(pl, up, 1.0f);
+    add_shadow(pl, up, 1.1f);
 }
 static uint32_t hash32(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
 static void draw_flowers(int pl) {
-    for (int i = 0; i < 26; i++) {
+    int n = (int)(26 * PL[pl].r * PL[pl].r / 36.0f);
+    if (n > 60) n = 60;
+    for (int i = 0; i < n; i++) {
         uint32_t h = hash32((uint32_t)(pl * 977 + i * 131));
         Vec3 d = v3_norm(v3((h & 255) / 127.5f - 1, ((h >> 8) & 255) / 127.5f - 1, ((h >> 16) & 255) / 127.5f - 1));
+        if (on_water(pl, d)) continue;
         Vec3 p = on_planet(pl, d, 0.13f);
         mote->scene_add_billboard(p, &flowers_img, (i % 4) * 16, 0, 16, 16, 0.3f, MOTE_BLEND_NONE);
     }
@@ -295,7 +313,28 @@ static void trace_planets(uint16_t *fb) {
                 float il = 1.0f / sqrtf(a);
                 float facing = -(nv.x * dx + nv.y * dy + nv.z) * il;
                 Vec3 H = v3_norm(v3_add(s_sun, vcam_w));
-                uint16_t c = img_albedo(nw, P->tex);
+                uint16_t c;
+                int wi = img_index(nw, P->tex);
+                /* the pond, drawn as a true circle: water, then a pale sandy shore */
+                Vec3 pd = pond_dir(k);
+                float pa = acosf(fminf(1, v3_dot(nw, pd))) / P->prad;
+                if (pa < 1.0f) {
+                    /* deeper in the middle, rings spreading out across it, glints of
+                     * sun on the crests, and the sky in it at a glancing angle */
+                    c = mix565(MOTE_RGB565(70, 118, 222), MOTE_RGB565(150, 210, 250), pa * pa);
+                    float w = sinf(pa * 26.0f - s_t * 2.6f) + 0.45f * sinf((nw.x * 0.8f + nw.z * 0.6f) * 90.0f + s_t * 1.4f);
+                    if (w > 1.05f) c = mix565(c, MOTE_RGB565(214, 240, 255), 0.5f);
+                    else if (w < -1.1f) c = mix565(c, MOTE_RGB565(54, 96, 196), 0.35f);
+                    if (pa > 0.9f) c = mix565(c, MOTE_RGB565(230, 246, 255), (pa - 0.9f) * 6.0f);   /* foam at the edge */
+                    if (v3_dot(nw, H) > 0.9f && w > 0.8f) c = 0xFFFF;
+                    if (facing < 0.45f) c = mix565(c, MOTE_RGB565(226, 214, 252), (0.45f - facing) * 1.6f);
+                    fb[idx] = c;
+                    continue;
+                }
+                if (pa < 1.18f) { c = MOTE_RGB565(244, 234, 214); goto lit; }
+                c = P->tex->palette[wi];
+                if (s_water[k][wi]) c = MOTE_RGB565(150, 216, 176);   /* (the texture's own pond, outside the circle) */
+            lit:
                 /* a shadow falls here? */
                 if (nsh) {
                     Vec3 hit = v3_add(P->c, v3_scale(nw, r));
@@ -339,6 +378,10 @@ static void draw_nova(void) {
     Vec3 up = N.st == ST_FLY ? s_cup : v3_norm(v3_sub(N.pos, PL[N.pl].c));
     Mat3 m = frame_on(up, N.fwd);
     Vec3 base = N.pos;
+    static float wade;
+    float wtarget = N.st == ST_WALK && on_water(N.pl, up) ? 0.28f : 0.0f;
+    wade += (wtarget - wade) * 0.2f;
+    base = v3_sub(base, v3_scale(up, wade));
     float sp = v3_len(N.vt), walk = N.st == ST_WALK && sp > 0.3f ? 1.0f : 0.0f;
     float ph = N.anim * 2.6f;
     float bob = 0.02f * sinf(s_t * 3.0f) + walk * 0.04f * fabsf(sinf(ph));
@@ -384,7 +427,7 @@ static void draw_nova(void) {
     if (N.st != ST_FLY) {
         Vec3 d = v3_sub(N.pos, PL[N.pl].c);
         float h = v3_len(d) - PL[N.pl].r;
-        add_shadow(N.pl, v3_norm(d), 0.34f / (1.0f + h * 0.35f));
+        if (!on_water(N.pl, v3_norm(d))) add_shadow(N.pl, v3_norm(d), 0.34f / (1.0f + h * 0.35f));
     }
 }
 
@@ -423,12 +466,13 @@ static void nova_update(const MoteInput *in, float dt) {
         want = v3_scale(want, 1.0f / wl);
         N.fwd = v3_norm(v3_add(N.fwd, v3_scale(v3_sub(want, N.fwd), fminf(1, 12 * dt))));
     }
-    Vec3 target_v = wl > 0.01f ? v3_scale(want, SPEED) : v3(0, 0, 0);
+    int wet = N.st == ST_WALK && on_water(N.pl, up);
+    Vec3 target_v = wl > 0.01f ? v3_scale(want, wet ? SPEED * 0.55f : SPEED) : v3(0, 0, 0);
     float acc = N.st == ST_WALK ? 14.0f : 5.0f;
     N.vt = v3_add(N.vt, v3_scale(v3_sub(target_v, N.vt), fminf(1, acc * dt)));
     if (mote_just_pressed(in, MOTE_BTN_A)) {
-        if (N.st == ST_WALK) { N.vu = 6.2f; N.st = ST_AIR; N.flapped = 0; }
-        else if (!N.flapped) { N.vu = fmaxf(N.vu, 0) + 4.6f; N.flapped = 1; N.flap_t = 0.45f; }
+        if (N.st == ST_WALK) { N.vu = 7.0f; N.st = ST_AIR; N.flapped = 0; }
+        else if (!N.flapped) { N.vu = fmaxf(N.vu, 0) + 5.2f; N.flapped = 1; N.flap_t = 0.45f; }
     }
     if (N.st == ST_AIR) N.vu -= GRAV * dt;
     N.pos = v3_add(N.pos, v3_scale(v3_add(N.vt, v3_scale(up, N.vu)), dt));
@@ -464,11 +508,11 @@ static void nova_update(const MoteInput *in, float dt) {
     /* the toadstool: land on the cap and it bounces you, higher each time */
     {
         Vec3 sd = dir3(SHROOM[N.pl]);
-        Vec3 top = on_planet(N.pl, sd, 1.62f);
+        Vec3 top = on_planet(N.pl, sd, 1.58f);
         Vec3 dd = v3_sub(N.pos, top);
         Vec3 flat = v3_sub(dd, v3_scale(sd, v3_dot(dd, sd)));
         float hgt = v3_dot(dd, sd);
-        if (N.vu <= 0 && hgt < 0.15f && hgt > -0.7f && v3_len(flat) < 0.95f) {
+        if (N.vu <= 0 && hgt < 0.15f && hgt > -0.7f && v3_len(flat) < 1.05f) {
             N.bounces++; s_squash = 1.0f;
             if (N.bounces >= 3 && N.pl < NPL - 1) {
                 /* the third: up and away to the next planet */
@@ -527,10 +571,20 @@ static void camera_update(const MoteInput *in, float dt) {
     s_camb.r[0] = r; s_camb.r[1] = v3_cross(f, r); s_camb.r[2] = f;
     s_cam = s_campos;
     mote->scene_camera(&s_camb, s_campos, 60.0f);
+    /* the light rides with the camera: from above, behind and a little left of the
+     * view, so whatever you look at, on any side of any planet, is lit */
+    s_sun = v3_norm(v3_add(v3_add(v3_scale(s_camb.r[2], -0.55f), v3_scale(s_camb.r[1], 0.75f)), v3_scale(s_camb.r[0], -0.35f)));
+    mote->scene_set_sun(s_sun);
 }
 
 static void g_init(void) {
     textures(); sky_build();
+    for (int k = 0; k < NPL; k++)
+        for (int i = 0; i < 16; i++) {
+            uint16_t c = PL[k].tex->palette[i];
+            int r = (c >> 11) << 3, g = ((c >> 5) & 63) << 2, b = (c & 31) << 3;
+            s_water[k][i] = b > r + 50 && b > g + 10;
+        }
     s_pdepth = (uint16_t *)mote->alloc(128 * 128 * 2);
     mote->set_background_cb(sky_bg);
     s_sun = v3_norm(v3(-0.4f, 0.6f, 0.75f));
@@ -542,6 +596,13 @@ static void g_init(void) {
 #endif
     place_on(start);
 #ifdef MOTE_HOST
+    if (getenv("NOVA_DIR")) {                      /* start facing a given way: "x y z  fx fy fz" */
+        float d[6] = { 0, 1, 0, 0, 0, -1 };
+        sscanf(getenv("NOVA_DIR"), "%f %f %f %f %f %f", &d[0], &d[1], &d[2], &d[3], &d[4], &d[5]);
+        Vec3 up = v3_norm(v3(d[0], d[1], d[2]));
+        N.pos = on_planet(start, up, 0); N.fwd = frame_on(up, v3(d[3], d[4], d[5])).r[2];
+        s_cup = up; s_cfwd = N.fwd;
+    }
     if (getenv("NOVA_ONSHROOM")) {                 /* dropped above the toadstool */
         N.pos = on_planet(start, dir3(SHROOM[start]), 3.0f); N.st = ST_AIR; N.vu = 0; N.flapped = 1;
         s_cup = dir3(SHROOM[start]); s_cfwd = frame_on(s_cup, v3(0, 0, -1)).r[2];
@@ -569,10 +630,20 @@ static void g_update(float dt) {
     for (int i = 0; i < NTREE; i++)
         if (v3_len(v3_sub(PL[TREES[i].pl].c, s_cam)) < 70) draw_tree(&TREES[i]);
     /* clouds drifting in the open sky */
-    static const float CL[][4] = { { -16, 3, -26, 7 }, { 22, -3, -30, 9 }, { -26, -9, -12, 8 }, { 8, 14, -34, 6 }, { 30, 8, -10, 7 },
-                                   { -20, 24, -60, 8 }, { 26, 20, -70, 9 }, { -10, 36, -90, 7 } };
-    for (int i = 0; i < 8; i++)
-        mote->scene_add_billboard(v3(CL[i][0] + 0.6f * sinf(s_t * 0.2f + i), CL[i][1], CL[i][2]), &cloud_img, 0, 0, 0, 0, CL[i][3], MOTE_BLEND_NONE);
+    static const float CL[][4] = { { -24, 4, -30, 8 }, { 34, -4, -36, 10 }, { -34, -10, -14, 9 }, { 2, 30, -40, 7 }, { 38, 10, -12, 8 },
+                                   { -30, 30, -72, 9 }, { 36, 26, -84, 10 }, { -14, 50, -110, 8 } };
+    for (int i = 0; i < 8; i++) {
+        Vec3 cp = v3(CL[i][0] + 0.6f * sinf(s_t * 0.2f + i), CL[i][1], CL[i][2]);
+        /* never in the way: not near the camera, nor anywhere along the view to Nova */
+        Vec3 a = s_cam, ab = v3_sub(N.pos, s_cam);
+        float t = v3_dot(v3_sub(cp, a), ab) / fmaxf(1e-3f, v3_dot(ab, ab));
+        if (t < 0) t = 0;
+        if (t > 1.5f) t = 1.5f;
+        Vec3 near = v3_add(a, v3_scale(ab, t));
+        if (v3_len(v3_sub(cp, near)) < CL[i][3] * 0.8f + 2.0f) continue;
+        if (v3_len(v3_sub(cp, s_cam)) < CL[i][3] + 6.0f) continue;
+        mote->scene_add_billboard(cp, &cloud_img, 0, 0, 0, 0, CL[i][3], MOTE_BLEND_NONE);
+    }
     draw_nova();
 }
 
