@@ -229,6 +229,27 @@ static void draw_tree(const Tree *t) {
     add_shadow(t->pl, up, 0.75f * s);
 }
 static float s_squash;     /* the toadstool's squash after a bounce */
+static uint32_t hash32(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
+/* a fly agaric: the stalk and its skirt are a mesh, the bulb at the foot a ball,
+ * and the cap is traced like the planets (a dome cut flat underneath, white warts
+ * all over, gills below), so it's smooth and spotted for no triangles */
+#define CAP_R    1.3f          /* the cap's sphere */
+#define CAP_TOP  1.62f         /* the crown, above the foot */
+#define CAP_RIM  1.0f          /* the rim, above the foot */
+#define NWART 44
+static Vec3 s_wart[NWART]; static float s_wartc[NWART];
+static struct { Vec3 base, r, up, f; float sq; } s_caps[NPL];
+static int s_ncap;
+static void warts_build(void) {
+    /* spread over the dome: a golden-angle spiral down from the crown */
+    for (int i = 0; i < NWART; i++) {
+        float t = (i + 0.5f) / NWART;
+        float y = 1.0f - t * 0.72f, rr = sqrtf(1 - y * y), a = i * 2.39996f;
+        s_wart[i] = v3(cosf(a) * rr, y, sinf(a) * rr);
+        float sz = 0.075f + 0.05f * ((hash32((uint32_t)i * 7919u) & 255) / 255.0f) * (1.2f - t);
+        s_wartc[i] = cosf(sz);
+    }
+}
 static void draw_shroom(int pl) {
     Vec3 up = dir3(SHROOM[pl]);
     Mat3 m = frame_on(up, v3(0, 0, 1));
@@ -236,9 +257,10 @@ static void draw_shroom(int pl) {
     float sq = 1.0f - 0.25f * s_squash;
     Mat3 ms = m; ms.r[1] = v3_scale(m.r[1], sq);
     toon_model(&toadstool, base, &ms, 1.0f);
-    add_shadow(pl, up, 1.1f);
+    ball(at(base, &m, 0, 0.12f, 0), 0.42f, &m, T_WHITE);              /* the bulb at the foot */
+    if (s_ncap < NPL) { s_caps[s_ncap].base = base; s_caps[s_ncap].r = m.r[0]; s_caps[s_ncap].up = up; s_caps[s_ncap].f = m.r[2]; s_caps[s_ncap].sq = sq; s_ncap++; }
+    add_shadow(pl, up, 1.2f);
 }
-static uint32_t hash32(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
 static void draw_flowers(int pl) {
     int n = (int)(26 * PL[pl].r * PL[pl].r / 36.0f);
     if (n > 60) n = 60;
@@ -348,6 +370,79 @@ static void trace_planets(uint16_t *fb) {
             }
         }
     }
+    /* the toadstool caps */
+    for (int ci = 0; ci < s_ncap; ci++) {
+        const Vec3 B = s_caps[ci].base, Rx = s_caps[ci].r, Uy = s_caps[ci].up, Fz = s_caps[ci].f;
+        float sq = s_caps[ci].sq;
+        Vec3 cw = v3_add(B, v3_scale(Uy, (CAP_TOP - CAP_R + 0.4f) * sq));
+        Vec3 w = v3_sub(cw, s_cam);
+        Vec3 v = v3(v3_dot(w, s_camb.r[0]), v3_dot(w, s_camb.r[1]), v3_dot(w, s_camb.r[2]));
+        if (v.z < 0.3f) continue;
+        float br = 1.45f;
+        int x0 = 0, x1 = 128, y0 = 0, y1 = 128;
+        float D = v3_len(v);
+        if (D > br * 1.05f && v.z > br) {
+            float a = asinf(br / D), ax = atan2f(v.x, v.z), ay = atan2f(v.y, v.z);
+            if (fabsf(ax) + a < 1.4f && fabsf(ay) + a < 1.4f) {
+                x0 = (int)floorf(64 + f * tanf(ax - a)) - 1; x1 = (int)ceilf(64 + f * tanf(ax + a)) + 1;
+                y0 = (int)floorf(64 - f * tanf(ay + a)) - 1; y1 = (int)ceilf(64 - f * tanf(ay - a)) + 1;
+                if (x0 < 0) x0 = 0;
+                if (y0 < 0) y0 = 0;
+                if (x1 > 128) x1 = 128;
+                if (y1 > 128) y1 = 128;
+            }
+        }
+        if (x0 >= x1 || y0 >= y1) continue;
+        /* the ray in the cap's own frame (its height squashed back out) */
+        Vec3 oc = v3_sub(s_cam, B);
+        Vec3 o = v3(v3_dot(oc, Rx), v3_dot(oc, Uy) / sq, v3_dot(oc, Fz));
+        Vec3 cen = v3(0, CAP_TOP - CAP_R, 0);
+        Vec3 oo = v3_sub(o, cen);
+        float rim_r2 = CAP_R * CAP_R - (CAP_RIM - cen.y) * (CAP_RIM - cen.y);
+        for (int py = y0; py < y1; py++) {
+            float dy = -(py + 0.5f - 64.0f) / f;
+            for (int px = x0; px < x1; px++) {
+                float dx = (px + 0.5f - 64.0f) / f;
+                Vec3 dw = v3_add(v3_add(v3_scale(s_camb.r[0], dx), v3_scale(s_camb.r[1], dy)), s_camb.r[2]);   /* view z = t */
+                Vec3 d = v3(v3_dot(dw, Rx), v3_dot(dw, Uy) / sq, v3_dot(dw, Fz));
+                float a = v3_dot(d, d), b = v3_dot(oo, d), c = v3_dot(oo, oo) - CAP_R * CAP_R;
+                float disc = b * b - a * c;
+                if (disc < 0) continue;
+                float t = (-b - sqrtf(disc)) / a;
+                Vec3 hl = v3_add(o, v3_scale(d, t));
+                uint16_t col; Vec3 nw; int gills = 0;
+                if (hl.y >= CAP_RIM && t > NEAR) {
+                    Vec3 nl = v3_scale(v3_sub(hl, cen), 1.0f / CAP_R);
+                    /* red, going orange towards the rim; white warts all over */
+                    float h = (hl.y - CAP_RIM) / (CAP_TOP - CAP_RIM);
+                    col = mix565(MOTE_RGB565(246, 128, 70), MOTE_RGB565(232, 50, 56), h < 0.6f ? h / 0.6f : 1.0f);
+                    for (int i = 0; i < NWART; i++) if (v3_dot(nl, s_wart[i]) > s_wartc[i]) { col = MOTE_RGB565(255, 250, 238); break; }
+                    Vec3 ne = v3(nl.x, nl.y / sq, nl.z);              /* the squashed dome's normal */
+                    nw = v3_norm(v3_add(v3_add(v3_scale(Rx, ne.x), v3_scale(Uy, ne.y)), v3_scale(Fz, ne.z)));
+                } else if (o.y < CAP_RIM && d.y > 0) {
+                    /* from below: the gills, a flat disc under the cap */
+                    t = (CAP_RIM - o.y) / d.y;
+                    Vec3 hp = v3_add(o, v3_scale(d, t));
+                    float rr = hp.x * hp.x + hp.z * hp.z;
+                    if (rr > rim_r2 || t < NEAR) continue;
+                    float ga = atan2f(hp.z, hp.x);
+                    col = sinf(ga * 26.0f) > 0.3f ? MOTE_RGB565(232, 214, 196) : MOTE_RGB565(246, 234, 220);
+                    nw = v3_scale(Uy, -1); gills = 1;
+                } else continue;
+                uint16_t d16 = (uint16_t)(K / t);
+                int idx = py * 128 + px;
+                if (depth && d16 <= depth[idx]) continue;
+                if (d16 <= pdepth[idx]) continue;
+                pdepth[idx] = d16;
+                float il = 1.0f / sqrtf(v3_dot(dw, dw));
+                float facing = -v3_dot(nw, dw) * il;
+                if (facing < 0) facing = -facing;
+                float diff = v3_dot(nw, s_sun); if (diff < 0) diff = gills ? 0.3f : 0;
+                fb[idx] = shade(col, diff, v3_dot(nw, v3_norm(v3_sub(s_sun, v3_scale(dw, il)))), facing);
+            }
+        }
+    }
+
 }
 
 /* ================================================================ Nova */
@@ -508,11 +603,11 @@ static void nova_update(const MoteInput *in, float dt) {
     /* the toadstool: land on the cap and it bounces you, higher each time */
     {
         Vec3 sd = dir3(SHROOM[N.pl]);
-        Vec3 top = on_planet(N.pl, sd, 1.58f);
+        Vec3 top = on_planet(N.pl, sd, CAP_TOP - 0.05f);
         Vec3 dd = v3_sub(N.pos, top);
         Vec3 flat = v3_sub(dd, v3_scale(sd, v3_dot(dd, sd)));
         float hgt = v3_dot(dd, sd);
-        if (N.vu <= 0 && hgt < 0.15f && hgt > -0.7f && v3_len(flat) < 1.05f) {
+        if (N.vu <= 0 && hgt < 0.15f && hgt > -0.8f && v3_len(flat) < 1.15f) {
             N.bounces++; s_squash = 1.0f;
             if (N.bounces >= 3 && N.pl < NPL - 1) {
                 /* the third: up and away to the next planet */
@@ -578,7 +673,7 @@ static void camera_update(const MoteInput *in, float dt) {
 }
 
 static void g_init(void) {
-    textures(); sky_build();
+    textures(); sky_build(); warts_build();
     for (int k = 0; k < NPL; k++)
         for (int i = 0; i < 16; i++) {
             uint16_t c = PL[k].tex->palette[i];
@@ -620,7 +715,7 @@ static void g_update(float dt) {
     const MoteInput *in = mote->input();
     nova_update(in, dt);
     camera_update(in, dt);
-    s_nsh = 0;
+    s_nsh = 0; s_ncap = 0;
     for (int k = 0; k < NPL; k++) {
         float d = v3_len(v3_sub(PL[k].c, s_cam));
         if (d > 70) continue;

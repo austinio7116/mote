@@ -103,6 +103,103 @@ def pom():
     img[beak] = (250, 170, 60)
     save(img, 'pom.png')
 
+# ---------------------------------------------------------------- the baddies
+def eyes(img, x, y, z, ex, ey, rx, ry, pupil=(30, 26, 40), white=(255, 255, 255), look=0.0):
+    for sx in (-1, 1):
+        d = np.sqrt(((x - sx * ex) / rx) ** 2 + ((y - ey) / ry) ** 2)
+        img[(d < 1) & (z > 0)] = white
+        dp = np.sqrt(((x - sx * ex - look) / (rx * 0.6)) ** 2 + ((y - ey + ry * 0.15) / (ry * 0.62)) ** 2)
+        img[(dp < 1) & (z > 0)] = pupil
+        hl = np.sqrt(((x - sx * ex + rx * 0.25) / (rx * 0.22)) ** 2 + ((y - ey - ry * 0.3) / (ry * 0.22)) ** 2)
+        img[(hl < 1) & (z > 0)] = (255, 255, 255)
+
+def baddie_textures():
+    # Bumble: a fuzzy yellow body with two black bands (the body's long axis is local y)
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (252, 206, 70)
+    img[((y > -0.45) & (y < -0.12)) | ((y > 0.25) & (y < 0.55))] = (54, 40, 44)
+    img[y < -0.82] = (54, 40, 44)                                  # the dark tail end
+    save(img, 'bee_body.png')
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (62, 44, 46)
+    eyes(img, x, y, z, 0.38, 0.12, 0.26, 0.3)
+    for sx in (-1, 1): img[(np.sqrt(((x - sx * 0.55) / 0.12) ** 2 + ((y + 0.2) / 0.07) ** 2) < 1) & (z > 0)] = (255, 140, 150)
+    save(img, 'bee_head.png')
+    # Clunk: a ladybird shell, red with black spots and a seam down the middle (z forward)
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (232, 64, 74)
+    for (dx, dy, dz) in ((0.5, 0.7, 0.3), (-0.5, 0.7, 0.3), (0.6, 0.55, -0.4), (-0.6, 0.55, -0.4), (0.0, 0.8, -0.55), (0.75, 0.2, 0.0), (-0.75, 0.2, 0.0)):
+        img[ang(x, y, z, (dx, dy, dz)) < 0.27] = (40, 30, 36)
+    img[(np.abs(x) < 0.06) & (y > 0)] = (40, 30, 36)
+    save(img, 'lady_shell.png')
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (40, 32, 40)
+    eyes(img, x, y, z, 0.36, 0.15, 0.26, 0.3)
+    save(img, 'lady_head.png')
+    # Snapper: a snapdragon head, pink petals, a wide dark mouth with teeth, two eyes
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (250, 120, 170)
+    img[(np.sin(np.arctan2(z, x) * 6) > 0.6)] = (255, 160, 200)
+    mouth = (z > 0.3) & (np.abs(y + 0.12) < 0.13) & (np.abs(x) < 0.62)
+    img[mouth] = (110, 30, 60)
+    teeth = mouth & (np.abs(y + 0.12) > 0.07) & (np.sin(x * 40) > 0.2)
+    img[teeth] = (255, 255, 250)
+    eyes(img, x, y, z, 0.3, 0.38, 0.18, 0.2)
+    save(img, 'snap_head.png')
+    # Shellby: a snail shell, a spiral of lilac and peach bands, seen from the side (x)
+    x, y, z = dirs(64, 32)
+    a = np.arctan2(y, z); rr = np.sqrt(y * y + z * z)
+    sp = np.sin(a * 1.0 + rr * 14.0)
+    img = np.zeros((32, 64, 3)); img[:] = (230, 190, 250)
+    img[sp > 0.2] = (255, 200, 170)
+    img[np.abs(sp) < 0.2] = (180, 140, 220)
+    save(img, 'snail_shell.png')
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (190, 230, 160)
+    eyes(img, x, y, z, 0.0, 0.5, 0.01, 0.01)
+    mouth = (z > 0) & (np.abs(x) < 0.18) & (np.abs(y + 0.15) < 0.03)
+    img[mouth] = (90, 120, 80)
+    for sx in (-1, 1): img[(np.sqrt(((x - sx * 0.42) / 0.12) ** 2 + ((y + 0.05) / 0.07) ** 2) < 1) & (z > 0)] = (255, 160, 160)
+    save(img, 'snail_body.png')
+    # Pop: a mole, soft brown with a pink nose, tiny eyes, a cream face
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (130, 100, 110)
+    img[(z > 0.55) & (y < 0.3)] = (236, 214, 204)
+    img[(np.sqrt((x / 0.14) ** 2 + ((y + 0.05) / 0.1) ** 2) < 1) & (z > 0)] = (255, 140, 170)
+    for sx in (-1, 1): img[(np.sqrt(((x - sx * 0.25) / 0.06) ** 2 + ((y - 0.25) / 0.06) ** 2) < 1) & (z > 0)] = (30, 24, 34)
+    save(img, 'mole.png')
+    # Burr: a burr ball, dark green-brown with paler hooks
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (110, 120, 70)
+    img[noise3(x, y, z, 14, 9) > 0.3] = (150, 160, 90)
+    eyes(img, x, y, z, 0.3, 0.1, 0.2, 0.26, look=0.05)
+    brow = (z > 0) & (np.abs(y - 0.42 + np.abs(x) * 0.35) < 0.04) & (np.abs(x) < 0.5)
+    img[brow] = (50, 44, 30)
+    save(img, 'burr.png')
+    # a thistle head: purple spikes
+    x, y, z = dirs(32, 16)
+    img = np.zeros((16, 32, 3)); img[:] = (180, 110, 220)
+    img[np.sin(np.arctan2(z, x) * 9) * np.cos(y * 9) > 0.3] = (220, 160, 250)
+    img[y < -0.3] = (120, 170, 110)
+    save(img, 'thistle.png')
+
+def thorn():
+    """a little cone, tip at +y: burr spikes, thistle prickles"""
+    o = Obj()
+    N = 5
+    base = [o.vert((math.cos(2 * math.pi * k / N) * 0.06, 0, math.sin(2 * math.pi * k / N) * 0.06)) for k in range(N)]
+    tip = o.vert((0, 0.18, 0))
+    for k in range(N): o.face('thorn', base[k], tip, base[(k + 1) % N])
+    o.write('thorn', {'thorn': (240, 236, 200)})
+
+def wing():
+    """a bee wing: a flat rounded leaf, both sides"""
+    o = Obj()
+    pts = [(0, 0, 0), (0.18, 0.06, 0.05), (0.32, 0.1, 0.0), (0.36, 0.1, -0.1), (0.26, 0.06, -0.16), (0.1, 0.02, -0.1)]
+    ids = [o.vert(p) for p in pts]
+    for k in range(1, len(ids) - 1): o.face('wing', ids[0], ids[k], ids[k + 1]); o.face('wing', ids[0], ids[k + 1], ids[k])
+    o.write('wing', {'wing': (240, 248, 255)})
+
 # ---------------------------------------------------------------- planets
 def planet(name, grass, grass2, grass3, flower_cols, pond, rim, path=None, stripes=None, seed=11, pond_dir=(0.5, 0.35, -0.8), tilt=(0.3, 0.95, 0.1)):
     w, h = 256, 128
@@ -311,52 +408,23 @@ def stem(name, h, r, col, bend=0.0):
     o.write(name, {'stem': col})
 
 def toadstool():
-    """the launcher: a classic toadstool. A fat stalk, slightly bellied, with a
-    little skirt; a smooth domed cap (16 around) whose rim curls under, flat cream
-    spots on top and pale gills underneath. Origin at the foot, cap top ~1.7 m"""
+    """the launcher's stalk: a fly agaric's. White, a little bellied, a frilled skirt
+    hanging two-thirds up; the cap (red, white warts) and the bulb at the foot are
+    drawn by the game. Origin at the foot, the cap sits on top at 1.0 m"""
     o = Obj()
-    N = 12
-    def ring(y, r, ph=0.0):
-        return [o.vert((math.cos(2 * math.pi * k / N + ph) * r, y, math.sin(2 * math.pi * k / N + ph) * r)) for k in range(N)]
+    N = 10
+    def ring(y, r):
+        return [o.vert((math.cos(2 * math.pi * k / N) * r, y, math.sin(2 * math.pi * k / N) * r)) for k in range(N)]
     def band(a, b, m):
         for k in range(N):
             k2 = (k + 1) % N
             o.face(m, a[k], b[k], b[k2], a[k2])
-    # the stalk: wider at the foot, a belly, narrowing to the cap
-    st = [ring(0.0, 0.36), ring(0.4, 0.32), ring(0.85, 0.27)]
+    st = [ring(0.0, 0.3), ring(0.45, 0.25), ring(1.02, 0.22)]
     for k in range(2): band(st[k], st[k + 1], 'stalk')
-    # the skirt round the stalk, two-thirds up
-    sk0, sk1 = ring(0.6, 0.3), ring(0.5, 0.42)
+    # the skirt: a frill hanging down and out from just under the cap
+    sk0, sk1 = ring(0.82, 0.23), ring(0.62, 0.38)
     band(sk0, sk1, 'skirt'); band(sk1, sk0, 'skirt')
-    # the cap: a dome from the curled-under rim up to the crown
-    prof = [(0.78, 0.9), (0.9, 1.08), (1.14, 1.1), (1.4, 0.9), (1.6, 0.56)]
-    rings = [ring(y, r) for y, r in prof]
-    for k in range(len(rings) - 1): band(rings[k], rings[k + 1], 'cap')
-    top = o.vert((0, 1.72, 0))
-    for k in range(N): o.face('cap', rings[-1][k], top, rings[-1][(k + 1) % N])
-    # gills under the cap, from the rim in to the stalk
-    gin = ring(0.84, 0.27)
-    band(gin, rings[0], 'gills')
-    # flat cream spots: little discs lying on the cap, just proud of it
-    spots = [(0.0, 0.25, 0.22), (1.1, 0.55, 0.17), (2.3, 0.52, 0.18), (3.5, 0.56, 0.16), (4.6, 0.5, 0.17), (5.6, 0.58, 0.15),
-             (2.9, 0.82, 0.12)]
-    for (az, t, rad) in spots:
-        # a point on the dome at azimuth az, fraction t from the crown down to the rim
-        y = 1.72 - t * (1.72 - 1.0); r = 0.06 + t * 1.06
-        cx, cz = math.cos(az) * r, math.sin(az) * r
-        nrm = (cx * 0.8, (y - 0.4) * 0.8, cz * 0.8); L = math.sqrt(sum(v * v for v in nrm)); nrm = tuple(v / L for v in nrm)
-        # two axes across the dome there
-        ax = (-math.sin(az), 0.0, math.cos(az))
-        bx = (nrm[1] * ax[2] - nrm[2] * ax[1], nrm[2] * ax[0] - nrm[0] * ax[2], nrm[0] * ax[1] - nrm[1] * ax[0])
-        c = o.vert((cx + nrm[0] * 0.03, y + nrm[1] * 0.03, cz + nrm[2] * 0.03))
-        pts = []
-        for k in range(7):
-            a = 2 * math.pi * k / 7
-            pts.append(o.vert((cx + nrm[0] * 0.03 + (ax[0] * math.cos(a) + bx[0] * math.sin(a)) * rad,
-                               y + nrm[1] * 0.03 + (ax[1] * math.cos(a) + bx[1] * math.sin(a)) * rad,
-                               cz + nrm[2] * 0.03 + (ax[2] * math.cos(a) + bx[2] * math.sin(a)) * rad)))
-        for k in range(7): o.face('spot', c, pts[k], pts[(k + 1) % 7])
-    o.write('toadstool', {'stalk': (252, 244, 230), 'skirt': (246, 236, 220), 'cap': (240, 104, 136), 'gills': (236, 206, 196), 'spot': (255, 250, 236)})
+    o.write('toadstool', {'stalk': (250, 248, 240), 'skirt': (244, 240, 230)})
 
 def main():
     nova_head(); nova_body(); pom()
@@ -374,7 +442,8 @@ def main():
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
     flowers(); cloud(); sparkle()
-    ear(); scarf(); trunk(); tulip(); toadstool()
+    ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing()
+    baddie_textures()
     stem('dstem', 1.7, 0.06, (140, 210, 140), bend=0.15)
     stem('fstem', 0.5, 0.09, (110, 196, 120))
     canopy('puff.png', (250, 250, 252), (255, 255, 255), (226, 232, 246))
