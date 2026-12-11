@@ -35,6 +35,7 @@
 #include "planet_b.h"
 #include "planet_b2.h"
 #include "planet_b3.h"
+#include "planet_c.h"
 #include "canopy_a.h"
 #include "canopy_b.h"
 #include "flowers.h"
@@ -248,14 +249,17 @@ static void toon_model(const MoteModel *md, Vec3 pos, const Mat3 *m, float s) {
 /* each planet: centre, radius, surface, and its pond (direction + angular radius,
  * as painted in the texture by gen_assets.py) */
 typedef struct { Vec3 c; float r; const MoteImage *tex; float px, py, pz, prad; float gap; } Planet;
-#define NPL 4
+#define NPL 5
+#define BOSS_PL 3      /* the Garden's last planet: Queen Bloomjaw's */
+#define GAL2_PL 4      /* the next galaxy (a placeholder for now) */
 /* centres are worked out at start: each planet sits straight out along the
  * previous planet's toadstool, `gap` metres of open sky between them */
 static Planet PL[NPL] = {
     { {   0,  0,    0 },  9.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f, 0 },
     { {   0,  0,    0 },  6.5f, &planet_b2_img, -0.6f, -0.3f, 0.7f, 0.3f, 17 },
     { {   0,  0,    0 }, 11.0f, &planet_b3_img, 0.1f, 0.9f, 0.4f, 0.3f, 19 },
-    { {   0,  0,    0 },  5.5f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f, 16 },
+    { {   0,  0,    0 },  8.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.22f, 16 },     /* Queen Bloomjaw's */
+    { {   0,  0,    0 },  7.0f, &planet_c_img,  0.5f, 0.35f, -0.8f, 0.0f, 45 },      /* galaxy 2: a placeholder, far off */
 };
 static int s_water[NPL][16];                     /* which palette entries are water */
 static Vec3 pond_dir(int k) { return v3_norm(v3(PL[k].px, PL[k].py, PL[k].pz)); }
@@ -275,15 +279,28 @@ static const Tree TREES[] = {
 };
 #define NTREE (int)(sizeof TREES / sizeof TREES[0])
 /* each planet's toadstool: tucked away from where you arrive */
-static const float SHROOM[NPL][3] = { { 0.1f, -0.3f, -0.95f }, { 0.9f, -0.4f, -0.2f }, { -0.2f, -0.9f, -0.4f }, { 0.0f, 1.0f, 0.0f } };
+static float SHROOM[NPL][3] = { { 0.1f, -0.3f, -0.95f }, { 0.9f, -0.4f, -0.2f }, { -0.2f, -0.9f, -0.4f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } };
 /* where you land on each planet: the first where the game starts, the rest facing
  * back along the way you came (set with the centres) */
 static float START[NPL][3] = { { 0, 1, 0.42f } };
 static void galaxy_layout(void) {
-    for (int k = 1; k < NPL; k++) {
+    for (int k = 1; k <= BOSS_PL; k++) {
         Vec3 sd = v3_norm(v3(SHROOM[k - 1][0], SHROOM[k - 1][1], SHROOM[k - 1][2]));
         PL[k].c = v3_add(PL[k - 1].c, v3_scale(sd, PL[k - 1].r + PL[k].gap + PL[k].r));
         START[k][0] = -sd.x; START[k][1] = -sd.y; START[k][2] = -sd.z;
+    }
+    /* the last planet: Queen Bloomjaw stands about 8 m round from where you land, in
+     * plain sight; the giant toadstool grows where she stood */
+    {
+        int k = BOSS_PL;
+        Vec3 st = v3_norm(v3(START[k][0], START[k][1], START[k][2]));
+        Vec3 ax = v3_norm(v3_cross(st, fabsf(st.y) < 0.9f ? v3(0, 1, 0) : v3(1, 0, 0)));
+        float a = 8.0f / PL[k].r, c = cosf(a), sn = sinf(a);
+        Vec3 bd = v3_add(v3_add(v3_scale(st, c), v3_scale(v3_cross(ax, st), sn)), v3_scale(ax, v3_dot(ax, st) * (1 - c)));
+        SHROOM[k][0] = bd.x; SHROOM[k][1] = bd.y; SHROOM[k][2] = bd.z;
+        /* the next galaxy, a long way out along the giant toadstool */
+        PL[GAL2_PL].c = v3_add(PL[k].c, v3_scale(bd, PL[k].r + PL[GAL2_PL].gap + PL[GAL2_PL].r));
+        START[GAL2_PL][0] = -bd.x; START[GAL2_PL][1] = -bd.y; START[GAL2_PL][2] = -bd.z;
     }
 }
 
@@ -323,11 +340,12 @@ static uint32_t hash32(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 1
  * and the cap is traced like the planets (a dome cut flat underneath, white warts
  * all over, gills below), so it's smooth and spotted for no triangles */
 #define CAP_R    1.3f          /* the cap's sphere */
+#define NCAPS    (NPL + 1)     /* every planet's, and the step beside the giant one */
 #define CAP_TOP  1.62f         /* the crown, above the foot */
 #define CAP_RIM  1.0f          /* the rim, above the foot */
 #define NWART 44
 static Vec3 s_wart[NWART]; static float s_wartc[NWART];
-static struct { Vec3 base, r, up, f; float sq; } s_caps[NPL];
+static struct { Vec3 base, r, up, f; float sq, sc; } s_caps[NCAPS];
 static int s_ncap;
 static void warts_build(void) {
     /* spread over the dome: a golden-angle spiral down from the crown */
@@ -339,16 +357,25 @@ static void warts_build(void) {
         s_wartc[i] = cosf(sz);
     }
 }
+static float shroom_scale(int pl);
+static void draw_toadstool(int pl, Vec3 up, float sc);
+static Vec3 step_dir(void);
+static float step_scale(void);
 static void draw_shroom(int pl) {
-    Vec3 up = dir3(SHROOM[pl]);
+    float sc = shroom_scale(pl);
+    if (pl == BOSS_PL && step_scale() > 0.01f) draw_toadstool(pl, step_dir(), step_scale());   /* the step up to the giant */
+    if (sc <= 0.01f) return;
+    draw_toadstool(pl, dir3(SHROOM[pl]), sc);
+}
+static void draw_toadstool(int pl, Vec3 up, float sc) {
     Mat3 m = frame_on(up, v3(0, 0, 1));
     Vec3 base = on_planet(pl, up, -0.05f);
     float sq = 1.0f - 0.25f * s_squash;
     Mat3 ms = m; ms.r[1] = v3_scale(m.r[1], sq);
-    toon_model(&toadstool, base, &ms, 1.0f);
-    ball(at(base, &m, 0, 0.12f, 0), 0.42f, &m, T_WHITE);              /* the bulb at the foot */
-    if (s_ncap < NPL) { s_caps[s_ncap].base = base; s_caps[s_ncap].r = m.r[0]; s_caps[s_ncap].up = up; s_caps[s_ncap].f = m.r[2]; s_caps[s_ncap].sq = sq; s_ncap++; }
-    add_shadow(pl, up, 1.2f);
+    toon_model(&toadstool, base, &ms, sc);
+    ball(at(base, &m, 0, 0.12f * sc, 0), 0.42f * sc, &m, T_WHITE);    /* the bulb at the foot */
+    if (s_ncap < NCAPS) { s_caps[s_ncap].base = base; s_caps[s_ncap].r = m.r[0]; s_caps[s_ncap].up = up; s_caps[s_ncap].f = m.r[2]; s_caps[s_ncap].sq = sq; s_caps[s_ncap].sc = sc; s_ncap++; }
+    add_shadow(pl, up, 1.2f * sc);
 }
 static void draw_flowers(int pl) {
     int n = (int)(26 * PL[pl].r * PL[pl].r / 36.0f);
@@ -496,7 +523,12 @@ static Mat3 pitch_frame(const Mat3 *m, float a) {          /* turned about the s
     o.r[1] = v3_sub(v3_scale(m->r[1], cosf(a)), v3_scale(m->r[2], sinf(a)));
     return o;
 }
+static void draw_bloomjaw_pose(int v, Vec3 base, const Mat3 *m, float t, float open, const Vec3 *head, Vec3 hfwd);
 static void draw_bloomjaw(int v, Vec3 base, const Mat3 *m, float t, float open) {
+    draw_bloomjaw_pose(v, base, m, t, open, 0, v3(0, 0, 0));
+}
+/* head == 0: at rest (the viewer). Otherwise the hinge at *head, the jaws pointing along hfwd */
+static void draw_bloomjaw_pose(int v, Vec3 base, const Mat3 *m, float t, float open, const Vec3 *head, Vec3 hfwd) {
     const MoteModel *jaw = v == 0 ? &jaw_a : v == 1 ? &jaw_b : &jaw_c;
     /* the leaves round the foot */
     for (int k = 0; k < 7; k++) {
@@ -507,6 +539,13 @@ static void draw_bloomjaw(int v, Vec3 base, const Mat3 *m, float t, float open) 
     /* the neck: up, then over towards the front, swaying */
     float sway = 0.12f * sinf(t * 1.3f);
     Vec3 p0 = at(base, m, 0, 0.2f, 0), p1 = at(base, m, sway, 2.9f, -0.5f), p2 = at(base, m, sway * 1.5f, 2.6f, 0.35f);
+    if (head) {                                            /* the neck rises, then arches out to the head */
+        p2 = *head;
+        Vec3 hz = v3_sub(*head, base);
+        float hh = v3_dot(hz, m->r[1]);
+        Vec3 flat = v3_sub(hz, v3_scale(m->r[1], hh));
+        p1 = v3_add(v3_add(base, v3_scale(m->r[1], fmaxf(2.9f, hh + 0.6f))), v3_scale(flat, -0.12f));
+    }
     for (int k = 0; k <= 20; k++) {                      /* close-packed, so it reads as one stalk */
         float u = k / 20.0f, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
         Vec3 q = v3_add(v3_add(v3_scale(p0, a), v3_scale(p1, b)), v3_scale(p2, c));
@@ -514,6 +553,7 @@ static void draw_bloomjaw(int v, Vec3 base, const Mat3 *m, float t, float open) 
     }
     /* the head: tipped to look down the way ahead, the jaws apart by `open` */
     Mat3 hm = pitch_frame(m, -0.3f);
+    if (head) { hm.r[2] = v3_norm(hfwd); hm.r[0] = v3_norm(v3_cross(m->r[1], hm.r[2])); hm.r[1] = v3_cross(hm.r[2], hm.r[0]); }
     Vec3 h = p2;
     float S = 1.55f;
     Mat3 up = pitch_frame(&hm, open), lo = pitch_frame(&hm, -open * 0.55f);
@@ -739,12 +779,12 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
     /* the toadstool caps */
     for (int ci = 0; ci < s_ncap; ci++) {
         const Vec3 B = s_caps[ci].base, Rx = s_caps[ci].r, Uy = s_caps[ci].up, Fz = s_caps[ci].f;
-        float sq = s_caps[ci].sq;
-        Vec3 cw = v3_add(B, v3_scale(Uy, (CAP_TOP - CAP_R + 0.4f) * sq));
+        float sq = s_caps[ci].sq, sc = s_caps[ci].sc, isc = 1.0f / sc;
+        Vec3 cw = v3_add(B, v3_scale(Uy, (CAP_TOP - CAP_R + 0.4f) * sq * sc));
         Vec3 w = v3_sub(cw, s_cam);
         Vec3 v = v3(v3_dot(w, s_camb.r[0]), v3_dot(w, s_camb.r[1]), v3_dot(w, s_camb.r[2]));
-        if (v.z < 0.3f) continue;
-        float br = 1.45f;
+        if (v.z < -1.5f * sc) continue;
+        float br = 1.45f * sc;
         int x0 = 0, x1 = 128, y0 = 0, y1 = 128;
         float D = v3_len(v);
         if (D > br * 1.05f && v.z > br) {
@@ -763,7 +803,7 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
         if (x0 >= x1 || y0 >= y1) continue;
         /* the ray in the cap's own frame (its height squashed back out) */
         Vec3 oc = v3_sub(s_cam, B);
-        Vec3 o = v3(v3_dot(oc, Rx), v3_dot(oc, Uy) / sq, v3_dot(oc, Fz));
+        Vec3 o = v3(v3_dot(oc, Rx) * isc, v3_dot(oc, Uy) / sq * isc, v3_dot(oc, Fz) * isc);   /* in cap units */
         Vec3 cen = v3(0, CAP_TOP - CAP_R, 0);
         Vec3 oo = v3_sub(o, cen);
         float rim_r2 = CAP_R * CAP_R - (CAP_RIM - cen.y) * (CAP_RIM - cen.y);
@@ -772,7 +812,7 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
             for (int px = x0; px < x1; px++) {
                 float dx = (px + 0.5f - 64.0f) / f;
                 Vec3 dw = v3_add(v3_add(v3_scale(s_camb.r[0], dx), v3_scale(s_camb.r[1], dy)), s_camb.r[2]);   /* view z = t */
-                Vec3 d = v3(v3_dot(dw, Rx), v3_dot(dw, Uy) / sq, v3_dot(dw, Fz));
+                Vec3 d = v3(v3_dot(dw, Rx) * isc, v3_dot(dw, Uy) / sq * isc, v3_dot(dw, Fz) * isc);
                 float a = v3_dot(d, d), b = v3_dot(oo, d), c = v3_dot(oo, oo) - CAP_R * CAP_R;
                 float disc = b * b - a * c;
                 if (disc < 0) continue;
@@ -860,8 +900,9 @@ static void place_on(int pl) {
     N.pos = on_planet(pl, d, 0);
     N.vt = v3(0, 0, 0); N.vu = 0; N.bounces = 0;
     N.fwd = frame_on(d, v3(0, -0.3f, -1)).r[2];
+    if (pl == BOSS_PL) N.fwd = frame_on(d, v3_sub(dir3(SHROOM[pl]), d)).r[2];      /* facing the Queen */
     s_cfwd = N.fwd; s_cup = d;
-    s_msg = "FIND THE TOADSTOOL"; s_msg_t = 3.0f;
+    s_msg = pl == BOSS_PL ? "QUEEN BLOOMJAW!" : "FIND THE TOADSTOOL"; s_msg_t = 3.0f;
 }
 
 static void draw_nova(void) {
@@ -944,7 +985,7 @@ static void nova_update(const MoteInput *in, float dt) {
             /* facing on along the camera's view, so the camera is behind her */
             N.fwd = frame_on(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_camb.r[2]).r[2];
             s_cfwd = N.fwd;
-            s_msg = N.pl == NPL - 1 ? "THE LAST PLANET" : "FIND THE TOADSTOOL"; s_msg_t = 2.5f;
+            s_msg = N.pl == BOSS_PL ? "QUEEN BLOOMJAW!" : N.pl == GAL2_PL ? "GALAXY 2: COMING SOON" : "FIND THE TOADSTOOL"; s_msg_t = N.pl == GAL2_PL ? 6.0f : 2.5f;
         }
         return;
     }
@@ -1001,18 +1042,29 @@ static void nova_update(const MoteInput *in, float dt) {
         float r = 0.3f + 0.12f * t->s, l = v3_len(flat);
         if (l < r && l > 1e-4f && v3_dot(dd, nup) < 0.9f * t->s) N.pos = v3_add(N.pos, v3_scale(flat, (r - l) / l));
     }
+    /* the step beside the giant toadstool: one big spring up */
+    if (N.pl == BOSS_PL && step_scale() > 0.7f) {
+        Vec3 sd = step_dir();
+        float sc = step_scale();
+        Vec3 dd = v3_sub(N.pos, on_planet(N.pl, sd, CAP_TOP * sc - 0.05f));
+        float hgt = v3_dot(dd, sd), fl = v3_len(v3_sub(dd, v3_scale(sd, hgt)));
+        if (N.vu <= 0 && hgt < 0.15f && hgt > -0.8f && fl < 1.15f * sc) {
+            N.vu = 11.5f; N.st = ST_AIR; N.flapped = 0; SND(bounce1); s_msg = "BOING!"; s_msg_t = 0.8f;
+        }
+    }
     /* the toadstool: land on the cap and it bounces you, higher each time */
     {
         Vec3 sd = dir3(SHROOM[N.pl]);
-        Vec3 top = on_planet(N.pl, sd, CAP_TOP - 0.05f);
+        float sc = shroom_scale(N.pl);
+        Vec3 top = on_planet(N.pl, sd, CAP_TOP * sc - 0.05f);
         Vec3 dd = v3_sub(N.pos, top);
         Vec3 flat = v3_sub(dd, v3_scale(sd, v3_dot(dd, sd)));
         float hgt = v3_dot(dd, sd);
-        if (N.vu <= 0 && hgt < 0.15f && hgt > -0.8f && v3_len(flat) < 1.15f) {
+        if (sc > 0.9f && N.vu <= 0 && hgt < 0.15f && hgt > -0.8f && v3_len(flat) < 1.15f * sc) {
             N.bounces++; s_squash = 1.0f;
             if (N.bounces == 1) SND(bounce1); else if (N.bounces == 2) SND(bounce2);
-            else if (N.pl < NPL - 1) SND(launch); else SND(clear);
-            if (N.bounces >= 3 && N.pl < NPL - 1) {
+            else if (N.pl < BOSS_PL) SND(launch); else SND(clear);
+            if (N.bounces >= 3 && N.pl <= BOSS_PL) {
                 /* the third: up and away to the next planet */
                 N.st = ST_FLY; N.fto = N.pl + 1; N.ft = 0;
                 N.f0 = N.pos;
@@ -1023,9 +1075,7 @@ static void nova_update(const MoteInput *in, float dt) {
                 Vec3 side = v3_norm(v3_cross(sd, fabsf(sd.y) < 0.9f ? v3(0, 1, 0) : v3(1, 0, 0)));
                 N.fc = v3_add(mid, v3_scale(side, dist * 0.22f));      /* a gentle bow, not a straight line */
                 N.fdur = dist / 11.0f + 0.5f;
-                s_msg = "WHEEE!"; s_msg_t = 1.5f;
-            } else if (N.bounces >= 3) {
-                s_msg = "GARDEN COMPLETE!"; s_msg_t = 5.0f; N.vu = 9.0f; N.st = ST_AIR; N.bounces = 0;
+                s_msg = N.pl == BOSS_PL ? "OFF TO THE NEXT GALAXY!" : "WHEEE!"; s_msg_t = N.pl == BOSS_PL ? 3.0f : 1.5f;
             } else {
                 N.vu = 6.0f + N.bounces * 2.4f; N.st = ST_AIR; N.flapped = 0;
                 s_msg = N.bounces == 1 ? "BOING!" : "BOING!!"; s_msg_t = 0.8f;
@@ -1054,7 +1104,8 @@ static const uint8_t PLANET_FOES[NPL][10] = {
     { F_BUMBLE, F_BUMBLE, F_CLUNK, F_CLUNK, F_POP, F_POP, F_THISTLE, F_SNAPPER, 255 },
     { F_SNAPPER, F_SNAPPER, F_SHELLBY, F_BUMBLE, F_SPRINKLER, F_SPRINKLER, 255 },
     { F_BURR, F_BURR, F_CLUNK, F_CLUNK, F_POP, F_BUMBLE, F_THISTLE, F_THISTLE, F_SPRINKLER, 255 },
-    { F_BUMBLE, F_SNAPPER, F_SHELLBY, F_SPRINKLER, 255 },
+    { 255 },                                   /* the last planet: only the Queen */
+    { 255 },                                   /* galaxy 2: to come */
 };
 #define NFOE 40
 static struct {
@@ -1111,7 +1162,9 @@ static void foes_test(void) {
     s_nfoe = 1;
 }
 #endif
+static void boss_reset(void);
 static void foes_reset(int pl) {
+    if (pl == BOSS_PL) boss_reset();
     for (int i = 0; i < s_nfoe; i++)
         if (s_foe[i].pl == pl) { s_foe[i].alive = 1; s_foe[i].d = s_foe[i].d0; s_foe[i].f = s_foe[i].f0; s_foe[i].charge = 0;
                                  s_foe[i].st = 0; s_foe[i].tm = 0; s_foe[i].hv = s_foe[i].type == F_BUMBLE ? 1.3f : 0; }
@@ -1146,7 +1199,7 @@ static Vec3 rot_about(Vec3 d, Vec3 a, float t) {
 }
 static void coins_place(void) {
     s_ncoin = 0;
-    for (int k = 0; k < NPL; k++) {
+    for (int k = 0; k < GAL2_PL; k++) {
         float r = PL[k].r;
         /* a ring round the pond's shore */
         Vec3 pd = pond_dir(k);
@@ -1541,6 +1594,245 @@ static void foes_draw(void) {
     }
 }
 
+/* ================================================================ Queen Bloomjaw, the Garden's boss */
+/* She stands where the last planet's toadstool would be, watching you. Come within reach and
+ * she rears back, jaws wide, shaking; then lunges to where you stood. If she misses, her
+ * head sticks in the ground for a moment: bop it. Each bop makes her quicker; after one she
+ * also spits seed pods that sprout thistles when you keep away, after two she snaps twice
+ * before she sticks. Three bops: she withers into the ground and the giant toadstool grows. */
+enum { BJ_IDLE, BJ_WIND, BJ_LUNGE, BJ_STUCK, BJ_BACK, BJ_HURT, BJ_SPIT, BJ_DIE, BJ_GONE };
+static struct {
+    int st, hits, second, spits; float tm;
+    Vec3 face;                 /* which way she looks, along the ground */
+    Vec3 head, hfwd, from;     /* the hinge, the way the jaws point; where a move started */
+    float open, sink, giant;
+    Vec3 aim;                  /* the ground she is snapping at */
+} BJ;
+#define NPOD 6
+#define NBTH 8
+static struct { Vec3 p, v; int on; } s_pod[NPOD];
+static Vec3 s_bth[NBTH]; static int s_nbth;            /* the thistles her pods grew */
+#define BJ_REACH 5.0f
+static Vec3 bj_up(void) { return dir3(SHROOM[BOSS_PL]); }
+static Vec3 bj_base(void) { return on_planet(BOSS_PL, bj_up(), -0.05f - 3.6f * BJ.sink); }
+static float ease(float x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+static float shroom_scale(int pl) {
+    if (pl == GAL2_PL) return 0;                           /* nothing on the placeholder yet */
+    if (pl != BOSS_PL) return 1.0f;
+    if (BJ.st != BJ_GONE) return 0;
+    float g = BJ.giant;                                    /* grows, overshoots a little, settles */
+    return 2.0f * (ease(g) + 0.12f * sinf(fminf(g, 1) * 3.1416f));
+}
+static Vec3 step_dir(void) {                               /* 3.2 m from the giant, towards where you land */
+    Vec3 up = bj_up(), st = dir3(START[BOSS_PL]);
+    Vec3 t = v3_sub(st, v3_scale(up, v3_dot(st, up)));
+    t = v3_len(t) > 1e-3f ? v3_norm(t) : frame_on(up, v3(0, 0, 1)).r[2];
+    float a = 3.2f / PL[BOSS_PL].r;
+    return v3_norm(v3_add(v3_scale(up, cosf(a)), v3_scale(t, sinf(a))));
+}
+static float step_scale(void) { return BJ.st == BJ_GONE ? 0.8f * ease((BJ.giant - 0.5f) * 2) : 0; }
+static void bj_rest(Vec3 *head, Vec3 *fwd, float lift) {
+    Vec3 up = bj_up(), b = bj_base();
+    *head = v3_add(v3_add(b, v3_scale(up, 2.6f + lift)), v3_scale(BJ.face, 0.35f - lift * 0.8f));
+    *fwd = v3_norm(v3_add(v3_scale(BJ.face, cosf(0.3f - lift)), v3_scale(up, -sinf(0.3f - lift))));
+}
+static void boss_reset(void) {
+    if (BJ.st >= BJ_DIE) return;                           /* beaten stays beaten */
+    Vec3 up = bj_up();
+    BJ.st = BJ_IDLE; BJ.tm = 0; BJ.hits = 0; BJ.second = 0; BJ.spits = 0; BJ.open = 0.3f; BJ.sink = 0; BJ.giant = 0;
+    BJ.face = frame_on(up, v3_sub(dir3(START[BOSS_PL]), up)).r[2];
+    bj_rest(&BJ.head, &BJ.hfwd, 0);
+    for (int i = 0; i < NPOD; i++) s_pod[i].on = 0;
+    s_nbth = 0;
+}
+static void bj_take_aim(Vec3 up, Vec3 to, float dist, float r) {
+    float a = fminf(dist, BJ_REACH) / r;
+    Vec3 tv = v3_len(to) > 1e-3f ? v3_norm(to) : BJ.face;      /* straight under her: snap along her gaze */
+    BJ.aim = on_planet(BOSS_PL, v3_norm(v3_add(v3_scale(up, cosf(a)), v3_scale(tv, sinf(a)))), 0);
+}
+static void boss_update(float dt) {
+    if (N.pl != BOSS_PL) return;
+#ifdef MOTE_HOST
+    { static int fr; if (getenv("NOVA_BOSSDBG") && ++fr % 6 == 0) fprintf(stderr, "bj st %d tm %.2f hits %d hearts %d dist %.2f pods %d %d %d thistles %d giant %.2f\n",
+        BJ.st, BJ.tm, BJ.hits, N.hearts, ang_between(v3_norm(v3_sub(N.pos, PL[BOSS_PL].c)), bj_up()) * PL[BOSS_PL].r,
+        s_pod[0].on, s_pod[1].on, s_pod[2].on, s_nbth, BJ.giant); }
+#endif
+    Vec3 up = bj_up(), base = bj_base();
+    Vec3 nup = v3_norm(v3_sub(N.pos, PL[BOSS_PL].c));
+    float r = PL[BOSS_PL].r;
+    float dist = ang_between(nup, up) * r;
+    Vec3 to = v3_sub(nup, v3_scale(up, v3_dot(nup, up)));
+    Vec3 nground = on_planet(BOSS_PL, nup, 0);
+    float speed = 1.0f + 0.3f * BJ.hits;                    /* quicker after each bop */
+    BJ.tm += dt * (BJ.st == BJ_STUCK || BJ.st == BJ_DIE || BJ.st == BJ_GONE ? 1.0f : speed);
+    if (BJ.st <= BJ_WIND || BJ.st == BJ_SPIT) {             /* keep an eye on you */
+        if (v3_len(to) > 1e-3f) BJ.face = v3_norm(v3_add(BJ.face, v3_scale(v3_sub(v3_norm(to), BJ.face), fminf(1, 2.5f * dt))));
+        BJ.face = v3_norm(v3_sub(BJ.face, v3_scale(up, v3_dot(BJ.face, up))));
+    }
+    Vec3 rh, rf;
+    switch (BJ.st) {
+    case BJ_IDLE:
+        bj_rest(&rh, &rf, 0.05f * sinf(s_t * 1.6f));
+        BJ.head = v3_add(BJ.head, v3_scale(v3_sub(rh, BJ.head), fminf(1, 4 * dt))); BJ.hfwd = rf;
+        BJ.open += (0.3f + 0.1f * sinf(s_t * 2) - BJ.open) * fminf(1, 4 * dt);
+        if (BJ.tm > 1.3f - 0.3f * BJ.hits && N.st != ST_FLY) {
+            if (dist < BJ_REACH + 0.6f) { BJ.st = BJ_WIND; BJ.tm = 0; BJ.from = BJ.head; bj_take_aim(up, to, dist, r); }   /* locked on: move! */
+            else if (BJ.hits >= 1) { BJ.st = BJ_SPIT; BJ.tm = 0; BJ.spits = 0; }
+        }
+        break;
+    case BJ_WIND: {
+        float wt = BJ.second ? 0.35f : 0.8f;
+        bj_rest(&rh, &rf, 0.55f);
+        Vec3 shake = v3_scale(v3_cross(up, BJ.face), 0.06f * sinf(BJ.tm * 70));
+        BJ.head = v3_add(v3_add(BJ.from, v3_scale(v3_sub(rh, BJ.from), ease(BJ.tm / 0.3f))), shake); BJ.hfwd = rf;
+        BJ.open += (1.0f - BJ.open) * fminf(1, 8 * dt);
+        if (BJ.tm > wt) {
+            /* lunge at where you stood when she reared back */
+            BJ.st = BJ_LUNGE; BJ.tm = 0; BJ.from = BJ.head; SND(snap);
+        }
+        break;
+    }
+    case BJ_LUNGE: {
+        float u = ease(BJ.tm / 0.26f);
+        Vec3 aup = v3_norm(v3_sub(BJ.aim, PL[BOSS_PL].c));
+        Vec3 dirh = v3_sub(BJ.aim, base); dirh = v3_norm(v3_sub(dirh, v3_scale(aup, v3_dot(dirh, aup))));
+        Vec3 end = v3_add(v3_add(BJ.aim, v3_scale(aup, 0.55f)), v3_scale(dirh, -0.5f));
+        BJ.head = v3_add(BJ.from, v3_scale(v3_sub(end, BJ.from), u));
+        BJ.hfwd = v3_norm(v3_add(v3_scale(dirh, 0.55f), v3_scale(aup, -0.83f * u)));
+        BJ.open = 1.0f - u;
+        /* the jaws: do they catch you? */
+        Vec3 jc = v3_add(BJ.head, v3_scale(BJ.hfwd, 0.8f));
+        if (N.inv <= 0 && v3_len(v3_sub(jc, v3_add(N.pos, v3_scale(nup, 0.45f)))) < 1.0f) {
+            hurt(jc); BJ.st = BJ_BACK; BJ.tm = 0; BJ.from = BJ.head; BJ.second = 0;
+        } else if (BJ.tm >= 0.26f) {
+            if (mote->rumble) mote->rumble(0.5f, 150);
+            burst(BJ.aim);
+            if (BJ.hits >= 2 && !BJ.second) { BJ.second = 1; BJ.st = BJ_WIND; BJ.tm = 0; BJ.from = BJ.head; bj_take_aim(up, to, dist, r); }   /* again! */
+            else { BJ.second = 0; BJ.st = BJ_STUCK; BJ.tm = 0; }
+        }
+        break;
+    }
+    case BJ_STUCK: {
+        /* stuck fast: wriggling to get free. This is your moment */
+        Vec3 side = v3_cross(up, BJ.face);
+        BJ.head = v3_add(BJ.head, v3_scale(side, 0.02f * sinf(BJ.tm * 30)));
+        BJ.open = 0;
+        if (((int)(BJ.tm * 5)) != ((int)((BJ.tm - dt) * 5))) burst(v3_add(BJ.head, v3_scale(nup, 0.8f)));
+        Vec3 hup = v3_norm(v3_sub(BJ.head, PL[BOSS_PL].c));
+        Vec3 top = v3_add(BJ.head, v3_scale(hup, 0.75f));
+        Vec3 rel = v3_sub(N.pos, top);
+        float h = v3_dot(rel, hup), fl = v3_len(v3_sub(rel, v3_scale(hup, h)));
+        if (N.vu < 0 && N.inv < 0.8f && h > -0.5f && h < 0.6f && fl < 1.1f) {
+            BJ.hits++; SND(bop); burst(top);
+            N.vu = 9.0f; N.st = ST_AIR; N.flapped = 0;
+            if (mote->rumble) mote->rumble(0.8f, 200);
+            if (BJ.hits >= 3) { BJ.st = BJ_DIE; BJ.tm = 0; s_msg = "SHE'S BEATEN!"; s_msg_t = 2.5f; coins_drop(BOSS_PL, top, 10); SND(coins_out); }
+            else { BJ.st = BJ_HURT; BJ.tm = 0; BJ.from = BJ.head; s_msg = BJ.hits == 1 ? "BOP! TWO MORE!" : "BOP! ONE MORE!"; s_msg_t = 1.5f; }
+            break;
+        }
+        if (BJ.tm > 2.4f - 0.4f * BJ.hits) { BJ.st = BJ_BACK; BJ.tm = 0; BJ.from = BJ.head; }
+        break;
+    }
+    case BJ_BACK:
+        bj_rest(&rh, &rf, 0);
+        BJ.head = v3_add(BJ.from, v3_scale(v3_sub(rh, BJ.from), ease(BJ.tm / 0.7f)));
+        BJ.hfwd = v3_norm(v3_add(BJ.hfwd, v3_scale(v3_sub(rf, BJ.hfwd), fminf(1, 6 * dt))));
+        BJ.open += (0.3f - BJ.open) * fminf(1, 4 * dt);
+        if (BJ.tm > 0.7f) { BJ.st = BJ.hits >= 1 && (BJ.spits++ & 1) == 0 ? BJ_SPIT : BJ_IDLE; BJ.tm = 0; }
+        break;
+    case BJ_HURT: {
+        /* reeling back, jaws wide, shaking her head */
+        bj_rest(&rh, &rf, 0.8f);
+        Vec3 shake = v3_scale(v3_cross(up, BJ.face), 0.15f * sinf(BJ.tm * 25) * (1 - fminf(1, BJ.tm / 1.2f)));
+        BJ.head = v3_add(v3_add(BJ.from, v3_scale(v3_sub(rh, BJ.from), ease(BJ.tm / 0.4f))), shake); BJ.hfwd = rf;
+        BJ.open = 1.1f;
+        if (BJ.tm > 1.2f) { BJ.st = BJ_SPIT; BJ.tm = 0; BJ.from = BJ.head; }
+        break;
+    }
+    case BJ_SPIT: {
+        bj_rest(&rh, &rf, 0.25f);
+        BJ.head = v3_add(BJ.head, v3_scale(v3_sub(rh, BJ.head), fminf(1, 5 * dt))); BJ.hfwd = rf;
+        BJ.open = 0.3f + 0.6f * fmaxf(0, sinf(BJ.tm * 9));
+        int want = 1 + BJ.hits, fired = 0;
+        for (int i = 0; i < NPOD; i++) fired += s_pod[i].on > 1;     /* on = 2: fired this volley */
+        if (BJ.tm > 0.45f && fired < want && BJ.tm > 0.45f + 0.25f * fired) {
+            for (int i = 0; i < NPOD; i++) if (!s_pod[i].on) {
+                /* lobbed at where you are, a little spread */
+                Vec3 m0 = v3_add(BJ.head, v3_scale(BJ.hfwd, 0.9f));
+                Mat3 nm = frame_on(nup, BJ.face);
+                Vec3 tgt = v3_add(nground, v3_add(v3_scale(nm.r[0], (fired - 0.5f * (want - 1)) * 1.3f), v3_scale(nm.r[2], 0.4f * fired)));
+                float T = 1.1f;
+                Vec3 g = v3_scale(v3_norm(v3_sub(v3_scale(v3_add(m0, tgt), 0.5f), PL[BOSS_PL].c)), -GRAV);
+                s_pod[i].p = m0; s_pod[i].v = v3_sub(v3_scale(v3_sub(tgt, m0), 1 / T), v3_scale(g, 0.5f * T));
+                s_pod[i].on = 2; SFX(popup);
+                break;
+            }
+        }
+        if (BJ.tm > 0.6f + 0.25f * want) {
+            for (int i = 0; i < NPOD; i++) if (s_pod[i].on == 2) s_pod[i].on = 1;
+            BJ.st = BJ_IDLE; BJ.tm = 0;
+        }
+        break;
+    }
+    case BJ_DIE:
+        /* wilting: the head droops, then she sinks away into the ground */
+        BJ.sink = ease((BJ.tm - 0.8f) / 2.2f);
+        bj_rest(&rh, &rf, -1.2f * ease(BJ.tm / 0.8f));
+        BJ.head = rh; BJ.hfwd = v3_norm(v3_add(rf, v3_scale(up, -0.8f * ease(BJ.tm / 0.8f))));
+        BJ.open = 0.2f;
+        if (((int)(BJ.tm * 6)) != ((int)((BJ.tm - dt) * 6))) burst(v3_add(base, v3_scale(up, 1.0f + 2.0f * (1 - BJ.sink))));
+        if (BJ.tm > 3.0f) { BJ.st = BJ_GONE; BJ.tm = 0; BJ.giant = 0; s_nbth = 0; SND(heart); s_msg = "A GIANT TOADSTOOL!"; s_msg_t = 2.5f; }
+        break;
+    case BJ_GONE:
+        if (BJ.giant < 1) {
+            BJ.giant = fminf(1, BJ.giant + dt / 2.5f);
+            if (((int)(BJ.giant * 12)) != ((int)((BJ.giant - dt / 2.5f) * 12))) burst(on_planet(BOSS_PL, up, 4.0f * ease(BJ.giant)));
+        }
+        break;
+    }
+    /* her foot is solid */
+    if (BJ.st < BJ_DIE) {
+        Vec3 dd = v3_sub(N.pos, base);
+        Vec3 fl = v3_sub(dd, v3_scale(nup, v3_dot(dd, nup)));
+        float l = v3_len(fl);
+        if (l < 0.75f && l > 1e-4f && v3_dot(dd, nup) < 3.0f) N.pos = v3_add(N.pos, v3_scale(fl, (0.75f - l) / l));
+    }
+    /* the seed pods: flying, then where they land a thistle grows */
+    for (int i = 0; i < NPOD; i++) {
+        if (!s_pod[i].on) continue;
+        Vec3 e = v3_sub(s_pod[i].p, PL[BOSS_PL].c);
+        s_pod[i].v = v3_sub(s_pod[i].v, v3_scale(v3_norm(e), GRAV * dt));
+        s_pod[i].p = v3_add(s_pod[i].p, v3_scale(s_pod[i].v, dt));
+        if (v3_len(v3_sub(s_pod[i].p, v3_add(N.pos, v3_scale(nup, 0.45f)))) < 0.55f) { hurt(s_pod[i].p); s_pod[i].on = 0; burst(s_pod[i].p); continue; }
+        if (v3_len(v3_sub(s_pod[i].p, PL[BOSS_PL].c)) < r + 0.1f) {
+            s_pod[i].on = 0; burst(s_pod[i].p); SND(acorn);
+            if (s_nbth < NBTH && BJ.st < BJ_DIE) s_bth[s_nbth++] = v3_norm(v3_sub(s_pod[i].p, PL[BOSS_PL].c));
+        }
+    }
+    for (int k = 0; k < s_nbth; k++)
+        if (ang_between(nup, s_bth[k]) * r < 0.75f && v3_len(v3_sub(N.pos, on_planet(BOSS_PL, nup, 0))) < 0.9f) hurt(on_planet(BOSS_PL, s_bth[k], 0.4f));
+}
+static void boss_draw(void) {
+    if (v3_len(v3_sub(PL[BOSS_PL].c, s_cam)) > 70) return;
+    Vec3 up = bj_up();
+    if (BJ.st != BJ_GONE) {
+        Mat3 m = frame_on(up, BJ.face);
+        draw_bloomjaw_pose(0, bj_base(), &m, s_t, BJ.open, &BJ.head, BJ.hfwd);
+        add_shadow(BOSS_PL, up, 1.5f * (1 - BJ.sink));
+        Vec3 hd = v3_norm(v3_sub(BJ.head, PL[BOSS_PL].c));
+        add_shadow(BOSS_PL, hd, 0.8f);
+    }
+    for (int i = 0; i < NPOD; i++) if (s_pod[i].on) {
+        Mat3 m = frame_on(v3_norm(v3_sub(s_pod[i].p, PL[BOSS_PL].c)), v3(0, 0, 1));
+        ball(s_pod[i].p, 0.2f, &m, T_GREEN); ball(at(s_pod[i].p, &m, 0, 0.12f, 0.08f), 0.08f, &m, T_PINK);
+    }
+    for (int k = 0; k < s_nbth; k++) {
+        Mat3 m = frame_on(s_bth[k], v3(0, 0, 1));
+        draw_thistles(on_planet(BOSS_PL, s_bth[k], 0), &m, s_t);
+        add_shadow(BOSS_PL, s_bth[k], 0.5f);
+    }
+}
+
 /* the camera: above and behind, looking down the way ahead (Nova low on the
  * screen); it swings round behind her lazily as she walks, LB/RB turn it */
 static void camera_update(const MoteInput *in, float dt) {
@@ -1552,6 +1844,11 @@ static void camera_update(const MoteInput *in, float dt) {
     float sp = v3_len(N.vt);
     if (N.st == ST_FLY) s_cfwd = v3_norm(v3_add(s_cfwd, v3_scale(v3_sub(N.fwd, s_cfwd), fminf(1, 2 * dt))));
     else if (sp > 1.0f && v3_dot(N.fwd, s_cfwd) > -0.3f) s_cfwd = v3_norm(v3_add(s_cfwd, v3_scale(v3_sub(N.fwd, s_cfwd), fminf(1, 1.2f * dt))));
+    /* in the Queen's fight the camera keeps her in view (LB/RB still look round, then it drifts back) */
+    if (N.pl == BOSS_PL && N.st != ST_FLY && BJ.st < BJ_DIE && !spin) {
+        Vec3 tb = v3_sub(bj_base(), N.pos); tb = v3_sub(tb, v3_scale(s_cup, v3_dot(tb, s_cup)));
+        if (v3_len(tb) > 0.5f) s_cfwd = v3_norm(v3_add(s_cfwd, v3_scale(v3_sub(v3_norm(tb), s_cfwd), fminf(1, 2.5f * dt))));
+    }
     cf = frame_on(s_cup, s_cfwd);
     float back = N.st == ST_FLY ? 6.0f : 2.8f, high = N.st == ST_FLY ? 3.5f : 3.0f;
     Vec3 want = v3_add(N.pos, v3_add(v3_scale(cf.r[2], -back), v3_scale(s_cup, high)));
@@ -1660,8 +1957,53 @@ static void g_update(float dt) {
     s_t += dt;
     if (s_msg_t > 0) s_msg_t -= dt;
     const MoteInput *in = mote->input();
+#ifdef MOTE_HOST
+    /* NOVA_BOSSBOT: a test pilot for the fight. Walks up to the Queen, side-steps her snaps,
+     * and jumps on her head when it is stuck */
+    static MoteInput bot;
+    if (getenv("NOVA_BOSSBOT") && N.pl == BOSS_PL) {
+        memset(&bot, 0, sizeof bot);
+        Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c));
+        Vec3 want = v3(0, 0, 0);
+        Vec3 tob = v3_sub(bj_base(), N.pos); tob = v3_sub(tob, v3_scale(up, v3_dot(tob, up)));
+        float db = v3_len(tob);
+        static int jumped;
+        if (BJ.st == BJ_GONE) {
+            if (BJ.giant >= 1) {                       /* the step, then onto the giant toadstool */
+                static int sprung;
+                if (N.st == ST_WALK) sprung = 0;
+                if (N.st == ST_AIR && N.vu > 8.0f) sprung = 1;
+                Vec3 ts = v3_sub(on_planet(N.pl, step_dir(), 0), N.pos); ts = v3_sub(ts, v3_scale(up, v3_dot(ts, up)));
+                Vec3 tg = sprung ? tob : ts;
+                float dg = v3_len(tg);
+                if (dg > 0.25f) want = v3_scale(tg, 1.0f / dg);
+                if (N.st == ST_WALK && !sprung && dg < 1.6f) { bot.just_pressed[MOTE_BTN_A] = 1; bot.held[MOTE_BTN_A] = 1; }
+            }
+        } else if (BJ.st == BJ_WIND || BJ.st == BJ_LUNGE) {
+            want = v3_norm(v3_cross(up, tob));          /* side-step */
+        } else if (BJ.st == BJ_STUCK) {
+            Vec3 th = v3_sub(BJ.head, N.pos); th = v3_sub(th, v3_scale(up, v3_dot(th, up)));
+            float dh = v3_len(th);
+            if (dh > 0.3f) want = v3_scale(th, 1.0f / dh);
+            if (N.st == ST_WALK && dh < 2.2f && !jumped) { bot.just_pressed[MOTE_BTN_A] = 1; bot.held[MOTE_BTN_A] = 1; jumped = 1; }
+            if (N.st == ST_AIR && N.vu < 1.0f && !N.flapped && dh < 1.5f) { bot.just_pressed[MOTE_BTN_A] = 1; bot.held[MOTE_BTN_A] = 1; }
+        } else {
+            jumped = 0;
+            if (db > 4.0f) want = v3_scale(tob, 1.0f / db);
+        }
+        if (v3_len(want) > 0.1f) {
+            Mat3 cm = frame_on(up, s_cfwd);
+            float f = v3_dot(want, cm.r[2]), rgt = v3_dot(want, cm.r[0]);
+            if (f > 0.38f) bot.held[MOTE_BTN_UP] = 1;
+            if (f < -0.38f) bot.held[MOTE_BTN_DOWN] = 1;
+            if (rgt > 0.38f) bot.held[MOTE_BTN_RIGHT] = 1;
+            if (rgt < -0.38f) bot.held[MOTE_BTN_LEFT] = 1;
+        }
+        in = &bot;
+    }
+#endif
     nova_update(in, dt);
-    if (s_lineup < 0) { foes_update(dt); coins_update(dt); }
+    if (s_lineup < 0) { foes_update(dt); coins_update(dt); boss_update(dt); }
     trail_update(dt, N.st == ST_FLY, v3_add(N.pos, v3_scale(s_cup, 0.5f)));
     camera_update(in, dt);
     s_nsh = 0; s_ncap = 0; s_cur_pl = N.pl;
@@ -1722,7 +2064,7 @@ static void g_update(float dt) {
             THINGS[s_lineup].fn(tp, &dm, tt); add_shadow(0, tup, 0.45f);
         }
     }
-    if (s_lineup < 0) { foes_draw(); coins_draw(); }
+    if (s_lineup < 0) { foes_draw(); coins_draw(); boss_draw(); }
     trail_draw();
 }
 
@@ -1768,6 +2110,8 @@ static void g_overlay(uint16_t *fb) {
         mote->blit_ex(fb, &coin_img, 120 - w - 3, 7, 0, 0, 16, 16, 0, 0.625f, MOTE_BLEND_NONE, 0, 128);
         mote->text_font(fb, ft, b, 125 - w, 1, s_coin_flash > 0 ? MOTE_RGB565(255, 255, 255) : MOTE_RGB565(255, 230, 120));
     }
+    if (hud && N.pl == BOSS_PL && BJ.st < BJ_DIE)
+        for (int k = 0; k < 3; k++) heart(fb, 51 + k * 9, 118, k < 3 - BJ.hits ? MOTE_RGB565(110, 210, 110) : MOTE_RGB565(120, 100, 140));
     if (s_msg_t > 0 && s_msg && hud) {
         const MoteFont *f = mote->ui_font ? mote->ui_font(MOTE_FONT_MED) : 0;
         mote_ftextc(mote, fb, f, 64, 10, MOTE_RGB565(255, 255, 255), s_msg);
