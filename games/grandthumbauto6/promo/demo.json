@@ -1,0 +1,127 @@
+{
+ "title": "gta6_demo_thumby_color",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "opening",
+   "frames": 170,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_OPENING": "1"
+   }
+  },
+  {
+   "name": "drive_day",
+   "frames": 330,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_AUTODRIVE": "1",
+    "GT6_TOD": "0.2"
+   }
+  },
+  {
+   "name": "drive_dusk",
+   "frames": 300,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_AUTODRIVE": "1",
+    "GT6_TOD": "0.45",
+    "GT6_MODEL": "2"
+   }
+  },
+  {
+   "name": "drive_night",
+   "frames": 300,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_AUTODRIVE": "1",
+    "GT6_TOD": "0.75",
+    "GT6_MODEL": "4"
+   }
+  },
+  {
+   "name": "chase",
+   "frames": 360,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_AUTODRIVE": "1",
+    "GT6_WANTED": "3",
+    "GT6_TOD": "0.2",
+    "GT6_MODEL": "1"
+   }
+  },
+  {
+   "name": "plane",
+   "frames": 420,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_PLANE": "1",
+    "GT6_TOD": "0.2"
+   },
+   "keys": "rb:5-420 up:150-250 left:300-340"
+  },
+  {
+   "name": "jetski",
+   "frames": 240,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_JETSKI": "1",
+    "GT6_TOD": "0.2"
+   },
+   "keys": "rb:5-240 left:80-110 right:150-180"
+  },
+  {
+   "name": "golf",
+   "frames": 240,
+   "env": {
+    "GT6_NOSAVE": "1",
+    "GT6_GOLF": "1",
+    "GT6_TOD": "0.2"
+   },
+   "keys": "a:60-90 a:150-180"
+  }
+ ],
+ "stills": [],
+ "cut": [
+  [
+   "opening",
+   0,
+   170
+  ],
+  [
+   "drive_day",
+   0,
+   330
+  ],
+  [
+   "drive_dusk",
+   0,
+   300
+  ],
+  [
+   "drive_night",
+   0,
+   300
+  ],
+  [
+   "chase",
+   0,
+   360
+  ],
+  [
+   "plane",
+   0,
+   420
+  ],
+  [
+   "jetski",
+   0,
+   150
+  ],
+  [
+   "golf",
+   0,
+   240
+  ]
+ ]
+}

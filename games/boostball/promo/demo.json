@@ -1,0 +1,48 @@
+{
+ "title": "boostball_demo_thumby_color",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "title",
+   "frames": 120,
+   "env": {}
+  },
+  {
+   "name": "m1v1",
+   "frames": 660,
+   "env": {
+    "BB_QUICK": "0,2",
+    "BB_AI0": "1",
+    "BB_SEED": "3"
+   }
+  },
+  {
+   "name": "m2v2",
+   "frames": 600,
+   "env": {
+    "BB_QUICK": "1,2",
+    "BB_AI0": "1",
+    "BB_SEED": "5"
+   }
+  },
+  {
+   "name": "m3v3",
+   "frames": 660,
+   "env": {
+    "BB_QUICK": "2,3",
+    "BB_AI0": "1",
+    "BB_SEED": "7"
+   }
+  },
+  {
+   "name": "puck",
+   "frames": 450,
+   "env": {
+    "BB_QUICK": "1,2,1",
+    "BB_AI0": "1",
+    "BB_SEED": "9"
+   }
+  }
+ ],
+ "stills": []
+}

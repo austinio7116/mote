@@ -26,7 +26,7 @@ The spec (JSON):
 
 Needs: build_host/mote_host (cmake --build build_host), ffmpeg, Pillow. Run from the repo root.
 """
-import argparse, glob, json, os, subprocess, sys, tempfile
+import argparse, glob, json, os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
@@ -139,6 +139,8 @@ def main():
         else:
             im.resize((a.still_size, a.still_size), Image.NEAREST).save(p)
     print('stills: %d in %s' % (len(spec.get('stills', [])), os.path.join(out, 'stills')))
+    if not a.work:                      # the raw frames are big (about 50 KB each): don't leave them behind
+        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == '__main__':
