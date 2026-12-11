@@ -7,6 +7,12 @@ Kd 0.667 0.376 0.345
 newmtl rim
 Kd 0.902 0.588 0.471
 
-newmtl glow
-Kd 1.000 0.784 0.235
+newmtl hot0
+Kd 1.000 0.882 0.275
+
+newmtl hot1
+Kd 1.000 0.549 0.118
+
+newmtl hot2
+Kd 1.000 0.275 0.094
 

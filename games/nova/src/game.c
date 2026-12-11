@@ -823,18 +823,13 @@ static void draw_volcano(int pl, float charge, float rise) {
     Vec3 vb = on_planet(pl, vd, -0.1f - 2.8f * (1 - rise));
     if (charge > 0) vb = v3_add(vb, v3_scale(vm.r[0], 0.05f * charge * sinf(s_t * 50)));
     toon_model(L->volcano, vb, &vm, 1.0f);
-    ball(at(vb, &vm, 0, 2.15f, 0), 0.5f, &vm, T_MAGMA);
-    for (int r = 0; r < 4; r++) {
-        float a = r * 1.5708f + 0.4f;
-        for (int q = 0; q < 6; q++) {
-            float u = q / 5.0f, rr = 0.85f + 1.35f * u, yy = 2.45f - 2.3f * u;
-            ball(at(vb, &vm, cosf(a + 0.15f * sinf(u * 6 + r)) * rr, yy, sinf(a + 0.15f * sinf(u * 6 + r)) * rr), 0.13f - 0.04f * u, &vm, T_MAGMA);
-        }
-    }
+    /* the crater burns: a glow over it and a tongue of flame out of the throat */
+    bb(at(vb, &vm, 0, 2.8f, 0), &glow_img, 0, 0, 0, 0, 2.6f + 0.3f * sinf(s_t * 5), MOTE_BLEND_ADD);
+    flame_at(at(vb, &vm, 0, 3.0f, 0), 0.9f + 0.6f * charge, s_t);
     int ns = 6 + (int)(charge * 6);
     for (int k = 0; k < ns; k++) {
         float u = fmodf(s_t * (0.35f + charge) + k / (float)ns, 1.0f);
-        bb(at(vb, &vm, 0.5f * sinf(k * 2.1f + u * 2), 2.8f + u * 3.5f, 0.4f * cosf(k * 1.3f)), &smoke_img, 0, 0, 0, 0, 0.8f + 1.6f * u, MOTE_BLEND_NONE);
+        bb(at(vb, &vm, 0.5f * sinf(k * 2.1f + u * 2), 3.4f + u * 3.5f, 0.4f * cosf(k * 1.3f)), &smoke_img, 0, 0, 0, 0, 0.8f + 1.6f * u, MOTE_BLEND_NONE);
     }
     for (int k = 0; k < 8 + (int)(charge * 10); k++) {
         float u = fmodf(s_t * (0.9f + charge * 2) + k / 8.0f, 1.0f);
@@ -3820,6 +3815,15 @@ static void g_init(void) {
         Vec3 up = v3_norm(v3(d[0], d[1], d[2]));
         N.pos = on_planet(start, up, 0); N.fwd = frame_on(up, v3(d[3], d[4], d[5])).r[2];
         s_cup = up; s_cfwd = N.fwd;
+    }
+    if (getenv("NOVA_ATVOLC")) {                   /* stand a few metres from this planet's launcher, facing it */
+        float back = (float)atof(getenv("NOVA_ATVOLC"));
+        Vec3 vd = dir3(SHROOM[N.pl]), st = dir3(START[N.pl]);
+        Vec3 t = v3_norm(v3_sub(st, v3_scale(vd, v3_dot(st, vd))));
+        float ang = back / PL[N.pl].r;
+        Vec3 d = v3_norm(v3_add(v3_scale(vd, cosf(ang)), v3_scale(t, sinf(ang))));
+        N.pos = on_planet(N.pl, d, 0);
+        N.fwd = frame_on(d, v3_sub(vd, d)).r[2]; s_cfwd = N.fwd; s_cup = d;
     }
     if (getenv("NOVA_LINEUP")) s_lineup = atoi(getenv("NOVA_LINEUP")) % NTHING;
     if (getenv("NOVA_TREE")) { s_treeview = atoi(getenv("NOVA_TREE")) % 5; s_lineup = 0; }

@@ -610,17 +610,24 @@ def smoke():
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'smoke.png'))
 
 def volcano(name, rock, rock2, rim, glow):
-    """a volcano (Ember Isles' launcher): a ridged cone, a ragged rim, a glowing throat in the
-    crater. Origin at its foot, 2.6 tall"""
+    """a volcano (Ember Isles' launcher): a cone with flared, concave slopes and ridges, a ragged
+    crater rim, a glowing throat; and rivers of lava poured down it: ribbons lying on the slope
+    from notches in the rim, winding, widening, cooling from gold through orange to red, each
+    ending in a pool at the foot. Origin at its foot, 2.7 tall."""
     o = Obj()
     R = random.Random(17)
-    N = 14
-    prof = [(0.0, 2.3), (0.7, 1.85), (1.4, 1.35), (2.05, 0.95), (2.5, 0.82)]
+    N = 16
+    prof = [(0.0, 2.45), (0.3, 2.05), (0.75, 1.6), (1.3, 1.22), (1.9, 0.95), (2.4, 0.8), (2.65, 0.74)]
+    def rad(y):                                   # the slope's radius at height y
+        ys = [q[0] for q in prof]; rs = [q[1] for q in prof]
+        return float(np.interp(y, ys, rs))
+    ridge = [1 + 0.09 * math.sin(k * 2.4) + 0.05 * (R.random() - 0.5) for k in range(N)]
     rings = []
     for (yy, rr) in prof:
-        rings.append([o.vert((math.cos(2 * math.pi * k / N) * rr * (1 + 0.08 * (R.random() - 0.5)), yy + (0.06 * (R.random() - 0.5) if yy > 2.4 else 0),
-                              math.sin(2 * math.pi * k / N) * rr * (1 + 0.08 * (R.random() - 0.5)))) for k in range(N)])
-    inner = [[o.vert((math.cos(2 * math.pi * k / N) * rr, yy, math.sin(2 * math.pi * k / N) * rr)) for k in range(N)] for (yy, rr) in ((2.45, 0.62), (2.15, 0.42))]
+        top = yy > 2.6
+        rings.append([o.vert((math.cos(2 * math.pi * k / N) * rr * ridge[k], yy + (0.12 * (R.random() - 0.5) if top else 0),
+                              math.sin(2 * math.pi * k / N) * rr * ridge[k])) for k in range(N)])
+    inner = [[o.vert((math.cos(2 * math.pi * k / N) * rr, yy, math.sin(2 * math.pi * k / N) * rr)) for k in range(N)] for (yy, rr) in ((2.5, 0.56), (2.2, 0.36))]
     for i in range(len(rings) - 1):
         for k in range(N):
             k2 = (k + 1) % N
@@ -628,10 +635,32 @@ def volcano(name, rock, rock2, rim, glow):
     for k in range(N):
         k2 = (k + 1) % N
         o.face('rim', rings[-1][k], rings[-1][k2], inner[0][k2], inner[0][k])
-        o.face('glow', inner[0][k], inner[0][k2], inner[1][k2], inner[1][k])
-    c = o.vert((0, 2.05, 0))
-    for k in range(N): o.face('glow', inner[1][k], inner[1][(k + 1) % N], c)
-    o.write(name, {'rock': rock, 'rock2': rock2, 'rim': rim, 'glow': glow})
+        o.face('hot1', inner[0][k], inner[0][k2], inner[1][k2], inner[1][k])
+    c = o.vert((0, 2.15, 0))
+    for k in range(N): o.face('hot0', inner[1][k], inner[1][(k + 1) % N], c)
+    # the lava rivers
+    for (a0, wind, seed) in ((0.5, 0.5, 1), (2.7, -0.4, 2), (4.6, 0.35, 3)):
+        segs = 9; left = []; right = []
+        for q in range(segs + 1):
+            u = q / segs
+            y = 2.62 - 2.6 * u
+            a = a0 + wind * math.sin(u * 3.3 + seed) * (0.3 + 0.5 * u)
+            w = (0.09 + 0.16 * u) / max(0.4, rad(y))            # half-width, as an angle
+            rr = rad(y) * 1.035 + 0.02
+            left.append(o.vert((math.cos(a - w) * rr, y, math.sin(a - w) * rr)))
+            right.append(o.vert((math.cos(a + w) * rr, y, math.sin(a + w) * rr)))
+        for q in range(segs):
+            m = 'hot0' if q < 2 else 'hot1' if q < 5 else 'hot2'
+            o.face(m, left[q], right[q], right[q + 1], left[q + 1])
+        # the pool at the foot
+        af = a0 + wind * math.sin(3.3 + seed) * 0.8
+        cx, cz = math.cos(af) * 2.75, math.sin(af) * 2.75
+        pc = o.vert((cx, 0.06, cz)); pr = []
+        for k in range(8):
+            b = 2 * math.pi * k / 8
+            pr.append(o.vert((cx + math.cos(b) * 0.55, 0.05, cz + math.sin(b) * 0.42)))
+        for k in range(8): o.face('hot2' if k % 2 else 'hot1', pc, pr[k], pr[(k + 1) % 8])
+    o.write(name, {'rock': rock, 'rock2': rock2, 'rim': rim, 'hot0': (255, 225, 70), 'hot1': (255, 140, 30), 'hot2': (255, 70, 24)})
 
 def magma_rock(name, seed, rock, rock2, magma, stretch=(1.0, 1.0, 1.0)):
     """a lumpy boulder split by glowing magma: a jittered icosphere, faces along a few crack
