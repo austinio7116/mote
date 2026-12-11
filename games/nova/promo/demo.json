@@ -1,0 +1,312 @@
+{
+ "title": "nova_demo_thumby_color",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "garden",
+   "frames": 210,
+   "env": {
+    "NOVA_PLANET": "0"
+   },
+   "keys": "up:15-400 a:50-51 a:62-63 right:95-112 a:140-141 left:190-205 a:230-231 a:242-243"
+  },
+  {
+   "name": "launch",
+   "frames": 230,
+   "env": {
+    "NOVA_ONSHROOM": "1"
+   }
+  },
+  {
+   "name": "bloomjaw",
+   "frames": 520,
+   "env": {
+    "NOVA_PLANET": "3",
+    "NOVA_BOSSBOT": "1"
+   }
+  },
+  {
+   "name": "frost",
+   "frames": 210,
+   "env": {
+    "NOVA_PLANET": "4"
+   },
+   "keys": "up:15-400 a:50-51 a:62-63 right:95-112 a:140-141 left:190-205 a:230-231 a:242-243"
+  },
+  {
+   "name": "frost3",
+   "frames": 180,
+   "env": {
+    "NOVA_PLANET": "6"
+   },
+   "keys": "up:15-400 a:50-51 a:62-63 right:95-112 a:140-141 left:190-205 a:230-231 a:242-243"
+  },
+  {
+   "name": "brute",
+   "frames": 640,
+   "env": {
+    "NOVA_PLANET": "7",
+    "NOVA_BOSSBOT": "1"
+   }
+  },
+  {
+   "name": "ember",
+   "frames": 210,
+   "env": {
+    "NOVA_PLANET": "8"
+   },
+   "keys": "up:15-400 a:50-51 a:62-63 right:95-112 a:140-141 left:190-205 a:230-231 a:242-243"
+  },
+  {
+   "name": "ember3",
+   "frames": 180,
+   "env": {
+    "NOVA_PLANET": "10"
+   },
+   "keys": "up:15-400 a:50-51 a:62-63 right:95-112 a:140-141 left:190-205 a:230-231 a:242-243"
+  },
+  {
+   "name": "magmaw",
+   "frames": 800,
+   "env": {
+    "NOVA_PLANET": "11",
+    "NOVA_MWTEST": "1"
+   },
+   "keys": "left:30-60 right:200-230 left:420-450"
+  },
+  {
+   "name": "wide_garden",
+   "frames": 41,
+   "env": {
+    "NOVA_PLANET": "0",
+    "NOVA_CAM": "8 7 4 0 60 -4"
+   }
+  },
+  {
+   "name": "wide_frost",
+   "frames": 41,
+   "env": {
+    "NOVA_PLANET": "4",
+    "NOVA_CAM": "8 7 4 0 60 -4"
+   }
+  },
+  {
+   "name": "wide_ember",
+   "frames": 41,
+   "env": {
+    "NOVA_PLANET": "8",
+    "NOVA_CAM": "8 7 4 0 60 -4"
+   }
+  },
+  {
+   "name": "lava_lake",
+   "frames": 41,
+   "env": {
+    "NOVA_PLANET": "8",
+    "NOVA_DIR": "0.3 0.5 -0.75 0.6 0.3 -0.6",
+    "NOVA_CAM": "3.2 2.2 0.5 0.5 60 2"
+   }
+  },
+  {
+   "name": "portrait",
+   "frames": 21,
+   "env": {
+    "NOVA_CAM": "-1.9 0.95 0.35 0.78 34"
+   }
+  }
+ ],
+ "cut": [
+  [
+   "garden",
+   0,
+   210
+  ],
+  [
+   "launch",
+   0,
+   230
+  ],
+  [
+   "bloomjaw",
+   0,
+   520
+  ],
+  [
+   "frost",
+   0,
+   210
+  ],
+  [
+   "brute",
+   0,
+   640
+  ],
+  [
+   "ember",
+   0,
+   210
+  ],
+  [
+   "magmaw",
+   60,
+   330
+  ],
+  [
+   "magmaw",
+   640,
+   800
+  ]
+ ],
+ "stills": [
+  {
+   "name": "garden_0_planet",
+   "clip": "wide_garden",
+   "frame": 40,
+   "device": false
+  },
+  {
+   "name": "garden_1_explore",
+   "clip": "garden",
+   "frame": 60,
+   "device": false
+  },
+  {
+   "name": "garden_2_coins",
+   "clip": "garden",
+   "frame": 150,
+   "device": false
+  },
+  {
+   "name": "garden_3_toadstool_launch",
+   "clip": "launch",
+   "frame": 118,
+   "device": false
+  },
+  {
+   "name": "garden_4_flight",
+   "clip": "launch",
+   "frame": 135,
+   "device": false
+  },
+  {
+   "name": "garden_5_queen_bloomjaw",
+   "clip": "bloomjaw",
+   "frame": 56,
+   "device": false
+  },
+  {
+   "name": "garden_6_bloomjaw_snap",
+   "clip": "bloomjaw",
+   "frame": 96,
+   "device": false
+  },
+  {
+   "name": "frost_0_planet",
+   "clip": "wide_frost",
+   "frame": 40,
+   "device": false
+  },
+  {
+   "name": "frost_1_aurora",
+   "clip": "frost",
+   "frame": 40,
+   "device": false
+  },
+  {
+   "name": "frost_2_frostbite",
+   "clip": "frost",
+   "frame": 120,
+   "device": false
+  },
+  {
+   "name": "frost_3_aurora_arc",
+   "clip": "frost3",
+   "frame": 70,
+   "device": false
+  },
+  {
+   "name": "frost_4_frost_brute",
+   "clip": "brute",
+   "frame": 175,
+   "device": false
+  },
+  {
+   "name": "frost_5_brute_roar",
+   "clip": "brute",
+   "frame": 230,
+   "device": false
+  },
+  {
+   "name": "frost_6_ice_jet",
+   "clip": "brute",
+   "frame": 600,
+   "device": false
+  },
+  {
+   "name": "ember_0_planet",
+   "clip": "wide_ember",
+   "frame": 40,
+   "device": false
+  },
+  {
+   "name": "ember_0_lava_lake",
+   "clip": "lava_lake",
+   "frame": 40,
+   "device": false
+  },
+  {
+   "name": "ember_1_lava",
+   "clip": "ember",
+   "frame": 20,
+   "device": false
+  },
+  {
+   "name": "ember_2_volcano",
+   "clip": "ember",
+   "frame": 185,
+   "device": false
+  },
+  {
+   "name": "ember_3_magma",
+   "clip": "ember3",
+   "frame": 30,
+   "device": false
+  },
+  {
+   "name": "ember_4_magmaw",
+   "clip": "magmaw",
+   "frame": 150,
+   "device": false
+  },
+  {
+   "name": "ember_5_magmaw_beaten",
+   "clip": "magmaw",
+   "frame": 720,
+   "device": false
+  },
+  {
+   "name": "nova_portrait",
+   "clip": "portrait",
+   "frame": 20,
+   "device": false
+  },
+  {
+   "name": "device_garden",
+   "clip": "garden",
+   "frame": 150,
+   "device": true
+  },
+  {
+   "name": "device_frost",
+   "clip": "brute",
+   "frame": 175,
+   "device": true
+  },
+  {
+   "name": "device_ember",
+   "clip": "ember",
+   "frame": 20,
+   "device": true
+  }
+ ]
+}

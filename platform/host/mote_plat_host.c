@@ -43,9 +43,15 @@ static uint64_t     s_vclock;    /* virtual clock for fixed-timestep mode */
 /* Frame-sequence recorder: MOTE_REC=/dir dumps every frame as /dir/NNNNN.ppm,
  * up to MOTE_REC_N frames (default 180), then quits. With MOTE_DT_MS (fixed
  * timestep) + MOTE_KEYS (scripted input) this records a deterministic gameplay
- * clip headlessly — stitch the PPMs with ffmpeg. */
+ * clip headlessly — stitch the PPMs with ffmpeg.
+ * The sound is recorded with it: each frame the mixer is rendered for exactly that
+ * frame's worth of samples into /dir/audio.raw (signed 16-bit mono, MOTE_AUDIO_RATE),
+ * so picture and sound stay in step whatever speed the capture runs at. (While
+ * recording, the live SDL audio device is left closed: the mixer has one consumer.) */
 static const char *s_rec_dir;
 static int          s_rec_n = 180;
+static FILE        *s_rec_audio;
+static double       s_rec_asamp;   /* samples owed so far (fractional frames carry over) */
 
 static void dump_ppm(const char *path, const uint16_t *fb) {
     FILE *f = fopen(path, "wb");
@@ -66,7 +72,7 @@ int mote_plat_init(const char *title) {
         return 1;
     }
     mote_audio_init();
-    if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
+    if (!getenv("MOTE_REC") && SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
         SDL_AudioSpec want; SDL_memset(&want, 0, sizeof want);
         want.freq = MOTE_AUDIO_RATE; want.format = AUDIO_S16SYS; want.channels = 1;
         want.samples = 512; want.callback = mote_host_audio_cb;
@@ -84,6 +90,7 @@ int mote_plat_init(const char *title) {
     if (getenv("MOTE_SHOT_FRAME")) s_shot_frame = atoi(getenv("MOTE_SHOT_FRAME"));
     s_rec_dir = getenv("MOTE_REC");
     if (getenv("MOTE_REC_N")) s_rec_n = atoi(getenv("MOTE_REC_N"));
+    if (s_rec_dir) { char ap[1024]; snprintf(ap, sizeof ap, "%s/audio.raw", s_rec_dir); s_rec_audio = fopen(ap, "wb"); s_rec_asamp = 0; }
     s_frame = 0;
 
     s_win = SDL_CreateWindow(title ? title : "Mote",
@@ -117,7 +124,15 @@ void mote_plat_present(const uint16_t *fb565) {
         if (s_frame < s_rec_n) {
             char p[1024]; snprintf(p, sizeof p, "%s/%05d.ppm", s_rec_dir, s_frame);
             dump_ppm(p, fb565);
+            if (s_rec_audio) {             /* this frame's sound */
+                double dt = s_dt_us ? s_dt_us * 1e-6 : 1.0 / 30.0;
+                s_rec_asamp += dt * MOTE_AUDIO_RATE;
+                int n = (int)s_rec_asamp; s_rec_asamp -= n;
+                static int16_t buf[4096];
+                while (n > 0) { int k = n > 4096 ? 4096 : n; mote_audio_render(buf, k); fwrite(buf, 2, (size_t)k, s_rec_audio); n -= k; }
+            }
         }
+        if (s_frame + 1 >= s_rec_n && s_rec_audio) { fclose(s_rec_audio); s_rec_audio = NULL; }
         if (++s_frame >= s_rec_n) { SDL_Log("mote_plat: recorded %d frames to %s", s_rec_n, s_rec_dir); s_quit = true; }
     } else if (s_shot_path && ++s_frame == s_shot_frame) {
         dump_ppm(s_shot_path, fb565);
