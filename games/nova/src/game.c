@@ -43,6 +43,19 @@
 #include "scarf.h"
 #include "trunk.h"
 #include "toadstool.h"
+#include "bee_body.h"
+#include "bee_head.h"
+#include "lady_shell.h"
+#include "lady_head.h"
+#include "snap_head.h"
+#include "snail_shell.h"
+#include "snail_body.h"
+#include "mole.h"
+#include "burr.h"
+#include "thistle.h"
+#include "thorn.h"
+#include "wing.h"
+#include "fstem.h"
 
 MOTE_GAME_MODULE();
 #ifdef MOTE_MODULE_BUILD
@@ -109,13 +122,17 @@ static uint16_t look_shade(Vec3 nl, Vec3 nw, float diff, float spec, float nz, v
     return shade(L->img ? img_albedo(nl, L->img) : L->col, diff, spec, nz);
 }
 
-enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_COUNT };
+enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_BEEB, T_BEEH, T_LSHELL, T_LHEAD, T_SNAP, T_SSHELL, T_SBODY, T_MOLE, T_BURR, T_THISTLE,
+       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_COUNT };
 static MoteSphereTex s_tex[T_COUNT];
 static Look s_look[T_COUNT];
 static void textures(void) {
-    const MoteImage *img[T_COUNT] = { &nova_head_img, &nova_body_img, &pom_img, &canopy_a_img, &canopy_b_img };
+    const MoteImage *img[T_COUNT] = { &nova_head_img, &nova_body_img, &pom_img, &canopy_a_img, &canopy_b_img, &bee_body_img, &bee_head_img,
+                                      &lady_shell_img, &lady_head_img, &snap_head_img, &snail_shell_img, &snail_body_img, &mole_img, &burr_img, &thistle_img };
     const uint16_t flat[T_COUNT] = { [T_FUR] = MOTE_RGB565(244, 128, 52), [T_CREAM] = MOTE_RGB565(252, 236, 214), [T_SOCK] = MOTE_RGB565(70, 44, 44),
-                                     [T_WHITE] = MOTE_RGB565(250, 250, 248), [T_GREY] = MOTE_RGB565(222, 220, 226) };
+                                     [T_WHITE] = MOTE_RGB565(250, 250, 248), [T_GREY] = MOTE_RGB565(222, 220, 226), [T_BLACK] = MOTE_RGB565(48, 38, 48),
+                                     [T_PINK] = MOTE_RGB565(255, 150, 176), [T_GREEN] = MOTE_RGB565(120, 200, 130), [T_BROWN] = MOTE_RGB565(160, 108, 70),
+                                     [T_DIRT] = MOTE_RGB565(150, 120, 100), [T_SNAILSKIN] = MOTE_RGB565(190, 230, 160), [T_WATER] = MOTE_RGB565(170, 220, 255) };
     for (int i = 0; i < T_COUNT; i++) {
         s_look[i] = (Look){ .img = i < T_FUR ? img[i] : 0, .col = flat[i] };
         s_tex[i] = (MoteSphereTex){ .shade_mode = MOTE_SHADE_CUSTOM, .shade = look_shade, .ud = &s_look[i] };
@@ -174,13 +191,15 @@ static void toon_model(const MoteModel *md, Vec3 pos, const Mat3 *m, float s) {
 /* ================================================================ the galaxy */
 /* each planet: centre, radius, surface, and its pond (direction + angular radius,
  * as painted in the texture by gen_assets.py) */
-typedef struct { Vec3 c; float r; const MoteImage *tex; float px, py, pz, prad; } Planet;
+typedef struct { Vec3 c; float r; const MoteImage *tex; float px, py, pz, prad; float gap; } Planet;
 #define NPL 4
-static const Planet PL[NPL] = {
-    { {   0,  0,    0 },  9.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f },
-    { {  15,  9,  -33 },  6.5f, &planet_b2_img, -0.6f, -0.3f, 0.7f, 0.3f },
-    { {  -6, 22,  -69 }, 11.0f, &planet_b3_img, 0.1f, 0.9f, 0.4f, 0.3f },
-    { {  13, 37, -103 },  5.5f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f },
+/* centres are worked out at start: each planet sits straight out along the
+ * previous planet's toadstool, `gap` metres of open sky between them */
+static Planet PL[NPL] = {
+    { {   0,  0,    0 },  9.0f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f, 0 },
+    { {   0,  0,    0 },  6.5f, &planet_b2_img, -0.6f, -0.3f, 0.7f, 0.3f, 17 },
+    { {   0,  0,    0 }, 11.0f, &planet_b3_img, 0.1f, 0.9f, 0.4f, 0.3f, 19 },
+    { {   0,  0,    0 },  5.5f, &planet_b_img,  0.5f, 0.35f, -0.8f, 0.3f, 16 },
 };
 static int s_water[NPL][16];                     /* which palette entries are water */
 static Vec3 pond_dir(int k) { return v3_norm(v3(PL[k].px, PL[k].py, PL[k].pz)); }
@@ -201,8 +220,16 @@ static const Tree TREES[] = {
 #define NTREE (int)(sizeof TREES / sizeof TREES[0])
 /* each planet's toadstool: tucked away from where you arrive */
 static const float SHROOM[NPL][3] = { { 0.1f, -0.3f, -0.95f }, { 0.9f, -0.4f, -0.2f }, { -0.2f, -0.9f, -0.4f }, { 0.0f, 1.0f, 0.0f } };
-/* where you land on each planet */
-static const float START[NPL][3] = { { 0, 1, 0.42f }, { 0, 1, 0.6f }, { 0.2f, 1, 0.5f }, { 0.3f, 0.6f, 0.8f } };
+/* where you land on each planet: the first where the game starts, the rest facing
+ * back along the way you came (set with the centres) */
+static float START[NPL][3] = { { 0, 1, 0.42f } };
+static void galaxy_layout(void) {
+    for (int k = 1; k < NPL; k++) {
+        Vec3 sd = v3_norm(v3(SHROOM[k - 1][0], SHROOM[k - 1][1], SHROOM[k - 1][2]));
+        PL[k].c = v3_add(PL[k - 1].c, v3_scale(sd, PL[k - 1].r + PL[k].gap + PL[k].r));
+        START[k][0] = -sd.x; START[k][1] = -sd.y; START[k][2] = -sd.z;
+    }
+}
 
 static Vec3 dir3(const float *d) { return v3_norm(v3(d[0], d[1], d[2])); }
 static Vec3 on_planet(int pl, Vec3 dir, float h) { return v3_add(PL[pl].c, v3_scale(dir, PL[pl].r + h)); }
@@ -271,6 +298,130 @@ static void draw_flowers(int pl) {
         Vec3 p = on_planet(pl, d, 0.13f);
         mote->scene_add_billboard(p, &flowers_img, (i % 4) * 16, 0, 16, 16, 0.3f, MOTE_BLEND_NONE);
     }
+}
+
+/* ================================================================ baddies and hazards
+ * Each is drawn standing at `base` in the frame m (right, up, forward), t = time. */
+static Mat3 roll_frame(const Mat3 *m, float a) {          /* turned about the forward axis */
+    Mat3 e = *m;
+    e.r[0] = v3_add(v3_scale(m->r[0], cosf(a)), v3_scale(m->r[1], -sinf(a)));
+    e.r[1] = v3_add(v3_scale(m->r[0], sinf(a)), v3_scale(m->r[1], cosf(a)));
+    return e;
+}
+static void draw_bumble(Vec3 base, const Mat3 *m, float t) {
+    float h = 1.1f + 0.1f * sinf(t * 3.0f);
+    Mat3 ob = *m; ob.r[1] = m->r[2]; ob.r[2] = v3_scale(m->r[1], -1);   /* stripes run along the body */
+    ball(at(base, m, 0, h, -0.06f), 0.3f, &ob, T_BEEB);
+    ball(at(base, m, 0, h + 0.08f, 0.3f), 0.21f, m, T_BEEH);
+    ball(at(base, m, 0, h - 0.06f, -0.38f), 0.05f, m, T_BLACK);         /* the sting */
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(base, m, sx * 0.09f, h + 0.33f, 0.36f), 0.04f, m, T_BLACK);
+        Mat3 w = roll_frame(m, sx * (0.5f + 0.45f * sinf(t * 40.0f)));
+        if (sx < 0) { w.r[0] = v3_scale(w.r[0], -1); }
+        toon_mesh(&wing_mesh, at(base, m, sx * 0.08f, h + 0.22f, -0.02f), &w, 1.0f);
+    }
+}
+static void draw_clunk(Vec3 base, const Mat3 *m, float t) {
+    ball(at(base, m, 0, 0.24f, -0.05f), 0.38f, m, T_LSHELL);
+    ball(at(base, m, 0, 0.2f, 0.33f), 0.2f, m, T_LHEAD);
+    for (int sx = -1; sx <= 1; sx += 2)
+        for (int k = -1; k <= 1; k++)
+            ball(at(base, m, sx * 0.34f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.2f), 0.05f, m, T_BLACK);
+}
+static void draw_snapper(Vec3 base, const Mat3 *m, float t) {
+    Mat3 st = *m; st.r[1] = v3_scale(m->r[1], 1.6f);
+    toon_mesh(&fstem_mesh, base, &st, 1.0f);
+    for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.2f, 0.1f, 0.05f), 0.16f, m, T_GREEN);
+    float lunge = 0.15f * fmaxf(0, sinf(t * 2.5f));
+    ball(at(base, m, 0, 0.95f, lunge), 0.33f, m, T_SNAP);
+}
+static void draw_shellby(Vec3 base, const Mat3 *m, float t) {
+    float crawl = 0.03f * sinf(t * 4.0f);
+    ball(at(base, m, 0, 0.13f, -0.26f), 0.13f, m, T_SNAILSKIN);
+    ball(at(base, m, 0, 0.15f, 0.0f + crawl), 0.17f, m, T_SNAILSKIN);
+    ball(at(base, m, 0, 0.2f, 0.27f + crawl), 0.18f, m, T_SBODY);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        ball(at(base, m, sx * 0.07f, 0.4f, 0.31f + crawl), 0.035f, m, T_SNAILSKIN);
+        ball(at(base, m, sx * 0.08f, 0.5f, 0.32f + crawl), 0.06f, m, T_BLACK);
+    }
+    ball(at(base, m, 0, 0.44f, -0.12f), 0.34f, m, T_SSHELL);
+}
+static void draw_pop(Vec3 base, const Mat3 *m, float t) {
+    float up = 0.5f + 0.5f * sinf(t * 1.5f);                         /* up out of the hole and down again */
+    ball(at(base, m, 0, -0.25f, 0), 0.55f, m, T_DIRT);                 /* the mound */
+    ball(at(base, m, 0, -0.05f + up * 0.3f, 0.05f), 0.3f, m, T_MOLE);
+    for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.22f, 0.08f + up * 0.25f, 0.24f), 0.08f, m, T_PINK);
+}
+static void draw_burr(Vec3 base, const Mat3 *m, float t) {
+    /* it rolls: the whole ball turns about its right axis */
+    float a = t * 3.0f;
+    Mat3 r = *m;
+    r.r[1] = v3_add(v3_scale(m->r[1], cosf(a)), v3_scale(m->r[2], sinf(a)));
+    r.r[2] = v3_add(v3_scale(m->r[2], cosf(a)), v3_scale(m->r[1], -sinf(a)));
+    Vec3 c = at(base, m, 0, 0.4f, 0);
+    ball(c, 0.38f, m, T_BURR);
+    for (int i = 0; i < 12; i++) {
+        float y = 1 - (i + 0.5f) / 6.0f, rr = sqrtf(fmaxf(0, 1 - y * y)), az = i * 2.39996f;
+        Vec3 d = v3(cosf(az) * rr, y, sinf(az) * rr);
+        Vec3 dw = v3_add(v3_add(v3_scale(r.r[0], d.x), v3_scale(r.r[1], d.y)), v3_scale(r.r[2], d.z));
+        if (v3_dot(dw, m->r[2]) > 0.7f && fabsf(v3_dot(dw, m->r[0])) < 0.5f) continue;     /* keep its face clear */
+        Mat3 tm = frame_on(dw, m->r[0]);
+        toon_mesh(&thorn_mesh, v3_add(c, v3_scale(dw, 0.33f)), &tm, 1.0f);
+    }
+}
+static void draw_thistles(Vec3 base, const Mat3 *m, float t) {
+    (void)t;
+    static const float P3[3][3] = { { 0, 0, 0 }, { 0.35f, 0, -0.25f }, { -0.3f, 0, 0.2f } };
+    for (int k = 0; k < 3; k++) {
+        Vec3 b = at(base, m, P3[k][0], 0, P3[k][2]);
+        float hh = 0.55f + 0.15f * k;
+        Mat3 st = *m; st.r[1] = v3_scale(m->r[1], hh / 0.5f);
+        toon_mesh(&fstem_mesh, b, &st, 0.6f);
+        Vec3 hd = at(b, m, 0, hh + 0.12f, 0);
+        ball(hd, 0.17f, m, T_THISTLE);
+        for (int i = 0; i < 6; i++) {
+            float az = i * 1.047f;
+            Vec3 d = v3_norm(v3_add(v3_add(v3_scale(m->r[0], cosf(az)), v3_scale(m->r[2], sinf(az))), v3_scale(m->r[1], 0.5f)));
+            Mat3 tm = frame_on(d, m->r[1]);
+            toon_mesh(&thorn_mesh, v3_add(hd, v3_scale(d, 0.13f)), &tm, 0.8f);
+        }
+    }
+}
+static void draw_sprinkler(Vec3 base, const Mat3 *m, float t) {
+    ball(at(base, m, 0, -0.05f, 0), 0.24f, m, T_GREY);
+    /* a jet of water, on for a while then off: droplets up and falling back */
+    float on = sinf(t * 1.2f) > -0.2f ? 1.0f : 0.0f;
+    for (int i = 0; i < 12 && on; i++) {
+        float ph = fmodf(t * 1.6f + i / 12.0f, 1.0f);
+        float h = 3.2f * ph * (1.6f - ph);
+        float spread = 0.25f * ph;
+        mote->scene_add_billboard(at(base, m, spread * cosf(i * 2.1f), 0.2f + h, spread * sinf(i * 2.1f)), &sparkle_img, 0, 0, 0, 0, 0.16f, MOTE_BLEND_ADD);
+    }
+    ball(at(base, m, 0, 0.25f, 0), 0.08f, m, T_WATER);
+}
+static void draw_acorn(Vec3 base, const Mat3 *m, float t) {
+    /* falling from the tree above; its shadow grows on the ground first */
+    float ph = fmodf(t * 0.5f, 1.0f);
+    float h = 3.5f * (1 - ph * ph);
+    Vec3 p = at(base, m, 0, 0.25f + h, 0);
+    ball(p, 0.2f, m, T_BROWN);
+    ball(at(base, m, 0, 0.42f + h, 0), 0.16f, m, T_DIRT);
+    ball(at(base, m, 0, 0.56f + h, 0), 0.04f, m, T_DIRT);
+}
+typedef void (*DrawFn)(Vec3, const Mat3 *, float);
+static const struct { const char *name; DrawFn fn; } THINGS[] = {
+    { "BUMBLE", draw_bumble }, { "CLUNK", draw_clunk }, { "SNAPPER", draw_snapper }, { "SHELLBY", draw_shellby },
+    { "POP", draw_pop }, { "BURR", draw_burr }, { "THISTLES", draw_thistles }, { "SPRINKLER", draw_sprinkler }, { "ACORNS", draw_acorn } };
+#define NTHING (int)(sizeof THINGS / sizeof THINGS[0])
+static int s_lineup = -1;
+/* the sheet of baddies: one on the start planet, a couple of steps from Nova,
+ * turned three-quarters to a camera close in */
+static void lineup_place(Vec3 *tp, Vec3 *tup, Mat3 *tm) {
+    Vec3 up = v3_norm(v3(0, 1, 0.42f));
+    Mat3 m0 = frame_on(up, v3(0, -0.3f, -1));
+    *tp = on_planet(0, v3_norm(v3_sub(at(on_planet(0, up, 0), &m0, 1.0f, 0, 0.6f), PL[0].c)), 0);
+    *tup = v3_norm(v3_sub(*tp, PL[0].c));
+    *tm = frame_on(*tup, v3_add(v3_scale(m0.r[2], -1), v3_scale(m0.r[0], -0.6f)));
 }
 
 /* ================================================================ the planets, traced */
@@ -446,6 +597,31 @@ static void trace_planets(uint16_t *fb) {
 }
 
 /* ================================================================ Nova */
+/* the sparkle trail behind Nova as she flies */
+#define NTRAIL 72
+static struct { Vec3 p; float t; } s_trail[NTRAIL];
+static int s_trail_next; static float s_trail_emit;
+static void trail_update(float dt, int flying, Vec3 at_) {
+    for (int i = 0; i < NTRAIL; i++) if (s_trail[i].t > 0) s_trail[i].t -= dt;
+    if (!flying) return;
+    s_trail_emit -= dt;
+    while (s_trail_emit <= 0) {
+        s_trail_emit += 0.012f;
+        uint32_t h = hash32((uint32_t)(s_t * 1000) + s_trail_next * 77);
+        Vec3 j = v3(((h & 255) / 255.0f - 0.5f) * 0.6f, (((h >> 8) & 255) / 255.0f - 0.5f) * 0.6f, (((h >> 16) & 255) / 255.0f - 0.5f) * 0.6f);
+        s_trail[s_trail_next].p = v3_add(at_, j); s_trail[s_trail_next].t = 1.0f;
+        s_trail_next = (s_trail_next + 1) % NTRAIL;
+    }
+}
+static void trail_draw(void) {
+    for (int i = 0; i < NTRAIL; i++) {
+        float t = s_trail[i].t;
+        if (t <= 0) continue;
+        float tw = 0.5f + 0.5f * sinf(s_t * 20.0f + i);              /* twinkle */
+        mote->scene_add_billboard(s_trail[i].p, &sparkle_img, 0, 0, 0, 0, (0.14f + 0.3f * t) * (0.6f + 0.4f * tw), MOTE_BLEND_ADD);
+    }
+}
+
 enum { ST_WALK, ST_AIR, ST_FLY };
 static struct {
     int pl, st, flapped, bounces;
@@ -544,8 +720,9 @@ static void nova_update(const MoteInput *in, float dt) {
         N.fwd = v3_norm(tan);
         if (N.ft >= 1) {
             N.pl = N.fto; N.st = ST_AIR; N.vu = -1.0f; N.vt = v3(0, 0, 0); N.bounces = 0; N.flapped = 1;
-            N.fwd = frame_on(v3_norm(v3_sub(N.pos, PL[N.pl].c)), N.fwd).r[2];
-            s_cfwd = N.fwd;                       /* the camera settles in behind her */
+            /* facing on along the camera's view, so the camera is behind her */
+            N.fwd = frame_on(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_camb.r[2]).r[2];
+            s_cfwd = N.fwd;
             s_msg = N.pl == NPL - 1 ? "THE LAST PLANET" : "FIND THE TOADSTOOL"; s_msg_t = 2.5f;
         }
         return;
@@ -617,8 +794,9 @@ static void nova_update(const MoteInput *in, float dt) {
                 N.f1 = on_planet(N.fto, arrive, 0);
                 Vec3 mid = v3_scale(v3_add(N.f0, N.f1), 0.5f);
                 float dist = v3_len(v3_sub(N.f1, N.f0));
-                N.fc = v3_add(mid, v3_scale(v3_norm(v3_add(sd, arrive)), dist * 0.45f));
-                N.fdur = dist / 16.0f;
+                Vec3 side = v3_norm(v3_cross(sd, fabsf(sd.y) < 0.9f ? v3(0, 1, 0) : v3(1, 0, 0)));
+                N.fc = v3_add(mid, v3_scale(side, dist * 0.22f));      /* a gentle bow, not a straight line */
+                N.fdur = dist / 11.0f + 0.5f;
                 s_msg = "WHEEE!"; s_msg_t = 1.5f;
             } else if (N.bounces >= 3) {
                 s_msg = "GARDEN COMPLETE!"; s_msg_t = 5.0f; N.vu = 9.0f; N.st = ST_AIR; N.bounces = 0;
@@ -664,6 +842,15 @@ static void camera_update(const MoteInput *in, float dt) {
     Vec3 f = v3_norm(v3_sub(s_ctgt, s_campos));
     Vec3 r = v3_norm(v3_cross(s_cup, f));
     s_camb.r[0] = r; s_camb.r[1] = v3_cross(f, r); s_camb.r[2] = f;
+    if (s_lineup >= 0) {
+        Vec3 tp, tup; Mat3 tm;
+        lineup_place(&tp, &tup, &tm);
+        s_campos = v3_add(tp, v3_add(v3_scale(tm.r[2], 3.0f), v3_add(v3_scale(tup, 1.4f), v3_scale(tm.r[0], -0.6f))));
+        s_cup = tup;
+        Vec3 ff = v3_norm(v3_sub(v3_add(tp, v3_scale(tup, 0.55f)), s_campos));
+        Vec3 rr = v3_norm(v3_cross(s_cup, ff));
+        s_camb.r[0] = rr; s_camb.r[1] = v3_cross(ff, rr); s_camb.r[2] = ff;
+    }
     s_cam = s_campos;
     mote->scene_camera(&s_camb, s_campos, 60.0f);
     /* the light rides with the camera: from above, behind and a little left of the
@@ -673,6 +860,7 @@ static void camera_update(const MoteInput *in, float dt) {
 }
 
 static void g_init(void) {
+    galaxy_layout();
     textures(); sky_build(); warts_build();
     for (int k = 0; k < NPL; k++)
         for (int i = 0; i < 16; i++) {
@@ -698,6 +886,7 @@ static void g_init(void) {
         N.pos = on_planet(start, up, 0); N.fwd = frame_on(up, v3(d[3], d[4], d[5])).r[2];
         s_cup = up; s_cfwd = N.fwd;
     }
+    if (getenv("NOVA_LINEUP")) s_lineup = atoi(getenv("NOVA_LINEUP")) % NTHING;
     if (getenv("NOVA_ONSHROOM")) {                 /* dropped above the toadstool */
         N.pos = on_planet(start, dir3(SHROOM[start]), 3.0f); N.st = ST_AIR; N.vu = 0; N.flapped = 1;
         s_cup = dir3(SHROOM[start]); s_cfwd = frame_on(s_cup, v3(0, 0, -1)).r[2];
@@ -714,6 +903,7 @@ static void g_update(float dt) {
     if (s_msg_t > 0) s_msg_t -= dt;
     const MoteInput *in = mote->input();
     nova_update(in, dt);
+    trail_update(dt, N.st == ST_FLY, v3_add(N.pos, v3_scale(s_cup, 0.5f)));
     camera_update(in, dt);
     s_nsh = 0; s_ncap = 0;
     for (int k = 0; k < NPL; k++) {
@@ -737,14 +927,24 @@ static void g_update(float dt) {
         Vec3 near = v3_add(a, v3_scale(ab, t));
         if (v3_len(v3_sub(cp, near)) < CL[i][3] * 0.8f + 2.0f) continue;
         if (v3_len(v3_sub(cp, s_cam)) < CL[i][3] + 6.0f) continue;
+        int inside = 0;
+        for (int k = 0; k < NPL; k++) if (v3_len(v3_sub(cp, PL[k].c)) < PL[k].r + CL[i][3]) inside = 1;
+        if (inside) continue;
         mote->scene_add_billboard(cp, &cloud_img, 0, 0, 0, 0, CL[i][3], MOTE_BLEND_NONE);
     }
+    if (s_lineup >= 0) {
+        Vec3 tp, tup; Mat3 tm;
+        lineup_place(&tp, &tup, &tm);
+        THINGS[s_lineup].fn(tp, &tm, s_t);
+        add_shadow(0, tup, 0.45f);
+    }
+    trail_draw();
     draw_nova();
 }
 
 static void g_overlay(uint16_t *fb) {
     trace_planets(fb);
-    if (s_msg_t > 0 && s_msg) {
+    if (s_msg_t > 0 && s_msg && s_lineup < 0) {
         const MoteFont *f = mote->ui_font ? mote->ui_font(MOTE_FONT_MED) : 0;
         mote_ftextc(mote, fb, f, 64, 10, MOTE_RGB565(255, 255, 255), s_msg);
     }
@@ -752,7 +952,7 @@ static void g_overlay(uint16_t *fb) {
 
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .max_tris = 1400, .depth = 1, .max_tex_spheres = 160, .max_billboards = 140 },
+    .config = { .max_tris = 1600, .depth = 1, .max_tex_spheres = 200, .max_billboards = 160 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");
