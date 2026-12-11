@@ -477,6 +477,80 @@ def flame_sheet(name, F=6, W=24, face=False):
     a = np.array(im); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, name + '.png'))
 
+def fireball_sheet(name='fireball', F=6, W=24):
+    """a fireball, F frames of W x W: a round white-hot core, flames licking outward all the way
+    round (stronger to the top, as fire rises), banded gold > orange > red at the ragged edge"""
+    S = 4; N = W * S
+    sheet = np.zeros((N, N * F, 4), dtype=np.uint8)
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    u = (xx - N / 2) / (N / 2); v = (yy - N / 2) / (N / 2)
+    r = np.sqrt(u * u + v * v); a = np.arctan2(v, u)
+    bands = [(0.0, (190, 30, 20)), (0.22, (240, 80, 25)), (0.42, (255, 150, 40)), (0.62, (255, 215, 90)), (0.8, (255, 250, 220))]
+    for f in range(F):
+        ph = f / F * 2 * math.pi
+        # the ragged edge: licks round the rim, longer upward, moving round
+        edge = 0.62 + 0.13 * np.sin(a * 7 + ph * 2) + 0.08 * np.sin(a * 11 - ph * 3) + 0.16 * np.clip(-np.sin(a), 0, 1)
+        heat = 1 - r / edge
+        img = np.zeros((N, N, 4), dtype=np.uint8)
+        for (t, c) in bands:
+            m = heat > t
+            img[m, :3] = c; img[m, 3] = 255
+        sheet[:, f * N:(f + 1) * N] = img
+    im = Image.fromarray(sheet, 'RGBA').resize((W * F, W), Image.LANCZOS)
+    a2 = np.array(im); a2[..., 3] = np.where(a2[..., 3] > 110, 255, 0)
+    Image.fromarray(a2, 'RGBA').save(os.path.join(HERE, name + '.png'))
+
+def embers():
+    """particles for fire: six round blobs 8x8, colour over a particle's life: white-hot, gold,
+    orange, red, dark red, smoke"""
+    S = 8; W = 8
+    cols = [(255, 250, 220), (255, 215, 90), (255, 140, 40), (230, 60, 25), (140, 24, 20), (70, 56, 62)]
+    sheet = Image.new('RGBA', (W * len(cols) * S, W * S), (0, 0, 0, 0)); d = ImageDraw.Draw(sheet)
+    for i, c in enumerate(cols):
+        cx = i * W * S + W * S // 2; r = W * S * (0.42 if i < 5 else 0.46)
+        d.ellipse([cx - r, W * S / 2 - r, cx + r, W * S / 2 + r], fill=c + (255,))
+        if i < 4:
+            r2 = r * 0.5; c2 = cols[max(0, i - 1)]
+            d.ellipse([cx - r2, W * S / 2 - r2, cx + r2, W * S / 2 + r2], fill=c2 + (255,))
+    small = sheet.resize((W * len(cols), W), Image.LANCZOS)
+    a = np.array(small); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'embers.png'))
+
+def glow():
+    """a soft round glow for additive blending: orange fading to black (black adds nothing)"""
+    W = 32
+    yy, xx = np.mgrid[0:W, 0:W].astype(float)
+    r = np.sqrt((xx - W / 2 + 0.5) ** 2 + (yy - W / 2 + 0.5) ** 2) / (W / 2)
+    k = np.clip(1 - r, 0, 1) ** 1.8
+    img = np.zeros((W, W, 4), dtype=np.uint8)
+    img[..., 0] = (255 * k).astype(np.uint8); img[..., 1] = (120 * k).astype(np.uint8); img[..., 2] = (30 * k).astype(np.uint8); img[..., 3] = 255
+    Image.fromarray(img, 'RGBA').save(os.path.join(HERE, 'glow.png'))
+
+def magmaw():
+    """Magmaw's head, in two meshes built along +y (the game points +y out of its face): the
+    skull, a broad wedge with a row of teeth down each side of the snout and across the front;
+    and the lower jaw, flatter, with its own teeth. Hinge at the origin."""
+    for name, rings, col, col2, sgn in (
+        ('magmaw_skull', [(0.0, 0.8, 0.55, 0, 0.3), (0.5, 0.95, 0.6, 0, 0.32), (1.1, 0.8, 0.45, 0, 0.26), (1.6, 0.5, 0.28, 0, 0.18), (1.85, 0.28, 0.16, 0, 0.12)], (168, 46, 38), (120, 30, 30), -1),
+        ('magmaw_jaw', [(0.0, 0.7, 0.22, 0, -0.16), (0.6, 0.85, 0.22, 0, -0.16), (1.2, 0.68, 0.16, 0, -0.12), (1.7, 0.36, 0.1, 0, -0.08)], (140, 36, 34), (255, 170, 90), 1)):
+        o = Obj()
+        loft(o, rings, 'skin', n=12, p=2.2)
+        R = random.Random(4)
+        for sx in (-1, 1):                               # teeth down each side
+            for k in range(5):
+                y0 = 0.45 + k * 0.27
+                # the ring's half-width there
+                rx = np.interp(y0 + 0.13, [r[0] for r in rings], [r[1] for r in rings]) * 0.93
+                zc = np.interp(y0 + 0.13, [r[0] for r in rings], [r[4] for r in rings]) + (sgn * -1) * 0.02
+                ln = (0.2 + 0.1 * R.random()) * sgn
+                a = o.vert((sx * rx, y0, zc)); b = o.vert((sx * rx, y0 + 0.26, zc)); t = o.vert((sx * rx * 0.97, y0 + 0.13, zc + ln))
+                o.face('tooth', a, b, t)
+        for k in range(3):                               # and across the front
+            x0 = -0.24 + k * 0.16; yf = rings[-1][0] - 0.12; zc = rings[-1][4]
+            a = o.vert((x0, yf, zc)); b = o.vert((x0 + 0.16, yf, zc)); t = o.vert((x0 + 0.08, yf, zc + 0.24 * sgn))
+            o.face('tooth', a, b, t)
+        o.write(name, {'skin': col, 'tooth': (255, 244, 220)})
+
 def ember_textures():
     """painted skins for Ember Isles' baddies (64x32 sphere maps, z forward)"""
     HOT, CORE = (255, 140, 40), (255, 225, 130)
@@ -1089,6 +1163,7 @@ def snow_monster():
 def main():
     nova_head(); nova_body(); pom()
     snow_monster()
+    magmaw()
     # Frost Drift look candidates: A mint and lilac, B crisp winter, C aurora night
     planet('frost_a.png', (236, 248, 246), (246, 255, 252), (224, 232, 248), [(255, 255, 255), (200, 236, 255), (230, 210, 255)],
            (176, 236, 240), (250, 255, 255), path=(214, 236, 232), seed=41, pond_dir=(0.5, 0.35, -0.8), tilt=(0.6, 0.2, 0.7))
@@ -1132,7 +1207,7 @@ def main():
            (150, 196, 255), (246, 240, 236), path=(244, 222, 196), seed=31, pond_dir=(0.1, 0.9, 0.4), tilt=(0.2, 0.3, 0.95))
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
-    flowers(); frost_flowers(); ember_flowers(); smoke(); flame_sheet('flame'); flame_sheet('flicker', face=True); ember_textures(); cloud(); sparkle(); coin()
+    flowers(); frost_flowers(); ember_flowers(); smoke(); flame_sheet('flame'); flame_sheet('flicker', face=True); fireball_sheet(); embers(); glow(); ember_textures(); cloud(); sparkle(); coin()
     ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
     soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
     soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)
