@@ -62,6 +62,10 @@ def keys(n, s=0.06, d=0.4, g=1.0):
                                 (0, ren(rec(hpf_freq=0.1, wave=0, duty=0.2, base_freq=hz(note(n)), lpf_freq=0.42, lpf_resonance=0.2, **env(0, s * 0.6, d * 0.5))), 0.3)])]
 def puff(dur, lpf, g=1.0, ramp=0.0, hpf=0.0):
     return [v * g for v in ren(rec(wave=3, base_freq=0.55, lpf_freq=lpf, lpf_ramp=ramp, hpf_freq=hpf, **env(0, dur, dur * 1.2)))]
+def am(x, rate, depth=1.0):                                 # a flutter: the level beating rate times a second
+    return [v * (1 - depth * 0.5 * (1 + math.cos(2 * math.pi * rate * i / R))) for i, v in enumerate(x)]
+def bubble(f, dur=0.035, g=1.0):                            # a water bubble: a short sine gliding up
+    return [v * g for v in ren(rec(wave=2, base_freq=hz(f), freq_ramp=glide(9), **env(0, dur * 0.3, dur)))]
 def run(notes, step, voice, **kw): return mix([(i * step, voice(n, **kw), 1.0) for i, n in enumerate(notes)])
 def chord(notes, voice, **kw): return mix([(0, voice(n, **kw), 1.0 / len(notes) ** 0.5) for n in notes])
 
@@ -79,20 +83,26 @@ ev('jump', 'Jump', 'Every jump, so it must stay pleasant heard a hundred times.'
     S(rec(hpf_freq=0.1, wave=0, duty=0.1, base_freq=hz(260), freq_ramp=glide(2.3), lpf_freq=0.6, lpf_resonance=0.3, **env(0, 0.05, 0.13)), 'a rounder, filtered square swoop, a touch of classic platformer'),
     W(room(mix([(0, ren(rec(wave=2, base_freq=hz(280), freq_ramp=glide(2.7), **env(0, 0.05, 0.12))), 1.0), (0.05, bell(91, 0.0, 0.16), 0.25)]), 0.1), 'the swoop with a tiny bell on top'),
 ])
-ev('flap', 'Pom flaps', 'The extra lift in the air: Pom beating little wings.', G1, [
-    W(mix([(i * 0.06, puff(0.025, 0.42, 1.0, -0.2), 1.0 - 0.15 * i) for i in range(3)]), 'three quick feathery flutters'),
-    S(rec(wave=2, base_freq=hz(700), freq_ramp=glide(1.3), vib_strength=0.12, vib_speed=0.55, **env(0, 0.08, 0.14)), 'a whistled chirp, rising'),
-    W(room(mix([(0, puff(0.03, 0.4), 0.8), (0.06, puff(0.03, 0.4), 0.6), (0.02, run([84, 88], 0.05, pluck, d=0.12), 0.4)]), 0.08), 'two flutters and a little two-note chirp'),
+ev('flap', 'Pom flaps', 'The extra lift in the air: Pom beating little wings. Round two.', G1, [
+    W(mix([(0, puff(0.03, 0.62, 1.0, 0.3, 0.25), 0.9), (0.075, puff(0.03, 0.66, 1.0, 0.3, 0.25), 0.8)]), 'two airy fwips, brighter than before'),
+    W(run([84, 86, 88], 0.045, pluck, d=0.1), 'a quick pip-pip-pip up'),
+    W(am(puff(0.16, 0.6, 1.0, 0.0, 0.2), 28, 0.9), 'a real flutter: air beating fast'),
+    W(am(ren(rec(wave=2, base_freq=hz(620), freq_ramp=glide(3), **env(0, 0.1, 0.08))), 24, 0.7), 'a rising note that flutters'),
+    W(room(mix([(0, am(puff(0.14, 0.6, 1.0, 0.0, 0.2), 28, 0.9), 0.8), (0.04, bell(96, 0.0, 0.2), 0.3)]), 0.1), 'the flutter with a little bell'),
 ])
-ev('land', 'Land', 'Feet back on the grass. Very quiet in the game.', G1, [
-    S(rec(wave=2, base_freq=hz(140), freq_ramp=glide(-2.5), **env(0, 0.02, 0.09, 0.5)), 'a soft low thump'),
-    S(rec(wave=3, base_freq=0.5, lpf_freq=0.35, **env(0, 0.02, 0.07)), 'a brush of grass'),
-    W(mix([(0, ren(rec(wave=2, base_freq=hz(150), freq_ramp=glide(-2.5), **env(0, 0.015, 0.08, 0.5))), 0.9), (0, puff(0.02, 0.32), 0.4)]), 'thump and grass together'),
+ev('land', 'Land', 'Feet back on the grass. Round two, kept higher so the small speaker plays it.', G1, [
+    W(mix([(0, ren(rec(wave=2, base_freq=hz(420), freq_ramp=glide(-5), **env(0, 0.01, 0.05, 0.5))), 1.0), (0, puff(0.008, 0.7), 0.35)]), 'a soft pat'),
+    S(rec(wave=3, base_freq=0.6, lpf_freq=0.65, hpf_freq=0.3, **env(0, 0.01, 0.05)), 'a light brush of grass'),
+    W(pluck(67, d=0.12), 'a tiny low pluck: pom'),
+    W(mix([(0, puff(0.02, 0.6, 1.0, -0.4), 0.7), (0, ren(rec(wave=2, base_freq=hz(520), freq_ramp=glide(-6), **env(0, 0.01, 0.06, 0.4))), 0.8)]), 'a squishy puff'),
+    S(rec(wave=2, base_freq=hz(650), freq_ramp=glide(-7), **env(0, 0.005, 0.05, 0.6)), 'a light wooden tok'),
 ])
-ev('splash', 'Into the pond', 'Stepping into the water: Nova wades, so it is gentle, not a dive.', G1, [
-    W(mix([(0, puff(0.05, 0.6, 1.0, -0.35), 0.9)] + [(0.06 + 0.05 * i, ren(rec(wave=2, base_freq=hz(500 + 160 * i), freq_ramp=glide(3.6), **env(0, 0.01, 0.04))), 0.35) for i in range(3)]), 'a splash and rising bubbles'),
-    W(mix([(0, ren(rec(wave=2, base_freq=hz(900), freq_ramp=glide(-4.9), **env(0, 0.02, 0.1, 0.3))), 1.0), (0, puff(0.04, 0.5, 1.0, -0.3), 0.6)]), 'a round plop'),
-    S(rec(wave=3, base_freq=0.45, lpf_freq=0.55, lpf_ramp=-0.25, lpf_resonance=0.5, **env(0, 0.06, 0.18)), 'a soft sloshy wash'),
+ev('splash', 'Into the pond', 'Stepping into the water: Nova wades, so it is gentle, not a dive. Round two.', G1, [
+    W(mix([(0, puff(0.06, 0.7, 1.0, -0.35, 0.15), 0.8)] + [(0.03 + t, bubble(f), 0.4) for t, f in ((0.0, 520), (0.05, 700), (0.08, 610), (0.13, 840), (0.17, 760), (0.22, 980))]), 'a sploosh with a stream of bubbles'),
+    W(mix([(0, ren(rec(wave=3, base_freq=0.5, lpf_freq=0.5, lpf_resonance=0.6, hpf_freq=0.15, **env(0.05, 0.04, 0.12))), 1.0), (0.2, ren(rec(wave=3, base_freq=0.5, lpf_freq=0.45, lpf_resonance=0.6, hpf_freq=0.15, **env(0.05, 0.03, 0.12))), 0.7)]), 'slosh, slosh: wading'),
+    W(room(mix([(0, ren(rec(wave=2, base_freq=hz(1000), freq_ramp=glide(-10), **env(0, 0.01, 0.07, 0.3))), 1.0), (0.09, pluck(96, d=0.1), 0.3), (0.14, pluck(100, d=0.1), 0.25), (0.2, pluck(93, d=0.1), 0.2)]), 0.12), 'a plop and three droplets'),
+    W(mix([(t, bubble(f, 0.04), 0.8) for t, f in ((0, 450), (0.06, 560), (0.1, 500), (0.15, 680), (0.21, 820))]), 'just bubbles, rising'),
+    W(room(mix([(0, puff(0.05, 0.8, 1.0, -0.3, 0.35), 0.7), (0.03, run([91, 95, 98], 0.04, bell, s=0.0, d=0.2), 0.3)]), 0.14), 'a bright splash with a sprinkle of bells'),
 ])
 ev('bounce', 'Toadstool bounce', 'The fly agaric springs you up. Plays three times, a little higher each bounce (heard here as 1, 2, 3).', G2, [
     W(mix([(i * 0.45, ren(rec(wave=2, base_freq=hz(note(60 + 4 * i)), freq_ramp=glide(1.3), vib_strength=0.35, vib_speed=0.42, **env(0, 0.12, 0.2))), 1.0) for i in range(3)]), 'a classic sprung boing'),
@@ -184,7 +194,7 @@ def wr(path, x):
     w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
     w.writeframes(b''.join(int(max(-1, min(1, v)) * 32767).to_bytes(2, 'little', signed=True) for v in x)); w.close()
 
-PICK = {}   # event -> 'A' / 'B' / 'C', from the audition page
+PICK = dict(x.split() for x in 'jump A, bounce A, launch A, arrive C, coin B, coins_out A, heart C, bop B, hurt C, fail B, alert A, snap A, popup A, sprinkler A, acorn C, clear B, menu A, confirm C'.split(', '))   # Mark's picks, 12-11
 
 if __name__ == '__main__':
     HERE = os.path.dirname(os.path.abspath(__file__))
@@ -192,7 +202,7 @@ if __name__ == '__main__':
         A = os.path.dirname(HERE)
         for e in EV:
             if e['key'] not in PICK: continue
-            kind, x, words = e['opts']['ABC'.index(PICK[e['key']])]
+            kind, x, words = e['opts']['ABCDE'.index(PICK[e['key']])]
             for ext in ('.sfx', '.wav'):
                 p = os.path.join(A, e['key'] + ext)
                 if os.path.exists(p): os.remove(p)
@@ -201,12 +211,14 @@ if __name__ == '__main__':
             print(e['key'], PICK[e['key']], kind)
         sys.exit(0)
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    only = sys.argv[2:]
     page = []
     for e in EV:
+        if only and e['key'] not in only: continue
         opts = []
         for j, (kind, x, words) in enumerate(e['opts']):
             samples = norm(ren(x) if kind == 'sfx' else x)
-            name = '%s_%s.wav' % (e['key'], 'ABC'[j])
+            name = '%s_%s.wav' % (e['key'], 'ABCDE'[j])
             wr(os.path.join(out, name), samples)
             nb = 40; step = max(1, len(samples) // nb)
             peaks = [round(max(abs(v) for v in samples[i * step:(i + 1) * step] or [0]), 2) for i in range(nb)]
