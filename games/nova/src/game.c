@@ -759,6 +759,86 @@ static void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, 
         for (int k = 0; k < 6; k++) { float a = k * 1.047f + t; mote->scene_add_billboard(at(b, m, cosf(a) * 0.9f, top * 0.3f + 0.2f, sinf(a) * 0.9f), &cloud_img, 0, 0, 0, 0, 0.6f, MOTE_BLEND_NONE); }
     }
 }
+/* ---- Frost Drift's boss, the snowball thrower (design candidates v = 0 A ice snowman, 1 B yeti,
+ * 2 C frost golem). wind 0..1 raises the throwing arm with a snowball in its hand. */
+static void sb_arm(Vec3 sh, const Mat3 *m, float side, float wind, float len, float r, int tex, int hand, Vec3 *tip) {
+    /* an arm from the shoulder: hanging out to the side, or raised up and back to throw */
+    float a = 0.9f - wind * 2.6f;                               /* down-and-out .. up-and-back */
+    Vec3 dir = v3_norm(v3_add(v3_add(v3_scale(m->r[0], side * cosf(0.6f) * (1 - wind * 0.6f)), v3_scale(m->r[1], -cosf(a))), v3_scale(m->r[2], -sinf(a) * 0.6f * wind)));
+    for (int k = 1; k <= 4; k++) ball(v3_add(sh, v3_scale(dir, len * k / 4.0f)), r * (1 - 0.1f * k), m, tex);
+    *tip = v3_add(sh, v3_scale(dir, len + r * 0.6f));
+    if (hand >= 0) ball(*tip, r * 1.1f, m, hand);
+}
+static void draw_snowboss(int v, Vec3 base, const Mat3 *m, float t, float wind) {
+    Vec3 tip;
+    if (v == 0) {
+        /* A: an ice snowman: three snowballs, coal eyes and smile, an icicle nose, a pink scarf,
+         * a crown of ice, twig arms */
+        float bob = 0.04f * sinf(t * 2);
+        ball(at(base, m, 0, 0.9f, 0), 1.0f, m, T_WHITE);
+        ball(at(base, m, 0, 2.25f + bob, 0), 0.75f, m, T_WHITE);
+        Vec3 hd = at(base, m, 0, 3.25f + bob, 0.05f);
+        ball(hd, 0.56f, m, T_WHITE);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            ball(at(hd, m, sx * 0.2f, 0.12f, 0.5f), 0.08f, m, T_BLACK);
+            ball(at(hd, m, sx * 0.34f, -0.08f, 0.42f), 0.08f, m, T_PINK);
+        }
+        for (int k = -2; k <= 2; k++) ball(at(hd, m, k * 0.09f, -0.22f + 0.012f * k * k * 4, 0.5f), 0.04f, m, T_BLACK);
+        Mat3 nm = frame_on(m->r[2], m->r[1]);
+        toon_model(&crystal_c, at(hd, m, 0, -0.02f, 0.48f), &nm, 0.42f);            /* the icicle nose */
+        for (int k = 0; k < 12; k++) { float a = k * 0.5236f; ball(at(base, m, cosf(a) * 0.62f, 2.82f + bob, sinf(a) * 0.62f), 0.15f, m, T_PINK); }
+        ball(at(base, m, 0.5f, 2.6f + bob, 0.55f), 0.14f, m, T_PINK);
+        for (int k = 0; k < 3; k++) ball(at(base, m, 0, 2.55f - k * 0.3f + bob, 0.72f - k * 0.02f), 0.07f, m, T_BLACK);
+        for (int k = 0; k < 5; k++) {
+            float a = (k - 2) * 0.45f;
+            Mat3 cm = frame_on(v3_norm(v3_add(m->r[1], v3_scale(v3_add(v3_scale(m->r[0], sinf(a)), v3_scale(m->r[2], -0.2f)), 0.4f))), m->r[2]);
+            toon_model(&crystal_c, at(hd, m, sinf(a) * 0.32f, 0.38f, cosf(a) * 0.1f), &cm, 0.45f + 0.15f * (k == 2));
+        }
+        sb_arm(at(base, m, -0.7f, 2.4f + bob, 0), m, -1, 0, 1.0f, 0.08f, T_BROWN, -1, &tip);
+        sb_arm(at(base, m, 0.7f, 2.4f + bob, 0), m, 1, wind, 1.0f, 0.08f, T_BROWN, -1, &tip);
+        if (wind > 0.05f) ball(tip, 0.3f, m, T_WHITE);
+    } else if (v == 1) {
+        /* B: a yeti: one huge round fluffy body, big eyes, a wide mouth with two teeth, ice horns,
+         * big soft arms and feet */
+        float bob = 0.06f * sinf(t * 2.4f);
+        Vec3 bd = at(base, m, 0, 1.55f + bob, 0);
+        ball(bd, 1.45f, m, T_WHITE);
+        for (int k = 0; k < 14; k++) { float a = k * 0.4488f; ball(at(bd, m, cosf(a) * 1.3f, sinf(a) * 1.3f * 0.9f, -0.25f), 0.3f, m, T_WHITE); }   /* fluff round the edge */
+        ball(at(bd, m, 0, -0.25f, 0.55f), 0.95f, m, T_CREAM);                       /* the tummy */
+        for (int sx = -1; sx <= 1; sx += 2) {
+            ball(at(bd, m, sx * 0.42f, 0.55f, 1.12f), 0.3f, m, T_WHITE);
+            ball(at(bd, m, sx * 0.4f, 0.55f, 1.38f), 0.14f, m, T_BLACK);
+            ball(at(bd, m, sx * 0.36f, 0.62f, 1.5f), 0.05f, m, T_WHITE);
+            Mat3 hm = frame_on(v3_norm(v3_add(m->r[1], v3_scale(m->r[0], sx * 0.6f))), m->r[2]);
+            toon_model(&crystal_c, at(bd, m, sx * 0.75f, 1.05f, 0.1f), &hm, 0.7f);     /* ice horns */
+            ball(at(base, m, sx * 0.65f, 0.15f, 0.35f), 0.4f, m, T_WHITE);              /* feet */
+        }
+        ball(at(bd, m, 0, 0.05f, 1.32f), 0.32f, m, T_THROAT);                           /* the mouth */
+        for (int sx = -1; sx <= 1; sx += 2) ball(at(bd, m, sx * 0.1f, 0.25f, 1.48f), 0.08f, m, T_WHITE);
+        sb_arm(at(bd, m, -1.25f, 0.1f, 0.1f), m, -1, 0, 1.1f, 0.38f, T_WHITE, -1, &tip);
+        sb_arm(at(bd, m, 1.25f, 0.1f, 0.1f), m, 1, wind, 1.1f, 0.38f, T_WHITE, -1, &tip);
+        if (wind > 0.05f) ball(tip, 0.32f, m, T_WHITE);
+    } else {
+        /* C: a frost golem: chunks of glacier ice, glowing eyes, crystals growing from its shoulders */
+        float bob = 0.03f * sinf(t * 1.6f);
+        for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.5f, 0.45f, 0), 0.45f, m, T_ICEDEEP);
+        ball(at(base, m, 0, 1.65f + bob, 0), 1.05f, m, T_ICE);
+        Vec3 hd = at(base, m, 0, 2.95f + bob, 0.15f);
+        ball(hd, 0.55f, m, T_ICE);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            ball(at(hd, m, sx * 0.2f, 0.05f, 0.47f), 0.11f, m, T_ICEGLOW);
+            for (int k = 0; k < 3; k++) {
+                float a = k * 0.6f - 0.6f;
+                Mat3 cm = frame_on(v3_norm(v3_add(m->r[1], v3_add(v3_scale(m->r[0], sx * (0.6f + 0.3f * k)), v3_scale(m->r[2], a)))), m->r[2]);
+                toon_model(&crystal_c, at(base, m, sx * (0.8f + 0.1f * k), 2.35f + bob, -0.3f + 0.25f * k), &cm, 0.8f - 0.15f * k);
+            }
+        }
+        ball(at(hd, m, 0, -0.25f, 0.42f), 0.12f, m, T_ICEDEEP);                          /* a grim little mouth */
+        sb_arm(at(base, m, -1.0f, 2.1f + bob, 0), m, -1, 0, 1.3f, 0.36f, T_ICE, T_ICEDEEP, &tip);
+        sb_arm(at(base, m, 1.0f, 2.1f + bob, 0), m, 1, wind, 1.3f, 0.36f, T_ICE, T_ICEDEEP, &tip);
+        if (wind > 0.05f) ball(v3_add(tip, v3_scale(m->r[1], 0.3f)), 0.32f, m, T_WHITE);
+    }
+}
 /* ---- tree designs (candidates) */
 static void tree_style(int st, Vec3 base, const Mat3 *m, float s, float t) {
     if (st == 4) {                                   /* E topiary: three stacked balls, tapering */
@@ -2200,6 +2280,13 @@ static void g_update(float dt) {
         if (d < 40) draw_flowers(k);
         if (d < 50 && k == GAL2_PL) draw_frost_scenery(k);
 #ifdef MOTE_HOST
+        if (k == GAL2_PL && getenv("NOVA_SNOWBOSS")) {
+            Vec3 jd = dir3(SHROOM[k]);
+            float y = getenv("NOVA_YAW") ? (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f : 0;
+            Mat3 jm = frame_on(jd, v3(cosf(y), 0, sinf(y)));
+            draw_snowboss(atoi(getenv("NOVA_SNOWBOSS")), on_planet(k, jd, 0), &jm, s_t, getenv("NOVA_WIND") ? (float)atof(getenv("NOVA_WIND")) : 0);
+            add_shadow(k, jd, 1.4f);
+        }
         if (k == GAL2_PL && getenv("NOVA_JET")) {
             Vec3 jd = dir3(SHROOM[k]);
             Mat3 jm = frame_on(jd, v3(0, 0, 1));
