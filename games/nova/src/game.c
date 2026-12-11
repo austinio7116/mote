@@ -71,6 +71,10 @@
 #include "scarf.h"
 #include "trunk.h"
 #include "toadstool.h"
+#include "jaw_a.h"
+#include "jaw_b.h"
+#include "jaw_c.h"
+#include "trap_leaf.h"
 #include "bee_body.h"
 #include "bee_head.h"
 #include "lady_shell.h"
@@ -169,7 +173,7 @@ static uint16_t look_shade(Vec3 nl, Vec3 nw, float diff, float spec, float nz, v
 
 enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_BEEB, T_BEEH, T_LSHELL, T_LHEAD, T_SNAP, T_SSHELL, T_SBODY, T_MOLE, T_BURR, T_THISTLE,
        T_LEAF, T_BLOSS, T_PINE,
-       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_COUNT };
+       T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_COUNT };
 static MoteSphereTex s_tex[T_COUNT];
 static Look s_look[T_COUNT];
 static void textures(void) {
@@ -180,7 +184,8 @@ static void textures(void) {
                                      [T_WHITE] = MOTE_RGB565(250, 250, 248), [T_GREY] = MOTE_RGB565(222, 220, 226), [T_BLACK] = MOTE_RGB565(48, 38, 48),
                                      [T_PINK] = MOTE_RGB565(255, 150, 176), [T_GREEN] = MOTE_RGB565(120, 200, 130), [T_BROWN] = MOTE_RGB565(160, 108, 70),
                                      [T_DIRT] = MOTE_RGB565(150, 120, 100), [T_SNAILSKIN] = MOTE_RGB565(190, 230, 160), [T_WATER] = MOTE_RGB565(170, 220, 255),
-                                     [T_APPLE] = MOTE_RGB565(240, 70, 80), [T_PETAL] = MOTE_RGB565(255, 196, 220) };
+                                     [T_APPLE] = MOTE_RGB565(240, 70, 80), [T_PETAL] = MOTE_RGB565(255, 196, 220),
+                                     [T_GOLD] = MOTE_RGB565(252, 206, 84), [T_THROAT] = MOTE_RGB565(150, 36, 70) };
     for (int i = 0; i < T_COUNT; i++) {
         s_look[i] = (Look){ .img = i < T_FUR ? img[i] : 0, .col = flat[i],
                             .matte = i == T_LEAF || i == T_BLOSS || i == T_PINE || i == T_CANOPY || i == T_BLOSSOM };
@@ -481,6 +486,75 @@ static void draw_acorn(Vec3 base, const Mat3 *m, float t) {
     ball(p, 0.2f, m, T_BROWN);
     ball(at(base, m, 0, 0.42f + h, 0), 0.16f, m, T_DIRT);
     ball(at(base, m, 0, 0.56f + h, 0), 0.04f, m, T_DIRT);
+}
+/* ---- Queen Bloomjaw, the Garden's boss (design candidates v = 0 A classic trap, 1 B bloom
+ * queen, 2 C friendly face). A rosette of leaves, a thick neck curving up and over, and the
+ * trap: two jaw meshes hinged at the back, open by `open` radians. */
+static Mat3 pitch_frame(const Mat3 *m, float a) {          /* turned about the side axis: + tips the front up */
+    Mat3 o = *m;
+    o.r[2] = v3_add(v3_scale(m->r[2], cosf(a)), v3_scale(m->r[1], sinf(a)));
+    o.r[1] = v3_sub(v3_scale(m->r[1], cosf(a)), v3_scale(m->r[2], sinf(a)));
+    return o;
+}
+static void draw_bloomjaw(int v, Vec3 base, const Mat3 *m, float t, float open) {
+    const MoteModel *jaw = v == 0 ? &jaw_a : v == 1 ? &jaw_b : &jaw_c;
+    /* the leaves round the foot */
+    for (int k = 0; k < 7; k++) {
+        float az = k * 0.8976f + 0.3f;
+        Mat3 lm = frame_on(m->r[1], v3_add(v3_scale(m->r[2], cosf(az)), v3_scale(m->r[0], sinf(az))));
+        toon_model(&trap_leaf, at(base, m, 0, 0.05f, 0), &lm, 1.05f + 0.12f * (k & 1));
+    }
+    /* the neck: up, then over towards the front, swaying */
+    float sway = 0.12f * sinf(t * 1.3f);
+    Vec3 p0 = at(base, m, 0, 0.2f, 0), p1 = at(base, m, sway, 2.9f, -0.5f), p2 = at(base, m, sway * 1.5f, 2.6f, 0.35f);
+    for (int k = 0; k <= 20; k++) {                      /* close-packed, so it reads as one stalk */
+        float u = k / 20.0f, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+        Vec3 q = v3_add(v3_add(v3_scale(p0, a), v3_scale(p1, b)), v3_scale(p2, c));
+        ball(q, 0.3f - 0.1f * u, m, T_GREEN);
+    }
+    /* the head: tipped to look down the way ahead, the jaws apart by `open` */
+    Mat3 hm = pitch_frame(m, -0.3f);
+    Vec3 h = p2;
+    float S = 1.55f;
+    Mat3 up = pitch_frame(&hm, open), lo = pitch_frame(&hm, -open * 0.55f);
+    lo.r[1] = v3_scale(lo.r[1], -1);                               /* the lower jaw: the same shell, mirrored */
+    ball(at(h, &hm, 0, 0, 0.12f), 0.34f, &hm, T_THROAT);           /* the throat, filling the hinge */
+    toon_model(jaw, h, &up, S);
+    toon_model(jaw, h, &lo, S);
+    if (open > 0.15f) ball(at(h, &hm, 0, -0.08f, 0.5f), 0.22f, &hm, v == 1 ? T_APPLE : T_PINK);    /* a tongue */
+    if (v == 0) {
+        /* A: a little crown of pink flowers on the back of the head */
+        for (int k = 0; k < 5; k++) {
+            float az = (k - 2) * 0.45f;
+            Vec3 c = at(h, &up, sinf(az) * 0.34f * S * 0.5f, 0.36f * S * 0.95f, (0.2f + 0.08f * cosf(az)) * S);
+            for (int q = 0; q < 5; q++) ball(v3_add(c, v3_add(v3_scale(up.r[0], 0.07f * cosf(q * 1.2566f)), v3_scale(up.r[2], 0.07f * sinf(q * 1.2566f)))), 0.06f, &up, T_PETAL);
+            ball(v3_add(c, v3_scale(up.r[1], 0.03f)), 0.045f, &up, T_GOLD);
+        }
+    } else if (v == 1) {
+        /* B: a ruff of big petals round the back of the head, and a golden crown */
+        for (int k = 0; k < 9; k++) {
+            float az = k * 0.698f;
+            ball(at(h, &hm, cosf(az) * 0.55f, sinf(az) * 0.5f, -0.2f), 0.3f, &hm, (k & 1) ? T_PETAL : T_PINK);
+        }
+        for (int k = 0; k < 5; k++) {
+            float az = (k - 2) * 0.32f;
+            ball(at(h, &up, sinf(az) * 0.3f, 0.36f * S * 0.9f + 0.08f + 0.06f * (k == 2), (0.24f + 0.05f * cosf(az)) * S), 0.07f + 0.02f * (k == 2), &up, T_GOLD);
+        }
+    } else {
+        /* C: big eyes on top of the head, rosy cheeks, a ring of daisies */
+        for (int sx = -1; sx <= 1; sx += 2) {
+            Vec3 e = at(h, &up, sx * 0.17f * S, 0.42f * S, 0.38f * S);           /* big eyes, sitting up on top */
+            ball(e, 0.2f * S, &up, T_WHITE);
+            ball(v3_add(e, v3_add(v3_scale(up.r[2], 0.17f), v3_scale(up.r[1], 0.05f))), 0.1f * S, &up, T_BLACK);
+            ball(v3_add(e, v3_add(v3_scale(up.r[2], 0.27f), v3_add(v3_scale(up.r[1], 0.13f), v3_scale(up.r[0], 0.05f * sx)))), 0.03f * S, &up, T_WHITE);
+            ball(at(h, &up, sx * 0.4f * S, 0.12f * S, 0.75f * S), 0.07f * S, &up, T_PINK);
+        }
+        for (int k = 0; k < 6; k++) {
+            float az = (k - 2.5f) * 0.5f;
+            Vec3 c = at(h, &up, sinf(az) * 0.36f * S * 0.6f, 0.36f * S * 0.85f, (0.18f + 0.05f * cosf(az)) * S);
+            ball(c, 0.075f, &up, T_WHITE); ball(v3_add(c, v3_scale(up.r[1], 0.04f)), 0.04f, &up, T_GOLD);
+        }
+    }
 }
 /* ---- tree designs (candidates) */
 static void tree_style(int st, Vec3 base, const Mat3 *m, float s, float t) {
@@ -1500,6 +1574,7 @@ static void camera_update(const MoteInput *in, float dt) {
         float back = s_treeview >= 0 ? 5.0f : 3.0f, hi = s_treeview >= 0 ? 1.8f : 1.4f, look = s_treeview >= 0 ? 1.3f : 0.55f, side = -0.6f;
 #ifdef MOTE_HOST
         if (getenv("NOVA_REVIEW")) { back = 2.1f; hi = 0.95f; look = 0.5f; side = 0; }
+        if (getenv("NOVA_BOSS")) { back = 6.0f; hi = 2.3f; look = 1.9f; side = 0; }
 #endif
         s_campos = v3_add(tp, v3_add(v3_scale(tm.r[2], back), v3_add(v3_scale(tup, hi), v3_scale(tm.r[0], side))));
         s_cup = tup;
@@ -1626,6 +1701,15 @@ static void g_update(float dt) {
         Vec3 tp, tup; Mat3 tm;
         lineup_place(&tp, &tup, &tm);
         if (s_treeview >= 0) { tree_style(s_treeview, tp, &tm, 1.0f, s_t); add_shadow(0, tup, 0.95f); }
+#ifdef MOTE_HOST
+        else if (getenv("NOVA_BOSS")) {
+            Mat3 dm = tm;
+            if (getenv("NOVA_YAW")) { float y = (float)atof(getenv("NOVA_YAW")) * 3.14159265f / 180.0f;
+                dm = frame_on(tup, v3_add(v3_scale(tm.r[2], cosf(y)), v3_scale(tm.r[0], sinf(y)))); }
+            float op = getenv("NOVA_OPEN") ? (float)atof(getenv("NOVA_OPEN")) : 0.6f;
+            draw_bloomjaw(atoi(getenv("NOVA_BOSS")), tp, &dm, s_t, op); add_shadow(0, tup, 1.4f);
+        }
+#endif
         else {
             Mat3 dm = tm; float tt = s_t;
 #ifdef MOTE_HOST
@@ -1692,7 +1776,7 @@ static void g_overlay(uint16_t *fb) {
 
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .max_tris = 1600, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
+    .config = { .max_tris = 2200, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");

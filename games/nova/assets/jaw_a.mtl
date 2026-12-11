@@ -1,0 +1,12 @@
+newmtl out
+Kd 0.439 0.769 0.376
+
+newmtl in
+Kd 0.925 0.329 0.376
+
+newmtl lip
+Kd 0.784 0.235 0.314
+
+newmtl tooth
+Kd 0.988 0.980 0.941
+

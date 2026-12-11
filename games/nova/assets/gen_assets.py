@@ -528,8 +528,68 @@ def toadstool():
     band(sk0, sk1, 'skirt'); band(sk1, sk0, 'skirt')
     o.write('toadstool', {'stalk': (250, 248, 240), 'skirt': (244, 240, 230)})
 
+def trap_jaw(name, outer, inner, lip, tooth, teeth=13, nub=False):
+    """one half of Queen Bloomjaw's trap: a dome shell hinged at the back (origin), reaching
+    forward along +z (1.0 long, 0.9 wide, 0.36 deep), opening downward. The outside, a lighter
+    inside, a lip round the rim and teeth hanging from it (long spikes, or soft nubs). The game
+    draws it twice: as the upper jaw, and mirrored as the lower."""
+    o = Obj()
+    L, W, H = 1.0, 0.9, 0.36
+    NT, NP = 4, 14                                  # rings from the crown to the rim; steps round
+    def pt(th, ph, k):                              # th 0 crown .. pi/2 rim; ph round (0 = front)
+        return (math.sin(th) * math.sin(ph) * W / 2 * k, math.cos(th) * H * k, L / 2 + math.sin(th) * math.cos(ph) * L / 2 * k)
+    for mat, k, flip in ((outer and 'out', 1.0, False), ('in', 0.93, True)):
+        top = o.vert(pt(0, 0, k)); rings = []
+        for i in range(1, NT + 1):
+            th = (math.pi / 2) * i / NT
+            rings.append([o.vert(pt(th, 2 * math.pi * j / NP, k)) for j in range(NP)])
+        for j in range(NP):
+            j2 = (j + 1) % NP
+            o.face(mat, *((top, rings[0][j2], rings[0][j]) if not flip else (top, rings[0][j], rings[0][j2])))
+            for i in range(NT - 1):
+                q = (rings[i][j], rings[i][j2], rings[i + 1][j2], rings[i + 1][j])
+                o.face(mat, *(q if flip else q[::-1]))
+        if mat == 'out': rim_out = rings[-1]
+        else: rim_in = rings[-1]
+    for j in range(NP):                             # the lip joining outside to inside
+        j2 = (j + 1) % NP
+        o.face('lip', rim_out[j], rim_out[j2], rim_in[j2], rim_in[j])
+    # teeth round the front of the rim (not across the hinge at the back)
+    for t in range(teeth):
+        ph = -2.2 + 4.4 * (t + 0.5) / teeth
+        a = pt(math.pi / 2, ph - 0.11, 0.97); b = pt(math.pi / 2, ph + 0.11, 0.97); c = pt(math.pi / 2, ph, 0.9)
+        tip = (c[0], -0.17 if not nub else -0.07, c[2])
+        if nub:
+            m = pt(math.pi / 2, ph, 0.95)
+            o.face('tooth', o.vert(a), o.vert(b), o.vert((m[0], -0.08, m[2])))
+        else:
+            o.face('tooth', o.vert(a), o.vert(b), o.vert(tip))
+    o.write(name, {'out': outer, 'in': inner, 'lip': lip, 'tooth': tooth})
+
+def trap_leaf(name, col, col2):
+    """a big rosette leaf for the boss's foot: a long blade, folded at the midrib, rising then
+    arching over to the tip. Base at the origin, reaching along +z."""
+    o = Obj()
+    N = 9; Lz = 1.7
+    mid, left, right = [], [], []
+    for i in range(N + 1):
+        t = i / N
+        z = Lz * t; y = 0.55 * math.sin(t * math.pi * 0.8) - 0.2 * t * t
+        w = 0.32 * math.sin(math.pi * min(1, t * 1.05)) ** 0.7
+        mid.append(o.vert((0, y + 0.03, z)))
+        left.append(o.vert((-w, y - 0.07 * w / 0.32, z))); right.append(o.vert((w, y - 0.07 * w / 0.32, z)))
+    for i in range(N):
+        o.face('leaf', mid[i], mid[i + 1], left[i + 1], left[i])
+        o.face('leaf2', mid[i], right[i], right[i + 1], mid[i + 1])
+    o.write(name, {'leaf': col, 'leaf2': col2})
+
 def main():
     nova_head(); nova_body(); pom()
+    # Queen Bloomjaw candidates: A classic trap, B bloom queen, C friendly face
+    trap_jaw('jaw_a', (112, 196, 96), (236, 84, 96), (200, 60, 80), (252, 250, 240))
+    trap_jaw('jaw_b', (255, 190, 170), (255, 120, 150), (240, 150, 160), (255, 250, 236), teeth=11)
+    trap_jaw('jaw_c', (130, 210, 120), (255, 150, 170), (110, 186, 110), (255, 255, 255), teeth=9, nub=True)
+    trap_leaf('trap_leaf', (104, 190, 104), (128, 210, 120))
     planet('planet_a.png', (110, 196, 90), (140, 214, 100), (84, 170, 80), [(255, 255, 255), (255, 220, 80), (255, 140, 180)],
            (90, 170, 240), (220, 236, 200))
     planet('planet_b.png', (150, 220, 170), (180, 234, 190), (124, 200, 160), [(255, 200, 230), (255, 255, 255), (220, 190, 255)],
