@@ -40,6 +40,7 @@
 #include "flowers.h"
 #include "cloud.h"
 #include "sparkle.h"
+#include "coin.h"
 #include "ear.h"
 #include "scarf.h"
 #include "trunk.h"
@@ -973,6 +974,145 @@ static void foes_reset(int pl) {
         if (s_foe[i].pl == pl) { s_foe[i].alive = 1; s_foe[i].d = s_foe[i].d0; s_foe[i].f = s_foe[i].f0; s_foe[i].charge = 0; }
     s_nslime = 0; s_slime_pl = pl;
 }
+/* ================================================================ coins */
+/* the placed coins: patterns laid out once per planet (an arc to follow, a ring round
+ * the pond, a circle round a tree, a line up over a jump); collected ones stay
+ * collected. And the coins a knocked-out baddie throws, which bounce, settle and
+ * fade if you leave them too long. */
+#define NCOIN 160
+static struct { uint8_t pl, got; Vec3 d; float h; } s_coin[NCOIN];
+static int s_ncoin, s_coins;
+#define NLOOSE 12
+static struct { int pl; Vec3 p, v; float t; } s_loose[NLOOSE];
+static float s_coin_flash;
+static void coin_add(int pl, Vec3 d, float h) {
+    if (s_ncoin >= NCOIN) return;
+    s_coin[s_ncoin].pl = (uint8_t)pl; s_coin[s_ncoin].d = v3_norm(d); s_coin[s_ncoin].h = h; s_coin[s_ncoin].got = 0; s_ncoin++;
+}
+static int spot_clear(int k, Vec3 d, float m) {
+    float r = PL[k].r;
+    if (ang_between(d, dir3(START[k])) * r < 1.6f + m) return 0;
+    if (ang_between(d, dir3(SHROOM[k])) * r < 1.8f + m) return 0;
+    for (int i = 0; i < NTREE; i++)
+        if (TREES[i].pl == k && ang_between(d, v3_norm(v3(TREES[i].x, TREES[i].y, TREES[i].z))) * r < 0.7f * TREES[i].s + m) return 0;
+    return 1;
+}
+/* rotate unit d about axis a by angle t */
+static Vec3 rot_about(Vec3 d, Vec3 a, float t) {
+    return v3_add(v3_add(v3_scale(d, cosf(t)), v3_scale(v3_cross(a, d), sinf(t))), v3_scale(a, v3_dot(a, d) * (1 - cosf(t))));
+}
+static void coins_place(void) {
+    s_ncoin = 0;
+    for (int k = 0; k < NPL; k++) {
+        float r = PL[k].r;
+        /* a ring round the pond's shore */
+        Vec3 pd = pond_dir(k);
+        Vec3 side = v3_norm(v3_cross(pd, fabsf(pd.y) < 0.9f ? v3(0, 1, 0) : v3(1, 0, 0)));
+        Vec3 rim = rot_about(pd, side, PL[k].prad * 1.32f);
+        for (int i = 0; i < 10; i++) { Vec3 d = rot_about(rim, pd, i * 6.2831853f / 10); if (spot_clear(k, d, 0)) coin_add(k, d, 0.45f); }
+        /* a circle round the first tree on the planet */
+        for (int t = 0; t < NTREE; t++) if (TREES[t].pl == k) {
+            Vec3 td = v3_norm(v3(TREES[t].x, TREES[t].y, TREES[t].z));
+            Vec3 ts = v3_norm(v3_cross(td, fabsf(td.y) < 0.9f ? v3(0, 1, 0) : v3(1, 0, 0)));
+            Vec3 c0 = rot_about(td, ts, (1.3f * TREES[t].s + 0.6f) / r);
+            for (int i = 0; i < 6; i++) coin_add(k, rot_about(c0, td, i * 6.2831853f / 6), 0.45f);
+            break;
+        }
+        /* arcs to follow, between the landing place and the toadstool, and round the far side */
+        Vec3 a0 = dir3(START[k]), a1 = dir3(SHROOM[k]);
+        Vec3 ax = v3_cross(a0, a1);
+        if (v3_len(ax) < 1e-3f) ax = v3_cross(a0, v3(1, 0, 0));
+        ax = v3_norm(ax);
+        float span = ang_between(a0, a1);
+        for (int i = 1; i < 12; i++) {
+            Vec3 d = rot_about(a0, ax, span * i / 12.0f);
+            d = rot_about(d, a0, 0.0f);
+            Vec3 off = rot_about(d, v3_norm(v3_cross(d, ax)), 2.2f / r);    /* beside the straight path */
+            if (spot_clear(k, off, 0) && ang_between(off, pd) > PL[k].prad * 1.2f) coin_add(k, off, 0.45f);
+        }
+        /* a jump: a hump of coins up and over */
+        uint32_t h = hash32((uint32_t)k * 977u + 5u);
+        Vec3 jd = v3_norm(v3((h & 255) / 127.5f - 1, ((h >> 8) & 255) / 127.5f - 1, ((h >> 16) & 255) / 127.5f - 1));
+        for (int tries = 0; tries < 40 && !spot_clear(k, jd, 1.5f); tries++) { h = hash32(h); jd = v3_norm(v3((h & 255) / 127.5f - 1, ((h >> 8) & 255) / 127.5f - 1, ((h >> 16) & 255) / 127.5f - 1)); }
+        Vec3 jx = v3_norm(v3_cross(jd, v3(0.3f, 1, 0.2f)));
+        for (int i = 0; i < 5; i++) {
+            float u = (i - 2) / 2.0f;
+            coin_add(k, rot_about(jd, jx, u * 1.6f / r), 0.45f + 1.7f * (1 - u * u));
+        }
+    }
+}
+static void coins_drop(int pl, Vec3 at, int n) {          /* a knocked-out baddie's coins */
+    Vec3 up = v3_norm(v3_sub(at, PL[pl].c));
+    Mat3 m = frame_on(up, v3(0, 0, 1));
+    for (int k = 0; k < n; k++) {
+        int slot = -1;
+        for (int i = 0; i < NLOOSE; i++) if (s_loose[i].t <= 0) { slot = i; break; }
+        if (slot < 0) return;
+        float a = k * 6.2831853f / n + s_t;
+        s_loose[slot].pl = pl; s_loose[slot].p = v3_add(at, v3_scale(up, 0.3f));
+        s_loose[slot].v = v3_add(v3_scale(up, 5.5f), v3_add(v3_scale(m.r[0], 1.6f * cosf(a)), v3_scale(m.r[2], 1.6f * sinf(a))));
+        s_loose[slot].t = 9.0f;
+    }
+}
+static void got_coin(Vec3 p) {
+    s_coins++; s_coin_flash = 0.25f;
+#ifdef MOTE_HOST
+    if (getenv("NOVA_DBG")) fprintf(stderr, "coin %d\n", s_coins);
+#endif
+    s_trail[s_trail_next].p = p; s_trail[s_trail_next].t = 0.5f; s_trail_next = (s_trail_next + 1) % NTRAIL;
+    if (s_coins % 50 == 0 && N.hearts < 3) { N.hearts++; s_msg = "A HEART BACK!"; s_msg_t = 1.2f; }
+}
+static void coins_update(float dt) {
+    if (s_coin_flash > 0) s_coin_flash -= dt;
+#ifdef MOTE_HOST
+    { static int once; if (getenv("NOVA_DROPTEST") && !once && s_t > 0.3f) { once = 1;
+        Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c)); coins_drop(N.pl, v3_add(N.pos, v3_scale(N.fwd, 1.5f)), 3); (void)up; } }
+#endif
+    if (N.st == ST_FLY) return;
+    Vec3 nc = v3_add(N.pos, v3_scale(v3_norm(v3_sub(N.pos, PL[N.pl].c)), 0.5f));
+#ifdef MOTE_HOST
+    { static int fr; if (getenv("NOVA_DBG") && ++fr % 30 == 0) { float best = 1e9f; int cnt = 0;
+        for (int i = 0; i < s_ncoin; i++) if (s_coin[i].pl == N.pl) { cnt++; float l = v3_len(v3_sub(on_planet(N.pl, s_coin[i].d, s_coin[i].h), nc)); if (l < best) best = l; }
+        fprintf(stderr, "coins on planet %d: %d of %d, nearest %.2f\n", N.pl, cnt, s_ncoin, best); } }
+#endif
+    for (int i = 0; i < s_ncoin; i++) {
+        if (s_coin[i].got || s_coin[i].pl != N.pl) continue;
+        Vec3 p = on_planet(s_coin[i].pl, s_coin[i].d, s_coin[i].h);
+        if (v3_len(v3_sub(p, nc)) < 0.75f) { s_coin[i].got = 1; got_coin(p); }
+    }
+    for (int i = 0; i < NLOOSE; i++) {
+        if (s_loose[i].t <= 0) continue;
+        s_loose[i].t -= dt;
+        const Planet *P = &PL[s_loose[i].pl];
+        Vec3 e = v3_sub(s_loose[i].p, P->c); float l = v3_len(e); Vec3 up = v3_scale(e, 1 / l);
+        s_loose[i].v = v3_sub(s_loose[i].v, v3_scale(up, GRAV * dt));
+        s_loose[i].p = v3_add(s_loose[i].p, v3_scale(s_loose[i].v, dt));
+        e = v3_sub(s_loose[i].p, P->c); l = v3_len(e); up = v3_scale(e, 1 / l);
+        if (l < P->r + 0.3f) {                         /* bounce on the ground, losing most of it */
+            s_loose[i].p = v3_add(P->c, v3_scale(up, P->r + 0.3f));
+            float vn = v3_dot(s_loose[i].v, up);
+            if (vn < 0) s_loose[i].v = v3_sub(v3_scale(s_loose[i].v, 0.6f), v3_scale(up, 1.45f * vn * 0.6f));
+        }
+        if (s_loose[i].pl == N.pl && s_loose[i].t < 8.7f && v3_len(v3_sub(s_loose[i].p, nc)) < 0.8f) { s_loose[i].t = 0; got_coin(s_loose[i].p); }
+    }
+}
+static void coins_draw(void) {
+    int fr = (int)(s_t * 10) & 7;
+    for (int i = 0; i < s_ncoin; i++) {
+        if (s_coin[i].got) continue;
+        int pl = s_coin[i].pl;
+        if (v3_len(v3_sub(PL[pl].c, s_cam)) > 45) continue;
+        if (v3_dot(s_coin[i].d, v3_norm(v3_sub(s_cam, PL[pl].c))) < -0.2f) continue;     /* round the back */
+        Vec3 p = on_planet(pl, s_coin[i].d, s_coin[i].h + 0.06f * sinf(s_t * 3 + i));
+        mote->scene_add_billboard(p, &coin_img, ((fr + i) & 7) * 16, 0, 16, 16, 0.6f, MOTE_BLEND_NONE);
+    }
+    for (int i = 0; i < NLOOSE; i++) {
+        if (s_loose[i].t <= 0) continue;
+        if (s_loose[i].t < 2.0f && ((int)(s_t * 10) & 1)) continue;          /* blinking: about to go */
+        mote->scene_add_billboard(s_loose[i].p, &coin_img, ((fr + i) & 7) * 16, 0, 16, 16, 0.45f, MOTE_BLEND_NONE);
+    }
+}
+
 static void burst(Vec3 p) {                    /* a puff of sparkles */
     for (int k = 0; k < 14; k++) {
         uint32_t h = hash32((uint32_t)k * 2654435761u + (uint32_t)(s_t * 997));
@@ -1067,6 +1207,7 @@ static void foes_update(float dt) {
         if (kind == 1 && N.vu < 0 && feet > top - 0.35f && flat < cr + 0.3f) {
             /* a bop on the head */
             s_foe[i].alive = 0;
+            coins_drop(pl, c, s_foe[i].type == F_BUMBLE ? 2 : 3);
             burst(c);
             N.vu = 6.5f; N.st = ST_AIR; N.flapped = 0;
             s_msg = "BOP!"; s_msg_t = 0.6f;
@@ -1199,6 +1340,7 @@ static void g_init(void) {
 #endif
     galaxy_layout();
     foes_place();
+    coins_place();
     N.hearts = 3; N.pl = -1;
     textures(); sky_build(); warts_build();
     for (int k = 0; k < NPL; k++)
@@ -1242,7 +1384,7 @@ static void g_update(float dt) {
     if (s_msg_t > 0) s_msg_t -= dt;
     const MoteInput *in = mote->input();
     nova_update(in, dt);
-    if (s_lineup < 0) foes_update(dt);
+    if (s_lineup < 0) { foes_update(dt); coins_update(dt); }
     trail_update(dt, N.st == ST_FLY, v3_add(N.pos, v3_scale(s_cup, 0.5f)));
     camera_update(in, dt);
     s_nsh = 0; s_ncap = 0; s_cur_pl = N.pl;
@@ -1280,7 +1422,7 @@ static void g_update(float dt) {
         if (s_treeview >= 0) { tree_style(s_treeview, tp, &tm, 1.0f, s_t); add_shadow(0, tup, 0.95f); }
         else { THINGS[s_lineup].fn(tp, &tm, s_t); add_shadow(0, tup, 0.45f); }
     }
-    if (s_lineup < 0) foes_draw();
+    if (s_lineup < 0) { foes_draw(); coins_draw(); }
     trail_draw();
 }
 
@@ -1316,6 +1458,16 @@ static void g_overlay(uint16_t *fb) {
 #endif
     if (hud)
         for (int k = 0; k < 3; k++) heart(fb, 3 + k * 9, 3, k < N.hearts ? MOTE_RGB565(255, 90, 120) : MOTE_RGB565(120, 100, 140));
+    if (hud) {
+        char b[8]; int n = s_coins, len = 0; char t[8];
+        do { t[len++] = (char)('0' + n % 10); n /= 10; } while (n && len < 7);
+        for (int k = 0; k < len; k++) b[k] = t[len - 1 - k];
+        b[len] = 0;
+        const MoteFont *ft = mote->ui_font(MOTE_FONT_MED);
+        int w = len * 8;
+        mote->blit_ex(fb, &coin_img, 120 - w - 3, 7, 0, 0, 16, 16, 0, 0.625f, MOTE_BLEND_NONE, 0, 128);
+        mote->text_font(fb, ft, b, 125 - w, 1, s_coin_flash > 0 ? MOTE_RGB565(255, 255, 255) : MOTE_RGB565(255, 230, 120));
+    }
     if (s_msg_t > 0 && s_msg && hud) {
         const MoteFont *f = mote->ui_font ? mote->ui_font(MOTE_FONT_MED) : 0;
         mote_ftextc(mote, fb, f, 64, 10, MOTE_RGB565(255, 255, 255), s_msg);
@@ -1324,7 +1476,7 @@ static void g_overlay(uint16_t *fb) {
 
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .max_tris = 1600, .depth = 1, .max_tex_spheres = 240, .max_billboards = 160 },
+    .config = { .max_tris = 1600, .depth = 1, .max_tex_spheres = 240, .max_billboards = 300 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");

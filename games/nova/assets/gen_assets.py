@@ -355,6 +355,41 @@ def cloud():
     a = np.array(small); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'cloud.png'))
 
+def coin():
+    # a spinning gold coin: 8 frames of 16x16 across, the face narrowing as it turns
+    F = 8; W = 16; S = 8
+    sheet = Image.new('RGBA', (W * F, W), (0, 0, 0, 0))
+    for f in range(F):
+        a = f * math.pi / F                       # half a turn: the coin is the same from both sides
+        cx = abs(math.cos(a)); edge = math.sin(a)
+        im = Image.new('RGBA', (W * S, W * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        R = W * S / 2 - 4; c = W * S / 2
+        hw = max(R * cx, S * 1.2)
+        # the rim (seen edge-on as a thick bar)
+        th = S * 1.6 * edge
+        d.ellipse([c - hw - th / 2, c - R, c + hw + th / 2, c + R], fill=(176, 104, 26, 255))
+        d.ellipse([c - hw + th / 2 - S * 0.2, c - R, c + hw + th / 2, c + R], fill=(222, 150, 36, 255))
+        # the face
+        fw = hw * 0.98
+        d.ellipse([c - fw + th / 2, c - R + 2, c + fw + th / 2, c + R - 2], fill=(255, 206, 58, 255))
+        fi = fw * 0.72
+        d.ellipse([c - fi + th / 2, c - R * 0.72, c + fi + th / 2, c + R * 0.72], fill=(246, 178, 40, 255))
+        # a star on the face
+        if cx > 0.3:
+            pts = []
+            for k in range(10):
+                ang = -math.pi / 2 + k * math.pi / 5
+                rr = R * (0.5 if k % 2 == 0 else 0.22)
+                pts.append((c + th / 2 + math.cos(ang) * rr * cx, c + math.sin(ang) * rr))
+            d.polygon(pts, fill=(255, 238, 140, 255))
+        # a shine along the upper left
+        if cx > 0.2:
+            d.ellipse([c - fw * 0.75 + th / 2, c - R * 0.82, c - fw * 0.25 + th / 2, c - R * 0.3], fill=(255, 252, 220, 255))
+        small = im.resize((W, W), Image.LANCZOS)
+        sheet.paste(small, (f * W, 0))
+    a = np.array(sheet); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'coin.png'))
+
 def sparkle():
     S = 8; W = 8
     im = Image.new('RGBA', (W * S, W * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -508,7 +543,7 @@ def main():
            (150, 196, 255), (246, 240, 236), path=(244, 222, 196), seed=31, pond_dir=(0.1, 0.9, 0.4), tilt=(0.2, 0.3, 0.95))
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
-    flowers(); cloud(); sparkle()
+    flowers(); cloud(); sparkle(); coin()
     ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
     soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
     soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)
