@@ -432,7 +432,8 @@ static void draw_thistles(Vec3 base, const Mat3 *m, float t) {
     for (int k = 0; k < 3; k++) {
         Vec3 b = at(base, m, P3[k][0], 0, P3[k][2]);
         float hh = 0.55f + 0.15f * k;
-        Mat3 st = *m; st.r[1] = v3_scale(m->r[1], hh / 0.5f);
+        /* the stem runs right up into the head: the mesh is 0.5 tall, drawn at 0.6 */
+        Mat3 st = *m; st.r[1] = v3_scale(m->r[1], (hh + 0.05f) / (0.5f * 0.6f));
         toon_mesh(&fstem_mesh, b, &st, 0.6f);
         Vec3 hd = at(b, m, 0, hh + 0.12f, 0);
         ball(hd, 0.17f, m, T_THISTLE);
