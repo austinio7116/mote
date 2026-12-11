@@ -431,32 +431,99 @@ def ember_flowers():
     a = np.array(small); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
     Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'ember_flowers.png'))
 
-def flame():
-    """a flame, four frames across (16x16 each): a teardrop of red, orange and a gold heart,
-    flickering"""
-    S = 8; W = 16; F = 4
-    sheet = Image.new('RGBA', (W * F * S, W * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(sheet)
-    R = random.Random(9)
+def flame_sheet(name, F=6, W=24, face=False):
+    """flames, F frames across of W x W: a field of heat rising from the base, broken by moving
+    noise into licking tongues, banded dark red > red > orange > gold > a white-hot heart, a few
+    sparks lifting off. face: a living flame's eyes and mouth."""
+    S = 4
+    N = W * S
+    sheet = np.zeros((N, N * F, 4), dtype=np.uint8)
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    u = (xx - N / 2) / (N / 2)                        # -1..1 across
+    v = 1 - yy / N                                    # 0 at the base, 1 at the top
+    bands = [(0.12, (150, 20, 20)), (0.3, (225, 50, 25)), (0.5, (255, 120, 30)), (0.7, (255, 200, 70)), (0.86, (255, 245, 200))]
+    R = random.Random(5)
     for f in range(F):
-        cx = f * W * S + W * S // 2
-        sway = (f - 1.5) * 0.6 * S
-        for (sc, col) in ((1.0, (230, 50, 30)), (0.74, (255, 130, 30)), (0.46, (255, 220, 90))):
-            tip = (cx + sway * sc * 1.5, (1.0 + (1 - sc) * 5 + R.random() * 0.8) * S)
-            w = 6.5 * S * sc
-            base_y = 14.5 * S
-            pts = [tip]
-            for k in range(1, 10):
-                a = math.pi * k / 10
-                pts.append((cx + sway * (1 - k / 10) * sc - math.cos(a) * w, base_y - math.sin(a) * w * 0.9))
-            pts.append((cx - w * 0.2, base_y)); pts.append((cx + w * 0.2, base_y))
-            for k in range(9, 0, -1):
-                a = math.pi * k / 10
-                pts.append((cx + sway * (1 - k / 10) * sc + math.cos(a) * w, base_y - math.sin(a) * w * 0.9))
-            d.polygon(pts, fill=col + (255,))
-    small = sheet.resize((W * F, W), Image.LANCZOS)
-    a = np.array(small); a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
-    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, 'flame.png'))
+        ph = f / F * 2 * math.pi
+        sway = 0.12 * math.sin(ph)
+        # a teardrop of heat, narrowing as it rises, swaying
+        w = 0.75 * (1 - v) ** 0.7 + 0.04
+        cu = u - sway * v * v
+        heat = 1 - (np.abs(cu) / w) ** 1.6 - 0.95 * v ** 1.4
+        # licks: noise that rises with time
+        n = (np.sin(cu * 9 + ph * 2 + v * 4) * np.sin(v * 13 - ph * 3 + cu * 3) + 0.6 * np.sin(cu * 17 - v * 21 + ph * 4)) * 0.18
+        heat = heat + n * v
+        img = np.zeros((N, N, 4), dtype=np.uint8)
+        for (t, c) in bands:
+            m = heat > t
+            img[m, :3] = c; img[m, 3] = 255
+        # sparks
+        for k in range(4):
+            sx = N / 2 + R.uniform(-0.5, 0.5) * N * 0.6
+            sy = N * (0.25 - 0.2 * ((f / F + k * 0.27) % 1.0))
+            r = S * 0.8
+            mm = (xx - sx) ** 2 + (yy - sy) ** 2 < r * r
+            img[mm, :3] = (255, 220, 120); img[mm, 3] = 255
+        if face:
+            for sx in (-1, 1):
+                e = ((xx - N / 2 - sx * N * 0.13) / (N * 0.06)) ** 2 + ((yy - N * 0.62) / (N * 0.09)) ** 2 < 1
+                img[e, :3] = (40, 16, 24); img[e, 3] = 255
+                hl = ((xx - N / 2 - sx * N * 0.13 + N * 0.02) / (N * 0.025)) ** 2 + ((yy - N * 0.58) / (N * 0.03)) ** 2 < 1
+                img[hl, :3] = (255, 255, 255)
+            mo = ((xx - N / 2) / (N * 0.1)) ** 2 + ((yy - N * 0.76) / (N * 0.05)) ** 2 < 1
+            img[mo & (img[..., 3] > 0), :3] = (90, 20, 20)
+        sheet[:, f * N:(f + 1) * N] = img
+    im = Image.fromarray(sheet, 'RGBA').resize((W * F, W), Image.LANCZOS)
+    a = np.array(im); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    Image.fromarray(a, 'RGBA').save(os.path.join(HERE, name + '.png'))
+
+def ember_textures():
+    """painted skins for Ember Isles' baddies (64x32 sphere maps, z forward)"""
+    HOT, CORE = (255, 140, 40), (255, 225, 130)
+    # Cinderbug: a charcoal shell with a network of glowing cracks
+    x, y, z = dirs(64, 32)
+    n = noise3(x, y, z, 5.0, 61)
+    img = np.zeros((32, 64, 3)); img[:] = (52, 44, 50); img[n > 0.15] = (66, 56, 62); img[n < -0.2] = (40, 34, 40)
+    c = noise3(x, y, z, 6.0, 62)
+    img[np.abs(c) < 0.06] = HOT; img[np.abs(c) < 0.025] = CORE
+    save(img, 'cinder_shell.png')
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (34, 28, 34)
+    eyes(img, x, y, z, 0.36, 0.15, 0.24, 0.28, pupil=(140, 30, 10), white=(255, 190, 80))
+    save(img, 'cinder_head.png')
+    # Spitter: red salamander skin, gold spots, a pale belly
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (222, 64, 52)
+    img[y < -0.35] = (255, 176, 100)
+    for k in range(14):
+        a = k * 2.399; yy_ = 0.6 - k * 0.07
+        img[ang(x, y, z, (math.cos(a) * math.sqrt(max(0, 1 - yy_ * yy_)), yy_, math.sin(a) * math.sqrt(max(0, 1 - yy_ * yy_)))) < 0.2] = (255, 206, 70)
+    save(img, 'spitter_skin.png')
+    x, y, z = dirs(64, 32)
+    img = np.zeros((32, 64, 3)); img[:] = (222, 64, 52)
+    img[y < -0.4] = (255, 176, 100)
+    eyes(img, x, y, z, 0.32, 0.3, 0.22, 0.26)
+    img[(z > 0.2) & (np.abs(y + 0.18) < 0.035) & (np.abs(x) < 0.55)] = (90, 20, 26)     # a wide grin
+    for sx in (-1, 1): img[(np.sqrt(((x - sx * 0.6) / 0.11) ** 2 + ((y + 0.05) / 0.08) ** 2) < 1) & (z > 0)] = (255, 130, 110)
+    save(img, 'spitter_head.png')
+    # Fizzle: a lump of coal, glowing seams, an angry face
+    x, y, z = dirs(64, 32)
+    n = noise3(x, y, z, 4.0, 71)
+    img = np.zeros((32, 64, 3)); img[:] = (44, 40, 48); img[n > 0.2] = (60, 56, 64); img[n < -0.25] = (30, 28, 34)
+    c = noise3(x, y, z, 5.0, 72)
+    img[(np.abs(c) < 0.035) & (z < 0.3)] = HOT
+    eyes(img, x, y, z, 0.3, 0.12, 0.2, 0.22)
+    for sx in (-1, 1):                                    # cross brows
+        img[(z > 0) & (np.abs((y - 0.42) + sx * (x - sx * 0.3) * 0.5) < 0.05) & (np.abs(x - sx * 0.3) < 0.22)] = (20, 18, 22)
+    img[(z > 0.3) & (np.abs(y + 0.22) < 0.03) & (np.abs(x) < 0.28)] = (20, 18, 22)
+    save(img, 'coal.png')
+    # crust: dark plates over glowing cracks (magma boulders, the Magmite's rock)
+    x, y, z = dirs(64, 32)
+    c = noise3(x, y, z, 7.0, 81)
+    img = np.zeros((32, 64, 3)); img[:] = (50, 40, 46)
+    img[noise3(x, y, z, 3.0, 82) > 0.2] = (64, 52, 58)
+    img[np.abs(c) < 0.07] = HOT; img[np.abs(c) < 0.03] = CORE
+    save(img, 'crust.png')
 
 def smoke():
     """a soft grey puff of smoke (billboard)"""
@@ -1065,7 +1132,7 @@ def main():
            (150, 196, 255), (246, 240, 236), path=(244, 222, 196), seed=31, pond_dir=(0.1, 0.9, 0.4), tilt=(0.2, 0.3, 0.95))
     canopy('canopy_a.png', (90, 180, 80), (130, 210, 100), (60, 140, 70))
     canopy('canopy_b.png', (255, 176, 200), (255, 214, 226), (230, 140, 176))
-    flowers(); frost_flowers(); ember_flowers(); smoke(); flame(); cloud(); sparkle(); coin()
+    flowers(); frost_flowers(); ember_flowers(); smoke(); flame_sheet('flame'); flame_sheet('flicker', face=True); ember_textures(); cloud(); sparkle(); coin()
     ear(); scarf(); trunk(); tulip(); toadstool(); thorn(); wing(); trunk2()
     soft_canopy('leaf_soft.png', (104, 196, 120), (150, 222, 140), under=(84, 170, 120))
     soft_canopy('blossom_soft.png', (255, 176, 204), (255, 214, 230), under=(236, 150, 190), seed=6)

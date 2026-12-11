@@ -43,6 +43,13 @@
 #include "ember_flowers.h"
 #include "smoke.h"
 #include "flame.h"
+#include "flicker.h"
+#include "cinder_shell.h"
+#include "cinder_head.h"
+#include "spitter_skin.h"
+#include "spitter_head.h"
+#include "coal.h"
+#include "crust.h"
 #include "volcano_a.h"
 #include "volcano_b.h"
 #include "volcano_c.h"
@@ -206,18 +213,21 @@ static uint16_t look_shade(Vec3 nl, Vec3 nw, float diff, float spec, float nz, v
     (void)nw;
     const Look *L = (const Look *)ud;
     if (L->emit) return mix565(L->col, MOTE_RGB565(255, 240, 160), fmaxf(0, nz - 0.5f));    /* glowing: hottest facing you */
-    return shade(L->img ? img_albedo(nl, L->img) : L->col, diff, L->matte ? 0.0f : spec, nz);
+    uint16_t c = L->img ? img_albedo(nl, L->img) : L->col;
+    if ((c >> 11) >= 30 && (c & 31) <= 16 && ((c >> 5) & 63) >= 28) return c;    /* painted glowing cracks shine on their own */
+    return shade(c, diff, L->matte ? 0.0f : spec, nz);
 }
 
 enum { T_HEAD, T_BODY, T_POM, T_CANOPY, T_BLOSSOM, T_BEEB, T_BEEH, T_LSHELL, T_LHEAD, T_SNAP, T_SSHELL, T_SBODY, T_MOLE, T_BURR, T_THISTLE,
-       T_LEAF, T_BLOSS, T_PINE,
+       T_LEAF, T_BLOSS, T_PINE, T_CINDER, T_CINDERHEAD, T_SPITSKIN, T_SPITHEAD, T_COAL, T_CRUSTTEX,
        T_FUR, T_CREAM, T_SOCK, T_WHITE, T_GREY, T_BLACK, T_PINK, T_GREEN, T_BROWN, T_DIRT, T_SNAILSKIN, T_WATER, T_APPLE, T_PETAL, T_GOLD, T_THROAT, T_ICE, T_ICEDEEP, T_ICEGLOW, T_MOUTH, T_THROATDK, T_NAVY, T_LILAC, T_ORANGE, T_MAGMA, T_CRUST, T_COUNT };
 static MoteSphereTex s_tex[T_COUNT];
 static Look s_look[T_COUNT];
 static void textures(void) {
     const MoteImage *img[T_COUNT] = { &nova_head_img, &nova_body_img, &pom_img, &canopy_a_img, &canopy_b_img, &bee_body_img, &bee_head_img,
                                       &lady_shell_img, &lady_head_img, &snap_head_img, &snail_shell_img, &snail_body_img, &mole_img, &burr_img, &thistle_img,
-                                      &leaf_soft_img, &blossom_soft_img, &pine_soft_img };
+                                      &leaf_soft_img, &blossom_soft_img, &pine_soft_img,
+                                      &cinder_shell_img, &cinder_head_img, &spitter_skin_img, &spitter_head_img, &coal_img, &crust_img };
     const uint16_t flat[T_COUNT] = { [T_FUR] = MOTE_RGB565(244, 128, 52), [T_CREAM] = MOTE_RGB565(252, 236, 214), [T_SOCK] = MOTE_RGB565(70, 44, 44),
                                      [T_WHITE] = MOTE_RGB565(250, 250, 248), [T_GREY] = MOTE_RGB565(222, 220, 226), [T_BLACK] = MOTE_RGB565(48, 38, 48),
                                      [T_PINK] = MOTE_RGB565(255, 150, 176), [T_GREEN] = MOTE_RGB565(120, 200, 130), [T_BROWN] = MOTE_RGB565(160, 108, 70),
@@ -781,9 +791,8 @@ static void draw_ember_scenery(int pl) {
         }
         case 1: toon_model(L->basalt, base, &m, sz); add_shadow(pl, d, 0.6f * sz); break;
         case 2: {                              /* a magma boulder: dark crust split over a glowing core */
-            ball(at(base, &m, 0, 0.25f * sz, 0), 0.42f * sz, &m, T_MAGMA);
-            ball(at(base, &m, 0.12f * sz, 0.32f * sz, 0.08f * sz), 0.36f * sz, &m, T_CRUST);
-            ball(at(base, &m, -0.18f * sz, 0.2f * sz, -0.1f * sz), 0.3f * sz, &m, T_CRUST);
+            ball(at(base, &m, 0, 0.3f * sz, 0), 0.45f * sz, &m, T_CRUSTTEX);
+            ball(at(base, &m, 0.3f * sz, 0.15f * sz, 0.2f * sz), 0.25f * sz, &m, T_CRUSTTEX);
             break;
         }
         default: break;
@@ -1122,17 +1131,15 @@ static void draw_thinice(Vec3 base, const Mat3 *m, float t) {
 }
 /* ================================================================ Ember Isles' baddies and hazards (models) */
 static void flame_at(Vec3 p, float h, float t) {          /* a flickering flame sprite, h tall */
-    int fr = ((int)(t * 12)) & 3;
-    mote->scene_add_billboard(p, &flame_img, fr * 16, 0, 16, 16, h, MOTE_BLEND_NONE);
+    int fr = ((int)(t * 14)) % 6;
+    mote->scene_add_billboard(p, &flame_img, fr * 24, 0, 24, 24, h, MOTE_BLEND_NONE);
 }
 static void draw_cinderbug(Vec3 base, const Mat3 *m, float t, int doused) {
     /* a charcoal beetle, glowing cracks in its shell, flames burning on its back (doused: smoke) */
-    ball(at(base, m, 0, 0.3f, -0.05f), 0.4f, m, T_CRUST);
-    for (int k = 0; k < 5; k++) { float a = k * 1.2566f; ball(at(base, m, cosf(a) * 0.3f, 0.48f, -0.05f + sinf(a) * 0.28f), 0.07f, m, T_MAGMA); }
+    ball(at(base, m, 0, 0.3f, -0.05f), 0.4f, m, T_CINDER);
     Vec3 hd = at(base, m, 0, 0.24f, 0.38f);
-    ball(hd, 0.2f, m, T_BLACK);
+    ball(hd, 0.21f, m, T_CINDERHEAD);
     for (int sx = -1; sx <= 1; sx += 2) {
-        ball(at(hd, m, sx * 0.09f, 0.06f, 0.15f), 0.05f, m, T_MAGMA);
         for (int k = -1; k <= 1; k++) ball(at(base, m, sx * 0.38f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.2f), 0.05f, m, T_BLACK);
     }
     if (!doused) { flame_at(at(base, m, -0.1f, 0.95f, -0.08f), 0.8f, t); flame_at(at(base, m, 0.14f, 0.85f, 0.05f), 0.6f, t + 0.3f); }
@@ -1142,15 +1149,12 @@ static void draw_spitter(Vec3 base, const Mat3 *m, float t, float puff) {
     /* a red salamander: head, a wriggling body and a tapering tail, gold spots; cheeks puff to spit */
     for (int k = 0; k < 6; k++) {
         float z = 0.25f - k * 0.22f, w = 0.12f * sinf(t * 6 - k * 0.9f);
-        ball(at(base, m, w, 0.2f - k * 0.015f, z), 0.2f - k * 0.025f, m, T_APPLE);
-        if (k > 0 && k < 4) ball(at(base, m, w + 0.1f * ((k & 1) ? 1 : -1), 0.33f - k * 0.015f, z), 0.05f, m, T_GOLD);
+        ball(at(base, m, w, 0.2f - k * 0.015f, z), 0.2f - k * 0.025f, m, T_SPITSKIN);
     }
     Vec3 hd = at(base, m, 0, 0.32f, 0.5f);
-    ball(hd, 0.24f, m, T_APPLE);
+    ball(hd, 0.26f, m, T_SPITHEAD);
     for (int sx = -1; sx <= 1; sx += 2) {
-        ball(at(hd, m, sx * 0.12f, 0.15f, 0.1f), 0.08f, m, T_WHITE);
-        ball(at(hd, m, sx * 0.12f, 0.16f, 0.16f), 0.04f, m, T_BLACK);
-        ball(at(hd, m, sx * (0.16f + 0.06f * puff), -0.04f, 0.1f), 0.07f + 0.08f * puff, m, T_ORANGE);
+        if (puff > 0.05f) ball(at(hd, m, sx * (0.17f + 0.06f * puff), -0.04f, 0.1f), 0.05f + 0.09f * puff, m, T_ORANGE);
         for (int k = 0; k < 2; k++) ball(at(base, m, sx * 0.2f, 0.06f, 0.25f - k * 0.5f), 0.07f, m, T_APPLE);
     }
     if (puff > 0.5f) { ball(at(hd, m, 0, -0.02f, 0.3f), 0.12f, m, T_MAGMA); flame_at(at(hd, m, 0, 0.1f, 0.35f), 0.4f, t); }
@@ -1159,8 +1163,7 @@ static void draw_flicker(Vec3 base, const Mat3 *m, float t) {
     /* a living flame: a big flickering flame with a face, an ember at its foot */
     Vec3 c = at(base, m, 0.15f * sinf(t * 3), 0.1f + 0.08f * sinf(t * 5), 0);
     ball(at(c, m, 0, 0.12f, 0), 0.14f, m, T_MAGMA);
-    flame_at(at(c, m, 0, 0.6f, 0), 1.1f, t);
-    for (int sx = -1; sx <= 1; sx += 2) ball(at(c, m, sx * 0.09f, 0.5f, 0.12f), 0.045f, m, T_BLACK);
+    mote->scene_add_billboard(at(c, m, 0, 0.62f, 0), &flicker_img, (((int)(t * 14)) % 6) * 24, 0, 24, 24, 1.15f, MOTE_BLEND_NONE);
 }
 static void draw_magmite(Vec3 base, const Mat3 *m, float t, int hiding) {
     /* a rock crab: a shell of magma rock; peeking out, its eyes on stalks and its claws show */
@@ -1178,12 +1181,8 @@ static void draw_fizzle(Vec3 base, const Mat3 *m, float t, int lit) {
     /* a grumpy lump of coal with a fuse burning on top; lit, it glows red and swells */
     float sw = lit ? 1.0f + 0.12f * fabsf(sinf(t * 14)) : 1.0f;
     Vec3 c = at(base, m, 0, 0.36f * sw, 0);
-    ball(c, 0.36f * sw, m, lit && ((int)(t * 10) & 1) ? T_MAGMA : T_CRUST);
-    for (int sx = -1; sx <= 1; sx += 2) {
-        ball(at(c, m, sx * 0.13f, 0.06f, 0.3f), 0.07f, m, T_WHITE);
-        ball(at(c, m, sx * 0.13f, 0.05f, 0.35f), 0.035f, m, T_BLACK);
-        ball(at(base, m, sx * 0.17f, 0.05f, 0.08f), 0.09f, m, T_CRUST);
-    }
+    ball(c, 0.36f * sw, m, lit && ((int)(t * 10) & 1) ? T_MAGMA : T_COAL);
+    for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.17f, 0.05f, 0.08f), 0.09f, m, T_CRUST);
     ball(at(c, m, 0, 0.38f, 0), 0.04f, m, T_BROWN);
     flame_at(at(c, m, 0, 0.56f, 0), lit ? 0.45f : 0.25f, t);
 }
