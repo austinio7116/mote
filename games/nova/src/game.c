@@ -150,6 +150,10 @@ MOTE_MODULE_HEADER();
 static float s_t;
 static float s_fov = 60.0f;      /* the camera's field of view (the tracer must match) */
 static int s_cur_pl;            /* the planet Nova's on, this frame */
+static uint32_t s_us_bg;             /* host: microseconds a frame in the planet tracer */
+#ifdef MOTE_HOST
+static uint32_t now_us(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint32_t)(t.tv_sec * 1000000u + t.tv_nsec / 1000); }
+#endif
 static Vec3 s_sun, s_cam;
 static Mat3 s_camb;
 static int behind_cam(Vec3 p) { return v3_dot(v3_sub(p, s_cam), s_camb.r[2]) < -0.5f; }   /* not worth drawing */
@@ -177,10 +181,18 @@ static uint16_t img_albedo(Vec3 n, const MoteImage *im) {
     return im->palette[c];
 }
 static inline float fatan2(float y, float x);
+/* a table sine (512 steps a turn): the pixel shaders (water, ice, lava) call it many times a pixel */
+static float s_sintab[512];
+static float s_vtab[257];              /* asin as a texture row fraction, by y from -1 to 1 */
+static void fast_tables(void) {
+    for (int i = 0; i < 512; i++) s_sintab[i] = sinf(i * 6.2831853f / 512.0f);
+    for (int i = 0; i <= 256; i++) s_vtab[i] = asinf(i / 128.0f - 1.0f) * 0.3183099f + 0.5f;
+}
+static inline float fsin(float x) { return s_sintab[(int)(x * 81.487331f) & 511]; }
 static int img_index(Vec3 n, const MoteImage *im) {
     float u = fatan2(n.z, n.x) * 0.1591549f + 0.5f;
     float ny = n.y < -1 ? -1 : n.y > 1 ? 1 : n.y;
-    float v = fatan2(ny, sqrtf(fmaxf(0, 1 - ny * ny))) * 0.3183099f + 0.5f;
+    float v = s_vtab[(int)((ny + 1.0f) * 128.0f)];
     int tu = (int)(u * im->w), tv = (int)(v * im->h);
     if (tu < 0) tu = 0; else if (tu >= im->w) tu = im->w - 1;
     if (tv < 0) tv = 0; else if (tv >= im->h) tv = im->h - 1;
@@ -281,8 +293,8 @@ static uint16_t lava_col(Vec3 nw, float t) {
     /* crisp, not smeared: the flow falls into four hard steps (deep red, orange, gold, white-hot)
      * with thin bright lines of current running through it */
     const EmberLook *L = &EMBER[s_ember];
-    float f = sinf(nw.x * 31 + t * 0.9f + 2 * sinf(nw.z * 23 - t * 0.6f)) + sinf(nw.y * 27 - t * 0.7f + 2 * sinf(nw.x * 17 + t * 0.5f));
-    float line = sinf(nw.x * 60 - nw.z * 45 + t * 1.6f + 3 * sinf(nw.y * 21 + t * 0.4f));
+    float f = fsin(nw.x * 31 + t * 0.9f + 2 * fsin(nw.z * 23 - t * 0.6f)) + fsin(nw.y * 27 - t * 0.7f + 2 * fsin(nw.x * 17 + t * 0.5f));
+    float line = fsin(nw.x * 60 - nw.z * 45 + t * 1.6f + 3 * fsin(nw.y * 21 + t * 0.4f));
     if (line > 0.93f) return L->lava[2];
     int step = (int)((f + 2.0f) * 1.1f);                     /* 0..4 */
     static uint16_t pal[3][5];
@@ -354,7 +366,13 @@ static void sky_bg(uint16_t *fb, int y0, int y1) {
             }
         }
     }
+#ifdef MOTE_HOST
+    uint32_t t0 = now_us();
     trace_band(fb, y0, y1);
+    s_us_bg += now_us() - t0;
+#else
+    trace_band(fb, y0, y1);
+#endif
 }
 
 /* ================================================================ drawing helpers */
@@ -367,7 +385,11 @@ static Mat3 frame_on(Vec3 up, Vec3 fwd_hint) {
 static Vec3 at(Vec3 base, const Mat3 *m, float x, float y, float z) {
     return v3_add(base, v3_add(v3_add(v3_scale(m->r[0], x), v3_scale(m->r[1], y)), v3_scale(m->r[2], z)));
 }
-static int s_nball, s_ntri;          /* what was sent this frame (for NOVA_PROF) */
+static int s_nball, s_ntri, s_nbb;   /* what was sent this frame (for NOVA_PROF) */
+static inline void bb(Vec3 p, const MoteImage *im, int fx, int fy, int fw, int fh, float h, int blend) {
+    s_nbb++; mote->scene_add_billboard(p, im, fx, fy, fw, fh, h, blend);
+}
+
 static int s_prof[6][2];             /* by part: nova, scenery, jet, foes, rest */
 static void ball(Vec3 p, float r, const Mat3 *m, int t) { s_nball++; mote->scene_add_sphere_tex(p, r, m, &s_tex[t]); }
 
@@ -471,6 +493,15 @@ static void galaxy_layout(void) {
      * land facing back the way you came. The bosses' launchers grow where they stood. */
     for (int k = 1; k < NPL; k++) {
         if (k - 1 == BOSS_PL || k - 1 == FBOSS_PL) boss_spot(k - 1);
+        else if (k - 1 >= GAL2_PL) {
+            /* the launcher is always well round the planet from where you land: a journey, not a step */
+            Vec3 st = v3_norm(v3(START[k - 1][0], START[k - 1][1], START[k - 1][2])), sh = v3_norm(v3(SHROOM[k - 1][0], SHROOM[k - 1][1], SHROOM[k - 1][2]));
+            if (v3_dot(st, sh) > -0.2f) {
+                Vec3 side = v3_norm(v3_cross(st, fabsf(st.y) < 0.9f ? v3(0, 1, 0) : v3(1, 0, 0)));
+                sh = v3_norm(v3_add(v3_scale(st, -0.75f), v3_scale(side, 0.66f)));
+                SHROOM[k - 1][0] = sh.x; SHROOM[k - 1][1] = sh.y; SHROOM[k - 1][2] = sh.z;
+            }
+        }
         Vec3 sd = v3_norm(v3(SHROOM[k - 1][0], SHROOM[k - 1][1], SHROOM[k - 1][2]));
         PL[k].c = v3_add(PL[k - 1].c, v3_scale(sd, PL[k - 1].r + PL[k].gap + PL[k].r));
         START[k][0] = -sd.x; START[k][1] = -sd.y; START[k][2] = -sd.z;
@@ -570,7 +601,7 @@ static void draw_flowers(int pl) {
         if (v3_dot(d, tocam) < 0.2f || on_water(pl, d)) continue;
         if (behind_cam(on_planet(pl, d, 0))) continue;
         Vec3 p = on_planet(pl, d, 0.13f);
-        mote->scene_add_billboard(p, is_frost(pl) ? &frost_flowers_img : is_ember(pl) ? &ember_flowers_img : &flowers_img, (i % 4) * 16, 0, 16, 16, 0.3f, MOTE_BLEND_NONE);
+        bb(p, is_frost(pl) ? &frost_flowers_img : is_ember(pl) ? &ember_flowers_img : &flowers_img, (i % 4) * 16, 0, 16, 16, 0.3f, MOTE_BLEND_NONE);
     }
 }
 
@@ -686,7 +717,7 @@ static void draw_sprinkler(Vec3 base, const Mat3 *m, float t) {
         float ph = fmodf(t * 1.6f + i / 12.0f, 1.0f);
         float h = 3.2f * ph * (1.6f - ph);
         float spread = 0.25f * ph;
-        mote->scene_add_billboard(at(base, m, spread * cosf(i * 2.1f), 0.2f + h, spread * sinf(i * 2.1f)), &sparkle_img, 0, 0, 0, 0, 0.16f, MOTE_BLEND_ADD);
+        bb(at(base, m, spread * cosf(i * 2.1f), 0.2f + h, spread * sinf(i * 2.1f)), &sparkle_img, 0, 0, 0, 0, 0.16f, MOTE_BLEND_ADD);
     }
     ball(at(base, m, 0, 0.25f, 0), 0.08f, m, T_WATER);
 }
@@ -803,11 +834,11 @@ static void draw_volcano(int pl, float charge, float rise) {
     int ns = 6 + (int)(charge * 6);
     for (int k = 0; k < ns; k++) {
         float u = fmodf(s_t * (0.35f + charge) + k / (float)ns, 1.0f);
-        mote->scene_add_billboard(at(vb, &vm, 0.5f * sinf(k * 2.1f + u * 2), 2.8f + u * 3.5f, 0.4f * cosf(k * 1.3f)), &smoke_img, 0, 0, 0, 0, 0.8f + 1.6f * u, MOTE_BLEND_NONE);
+        bb(at(vb, &vm, 0.5f * sinf(k * 2.1f + u * 2), 2.8f + u * 3.5f, 0.4f * cosf(k * 1.3f)), &smoke_img, 0, 0, 0, 0, 0.8f + 1.6f * u, MOTE_BLEND_NONE);
     }
     for (int k = 0; k < 8 + (int)(charge * 10); k++) {
         float u = fmodf(s_t * (0.9f + charge * 2) + k / 8.0f, 1.0f);
-        mote->scene_add_billboard(at(vb, &vm, (1.2f * u) * sinf(k * 2.4f), 2.5f + 3.0f * u - 2.5f * u * u, (1.2f * u) * cosf(k * 2.4f)), &sparkle_img, 0, 0, 0, 0, 0.14f, MOTE_BLEND_ADD);
+        bb(at(vb, &vm, (1.2f * u) * sinf(k * 2.4f), 2.5f + 3.0f * u - 2.5f * u * u, (1.2f * u) * cosf(k * 2.4f)), &sparkle_img, 0, 0, 0, 0, 0.14f, MOTE_BLEND_ADD);
     }
     if (charge > 0.6f) for (int q = 0; q < 3; q++) flame_at(at(vb, &vm, 0, 2.8f + q * 0.7f, 0), 1.2f, s_t + q * 0.3f);
     add_shadow(pl, vd, 2.0f);
@@ -850,12 +881,12 @@ static void draw_ember_scenery(int pl) {
     if (pl == s_cur_pl) {
         Vec3 up = v3_norm(v3_sub(s_cam, PL[pl].c));
         Mat3 cm = frame_on(up, s_camb.r[2]);
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < 24; i++) {
             uint32_t h = hash32((uint32_t)i * 2246822519u + 7);
             float rise = fmodf(s_t * (0.4f + ((h >> 20) & 255) / 700.0f) + ((h >> 12) & 255) / 64.0f, 4.0f);
             Vec3 p = at(s_cam, &cm, ((h & 255) / 255.0f - 0.5f) * 9 + 0.4f * sinf(s_t * 1.3f + i), -3.5f + rise * 1.6f, 1.5f + ((h >> 8) & 255) / 255.0f * 7);
-            if (i % 4 == 3) mote->scene_add_billboard(p, &smoke_img, 0, 0, 0, 0, 0.1f, MOTE_BLEND_NONE);       /* a flake of ash */
-            else mote->scene_add_billboard(p, &sparkle_img, 0, 0, 0, 0, 0.07f + 0.04f * (i & 1), MOTE_BLEND_ADD);
+            if (i % 4 == 3) bb(p, &smoke_img, 0, 0, 0, 0, 0.1f, MOTE_BLEND_NONE);       /* a flake of ash */
+            else bb(p, &sparkle_img, 0, 0, 0, 0, 0.07f + 0.04f * (i & 1), MOTE_BLEND_ADD);
         }
     }
 }
@@ -916,7 +947,7 @@ static void draw_frost_scenery(int pl) {
             uint32_t h = hash32((uint32_t)i * 2654435761u + 3);
             float fall = fmodf(s_t * (0.5f + ((h >> 20) & 255) / 600.0f) + ((h >> 12) & 255) / 64.0f, 4.0f);
             Vec3 p = at(s_cam, &cm, ((h & 255) / 255.0f - 0.5f) * 9 + 0.3f * sinf(s_t + i), 2.5f - fall * 1.6f, 1.5f + ((h >> 8) & 255) / 255.0f * 7);
-            mote->scene_add_billboard(p, &sparkle_img, 0, 0, 0, 0, 0.09f, MOTE_BLEND_NONE);
+            bb(p, &sparkle_img, 0, 0, 0, 0, 0.09f, MOTE_BLEND_NONE);
         }
     }
     /* soft snow drifts */
@@ -977,7 +1008,7 @@ static void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, 
     if (charge > 0 && blast <= 0)
         for (int k = 0; k < 6; k++) {
             float u = fmodf(t * 1.6f + k * 0.17f, 1.0f);
-            mote->scene_add_billboard(at(b, m, 0.3f * sinf(k * 2.1f + t), top + u * 1.2f * charge, 0.3f * cosf(k * 2.1f + t)), &sparkle_img, 0, 0, 0, 0, 0.14f, MOTE_BLEND_ADD);
+            bb(at(b, m, 0.3f * sinf(k * 2.1f + t), top + u * 1.2f * charge, 0.3f * cosf(k * 2.1f + t)), &sparkle_img, 0, 0, 0, 0, 0.14f, MOTE_BLEND_ADD);
         }
     /* the jet: a column of icy spray, mist rolling out at its foot */
     if (blast > 0) {
@@ -985,10 +1016,10 @@ static void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, 
         for (int k = 0; k < 16; k++) {
             float u = fmodf(k / 16.0f + t * 2.5f, 1.0f);
             float wob = 0.12f * sinf(k * 1.7f + t * 9);
-            mote->scene_add_billboard(at(b, m, wob, top + u * hgt, wob * 0.7f), &cloud_img, 0, 0, 0, 0, 0.55f + 0.5f * u, MOTE_BLEND_NONE);
-            mote->scene_add_billboard(at(b, m, -wob * 2, top + u * hgt * 0.9f, wob), &sparkle_img, 0, 0, 0, 0, 0.22f, MOTE_BLEND_ADD);
+            bb(at(b, m, wob, top + u * hgt, wob * 0.7f), &cloud_img, 0, 0, 0, 0, 0.55f + 0.5f * u, MOTE_BLEND_NONE);
+            bb(at(b, m, -wob * 2, top + u * hgt * 0.9f, wob), &sparkle_img, 0, 0, 0, 0, 0.22f, MOTE_BLEND_ADD);
         }
-        for (int k = 0; k < 6; k++) { float a = k * 1.047f + t; mote->scene_add_billboard(at(b, m, cosf(a) * 0.9f, top * 0.3f + 0.2f, sinf(a) * 0.9f), &cloud_img, 0, 0, 0, 0, 0.6f, MOTE_BLEND_NONE); }
+        for (int k = 0; k < 6; k++) { float a = k * 1.047f + t; bb(at(b, m, cosf(a) * 0.9f, top * 0.3f + 0.2f, sinf(a) * 0.9f), &cloud_img, 0, 0, 0, 0, 0.6f, MOTE_BLEND_NONE); }
     }
 }
 /* ---- Frost Drift's boss: a hulking snow brute bristling with ice spikes (meshes from gen_assets.py
@@ -1106,7 +1137,7 @@ static void draw_puffle(Vec3 base, const Mat3 *m, float t, int blowing) {
     if (blowing)
         for (int k = 0; k < 8; k++) {
             float u = fmodf(t * 1.5f + k * 0.125f, 1.0f);
-            mote->scene_add_billboard(at(c, m, 0.15f * sinf(k * 2.3f + t * 3), -0.1f - 0.4f * u, 0.4f + u * 2.2f), &sparkle_img, 0, 0, 0, 0, 0.1f + 0.08f * u, MOTE_BLEND_ADD);
+            bb(at(c, m, 0.15f * sinf(k * 2.3f + t * 3), -0.1f - 0.4f * u, 0.4f + u * 2.2f), &sparkle_img, 0, 0, 0, 0, 0.1f + 0.08f * u, MOTE_BLEND_ADD);
         }
 }
 static void draw_bigsnowball(Vec3 base, const Mat3 *m, float t, float size) {
@@ -1227,8 +1258,8 @@ static void fire_step(void) {
 }
 static void flame_at(Vec3 p, float h, float t) {          /* a flame, h tall (t picks which of the four) */
     int slot = ((int)(fabsf(t) * 7.0f)) & 3;
-    mote->scene_add_billboard(v3_add(p, v3_scale(v3_sub(s_cam, p), 0.02f)), &glow_img, 0, 0, 0, 0, h * 1.1f, MOTE_BLEND_ADD);   /* its glow */
-    mote->scene_add_billboard(p, &s_fire_img, slot * FIRE_SLOT, 0, FIRE_SLOT, FIRE_H, h, MOTE_BLEND_NONE);
+    bb(v3_add(p, v3_scale(v3_sub(s_cam, p), 0.02f)), &glow_img, 0, 0, 0, 0, h * 1.1f, MOTE_BLEND_ADD);   /* its glow */
+    bb(p, &s_fire_img, slot * FIRE_SLOT, 0, FIRE_SLOT, FIRE_H, h, MOTE_BLEND_NONE);
 }
 /* ---- particles: embers, sparks, smoke. Each goes white-hot > gold > orange > red > dark > smoke
  * over its life and drifts up */
@@ -1255,13 +1286,13 @@ static void parts_draw(void) {
         float u = s_part[i].t / s_part[i].life;
         int fr = (int)(u * 6); if (fr > 5) fr = 5;
         if (fr == 5 && s_part[i].sz < 0.34f) continue;       /* small sparks just go out */
-        mote->scene_add_billboard(s_part[i].p, &embers_img, fr * 8, 0, 8, 8, s_part[i].sz * (fr == 5 ? 1.6f : 1.0f - 0.35f * u), MOTE_BLEND_NONE);
+        bb(s_part[i].p, &embers_img, fr * 8, 0, 8, 8, s_part[i].sz * (fr == 5 ? 1.6f : 1.0f - 0.35f * u), MOTE_BLEND_NONE);
     }
 }
 static void fireball_at(int pl, Vec3 p, Vec3 vel, float sz, float t) {
     /* a fireball: a hot core, shedding embers behind it as it flies */
-    mote->scene_add_billboard(p, &glow_img, 0, 0, 0, 0, sz * 2.2f, MOTE_BLEND_ADD);
-    mote->scene_add_billboard(p, &s_fball_img, 0, 0, FBALL, FBALL, sz, MOTE_BLEND_NONE);
+    bb(p, &glow_img, 0, 0, 0, 0, sz * 2.2f, MOTE_BLEND_ADD);
+    bb(p, &s_fball_img, 0, 0, FBALL, FBALL, sz, MOTE_BLEND_NONE);
     uint32_t h = hash32((uint32_t)(t * 1000) + (uint32_t)(p.x * 100));
     Vec3 j = v3(((h & 255) / 255.0f - 0.5f) * 0.6f, (((h >> 8) & 255) / 255.0f - 0.5f) * 0.6f, (((h >> 16) & 255) / 255.0f - 0.5f) * 0.6f);
     part_emit(pl, v3_sub(p, v3_scale(vel, 0.03f)), v3_add(v3_scale(vel, 0.15f), j), 0.45f, sz * 0.55f);
@@ -1275,7 +1306,7 @@ static void draw_cinderbug(Vec3 base, const Mat3 *m, float t, int doused) {
         for (int k = -1; k <= 1; k++) ball(at(base, m, sx * 0.38f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.2f), 0.05f, m, T_BLACK);
     }
     if (!doused) { flame_at(at(base, m, -0.1f, 0.95f, -0.08f), 0.8f, t); flame_at(at(base, m, 0.14f, 0.85f, 0.05f), 0.6f, t + 0.3f); }
-    else if (((int)(t * 3)) & 1) mote->scene_add_billboard(at(base, m, 0, 0.85f, 0), &smoke_img, 0, 0, 0, 0, 0.4f, MOTE_BLEND_NONE);
+    else if (((int)(t * 3)) & 1) bb(at(base, m, 0, 0.85f, 0), &smoke_img, 0, 0, 0, 0, 0.4f, MOTE_BLEND_NONE);
 }
 static void draw_spitter(Vec3 base, const Mat3 *m, float t, float puff) {
     /* a red salamander: head, a wriggling body and a tapering tail, gold spots; cheeks puff to spit */
@@ -1317,7 +1348,7 @@ static void draw_fizzle(Vec3 base, const Mat3 *m, float t, int lit) {
     float sw = lit ? 1.0f + 0.12f * fabsf(sinf(t * 14)) : 1.0f;
     Vec3 c = at(base, m, 0, 0.36f * sw, 0);
     ball(c, 0.36f * sw, m, T_COAL);
-    if (lit) { mote->scene_add_billboard(c, &glow_img, 0, 0, 0, 0, 1.4f + 0.4f * sinf(t * 14), MOTE_BLEND_ADD);
+    if (lit) { bb(c, &glow_img, 0, 0, 0, 0, 1.4f + 0.4f * sinf(t * 14), MOTE_BLEND_ADD);
                if (((int)(t * 20)) % 3 == 0) part_emit(s_cur_pl, at(c, m, 0, 0.55f, 0), v3(sinf(t * 7) * 2, 2.5f, cosf(t * 5) * 2), 0.5f, 0.12f); }
     for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.17f, 0.05f, 0.08f), 0.09f, m, T_CRUST);
     ball(at(c, m, 0, 0.38f, 0), 0.04f, m, T_BROWN);
@@ -1593,6 +1624,10 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
             sx0[nsh] = (int)(sx - sr); sx1[nsh] = (int)(sx + sr) + 1; sy0[nsh] = (int)(sy - sr); sy1[nsh] = (int)(sy + sr) + 1;
             sh[nsh++] = i;
         }
+        /* this planet's ground, already shaded: 16 palette colours by 16 steps of light */
+        uint16_t lut[16][16];
+        for (int a = 0; a < 16; a++) for (int b2 = 0; b2 < 16; b2++) lut[a][b2] = shade(P->tex->palette[a], (b2 + 0.5f) / 16.0f, 0, 1.0f);
+        const float inv_r = 1.0f / r;
         for (int py = y0; py < y1; py++) {
             float dy = -(py + 0.5f - 64.0f) / f;
             int rsh[NSHADOW], nr = 0;                      /* shadows touching this row */
@@ -1611,11 +1646,13 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                 if (d16 <= depth[idx]) continue;            /* a nearer planet is already here */
                 depth[idx] = d16;
                 /* the surface normal, view space then world */
-                Vec3 nv = v3((dx * t - v.x) / r, (dy * t - v.y) / r, (t - v.z) / r);
+                Vec3 nv = v3((dx * t - v.x) * inv_r, (dy * t - v.y) * inv_r, (t - v.z) * inv_r);
                 Vec3 nw = v3_add(v3_add(v3_scale(s_camb.r[0], nv.x), v3_scale(s_camb.r[1], nv.y)), v3_scale(s_camb.r[2], nv.z));
                 float diff = v3_dot(nw, s_sun); if (diff < 0) diff = 0;
-                float il = 1.0f / sqrtf(a);
-                float facing = -(nv.x * dx + nv.y * dy + nv.z) * il;
+                /* how squarely the surface faces you is sqrt(disc / a) / r: the rim test needs no root,
+                 * and the few pixel shaders that want the value work it out */
+                int rim = disc < 0.1024f * a * r * r;
+#define FACING() (sqrtf(disc / a) * inv_r)
                 uint16_t c;
                 int wi = img_index(nw, P->tex);
                 if (s_lava[k][wi]) { fb[idx] = lava_col(nw, s_t); continue; }      /* the lava veins and rivers: glowing, moving */
@@ -1625,8 +1662,8 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                 if (pa < 1.0f && is_ember(k)) {
                     /* a lake of lava: plates of dark crust drifting on it, bright where they part,
                      * hottest round the shore */
-                    float g = sinf(nw.x * 38 + s_t * 0.3f) * sinf(nw.z * 41 - s_t * 0.25f) * sinf(nw.y * 36 + s_t * 0.2f);
-                    if (g > 0.2f) fb[idx] = shade(EMBER[s_ember].crust, diff, 0, facing);              /* a crust plate */
+                    float g = fsin(nw.x * 38 + s_t * 0.3f) * fsin(nw.z * 41 - s_t * 0.25f) * fsin(nw.y * 36 + s_t * 0.2f);
+                    if (g > 0.2f) fb[idx] = shade(EMBER[s_ember].crust, diff, 0, FACING());              /* a crust plate */
                     else if (g > 0.15f || pa > 0.9f) fb[idx] = EMBER[s_ember].lava[2];                 /* its glowing edge, and the shore */
                     else fb[idx] = lava_col(nw, s_t);
                     continue;
@@ -1635,11 +1672,12 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     /* frozen: pale ice, deeper towards the middle, cracks, a frosty rim, the sky's sheen */
                     const FrostLook *L = &FROST[s_frost];
                     c = mix565(L->ice_deep, L->ice_light, fminf(1, pa * pa * 1.3f));
-                    float cr1 = sinf((nw.x * 0.9f + nw.y * 0.3f) * 70.0f + sinf(nw.z * 40.0f) * 2.0f);
-                    float cr2 = sinf((nw.z * 0.8f - nw.x * 0.5f) * 55.0f + sinf(nw.y * 33.0f) * 2.5f);
+                    float cr1 = fsin((nw.x * 0.9f + nw.y * 0.3f) * 70.0f + fsin(nw.z * 40.0f) * 2.0f);
+                    float cr2 = fsin((nw.z * 0.8f - nw.x * 0.5f) * 55.0f + fsin(nw.y * 33.0f) * 2.5f);
                     if (fabsf(cr1) < 0.06f || fabsf(cr2) < 0.05f) c = mix565(c, 0xFFFF, 0.55f);
                     if (pa > 0.86f) c = mix565(c, 0xFFFF, (pa - 0.86f) * 5.0f);
                     if (v3_dot(nw, H) > 0.93f) c = mix565(c, 0xFFFF, 0.6f);
+                    float facing = FACING();
                     if (facing < 0.5f) c = mix565(c, L->ice_light, (0.5f - facing) * 1.4f);
                     fb[idx] = shade(c, diff, 0, facing);
                     continue;
@@ -1648,17 +1686,23 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     /* deeper in the middle, rings spreading out across it, glints of
                      * sun on the crests, and the sky in it at a glancing angle */
                     c = mix565(MOTE_RGB565(70, 118, 222), MOTE_RGB565(150, 210, 250), pa * pa);
-                    float w = sinf(pa * 26.0f - s_t * 2.6f) + 0.45f * sinf((nw.x * 0.8f + nw.z * 0.6f) * 90.0f + s_t * 1.4f);
+                    float w = fsin(pa * 26.0f - s_t * 2.6f) + 0.45f * fsin((nw.x * 0.8f + nw.z * 0.6f) * 90.0f + s_t * 1.4f);
                     if (w > 1.05f) c = mix565(c, MOTE_RGB565(214, 240, 255), 0.5f);
                     else if (w < -1.1f) c = mix565(c, MOTE_RGB565(54, 96, 196), 0.35f);
                     if (pa > 0.9f) c = mix565(c, MOTE_RGB565(230, 246, 255), (pa - 0.9f) * 6.0f);   /* foam at the edge */
                     if (v3_dot(nw, H) > 0.9f && w > 0.8f) c = 0xFFFF;
-                    if (facing < 0.45f) c = mix565(c, MOTE_RGB565(226, 214, 252), (0.45f - facing) * 1.6f);
+                    { float facing = FACING(); if (facing < 0.45f) c = mix565(c, MOTE_RGB565(226, 214, 252), (0.45f - facing) * 1.6f); }
                     fb[idx] = c;
                     continue;
                 }
                 if (pa < 1.18f) { c = is_frost(k) ? FROST[s_frost].shore : is_ember(k) ? mix565(EMBER[s_ember].lava[1], EMBER[s_ember].crust, fminf(1, (pa - 1.0f) * 9)) : MOTE_RGB565(244, 234, 214);
                                   if (is_ember(k) && pa < 1.06f) { fb[idx] = c; continue; } goto lit; }
+                int insh = 0;
+                for (int j = 0; j < nr; j++) if (px >= sx0[rsh[j]] && px < sx1[rsh[j]]) { insh = 1; break; }
+                if (!rim && !insh && !s_water[k][wi]) {          /* the common pixel: plain ground, straight from the table */
+                    fb[idx] = lut[wi][(int)(diff * 15.99f)];
+                    continue;
+                }
                 c = P->tex->palette[wi];
                 if (s_water[k][wi]) c = is_frost(k) ? FROST[s_frost].snow_out : MOTE_RGB565(150, 216, 176);   /* (the texture's own pond, outside the circle) */
             lit:
@@ -1670,7 +1714,8 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
                     float q = v3_dot(e, e) / s_sh[sh[si]].r2;
                     if (q < 1.0f) { c = mix565(c, s_sh[sh[si]].slime ? MOTE_RGB565(220, 250, 230) : MOTE_RGB565(70, 90, 140), 0.42f * (1.0f - q * q)); break; }
                 }
-                fb[idx] = shade(c, diff, 0, facing);     /* no shine on a planet: from afar it becomes a pale disc */
+                fb[idx] = shade(c, diff, 0, rim ? FACING() : 1.0f);     /* no shine on a planet: from afar it becomes a pale disc */
+#undef FACING
             }
         }
     }
@@ -1772,7 +1817,7 @@ static void trail_draw(void) {
         float t = s_trail[i].t;
         if (t <= 0) continue;
         float tw = 0.5f + 0.5f * sinf(s_t * 20.0f + i);              /* twinkle */
-        mote->scene_add_billboard(s_trail[i].p, &sparkle_img, 0, 0, 0, 0, (0.14f + 0.3f * t) * (0.6f + 0.4f * tw), MOTE_BLEND_ADD);
+        bb(s_trail[i].p, &sparkle_img, 0, 0, 0, 0, (0.14f + 0.3f * t) * (0.6f + 0.4f * tw), MOTE_BLEND_ADD);
     }
 }
 
@@ -1837,7 +1882,7 @@ static void draw_nova(void) {
     toon_model(&scarf, at(base, &m, 0, 0.56f + bob, 0), &m, 1.0f);
     for (int k = 0; k < 2; k++) {
         float a = s_t * 2.0f + k * 2.1f;
-        mote->scene_add_billboard(at(base, &m, 0.12f + 0.06f * sinf(a), 0.99f + 0.12f * k + 0.04f * cosf(a), -0.9f - 0.1f * k),
+        bb(at(base, &m, 0.12f + 0.06f * sinf(a), 0.99f + 0.12f * k + 0.04f * cosf(a), -0.9f - 0.1f * k),
                                   &sparkle_img, 0, 0, 0, 0, 0.09f + 0.02f * k, MOTE_BLEND_ADD);
     }
     float hb = bob * 1.2f;
@@ -2231,12 +2276,12 @@ static void coins_draw(void) {
         if (v3_dot(s_coin[i].d, v3_norm(v3_sub(s_cam, PL[pl].c))) < -0.2f) continue;     /* round the back */
         if (behind_cam(on_planet(pl, s_coin[i].d, 0))) continue;
         Vec3 p = on_planet(pl, s_coin[i].d, s_coin[i].h + 0.06f * sinf(s_t * 3 + i));
-        mote->scene_add_billboard(p, &coin_img, ((fr + i) & 7) * 16, 0, 16, 16, 0.6f, MOTE_BLEND_NONE);
+        bb(p, &coin_img, ((fr + i) & 7) * 16, 0, 16, 16, 0.6f, MOTE_BLEND_NONE);
     }
     for (int i = 0; i < NLOOSE; i++) {
         if (s_loose[i].t <= 0) continue;
         if (s_loose[i].t < 2.0f && ((int)(s_t * 10) & 1)) continue;          /* blinking: about to go */
-        mote->scene_add_billboard(s_loose[i].p, &coin_img, ((fr + i) & 7) * 16, 0, 16, 16, 0.45f, MOTE_BLEND_NONE);
+        bb(s_loose[i].p, &coin_img, ((fr + i) & 7) * 16, 0, 16, 16, 0.45f, MOTE_BLEND_NONE);
     }
 }
 
@@ -2486,7 +2531,7 @@ static void snowballs_draw(void) {
         if (v3_dot(s_sb[i].d, v3_norm(v3_sub(s_cam, PL[s_sb[i].pl].c))) < -0.2f || behind_cam(on_planet(s_sb[i].pl, s_sb[i].d, 0))) continue;
         Mat3 m = frame_on(s_sb[i].d, v3(0, 0, 1));
         ball(on_planet(s_sb[i].pl, s_sb[i].d, 0.2f), 0.24f, &m, T_WHITE);
-        if (((int)(s_t * 2 + i)) % 3 == 0) mote->scene_add_billboard(on_planet(s_sb[i].pl, s_sb[i].d, 0.5f), &sparkle_img, 0, 0, 0, 0, 0.12f, MOTE_BLEND_ADD);
+        if (((int)(s_t * 2 + i)) % 3 == 0) bb(on_planet(s_sb[i].pl, s_sb[i].d, 0.5f), &sparkle_img, 0, 0, 0, 0, 0.12f, MOTE_BLEND_ADD);
         add_shadow(s_sb[i].pl, s_sb[i].d, 0.25f);
     }
     if (s_throw.on) { Mat3 m = frame_on(v3_norm(v3_sub(s_throw.p, PL[s_throw.pl].c)), v3(0, 0, 1));
@@ -2957,7 +3002,7 @@ static void foes_draw(void) {
             case F_FIZZLE: draw_fizzle(base, &m, st == 1 ? t * (1 + tm) : t, st == 1); break;
             case F_EBOULDER: { Mat3 rm = pitch_frame(&m, s_t * 3); toon_model(&magmarock_a, at(base, &m, 0, 0.6f, 0), &rm, 1.5f); break; }
             case F_LEAPER:                                   /* the lava glows before a fireball leaps */
-                if (tm > 2.3f) mote->scene_add_billboard(on_planet(pl, d, 0.2f), &glow_img, 0, 0, 0, 0, 1.0f + 1.5f * (tm - 2.3f), MOTE_BLEND_ADD);
+                if (tm > 2.3f) bb(on_planet(pl, d, 0.2f), &glow_img, 0, 0, 0, 0, 1.0f + 1.5f * (tm - 2.3f), MOTE_BLEND_ADD);
                 continue;
             case F_VENT:
                 ball(at(base, &m, 0, -0.15f, 0), 0.45f, &m, T_CRUSTTEX);
@@ -3572,7 +3617,7 @@ static void mw_draw(void) {
     if (MW.gape > 0.5f) {                                    /* the furnace of its throat: aim here */
         Vec3 th = v3_add(hp, v3_add(v3_scale(out, 0.9f), v3_scale(hm.r[2], -0.1f)));
         ball(th, 0.5f, &hm, T_MAGMA);
-        mote->scene_add_billboard(v3_add(th, v3_scale(out, 0.5f)), &glow_img, 0, 0, 0, 0, 2.6f + 0.4f * sinf(s_t * 12), MOTE_BLEND_ADD);
+        bb(v3_add(th, v3_scale(out, 0.5f)), &glow_img, 0, 0, 0, 0, 2.6f + 0.4f * sinf(s_t * 12), MOTE_BLEND_ADD);
     }
 }
 /* ---- the volcanoes: walk up to one and it rumbles, then blows you to the next planet */
@@ -3751,7 +3796,7 @@ static void g_init(void) {
     if (getenv("NOVA_CARRY")) N.carry = 1;
 #endif
     N.hearts = 3; N.pl = -1;
-    textures(); sky_build(); warts_build(); aurora_tables();
+    fast_tables(); textures(); sky_build(); warts_build(); aurora_tables();
     for (int k = 0; k < NPL; k++)
         for (int i = 0; i < 16; i++) {
             uint16_t c = PL[k].tex->palette[i];
@@ -3900,10 +3945,11 @@ static void g_update(float dt) {
     trail_update(dt, N.st == ST_FLY, v3_add(N.pos, v3_scale(s_cup, 0.5f)));
     camera_update(in, dt);
 #ifdef MOTE_HOST
-    { static int fr; if (getenv("NOVA_PROF") && ++fr % 30 == 0) fprintf(stderr, "frame: planet %d balls %d tris %d  nova %d/%d scenery %d/%d foes %d/%d\n", N.pl, s_nball, s_ntri, s_prof[0][0], s_prof[0][1], s_prof[1][0], s_prof[1][1], s_prof[3][0], s_prof[3][1]); }
+    { static int fr; if (getenv("NOVA_PROF") && ++fr % 30 == 0) fprintf(stderr, "frame: planet %d balls %d tris %d bb %d trace_us %u  nova %d/%d scenery %d/%d foes %d/%d\n", N.pl, s_nball, s_ntri, s_nbb, s_us_bg / 30, s_prof[0][0], s_prof[0][1], s_prof[1][0], s_prof[1][1], s_prof[3][0], s_prof[3][1]); }
     s_prof[1][0] = s_prof[1][1] = 0;
 #endif
-    s_nball = 0; s_ntri = 0;
+    { static int f2; if (++f2 % 30 == 0) s_us_bg = 0; }
+    s_nball = 0; s_ntri = 0; s_nbb = 0;
     s_nsh = 0; s_ncap = 0; s_cur_pl = N.pl;
     /* Nova first: she always gets her spheres, whatever else is in view */
     int show_nova = N.inv <= 0 || ((int)(s_t * 12) & 1);
@@ -4007,7 +4053,7 @@ static void g_update(float dt) {
         int inside = 0;
         for (int k = 0; k < NPL; k++) if (v3_len(v3_sub(cp, PL[k].c)) < PL[k].r + CL[i][3]) inside = 1;
         if (inside) continue;
-        mote->scene_add_billboard(cp, &cloud_img, 0, 0, 0, 0, CL[i][3], MOTE_BLEND_NONE);
+        bb(cp, &cloud_img, 0, 0, 0, 0, CL[i][3], MOTE_BLEND_NONE);
     }
     if (s_lineup >= 0) {
         Vec3 tp, tup; Mat3 tm;
