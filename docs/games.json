@@ -1,8 +1,49 @@
 {
  "schema": 1,
- "generated": "2026-12-09T21:34:08+00:00",
+ "generated": "2026-12-12T11:11:21+00:00",
  "min_firmware": "1.34.0",
  "games": [
+  {
+   "id": "nova",
+   "name": "Nova",
+   "author": "austinio7116",
+   "version": "1.0.0",
+   "abi": 47,
+   "size": 655576,
+   "sha256": "ea3dc8cefe582ebb332e7556f3d9f49b15cbbb23633524fdd02eec43e4062abf",
+   "file": "games/Nova.mote",
+   "icon": "img/gallery/nova-icon.png",
+   "thumb": "img/gallery/nova-1.png",
+   "screenshots": [
+    "img/gallery/nova-1.png",
+    "img/gallery/nova-2.png",
+    "img/gallery/nova-3.png",
+    "img/gallery/nova-4.png"
+   ],
+   "tag": "3D platformer on tiny round planets",
+   "desc": "Nova is a small orange fox in a woolly hat, and every planet is a ball she can run all the way round. Jump, flap for extra height, bop baddies on the head, and find each planet's launcher to fly to the next: bounce three times on a toadstool, stand on an ice jet, or walk up to a volcano. Three galaxies of four planets each. THE GARDEN has bees, charging ladybirds, snapping plants and moles that burst out of the ground. FROST DRIFT, under an aurora, has belly-sliding penguins, ice beetles that freeze you, thin ice, and snowballs to pick up and throw. EMBER ISLES is black rock and rivers of lava, with fire-spitting salamanders and coal bombs you light, grab and throw. A boss waits at the end of each galaxy: Queen Bloomjaw the snapping plant, the Frost Brute in a snowball fight, and Magmaw in a lava lake. Three hearts, three lives, and a heart back every 50 coins. Collect every coin on a planet to earn its star: there are 11. Progress is saved at each new galaxy.<br><br><b>Controls:</b> D-pad run · A jump, A again in the air to flap · B throw · LB/RB turn the camera.",
+   "guide": "nova-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_nova.so",
+     "size": 741856,
+     "sha256": "4c5ede71ff5985a627e24ea6806e32fe0165a364f3d6ac3a8cd9e9fa26a9b9c5"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_nova.so",
+     "size": 759956,
+     "sha256": "22795194b03650b5970ff4a504ede0877cb156e880e37a7f518b11d5edb9e51c"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_nova.so",
+     "size": 789880,
+     "sha256": "207290dfa924f906fb020e1b613b00689b38e1066afb307df5e32323760be03c"
+    }
+   }
+  },
   {
    "id": "grandthumbauto6",
    "name": "Grand Thumb Auto VI",

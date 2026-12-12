@@ -1,5 +1,5 @@
 /*
- * Nova (working title) — a small-planet 3D platformer for the Thumby Color.
+ * Nova — a small-planet 3D platformer for the Thumby Color.
  *
  * Nova, a fox with a comet-tail scarf, and Pom, the owl chick who rides on her
  * head, cross the Garden Adrift: little planets, each with its own gravity. Find
@@ -4112,9 +4112,11 @@ static void g_update(float dt) {
 #ifdef MOTE_HOST
     { static int fr; if (getenv("NOVA_DIE") && ++fr == atoi(getenv("NOVA_DIE"))) lose(); }     /* out of hearts at this frame */
 #endif
+#ifdef MOTE_HOST
     /* a tester's shortcut: hold LB and RB and press B to skip to the next planet */
     if (s_mode == M_PLAY && s_dying <= 0 && mote_pressed(in, MOTE_BTN_LB) && mote_pressed(in, MOTE_BTN_RB) && mote_just_pressed(in, MOTE_BTN_B) && N.st != ST_FLY)
         place_on(N.pl + 1 < NPL ? N.pl + 1 : 0);
+#endif
     if (N.frozen > 0) { static MoteInput still; N.frozen -= dt; N.vt = v3(0, 0, 0); in = &still; }   /* frozen stiff */
     if (s_mode != M_OVER) nova_update(in, dt);
     if (s_lineup < 0 && s_mode == M_PLAY) { foes_update(dt); coins_update(dt); boss_update(dt); fb_update(dt); snowballs_update(in, dt); jets_update(dt); mw_update(dt); volcano_update(dt); }
@@ -4410,3 +4412,4 @@ static const MoteGameVtbl k_vtbl = {
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Nova", "austinio7116");
+MOTE_GAME_VERSION("1.0.0");

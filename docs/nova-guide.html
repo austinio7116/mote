@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova — Player's Guide</title>
+<style>
+  :root{
+    --bg:#0d0a1c; --panel:#171230; --panel2:#201a40; --ink:#e4e9f4;
+    --dim:#94a0b8; --blue:#3f86ff; --bluel:#8fc0ff; --orange:#ff8a24; --gold:#ffcf4a;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#322a5c; --grid:#1a1536;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #5a2a6a 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #24408a 0%, transparent 60%),
+      linear-gradient(180deg,#161033,#0d0a1c);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #5a2a08;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(13,10,28,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hrow">
+      <img class="hicon" src="img/gallery/nova-icon.png" alt="Nova icon">
+      <div class="htext">
+        <h1>NOVA</h1>
+        <div class="sub">A 3D platformer on tiny round planets.</div>
+        <div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine</div>
+        <div class="badges">
+          <span class="badge">3 GALAXIES</span>
+          <span class="badge">12 PLANETS</span>
+          <span class="badge">3 BOSSES</span>
+          <span class="badge">27 BADDIES AND HAZARDS</span>
+          <span class="badge">11 STARS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#game">The game</a>
+  <a href="#controls">Controls</a>
+  <a href="#screen">The screen</a>
+  <a href="#planets">Getting about</a>
+  <a href="#hearts">Hearts and lives</a>
+  <a href="#coins">Coins and stars</a>
+  <a href="#garden">The Garden</a>
+  <a href="#frost">Frost Drift</a>
+  <a href="#ember">Ember Isles</a>
+  <a href="#saving">Saving</a>
+  <a href="#tips">Tips</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="game">
+  <h2>The game</h2>
+  <p class="lede">Nova is a small orange fox in a woolly hat. She runs right round little planets, jumps on baddies,
+  and is launched from one planet to the next. There are three galaxies of four planets each, and a boss waits on the last planet of every galaxy.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/nova-1.png" alt="The Garden"><div class="shotcap">The Garden: grass, ponds, blossom trees</div></div>
+    <div><img class="shot" src="img/gallery/nova-2.png" alt="Frost Drift"><div class="shotcap">Frost Drift: snow and ice under an aurora</div></div>
+    <div><img class="shot" src="img/gallery/nova-3.png" alt="Ember Isles"><div class="shotcap">Ember Isles: black rock and rivers of lava</div></div>
+  </div>
+  <ul>
+    <li>Each planet is a ball you can walk all the way round. Down is always towards the middle of the planet you are on.</li>
+    <li>On each planet, find the <b>launcher</b> and use it to fly to the next planet.</li>
+    <li>On the fourth planet of a galaxy, beat the <b>boss</b>. A launcher then appears and sends you to the next galaxy.</li>
+    <li>Beat the third boss and you fly home. That is the end of the game.</li>
+  </ul>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <div class="side">
+    <div>
+      <div class="keys">
+        <span class="kb">▲ ▼ ◀ ▶</span><span><b>Run.</b> ▲ is away from the camera, ▼ is towards it</span>
+        <span class="kb">A</span><span><b>Jump</b></span>
+        <span class="kb">A again</span><span>In the air: <b>flap</b> once for extra height</span>
+        <span class="kb">B</span><span><b>Throw</b> what you are carrying (a snowball, or a lit Fizzle)</span>
+        <span class="kb">LB / RB</span><span><b>Turn the camera</b> left / right</span>
+        <span class="kb">MENU</span><span>Hold for the Thumby Color menu, where you can leave the game</span>
+      </div>
+      <p>On the title screen and the game over screen, ▲ ▼ move between the choices and A picks one.</p>
+      <p>You pick things up by walking over them. There is no button for it.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/nova-title.png" alt="Title screen"><div class="shotcap">The title screen</div></div>
+  </div>
+</section>
+
+<section id="screen">
+  <h2>The screen</h2>
+  <div class="tw"><table style="min-width:0">
+    <thead><tr><th>Where</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td class="nm">Top left</td><td>Your three <b>hearts</b>, then Nova's face and the number of <b>lives</b> you have</td></tr>
+      <tr><td class="nm">Top right</td><td>The <b>coins</b> you have collected in this game</td></tr>
+      <tr><td class="nm">Top middle</td><td>Short messages, such as what to look for on this planet</td></tr>
+      <tr><td class="nm">Bottom right</td><td>This planet's coins, for example 7/30, and its <b>star</b>: grey until you have every coin, then gold</td></tr>
+      <tr><td class="nm">Bottom middle</td><td>In a boss fight, the boss's hearts</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="planets">
+  <h2>Getting about</h2>
+  <p class="lede">Every planet has one launcher. The message at the top tells you which kind to look for. It is always well round the planet from where you land.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/nova-toadstool.png" alt="Toadstool"><div class="shotcap">The Garden: a red toadstool</div></div>
+    <div><img class="shot" src="img/gallery/nova-jet.png" alt="Ice jet"><div class="shotcap">Frost Drift: an ice jet</div></div>
+    <div><img class="shot" src="img/gallery/nova-volcano.png" alt="Volcano"><div class="shotcap">Ember Isles: a volcano</div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Launcher</th><th>Galaxy</th><th>How to use it</th></tr></thead><tbody>
+<tr><td class="nm">Toadstool</td><td>The Garden</td><td class="role">Jump onto the cap. It bounces you, higher each time. The third bounce throws you to the next planet.</td></tr>
+<tr><td class="nm">Ice jet</td><td>Frost Drift</td><td class="role">Stand on it. It charges for a moment, then blasts you off.</td></tr>
+<tr><td class="nm">Volcano</td><td>Ember Isles</td><td class="role">Walk up to its foot. It rumbles, then blows you to the next planet.</td></tr>
+</tbody></table></div>
+  <ul>
+    <li>You have a moment's safety when you land on a planet: nothing can hurt you for the first couple of seconds.</li>
+    <li>If you jump off a planet and come much nearer to another, the nearer one pulls you in.</li>
+    <li>If you drift far off into space you lose a heart and go back to where you landed.</li>
+    <li>In the Garden, ponds slow you down. In Frost Drift, the frozen pond is slippery.</li>
+  </ul>
+</section>
+
+<section id="hearts">
+  <h2>Hearts and lives</h2>
+  <div class="side">
+    <div>
+      <ul>
+        <li>You have <b>three hearts</b>. Each hit takes one, knocks you back, and leaves you flashing and safe for a moment.</li>
+        <li>Lose all three and you lose a <b>life</b>. You start that planet again with three hearts, and its baddies come back. The coins you collected stay collected.</li>
+        <li>You start with <b>three lives</b>. Lose the last one and it is <b>game over</b>.</li>
+        <li>On the game over screen, <b>TRY AGAIN</b> puts you at the first planet of the galaxy you were in, with three lives and your coins. <b>QUIT</b> goes back to the title.</li>
+        <li>Every <b>50 coins</b> gives one heart back, if you are missing one.</li>
+      </ul>
+    </div>
+    <div><img class="shot" src="img/gallery/nova-over.png" alt="Game over"><div class="shotcap">Game over: try again or quit</div></div>
+  </div>
+</section>
+
+<section id="coins">
+  <h2>Coins and stars</h2>
+  <ul>
+    <li>Coins are laid out on every planet except the last one: in arcs, in rings round ponds and trees, and in lines over jumps.</li>
+    <li>A baddie you knock out throws a few more. Those fade if you leave them too long.</li>
+    <li>Collect <b>every laid-out coin on a planet</b> and you earn that planet's <b>star</b>. The counter at the bottom right shows how many you have and how many there are. Coins thrown by baddies do not count towards it.</li>
+    <li>There are <b>11 stars</b>. They are saved the moment you earn them and are kept for good, even if you start a new game. The title screen shows how many you have.</li>
+  </ul>
+</section>
+
+<section id="garden">
+  <h2>The Garden</h2>
+  <p class="lede">The first galaxy. Most baddies here are beaten with a <b>bop</b>: jump and land on their head.</p>
+  <div class="tw"><table><thead><tr><th>Name</th><th>What it does</th><th>How to deal with it</th></tr></thead><tbody>
+<tr><td class="nm">Bumble</td><td>A bee. Circles, drifts after you, rises and shakes, then dives to sting where you stood.</td><td class="role">Step aside from the dive. Bop it: jump and flap to get above it.</td></tr>
+<tr><td class="nm">Clunk</td><td>A ladybird. Wiggles when it spots you, then charges in a straight line and ends up dizzy.</td><td class="role">Step aside from the charge, then bop it.</td></tr>
+<tr><td class="nm">Snapper</td><td>A plant rooted to the spot. Pulls its head back, shakes, and snaps out on a long neck.</td><td class="role">Stay out of reach in front of it. Bop the head.</td></tr>
+<tr><td class="nm">Shellby</td><td>A snail that leaves a slime trail. You slide on the slime.</td><td class="role">Bop it. Keep off the trail.</td></tr>
+<tr><td class="nm">Pop</td><td>A mole. The ground shakes and heaps up under you, then it bursts out and throws you.</td><td class="role">Move off the shaking ground. Bop it while it is up.</td></tr>
+<tr><td class="nm">Burr</td><td>A spiky ball rolling round the planet.</td><td class="role">It cannot be bopped. Jump over it or keep clear.</td></tr>
+<tr><td class="nm">Thistle</td><td>A spiky plant.</td><td class="role">It cannot be bopped. Walk round it.</td></tr>
+<tr><td class="nm">Sprinkler</td><td>A jet of water that comes and goes.</td><td class="role">Not a danger: stand on it when it is on and it shoots you up.</td></tr>
+<tr><td class="nm">Acorns</td><td>On the third planet, an acorn drops if you stand under a tree.</td><td class="role">Do not linger under trees.</td></tr>
+</tbody></table></div>
+  <h3>Queen Bloomjaw</h3>
+  <div class="side">
+    <div>
+      <p>A giant snapping plant. She watches you, rears back, and snaps down at the place where you were standing.</p>
+      <ul>
+        <li><b>Keep moving sideways</b> when she rears back. Her head sticks in the ground where she lands.</li>
+        <li><b>Bop her head</b> while it is stuck. Three bops beat her.</li>
+        <li>She gets quicker after each bop. She also spits seed pods, which grow into thistles, and in the last round she snaps twice.</li>
+        <li>When she is beaten a <b>giant toadstool</b> grows, with a small one beside it as a step. Jump on the step: it springs you up onto the big cap. Three bounces on that send you to Frost Drift.</li>
+      </ul>
+    </div>
+    <div><img class="shot" src="img/gallery/nova-bloomjaw.png" alt="Queen Bloomjaw"><div class="shotcap">Queen Bloomjaw, about to snap</div></div>
+  </div>
+</section>
+
+<section id="frost">
+  <h2>Frost Drift</h2>
+  <p class="lede">The second galaxy. There are <b>snowballs</b> lying on every planet. Walk over one to pick it up, face a baddie and press <b>B</b> to throw it. You carry one at a time.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/nova-frost.png" alt="Frost Drift"><div class="shotcap">Snowy pines hung with icicles</div></div>
+    <div><img class="shot" src="img/gallery/nova-brute.png" alt="The Frost Brute"><div class="shotcap">The Frost Brute</div></div>
+    <div><img class="shot" src="img/gallery/nova-4.png" alt="Snowball fight"><div class="shotcap">Dodge its snowballs and throw back</div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Name</th><th>What it does</th><th>How to deal with it</th></tr></thead><tbody>
+<tr><td class="nm">Slidey</td><td>A penguin. Crouches and wiggles, then slides at you on its belly.</td><td class="role">Step aside from the slide. Bop it when it is standing; it cannot be bopped while sliding.</td></tr>
+<tr><td class="nm">Frostbite</td><td>An ice beetle. It follows you, and touching its shell freezes you stiff for a moment.</td><td class="role">Crack the shell with a snowball. Then bop it.</td></tr>
+<tr><td class="nm">Flurry</td><td>A frost bat. Circles high, hovers over you, then dives.</td><td class="role">Step aside from the dive. Bop it or hit it with a snowball.</td></tr>
+<tr><td class="nm">Rollo</td><td>A snow critter. Curls up and rolls at you, growing as it rolls.</td><td class="role">Jump over it. It is dizzy afterwards: bop it then.</td></tr>
+<tr><td class="nm">Puffle</td><td>A small cloud. Blows a freezing gust that pushes you along.</td><td class="role">Bop it (it floats, so jump and flap) or throw a snowball.</td></tr>
+<tr><td class="nm">Giant snowball</td><td>Rolls round and round the planet, growing until it crumbles.</td><td class="role">It cannot be bopped. Jump over it or keep out of its path.</td></tr>
+<tr><td class="nm">Icicle pines</td><td>Linger under a snowy pine and an icicle drops. Its shadow grows on the ground first.</td><td class="role">Keep moving under pines. Watch for the shadow.</td></tr>
+<tr><td class="nm">Aurora arc</td><td>On the third planet, an arc of light sweeps round the whole planet.</td><td class="role">Jump over it as it passes.</td></tr>
+<tr><td class="nm">Thin ice</td><td>Cracks while you stand on it, then gives way and hurts you. It freezes over again later.</td><td class="role">Cross it quickly. Do not stand still on it.</td></tr>
+</tbody></table></div>
+  <p>A snowball knocks out most baddies in one hit.</p>
+  <h3>The Frost Brute</h3>
+  <p>A snowball fight. The Brute has <b>five hearts</b>, and each snowball you land takes one.</p>
+  <ul>
+    <li>Pick up a snowball, face the Brute and throw with <b>B</b>.</li>
+    <li>It throws back. Each of its snowballs has a <b>shadow</b> on the ground where it will land: stay off the shadows. Later it throws several at once.</li>
+    <li>It also rolls a <b>giant snowball</b> at you (jump it or step aside) and pounds the ground, sending out a <b>ring</b> (jump as the ring reaches you).</li>
+    <li>When it is beaten an <b>ice jet</b> rises. Stand on it to fly to Ember Isles.</li>
+  </ul>
+</section>
+
+<section id="ember">
+  <h2>Ember Isles</h2>
+  <p class="lede">The third galaxy. <b>Lava burns:</b> step in it and you lose a heart and are thrown up into the air. That includes the lava lake.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/nova-ember.png" alt="Ember Isles"><div class="shotcap">Rivers of lava across black rock</div></div>
+    <div><img class="shot" src="img/gallery/nova-3.png" alt="A volcano"><div class="shotcap">A volcano: walk up to it to move on</div></div>
+    <div><img class="shot" src="img/gallery/nova-magmaw.png" alt="Magmaw"><div class="shotcap">Magmaw rears up out of the lava lake</div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Name</th><th>What it does</th><th>How to deal with it</th></tr></thead><tbody>
+<tr><td class="nm">Cinderbug</td><td>A beetle covered in flames.</td><td class="role">The first bop puts its flames out. The second knocks it out.</td></tr>
+<tr><td class="nm">Spitter</td><td>A salamander. Keeps its distance, puffs its cheeks and spits a fireball.</td><td class="role">Step aside from the fireball. Get close and bop it.</td></tr>
+<tr><td class="nm">Flicker</td><td>A living flame.</td><td class="role">It cannot be bopped. Keep away, or catch it in the blast of a Fizzle.</td></tr>
+<tr><td class="nm">Magmite</td><td>A rock crab. When you come near it hides and looks like a plain rock.</td><td class="role">It cannot be hit while hiding. Wait for it to peek out, then bop it.</td></tr>
+<tr><td class="nm">Fizzle</td><td>A walking coal bomb. It waddles after you.</td><td class="role">Bop it to light its fuse. Then walk into it to pick it up and press <b>B</b> to throw it. See below.</td></tr>
+<tr><td class="nm">Leaping fireballs</td><td>Jump out of the lava every few seconds. The lava glows just before.</td><td class="role">Keep away from glowing lava.</td></tr>
+<tr><td class="nm">Fire vents</td><td>Rumble, then send up a column of fire.</td><td class="role">Step off when the vent starts to rumble.</td></tr>
+<tr><td class="nm">Magma boulders</td><td>Roll round the planet.</td><td class="role">They cannot be bopped. Jump over them or keep clear.</td></tr>
+<tr><td class="nm">Burning rocks</td><td>On the third planet, rocks fall from the sky near you. A shadow grows where each will land.</td><td class="role">Stay off the shadows.</td></tr>
+</tbody></table></div>
+  <h3>Fizzle bombs</h3>
+  <ul>
+    <li>A lit Fizzle goes off about <b>three seconds</b> after you bop it, whether it is on the ground or in your hands.</li>
+    <li>Throw it with <b>B</b>. The blast knocks out any baddie close to it, including Flickers.</li>
+    <li>The blast hurts you too if you are close, so do not hold on to one.</li>
+  </ul>
+  <h3>Magmaw</h3>
+  <p>A lava monster that swims in the lake. It has <b>three hearts</b>, and only a Fizzle can hurt it.</p>
+  <ul>
+    <li>It swims, rears up, and spits fireballs at you. Keep moving.</li>
+    <li>There are Fizzles on the shore. Bop one to light it and pick it up.</li>
+    <li>When Magmaw rears up and <b>roars</b> with its mouth open, throw the Fizzle into its mouth with <b>B</b>.</li>
+    <li>Three bombs beat it. A <b>volcano</b> rises from the lake. Walk up to it and it carries you home.</li>
+  </ul>
+</section>
+
+<section id="saving">
+  <h2>Saving</h2>
+  <ul>
+    <li>The game saves by itself when you <b>arrive in a new galaxy</b>: Frost Drift, then Ember Isles.</li>
+    <li>Once there is a save, the title screen offers <b>CONTINUE</b> and <b>NEW GAME</b>. CONTINUE starts at the first planet of the galaxy you last saved in, with three lives and the coins you had when you arrived there.</li>
+    <li>NEW GAME starts from the first planet with no coins. It does not remove your stars, and your old save is kept until the new game reaches Frost Drift.</li>
+    <li>Stars are saved as soon as you earn them.</li>
+  </ul>
+</section>
+
+<section id="tips">
+  <h2>Tips</h2>
+  <ul>
+    <li><b>Use the flap.</b> The second press of A in the air gives the height you need to land on flying baddies and to cross gaps.</li>
+    <li><b>Turn the camera</b> with LB and RB to look for the launcher. It is usually out of sight over the horizon.</li>
+    <li><b>Watch for the warning.</b> Nearly every baddie shakes, wiggles or rears back before it attacks.</li>
+    <li><b>Shadows on the ground</b> mean something is about to land there.</li>
+    <li><b>Going for a star?</b> Walk the whole planet before you use the launcher. Launchers only go forwards.</li>
+    <li><b>Short of hearts?</b> Count your coins: every 50th coin gives a heart back.</li>
+  </ul>
+</section>
+
+</main>
+<footer><div class="wrap">Nova 1.0.0 · by austinio7116 · a Mote engine game for the Thumby Color</div></footer>
+</body>
+</html>
