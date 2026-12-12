@@ -88,6 +88,11 @@
 #include "cloud.h"
 #include "sparkle.h"
 #include "coin.h"
+#include "life.h"
+#include "logo_a.h"
+#include "logo_b.h"
+#include "logo_c.h"
+#include "logo_d.h"
 #include "sfx_acorn.h"
 #include "sfx_alert.h"
 #include "sfx_arrive.h"
@@ -1834,6 +1839,17 @@ static float s_grace;          /* just arrived: a moment's grace before anything
 static Vec3 s_cfwd, s_cup, s_ctgt, s_campos;     /* the camera's heading along the surface, its up */
 static float s_msg_t; static const char *s_msg;
 
+/* ---- the game round the play: the title, lives, game over, the ending */
+enum { M_TITLE, M_PLAY, M_OVER, M_END };
+static int s_mode = M_TITLE, s_sel, s_lives = 3, s_won;
+static float s_mode_t, s_fade;
+static float s_dying;          /* out of hearts: counting down to the retry (or game over) */
+static float s_orbit;          /* the camera circling by itself (title, ending) */
+#define SAVE_MAGIC 0x41564f4eu
+static struct { uint32_t magic; int32_t coins; uint8_t gal, done, pad[2]; } s_save;   /* the galaxy reached */
+static void save_game(void);
+static void lose(void) { N.hearts = 0; N.inv = 0; s_dying = 1.8f; s_msg = "OH NO!"; s_msg_t = 1.8f; SND(fail); }
+
 static void place_on(int pl) {
     if (pl != N.pl || N.hearts <= 0) foes_reset(pl);
     s_grace = 2.5f;
@@ -1932,6 +1948,8 @@ static void nova_update(const MoteInput *in, float dt) {
                     N.pl == GAL3_PL ? "EMBER ISLES!" : N.pl == EBOSS_PL ? "MAGMAW!" : is_frost(N.pl) ? "FIND THE ICE JET" :
                     is_ember(N.pl) ? "FIND THE VOLCANO" : "FIND THE TOADSTOOL";
             s_msg_t = N.pl == GAL3_PL ? 6.0f : 2.5f;
+            if (s_won) { s_won = 0; s_mode = M_END; s_mode_t = 0; s_msg_t = 0; s_save.done = 1; save_game(); SND(clear); }      /* home: the ending */
+            else if (s_mode == M_PLAY && (N.pl == GAL2_PL || N.pl == GAL3_PL)) { s_save.gal = (uint8_t)galaxy_of(N.pl); save_game(); }
         }
         return;
     }
@@ -2029,12 +2047,10 @@ static void nova_update(const MoteInput *in, float dt) {
         }
     }
     /* drifted off into space: back to where you landed */
-    if (v3_len(v3_sub(N.pos, PL[N.pl].c)) > PL[N.pl].r + 30) {
+    if (s_dying <= 0 && v3_len(v3_sub(N.pos, PL[N.pl].c)) > PL[N.pl].r + 30) {
         N.hearts--;
-        if (N.hearts <= 0) { N.hearts = 3; s_msg = "OH NO! FROM THE TOP"; SND(fail); }
-        else SFX(hurt);
-        place_on(N.pl);
-        s_msg_t = 2.0f;
+        if (N.hearts <= 0) lose();
+        else { SFX(hurt); place_on(N.pl); s_msg_t = 2.0f; }
     }
 #ifdef MOTE_HOST
     { static int dbg = -1, fr; if (dbg < 0) dbg = getenv("NOVA_DBG") != 0;
@@ -2289,7 +2305,7 @@ static void burst(Vec3 p) {                    /* a puff of sparkles */
     }
 }
 static void hurt(Vec3 from) {
-    if (N.inv > 0 || s_grace > 0) return;
+    if (N.inv > 0 || s_grace > 0 || s_dying > 0) return;
     N.hearts--; N.inv = 1.6f;
     Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c));
     Vec3 away = v3_sub(N.pos, from); away = v3_sub(away, v3_scale(up, v3_dot(away, up)));
@@ -2297,7 +2313,7 @@ static void hurt(Vec3 from) {
     N.vt = l > 1e-3f ? v3_scale(away, 4.5f / l) : v3_scale(N.fwd, -4.5f);
     N.vu = 5.0f; N.st = ST_AIR; N.flapped = 1;
     if (mote->rumble) mote->rumble(0.6f, 120);
-    if (N.hearts <= 0) { N.hearts = 3; place_on(N.pl); s_msg = "OH NO! FROM THE TOP"; s_msg_t = 2.0f; SND(fail); }
+    if (N.hearts <= 0) lose();
     else { s_msg = "OUCH!"; s_msg_t = 0.8f; SFX(hurt); }
 }
 /* move a thing along its planet's surface: forward, turning */
@@ -3638,9 +3654,8 @@ static void volcano_update(float dt) {
             for (int k = 0; k < 24; k++) { uint32_t h = hash32((uint32_t)k * 2654435761u); part_emit(pl, N.pos, v3_add(v3_scale(vd, 6), v3(((h & 255) / 127.5f - 1) * 4, ((h >> 8 & 255) / 127.5f - 1) * 4, ((h >> 16 & 255) / 127.5f - 1) * 4)), 0.9f, 0.4f); }
             if (pl == EBOSS_PL) {
                 /* home: the galaxies are safe, and everything is ready to play again */
-                launch_to(0, vd);
-                BJ.st = BJ_IDLE; FB.st = FB_IDLE; MW.st = MW_SWIM; coins_place();
-                s_msg = "YOU DID IT! HOME AGAIN!"; s_msg_t = 4.0f;
+                launch_to(0, vd); N.fdur = fminf(N.fdur, 7.0f);
+                s_won = 1; s_msg = "HOME WE GO!"; s_msg_t = 3.0f;
             } else { launch_to(pl + 1, vd); s_msg = "KABOOM!"; s_msg_t = 1.5f; }
             SND(launch); SND(snap);
         }
@@ -3701,7 +3716,7 @@ static void boss_draw(void) {
 static void camera_update(const MoteInput *in, float dt) {
     Vec3 up = N.st == ST_FLY ? s_cup : v3_norm(v3_sub(N.pos, PL[N.pl].c));
     s_cup = v3_norm(v3_add(s_cup, v3_scale(v3_sub(up, s_cup), fminf(1, 4 * dt))));
-    float spin = (float)(mote_pressed(in, MOTE_BTN_RB) - mote_pressed(in, MOTE_BTN_LB)) * 2.0f * dt;
+    float spin = (float)(mote_pressed(in, MOTE_BTN_RB) - mote_pressed(in, MOTE_BTN_LB)) * 2.0f * dt + s_orbit * dt;
     Mat3 cf = frame_on(s_cup, s_cfwd);
     s_cfwd = v3_norm(v3_add(v3_scale(cf.r[2], cosf(spin)), v3_scale(cf.r[0], sinf(spin))));
     float sp = v3_len(N.vt);
@@ -3716,6 +3731,10 @@ static void camera_update(const MoteInput *in, float dt) {
     float back = N.st == ST_FLY ? 6.0f : 2.8f, high = N.st == ST_FLY ? 3.5f : 3.0f;
     Vec3 want = v3_add(N.pos, v3_add(v3_scale(cf.r[2], -back), v3_scale(s_cup, high)));
     Vec3 tgt = v3_add(N.pos, v3_add(v3_scale(cf.r[2], 3.5f), v3_scale(s_cup, 0.3f)));
+    if (s_orbit != 0) {                            /* title and ending: circling her, in the middle of the screen between the words */
+        want = v3_add(N.pos, v3_add(v3_scale(cf.r[2], -3.6f), v3_scale(s_cup, 2.0f)));
+        tgt = v3_add(N.pos, v3_scale(s_cup, 0.75f));
+    }
     float k = fminf(1, 6 * dt);
     s_campos = v3_add(s_campos, v3_scale(v3_sub(want, s_campos), k));
     s_ctgt = v3_add(s_ctgt, v3_scale(v3_sub(tgt, s_ctgt), k));
@@ -3768,6 +3787,32 @@ static void camera_update(const MoteInput *in, float dt) {
     mote->scene_set_sun(s_sun);
 }
 
+static void save_game(void) {
+    s_save.magic = SAVE_MAGIC; s_save.coins = s_coins;
+    if (mote->save) mote->save(0, &s_save, sizeof s_save);
+}
+static int has_save(void) { return s_save.magic == SAVE_MAGIC && (s_save.gal > 0 || s_save.done); }
+/* stand her at a planet's landing spot, whole again, everything there as it began, the camera behind her */
+static void restart_at(int pl) {
+    N.hearts = 0; place_on(pl); N.hearts = 3;
+    N.inv = 0; N.carry = 0; N.frozen = 0; N.slip = 0; s_dying = 0;
+    Mat3 cf = frame_on(s_cup, s_cfwd);
+    s_campos = v3_add(N.pos, v3_add(v3_scale(cf.r[2], -2.8f), v3_scale(s_cup, 3.0f)));
+    s_ctgt = v3_add(N.pos, v3_scale(cf.r[2], 3.5f));
+}
+static void start_game(int cont) {
+    int gal = cont ? s_save.gal : 0;
+    s_coins = cont ? s_save.coins : 0;
+    s_lives = 3; s_won = 0;
+    coins_place(); snowballs_place(); boss_reset(); fb_reset(); mw_reset();
+    restart_at(gal == 2 ? GAL3_PL : gal == 1 ? GAL2_PL : 0);
+    s_mode = M_PLAY; s_mode_t = 0; s_fade = 1;
+}
+static void to_title(void) {
+    restart_at(0);
+    s_mode = M_TITLE; s_mode_t = 0; s_sel = 0; s_msg_t = 0; s_fade = 1;
+}
+
 static void g_init(void) {
 #ifdef MOTE_HOST
     if (getenv("NOVA_PROF")) fprintf(stderr, "arena free %u\n", (unsigned)mote->arena_free());
@@ -3791,6 +3836,19 @@ static void g_init(void) {
     if (getenv("NOVA_CARRY")) N.carry = 1;
 #endif
     N.hearts = 3; N.pl = -1;
+    if (!mote->load || mote->load(0, &s_save, sizeof s_save) < (int)sizeof s_save || s_save.magic != SAVE_MAGIC || s_save.gal > 2) memset(&s_save, 0, sizeof s_save);
+#ifdef MOTE_HOST
+    {   /* any test hook starts straight in the game; NOVA_MODE shows a screen: title, saved (title with a save), over, end */
+        extern char **environ;
+        for (char **e = environ; *e; e++) if (!strncmp(*e, "NOVA_", 5) && strncmp(*e, "NOVA_MODE", 9) && strncmp(*e, "NOVA_LOGO", 9)) s_mode = M_PLAY;
+        const char *m = getenv("NOVA_MODE");
+        if (m) {
+            s_mode = !strcmp(m, "over") ? M_OVER : !strcmp(m, "end") ? M_END : M_TITLE;
+            if (!strcmp(m, "saved")) { s_save.magic = SAVE_MAGIC; s_save.gal = 1; } else if (s_mode == M_TITLE) memset(&s_save, 0, sizeof s_save);
+            if (getenv("NOVA_MODE_T")) s_mode_t = (float)atof(getenv("NOVA_MODE_T"));
+        }
+    }
+#endif
     fast_tables(); textures(); sky_build(); warts_build(); aurora_tables();
     for (int k = 0; k < NPL; k++)
         for (int i = 0; i < 16; i++) {
@@ -3825,6 +3883,8 @@ static void g_init(void) {
         N.pos = on_planet(N.pl, d, 0);
         N.fwd = frame_on(d, v3_sub(vd, d)).r[2]; s_cfwd = N.fwd; s_cup = d;
     }
+    if (getenv("NOVA_WIN")) { MW.st = MW_GONE; MW.rise = 1; }      /* Magmaw already beaten, the volcano up */
+    if (getenv("NOVA_LIVES")) s_lives = atoi(getenv("NOVA_LIVES"));
     if (getenv("NOVA_LINEUP")) s_lineup = atoi(getenv("NOVA_LINEUP")) % NTHING;
     if (getenv("NOVA_TREE")) { s_treeview = atoi(getenv("NOVA_TREE")) % 5; s_lineup = 0; }
     if (getenv("NOVA_ONSHROOM")) {                 /* dropped above the toadstool */
@@ -3940,12 +4000,52 @@ static void g_update(float dt) {
         in = &bot;
     }
 #endif
+    /* the screens round the game: the title, running out of hearts, game over, the ending */
+    static MoteInput s_none, s_fake;
+    const MoteInput *pad = in;                       /* the real buttons, for the menus */
+    s_mode_t += dt;
+    if (s_fade > 0) s_fade -= dt * 2.5f;
+    s_orbit = s_mode == M_TITLE || s_mode == M_END ? 0.35f : 0;
+    if (s_mode == M_PLAY && s_dying > 0) {
+        in = &s_none;
+        s_dying -= dt;
+        if (s_dying <= 0) {
+            if (--s_lives > 0) { restart_at(N.pl); s_fade = 1; }
+            else { s_dying = 0; s_mode = M_OVER; s_mode_t = 0; s_sel = 0; s_msg_t = 0; }
+        }
+    } else if (s_mode == M_TITLE) {
+        in = &s_none; s_grace = 1;
+        if (has_save() && (mote_just_pressed(pad, MOTE_BTN_UP) || mote_just_pressed(pad, MOTE_BTN_DOWN))) { s_sel ^= 1; SFX(menu); }
+        if (s_mode_t > 0.5f && mote_just_pressed(pad, MOTE_BTN_A)) { SND(confirm); start_game(has_save() && s_sel == 0); }
+    } else if (s_mode == M_OVER) {
+        in = &s_none;
+        if (mote_just_pressed(pad, MOTE_BTN_UP) || mote_just_pressed(pad, MOTE_BTN_DOWN)) { s_sel ^= 1; SFX(menu); }
+        if (s_mode_t > 0.6f && mote_just_pressed(pad, MOTE_BTN_A)) {
+            SND(confirm);
+            if (s_sel == 0) {                        /* again, from the start of this galaxy */
+                int g = galaxy_of(N.pl);
+                s_lives = 3; restart_at(g == 2 ? GAL3_PL : g == 1 ? GAL2_PL : 0);
+                s_mode = M_PLAY; s_mode_t = 0; s_fade = 1;
+            } else to_title();
+        }
+    } else if (s_mode == M_END) {
+        /* home: she hops about while the sky sparkles, and the words go by */
+        s_grace = 1;
+        memset(&s_fake, 0, sizeof s_fake);
+        if (N.st == ST_WALK && fmodf(s_mode_t, 1.3f) < dt) { s_fake.just_pressed[MOTE_BTN_A] = 1; s_fake.held[MOTE_BTN_A] = 1; }
+        in = &s_fake;
+        if (s_mode_t > 9.0f && mote_just_pressed(pad, MOTE_BTN_A)) { SND(confirm); to_title(); }
+    }
+#ifdef MOTE_HOST
+    { static int fr; if (getenv("NOVA_DIE") && ++fr == atoi(getenv("NOVA_DIE"))) lose(); }     /* out of hearts at this frame */
+#endif
     /* a tester's shortcut: hold LB and RB and press B to skip to the next planet */
-    if (mote_pressed(in, MOTE_BTN_LB) && mote_pressed(in, MOTE_BTN_RB) && mote_just_pressed(in, MOTE_BTN_B) && N.st != ST_FLY)
+    if (s_mode == M_PLAY && s_dying <= 0 && mote_pressed(in, MOTE_BTN_LB) && mote_pressed(in, MOTE_BTN_RB) && mote_just_pressed(in, MOTE_BTN_B) && N.st != ST_FLY)
         place_on(N.pl + 1 < NPL ? N.pl + 1 : 0);
     if (N.frozen > 0) { static MoteInput still; N.frozen -= dt; N.vt = v3(0, 0, 0); in = &still; }   /* frozen stiff */
-    nova_update(in, dt);
-    if (s_lineup < 0) { foes_update(dt); coins_update(dt); boss_update(dt); fb_update(dt); snowballs_update(in, dt); jets_update(dt); mw_update(dt); volcano_update(dt); }
+    if (s_mode != M_OVER) nova_update(in, dt);
+    if (s_lineup < 0 && s_mode == M_PLAY) { foes_update(dt); coins_update(dt); boss_update(dt); fb_update(dt); snowballs_update(in, dt); jets_update(dt); mw_update(dt); volcano_update(dt); }
+    else if (s_lineup < 0 && s_mode != M_OVER) coins_update(dt);
     trail_update(dt, N.st == ST_FLY, v3_add(N.pos, v3_scale(s_cup, 0.5f)));
     camera_update(in, dt);
 #ifdef MOTE_HOST
@@ -4088,11 +4188,44 @@ static void g_update(float dt) {
                       if (is_ember(N.pl) && N.st != ST_FLY && (N.pl != EBOSS_PL || MW.st == MW_GONE)) draw_volcano(N.pl, s_volch, N.pl == EBOSS_PL ? ease(MW.rise) : 1.0f); }
     if (s_lineup < 0) { int b0 = s_nball, t0 = s_ntri; foes_draw(); s_prof[3][0] = s_nball - b0; s_prof[3][1] = s_ntri - t0; coins_draw(); boss_draw(); fb_draw(); snowballs_draw(); }
     trail_draw();
+    if (s_mode == M_END) {
+        /* sparkling bursts in the sky all round her */
+        for (int k = 0; k < 5; k++) {
+            float ph = s_mode_t / 1.7f + k * 0.37f; int n = (int)ph; float u = ph - n, e = 1 - (1 - u) * (1 - u);
+            uint32_t h = hash32((uint32_t)(n * 5 + k + 1) * 2654435761u);
+            float a = (h & 1023) / 1023.0f * 6.2832f, rad = 5.0f + (h >> 10 & 255) / 64.0f, hi = 3.5f + (h >> 18 & 255) / 70.0f;
+            Vec3 c = v3_add(N.pos, v3_add(v3_scale(s_cup, hi), v3_add(v3_scale(s_camb.r[0], cosf(a) * rad), v3_scale(s_camb.r[2], sinf(a) * rad))));
+            for (int q = 0; q < 12; q++) {
+                float b = q * 0.5236f, rr = (q & 1 ? 2.3f : 1.5f) * e;
+                bb(v3_add(c, v3_add(v3_scale(s_camb.r[0], cosf(b) * rr), v3_scale(s_camb.r[1], sinf(b) * rr - 1.4f * u * u))), &sparkle_img, 0, 0, 0, 0, 0.14f + 0.3f * (1 - u), MOTE_BLEND_NONE);
+            }
+        }
+    }
 }
 
 static void heart(uint16_t *fb, int x, int y, uint16_t c) {
     static const char *H[7] = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X...", "......." };
     for (int j = 0; j < 7; j++) for (int i = 0; i < 7; i++) if (H[j][i] == 'X') fb[(y + j) * 128 + x + i] = c;
+}
+static void dim(uint16_t *fb, int k) {              /* the whole screen darker: k of 256 */
+    if (k < 0) k = 0;
+    for (int i = 0; i < 128 * 128; i++) { uint16_t c = fb[i]; fb[i] = (uint16_t)((((c >> 11) * k >> 8) << 11) | ((((c >> 5) & 63) * k >> 8) << 5) | ((c & 31) * k >> 8)); }
+}
+/* a centred line with a dark edge, readable over anything; mark: a sparkle beside it (the menu's choice) */
+static void say(uint16_t *fb, int size, int y, uint16_t col, const char *s, int mark) {
+    const MoteFont *f = mote->ui_font ? mote->ui_font(size) : 0;
+    static const int8_t O[5][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 } };
+    for (int k = 0; k < 5; k++) mote_ftextc(mote, fb, f, 64 + O[k][0], y + O[k][1], MOTE_RGB565(40, 24, 70), s);
+    mote_ftextc(mote, fb, f, 64, y, col, s);
+    if (mark) mote->blit(fb, &sparkle_img, 64 - mote_fontw(f, s) / 2 - 11, y + 3, 0, 0, 8, 8, 0, 0, 128);
+}
+static const MoteImage *logo(void) {
+    static const MoteImage *L[4] = { &logo_a_img, &logo_b_img, &logo_c_img, &logo_d_img };
+    int k = 0;
+#ifdef MOTE_HOST
+    if (getenv("NOVA_LOGO")) k = atoi(getenv("NOVA_LOGO")) & 3;
+#endif
+    return L[k];
 }
 static void g_overlay(uint16_t *fb) {
 #ifdef MOTE_HOST
@@ -4116,12 +4249,16 @@ static void g_overlay(uint16_t *fb) {
     { static int prof = -1, fr; static uint32_t acc; if (prof < 0) prof = getenv("NOVA_PROF") != 0;
       clock_gettime(CLOCK_MONOTONIC, &ts1); acc += (uint32_t)((ts1.tv_sec - ts0.tv_sec) * 1000000 + (ts1.tv_nsec - ts0.tv_nsec) / 1000); if (prof && ++fr % 30 == 0) { fprintf(stderr, "trace %u us/frame\n", acc / 30); acc = 0; } }
 #endif
-    int hud = s_lineup < 0;
+    int hud = s_lineup < 0 && s_mode == M_PLAY;
 #ifdef MOTE_HOST
     if (getenv("NOVA_CAM")) hud = 0;
 #endif
-    if (hud)
+    if (hud) {
         for (int k = 0; k < 3; k++) heart(fb, 3 + k * 9, 3, k < N.hearts ? MOTE_RGB565(255, 90, 120) : MOTE_RGB565(120, 100, 140));
+        char lb[2] = { (char)('0' + (s_lives > 9 ? 9 : s_lives)), 0 };       /* her lives */
+        mote->blit(fb, &life_img, 34, 2, 0, 0, 9, 9, 0, 0, 128);
+        mote->text_font(fb, mote->ui_font(MOTE_FONT_MED), lb, 45, 1, MOTE_RGB565(255, 255, 255));
+    }
     if (hud) {
         char b[8]; int n = s_coins, len = 0; char t[8];
         do { t[len++] = (char)('0' + n % 10); n /= 10; } while (n && len < 7);
@@ -4141,6 +4278,40 @@ static void g_overlay(uint16_t *fb) {
     if (s_msg_t > 0 && s_msg && hud) {
         const MoteFont *f = mote->ui_font ? mote->ui_font(MOTE_FONT_MED) : 0;
         mote_ftextc(mote, fb, f, 64, 10, MOTE_RGB565(255, 255, 255), s_msg);
+    }
+    const uint16_t WH = MOTE_RGB565(255, 255, 255), YL = MOTE_RGB565(255, 236, 120), GR = MOTE_RGB565(200, 196, 220);
+    int blink = fmodf(s_t, 1.0f) < 0.6f;
+    if (s_lineup >= 0) return;
+    if (s_mode == M_PLAY) {
+        if (s_dying > 0 && s_dying < 0.6f) dim(fb, (int)(256 * s_dying / 0.6f));       /* out to black, and back in */
+        else if (s_fade > 0) dim(fb, (int)(256 * (1 - s_fade)));
+    } else if (s_mode == M_TITLE) {
+        if (s_fade > 0) dim(fb, (int)(256 * (1 - s_fade)));
+        const MoteImage *lg = logo();
+        mote->blit(fb, lg, (128 - lg->w) / 2, 5 + (int)(1.5f + 1.5f * sinf(s_t * 2.0f)), 0, 0, lg->w, lg->h, 0, 0, 128);
+        if (has_save()) {
+            say(fb, MOTE_FONT_MED, 96, s_sel == 0 ? YL : GR, "CONTINUE", s_sel == 0);
+            say(fb, MOTE_FONT_MED, 110, s_sel == 1 ? YL : GR, "NEW GAME", s_sel == 1);
+        } else if (blink) say(fb, MOTE_FONT_MED, 106, WH, "PRESS A", 0);
+    } else if (s_mode == M_OVER) {
+        dim(fb, 256 - (int)(150 * fminf(1, s_mode_t * 2)));
+        say(fb, MOTE_FONT_LARGE, 26, WH, "GAME OVER", 0);
+        say(fb, MOTE_FONT_MED, 66, s_sel == 0 ? YL : GR, "TRY AGAIN", s_sel == 0);
+        say(fb, MOTE_FONT_MED, 82, s_sel == 1 ? YL : GR, "QUIT", s_sel == 1);
+    } else if (s_mode == M_END) {
+        if (s_mode_t < 4.0f) {
+            say(fb, MOTE_FONT_LARGE, 14, YL, "YOU DID IT!", 0);
+            if (s_mode_t > 1.2f) { say(fb, MOTE_FONT_MED, 96, WH, "THE GALAXIES", 0); say(fb, MOTE_FONT_MED, 110, WH, "ARE SAFE!", 0); }
+        } else if (s_mode_t < 8.5f) {
+            const MoteImage *lg = logo();
+            mote->blit(fb, lg, (128 - lg->w) / 2, 6, 0, 0, lg->w, lg->h, 0, 0, 128);
+            say(fb, MOTE_FONT_MED, 96, GR, "A GAME BY", 0); say(fb, MOTE_FONT_MED, 110, WH, "AUSTINIO7116", 0);
+        } else {
+            char b[24]; snprintf(b, sizeof b, "%d COINS", s_coins);
+            say(fb, MOTE_FONT_LARGE, 14, YL, "THE END", 0);
+            say(fb, MOTE_FONT_MED, 96, WH, b, 0);
+            if (blink && s_mode_t > 9.0f) say(fb, MOTE_FONT_MED, 110, GR, "PRESS A", 0);
+        }
     }
 }
 
