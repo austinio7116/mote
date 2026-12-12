@@ -89,6 +89,7 @@
 #include "sparkle.h"
 #include "coin.h"
 #include "life.h"
+#include "star.h"
 #include "logo_a.h"
 #include "sfx_acorn.h"
 #include "sfx_alert.h"
@@ -1855,7 +1856,8 @@ static float s_mode_t, s_fade;
 static float s_dying;          /* out of hearts: counting down to the retry (or game over) */
 static float s_orbit;          /* the camera circling by itself (title, ending) */
 #define SAVE_MAGIC 0x41564f4eu
-static struct { uint32_t magic; int32_t coins; uint8_t gal, done, pad[2]; } s_save;   /* the galaxy reached */
+static struct { uint32_t magic; int32_t coins; uint8_t gal, done; uint16_t stars; } s_save;   /* the galaxy reached; a bit per planet whose every coin has been collected */
+static void save_stars(void);
 static void save_game(void);
 static void lose(void) { N.hearts = 0; N.inv = 0; s_dying = 1.8f; s_msg = "OH NO!"; s_msg_t = 1.8f; SND(fail); }
 
@@ -2171,6 +2173,7 @@ static NOINL void foes_reset(int pl) {
 #define NCOIN 320
 static struct { uint8_t pl, got; Vec3 d; float h; } s_coin[NCOIN];
 static int s_ncoin, s_coins;
+static uint8_t s_pcoin[NPL], s_pgot[NPL];      /* each planet's placed coins, and how many of them you have */
 #define NLOOSE 12
 static struct { int pl; Vec3 p, v; float t; } s_loose[NLOOSE];
 static float s_coin_flash;
@@ -2190,7 +2193,11 @@ static int spot_clear(int k, Vec3 d, float m) {
 static Vec3 rot_about(Vec3 d, Vec3 a, float t) {
     return v3_add(v3_add(v3_scale(d, cosf(t)), v3_scale(v3_cross(a, d), sinf(t))), v3_scale(a, v3_dot(a, d) * (1 - cosf(t))));
 }
-static NOINL void coins_place(void) {
+static void coins_count(void) {
+    memset(s_pcoin, 0, sizeof s_pcoin); memset(s_pgot, 0, sizeof s_pgot);
+    for (int i = 0; i < s_ncoin; i++) if (s_pcoin[s_coin[i].pl] < 255) s_pcoin[s_coin[i].pl]++;
+}
+static NOINL void coins_place_raw(void) {
     s_ncoin = 0;
     for (int k = 0; k < NPL; k++) {
         if (k == EBOSS_PL) continue;
@@ -2251,7 +2258,7 @@ static void got_coin(Vec3 p) {
     if (getenv("NOVA_DBG")) fprintf(stderr, "coin %d\n", s_coins);
 #endif
     s_trail[s_trail_next].p = p; s_trail[s_trail_next].t = 0.5f; s_trail_next = (s_trail_next + 1) % NTRAIL;
-    if (s_coins % 50 == 0 && N.hearts < 3) { N.hearts++; s_msg = "A HEART BACK!"; s_msg_t = 1.2f; SND(heart); }
+    if (s_coins % 50 == 0 && s_lives < 9) { s_lives++; s_msg = "EXTRA LIFE!"; s_msg_t = 1.5f; SND(heart); }
 }
 static NOINL void coins_update(float dt) {
     if (s_coin_flash > 0) s_coin_flash -= dt;
@@ -2269,7 +2276,14 @@ static NOINL void coins_update(float dt) {
     for (int i = 0; i < s_ncoin; i++) {
         if (s_coin[i].got || s_coin[i].pl != N.pl) continue;
         Vec3 p = on_planet(s_coin[i].pl, s_coin[i].d, s_coin[i].h);
-        if (v3_len(v3_sub(p, nc)) < 0.75f) { s_coin[i].got = 1; got_coin(p); }
+        if (v3_len(v3_sub(p, nc)) < 0.75f) {
+            s_coin[i].got = 1; got_coin(p);
+            int cp = s_coin[i].pl;
+            if (++s_pgot[cp] == s_pcoin[cp] && !(s_save.stars >> cp & 1)) {       /* the planet's last coin: its star */
+                s_save.stars |= (uint16_t)(1 << cp); save_stars();
+                s_msg = "ALL COINS! A STAR!"; s_msg_t = 2.5f; SND(clear);
+            }
+        }
     }
     for (int i = 0; i < NLOOSE; i++) {
         if (s_loose[i].t <= 0) continue;
@@ -3826,6 +3840,21 @@ static void save_game(void) {
     s_save.magic = SAVE_MAGIC; s_save.coins = s_coins;
     if (mote->save) mote->save(0, &s_save, sizeof s_save);
 }
+static void save_stars(void) {                     /* a star is kept at once; the coins to continue with stay as they were */
+    s_save.magic = SAVE_MAGIC;
+    if (mote->save) mote->save(0, &s_save, sizeof s_save);
+}
+static int star_count(void) { int n = 0; for (int k = 0; k < NPL; k++) n += s_save.stars >> k & 1; return n; }
+static int star_planets(void) { int n = 0; for (int k = 0; k < NPL; k++) n += s_pcoin[k] > 0; return n; }
+/* "a/b" */
+static void frac(char *b, int a, int of) {
+    int n = 0;
+    if (a >= 10) b[n++] = (char)('0' + a / 10 % 10);
+    b[n++] = (char)('0' + a % 10); b[n++] = '/';
+    if (of >= 10) b[n++] = (char)('0' + of / 10 % 10);
+    b[n++] = (char)('0' + of % 10); b[n] = 0;
+}
+static void coins_place(void) { coins_place_raw(); coins_count(); }
 static int has_save(void) { return s_save.magic == SAVE_MAGIC && (s_save.gal > 0 || s_save.done); }
 /* stand her at a planet's landing spot, whole again, everything there as it began, the camera behind her */
 static void restart_at(int pl) {
@@ -3881,6 +3910,7 @@ static void g_init(void) {
             s_mode = !strcmp(m, "over") ? M_OVER : !strcmp(m, "end") ? M_END : M_TITLE;
             if (!strcmp(m, "saved")) { s_save.magic = SAVE_MAGIC; s_save.gal = 1; } else if (s_mode == M_TITLE) memset(&s_save, 0, sizeof s_save);
             if (getenv("NOVA_MODE_T")) s_mode_t = (float)atof(getenv("NOVA_MODE_T"));
+            if (getenv("NOVA_STARS")) s_save.stars = (uint16_t)atoi(getenv("NOVA_STARS"));
         }
     }
 #endif
@@ -3925,6 +3955,8 @@ static void g_init(void) {
     }
     if (getenv("NOVA_WIN")) { MW.st = MW_GONE; MW.rise = 1; }      /* Magmaw already beaten, the volcano up */
     if (getenv("NOVA_LIVES")) s_lives = atoi(getenv("NOVA_LIVES"));
+    if (getenv("NOVA_LASTCOIN")) for (int k = 0; k < NPL; k++) if (s_pcoin[k]) s_pgot[k] = (uint8_t)(s_pcoin[k] - 1);   /* the next coin is each planet's last */
+    if (getenv("NOVA_COINDBG")) for (int k = 0; k < NPL; k++) fprintf(stderr, "planet %d: %d coins\n", k, s_pcoin[k]);
     if (getenv("NOVA_LINEUP")) s_lineup = atoi(getenv("NOVA_LINEUP")) % NTHING;
     if (getenv("NOVA_TREE")) { s_treeview = atoi(getenv("NOVA_TREE")) % 5; s_lineup = 0; }
     if (getenv("NOVA_ONSHROOM")) {                 /* dropped above the toadstool */
@@ -4260,6 +4292,15 @@ static void say(uint16_t *fb, int size, int y, uint16_t col, const char *s, int 
     mote_ftextc(mote, fb, f, 64, y, col, s);
     if (mark) mote->blit(fb, &sparkle_img, 64 - mote_fontw(f, s) / 2 - 11, y + 3, 0, 0, 8, 8, 0, 0, 128);
 }
+/* the stars earned, of the planets that have one: a gold star and "3/12", centred */
+static void stars_line(uint16_t *fb, int y) {
+    char b[8]; frac(b, star_count(), star_planets());
+    const MoteFont *f = mote->ui_font(MOTE_FONT_MED);
+    int w = mote_fontw(f, b) + 11;
+    mote->blit(fb, &star_img, 64 - w / 2, y + 2, 0, 0, 9, 9, 0, 0, 128);
+    for (int k = 0; k < 4; k++) mote->text_font(fb, f, b, 64 - w / 2 + 11 + (k == 0) - (k == 1), y + (k == 2) - (k == 3), MOTE_RGB565(40, 24, 70));
+    mote->text_font(fb, f, b, 64 - w / 2 + 11, y, MOTE_RGB565(255, 236, 120));
+}
 static const MoteImage *logo(void) { return &logo_a_img; }
 static void g_overlay(uint16_t *fb) {
 #ifdef MOTE_HOST
@@ -4303,6 +4344,14 @@ static void g_overlay(uint16_t *fb) {
         mote->blit_ex(fb, &coin_img, 120 - w - 3, 7, 0, 0, 16, 16, 0, 0.625f, MOTE_BLEND_NONE, 0, 128);
         mote->text_font(fb, ft, b, 125 - w, 1, s_coin_flash > 0 ? MOTE_RGB565(255, 255, 255) : MOTE_RGB565(255, 230, 120));
     }
+    if (hud && N.st != ST_FLY && s_pcoin[N.pl]) {       /* this planet's coins, and its star (gold once every one has been collected) */
+        char b[8]; frac(b, s_pgot[N.pl], s_pcoin[N.pl]);
+        const MoteFont *ft = mote->ui_font(MOTE_FONT_MED);
+        int w = mote_fontw(ft, b);
+        mote->blit(fb, &star_img, 125 - w - 11, 116, s_save.stars >> N.pl & 1 ? 0 : 9, 0, 9, 9, 0, 0, 128);
+        for (int k = 0; k < 4; k++) mote->text_font(fb, ft, b, 126 - w + (k == 0) - (k == 1), 115 + (k == 2) - (k == 3), MOTE_RGB565(40, 24, 70));    /* a dark edge: it sits over pale ground */
+        mote->text_font(fb, ft, b, 126 - w, 115, MOTE_RGB565(255, 255, 255));
+    }
     if (hud && N.pl == EBOSS_PL && MW.st < MW_DIE)
         for (int k = 0; k < 3; k++) heart(fb, 51 + k * 9, 118, k < MW.hp ? MOTE_RGB565(255, 150, 40) : MOTE_RGB565(120, 100, 140));
     if (hud && N.pl == FBOSS_PL && FB.st < FB_DIE)
@@ -4323,10 +4372,12 @@ static void g_overlay(uint16_t *fb) {
         if (s_fade > 0) dim(fb, (int)(256 * (1 - s_fade)));
         const MoteImage *lg = logo();
         mote->blit(fb, lg, (128 - lg->w) / 2, 5 + (int)(1.5f + 1.5f * sinf(s_t * 2.0f)), 0, 0, lg->w, lg->h, 0, 0, 128);
+        int st = star_count();
         if (has_save()) {
-            say(fb, MOTE_FONT_MED, 96, s_sel == 0 ? YL : GR, "CONTINUE", s_sel == 0);
-            say(fb, MOTE_FONT_MED, 110, s_sel == 1 ? YL : GR, "NEW GAME", s_sel == 1);
-        } else if (blink) say(fb, MOTE_FONT_MED, 106, WH, "PRESS A", 0);
+            say(fb, MOTE_FONT_MED, st ? 86 : 96, s_sel == 0 ? YL : GR, "CONTINUE", s_sel == 0);
+            say(fb, MOTE_FONT_MED, st ? 99 : 110, s_sel == 1 ? YL : GR, "NEW GAME", s_sel == 1);
+        } else if (blink) say(fb, MOTE_FONT_MED, st ? 98 : 106, WH, "PRESS A", 0);
+        if (st) stars_line(fb, 114);
     } else if (s_mode == M_OVER) {
         dim(fb, 256 - (int)(150 * fminf(1, s_mode_t * 2)));
         say(fb, MOTE_FONT_LARGE, 26, WH, "GAME OVER", 0);
@@ -4346,8 +4397,9 @@ static void g_overlay(uint16_t *fb) {
             for (int k = 0; k < len; k++) b[k] = t[len - 1 - k];
             memcpy(b + len, " COINS", 7);
             say(fb, MOTE_FONT_LARGE, 14, YL, "THE END", 0);
-            say(fb, MOTE_FONT_MED, 96, WH, b, 0);
-            if (blink && s_mode_t > 9.0f) say(fb, MOTE_FONT_MED, 110, GR, "PRESS A", 0);
+            say(fb, MOTE_FONT_MED, 84, WH, b, 0);
+            stars_line(fb, 98);
+            if (blink && s_mode_t > 9.0f) say(fb, MOTE_FONT_MED, 112, GR, "PRESS A", 0);
         }
     }
 }

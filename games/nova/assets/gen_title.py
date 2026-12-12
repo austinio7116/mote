@@ -85,7 +85,25 @@ def life():
             if c in C: im.putpixel((x, y), (*C[c], 255))
     im.save(os.path.join(HERE, 'life.png'))
 
+def star_icon():
+    """the star for collecting every coin on a planet: two 9x9 frames, earned (gold) and not yet (grey)"""
+    P = ["....X....",
+         "....X....",
+         "...XXX...",
+         "XXXXXXXXX",
+         ".XXXXXXX.",
+         "..XXXXX..",
+         "..XXXXX..",
+         ".XXX.XXX.",
+         ".X.....X."]
+    im = Image.new('RGBA', (18, 9), (0, 0, 0, 0))
+    for fr, (hi, lo) in enumerate((((255, 240, 130), (255, 190, 50)), ((170, 164, 196), (120, 112, 150)))):
+        for y, r in enumerate(P):
+            for x, c in enumerate(r):
+                if c == 'X': im.putpixel((fr * 9 + x, y), (*(hi if y < 5 else lo), 255))
+    im.save(os.path.join(HERE, 'star.png'))
+
 if __name__ == '__main__':
     logo('logo_a', 'assets/ui-font/Audiowide.ttf', 30, (255, 244, 150), (255, 150, 40), (60, 30, 90), track=1)
-    life()
+    life(); star_icon()
     print('title art written')
