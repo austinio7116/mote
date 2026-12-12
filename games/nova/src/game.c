@@ -90,9 +90,6 @@
 #include "coin.h"
 #include "life.h"
 #include "logo_a.h"
-#include "logo_b.h"
-#include "logo_c.h"
-#include "logo_d.h"
 #include "sfx_acorn.h"
 #include "sfx_alert.h"
 #include "sfx_arrive.h"
@@ -187,6 +184,11 @@ static uint16_t img_albedo(Vec3 n, const MoteImage *im) {
 }
 static inline float fatan2(float y, float x);
 /* a table sine (512 steps a turn): the pixel shaders (water, ice, lava) call it many times a pixel */
+/* The Thumby Color runs the game on a 4 KB stack per core with no guard: a big function folded
+ * into its caller keeps its frame alive under everything the caller goes on to call. The large
+ * update and draw functions are kept out of line so their frames come and go one at a time. */
+#define NOINL __attribute__((noinline))
+static int s_npal[16];                 /* how many palette colours each planet's texture really has (the baker writes no more) */
 static float s_sintab[512];
 static float s_vtab[257];              /* asin as a texture row fraction, by y from -1 to 1 */
 static void fast_tables(void) {
@@ -316,7 +318,7 @@ static uint16_t lava_col(Vec3 nw, float t) {
 }
 static int s_frost = 2;            /* Frost Drift's look: C, aurora night (NOVA_FROST to compare) */
 static int s_skygal = -1;          /* the sky built for: 0 the Garden, 1 Frost Drift */
-static void sky_build(void) {
+static NOINL void sky_build(void) {
     static const uint8_t KG[3][3] = { { 150, 170, 240 }, { 220, 206, 250 }, { 255, 222, 220 } };
     const uint8_t (*K)[3] = s_skygal == 1 ? FROST[s_frost].sky : s_skygal == 2 ? EMBER[s_ember].sky : KG;
     for (int y = 0; y < 128; y++) {
@@ -348,7 +350,7 @@ static void aurora_tables(void) {
     }
     for (int k = 0; k < NSTAR; k++) { uint32_t h = (uint32_t)k * 2654435761u; h ^= h >> 15; h *= 0x2c1b3c6du; h ^= h >> 12; s_star[k][0] = (uint8_t)(h & 127); s_star[k][1] = (uint8_t)((h >> 8) % 90); }
 }
-static void aurora_frame(void) {
+static NOINL void aurora_frame(void) {
     for (int x = 0; x < 128; x++) {
         s_aur_yc[x] = (int16_t)(34 + 9 * sinf(x * 0.05f + s_t * 0.25f) + 5 * sinf(x * 0.13f - s_t * 0.4f));
         s_aur_a[x] = (uint8_t)(255 * (0.55f + 0.45f * sinf(x * 0.31f + s_t * 0.8f + sinf(x * 0.07f) * 3)));
@@ -532,7 +534,7 @@ static void add_shadow(int pl, Vec3 dir, float r) {          /* r < 0: a slime p
 
 static int s_tree_near = 1;     /* the detailed trunk only close to */
 static void tree_style(int st, Vec3 base, const Mat3 *m, float s, float t);
-static void draw_tree(const Tree *t, int i) {
+static NOINL void draw_tree(const Tree *t, int i) {
     Vec3 up = v3_norm(v3(t->x, t->y, t->z));
     if (v3_dot(up, v3_norm(v3_sub(s_cam, PL[t->pl].c))) < -0.35f) return;          /* round the back */
     if (behind_cam(on_planet(t->pl, up, 0))) return;
@@ -579,13 +581,13 @@ static float shroom_scale(int pl);
 static void draw_toadstool(int pl, Vec3 up, float sc);
 static Vec3 step_dir(void);
 static float step_scale(void);
-static void draw_shroom(int pl) {
+static NOINL void draw_shroom(int pl) {
     float sc = shroom_scale(pl);
     if (pl == BOSS_PL && step_scale() > 0.01f) draw_toadstool(pl, step_dir(), step_scale());   /* the step up to the giant */
     if (sc <= 0.01f) return;
     draw_toadstool(pl, dir3(SHROOM[pl]), sc);
 }
-static void draw_toadstool(int pl, Vec3 up, float sc) {
+static NOINL void draw_toadstool(int pl, Vec3 up, float sc) {
     Mat3 m = frame_on(up, v3(0, 0, 1));
     Vec3 base = on_planet(pl, up, -0.05f);
     float sq = 1.0f - 0.25f * s_squash;
@@ -595,7 +597,7 @@ static void draw_toadstool(int pl, Vec3 up, float sc) {
     if (s_ncap < NCAPS) { s_caps[s_ncap].base = base; s_caps[s_ncap].r = m.r[0]; s_caps[s_ncap].up = up; s_caps[s_ncap].f = m.r[2]; s_caps[s_ncap].sq = sq; s_caps[s_ncap].sc = sc; s_ncap++; }
     add_shadow(pl, up, 1.2f * sc);
 }
-static void draw_flowers(int pl) {
+static NOINL void draw_flowers(int pl) {
     if (pl != s_cur_pl) return;                     /* only on the planet you're on */
     int n = (int)(26 * PL[pl].r * PL[pl].r / 36.0f);
     if (n > 60) n = 60;
@@ -622,7 +624,7 @@ static Mat3 roll_frame(const Mat3 *m, float a) {          /* turned about the fo
  * how far up out of the ground, the warning mound. on = 0 in the model viewer, where
  * each animates by its own clock instead. */
 static struct { int on; float h, lunge, up, mound; } s_pose;
-static void draw_bumble(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_bumble(Vec3 base, const Mat3 *m, float t) {
     float h = s_pose.on ? s_pose.h : 1.1f + 0.1f * sinf(t * 3.0f);
     Mat3 ob = *m; ob.r[1] = m->r[2]; ob.r[2] = v3_scale(m->r[1], -1);   /* stripes run along the body */
     ball(at(base, m, 0, h, -0.06f), 0.3f, &ob, T_BEEB);
@@ -635,14 +637,14 @@ static void draw_bumble(Vec3 base, const Mat3 *m, float t) {
         toon_mesh(&wing_mesh, at(base, m, sx * 0.08f, h + 0.22f, -0.02f), &w, 1.0f);
     }
 }
-static void draw_clunk(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_clunk(Vec3 base, const Mat3 *m, float t) {
     ball(at(base, m, 0, 0.24f, -0.05f), 0.38f, m, T_LSHELL);
     ball(at(base, m, 0, 0.2f, 0.33f), 0.2f, m, T_LHEAD);
     for (int sx = -1; sx <= 1; sx += 2)
         for (int k = -1; k <= 1; k++)
             ball(at(base, m, sx * 0.34f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.2f), 0.05f, m, T_BLACK);
 }
-static void draw_snapper(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_snapper(Vec3 base, const Mat3 *m, float t) {
     Mat3 st = *m; st.r[1] = v3_scale(m->r[1], 1.6f);
     toon_mesh(&fstem_mesh, base, &st, 1.0f);
     for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.2f, 0.1f, 0.05f), 0.16f, m, T_GREEN);
@@ -658,7 +660,7 @@ static void draw_snapper(Vec3 base, const Mat3 *m, float t) {
     }
     ball(at(base, m, 0, 0.95f - fmaxf(0, lunge) * 0.28f, lunge), 0.33f, m, T_SNAP);     /* dipping as it reaches */
 }
-static void draw_shellby(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_shellby(Vec3 base, const Mat3 *m, float t) {
     float crawl = 0.03f * sinf(t * 4.0f);
     ball(at(base, m, 0, 0.13f, -0.26f), 0.13f, m, T_SNAILSKIN);
     ball(at(base, m, 0, 0.15f, 0.0f + crawl), 0.17f, m, T_SNAILSKIN);
@@ -669,7 +671,7 @@ static void draw_shellby(Vec3 base, const Mat3 *m, float t) {
     }
     ball(at(base, m, 0, 0.44f, -0.12f), 0.34f, m, T_SSHELL);
 }
-static void draw_pop(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_pop(Vec3 base, const Mat3 *m, float t) {
     float up = s_pose.on ? s_pose.up : 0.5f + 0.5f * sinf(t * 1.5f);  /* up out of the hole and down again */
     float mound = s_pose.on ? s_pose.mound : 1.0f;
     if (mound <= 0) return;
@@ -678,7 +680,7 @@ static void draw_pop(Vec3 base, const Mat3 *m, float t) {
     ball(at(base, m, 0, -0.05f + up * 0.3f, 0.05f), 0.3f, m, T_MOLE);
     for (int sx = -1; sx <= 1; sx += 2) ball(at(base, m, sx * 0.22f, 0.08f + up * 0.25f, 0.24f), 0.08f, m, T_PINK);
 }
-static void draw_burr(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_burr(Vec3 base, const Mat3 *m, float t) {
     /* it rolls: the whole ball turns about its right axis */
     float a = t * 3.0f;
     Mat3 r = *m;
@@ -695,7 +697,7 @@ static void draw_burr(Vec3 base, const Mat3 *m, float t) {
         toon_mesh(&thorn_mesh, v3_add(c, v3_scale(dw, 0.33f)), &tm, 1.0f);
     }
 }
-static void draw_thistles(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_thistles(Vec3 base, const Mat3 *m, float t) {
     (void)t;
     static const float P3[3][3] = { { 0, 0, 0 }, { 0.35f, 0, -0.25f }, { -0.3f, 0, 0.2f } };
     for (int k = 0; k < 3; k++) {
@@ -714,7 +716,7 @@ static void draw_thistles(Vec3 base, const Mat3 *m, float t) {
         }
     }
 }
-static void draw_sprinkler(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_sprinkler(Vec3 base, const Mat3 *m, float t) {
     ball(at(base, m, 0, -0.05f, 0), 0.24f, m, T_GREY);
     /* a jet of water, on for a while then off: droplets up and falling back */
     float on = sinf(t * 1.2f) > -0.2f ? 1.0f : 0.0f;
@@ -726,7 +728,7 @@ static void draw_sprinkler(Vec3 base, const Mat3 *m, float t) {
     }
     ball(at(base, m, 0, 0.25f, 0), 0.08f, m, T_WATER);
 }
-static void draw_acorn(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_acorn(Vec3 base, const Mat3 *m, float t) {
     /* falling from the tree above; its shadow grows on the ground first */
     float ph = fmodf(t * 0.5f, 1.0f);
     float h = 3.5f * (1 - ph * ph);
@@ -745,11 +747,11 @@ static Mat3 pitch_frame(const Mat3 *m, float a) {          /* turned about the s
     return o;
 }
 static void draw_bloomjaw_pose(int v, Vec3 base, const Mat3 *m, float t, float open, const Vec3 *head, Vec3 hfwd);
-static void draw_bloomjaw(int v, Vec3 base, const Mat3 *m, float t, float open) {
+static NOINL void draw_bloomjaw(int v, Vec3 base, const Mat3 *m, float t, float open) {
     draw_bloomjaw_pose(v, base, m, t, open, 0, v3(0, 0, 0));
 }
 /* head == 0: at rest (the viewer). Otherwise the hinge at *head, the jaws pointing along hfwd */
-static void draw_bloomjaw_pose(int v, Vec3 base, const Mat3 *m, float t, float open, const Vec3 *head, Vec3 hfwd) {
+static NOINL void draw_bloomjaw_pose(int v, Vec3 base, const Mat3 *m, float t, float open, const Vec3 *head, Vec3 hfwd) {
     const MoteModel *jaw = v == 0 ? &jaw_a : v == 1 ? &jaw_b : &jaw_c;
     /* the leaves round the foot */
     for (int k = 0; k < 7; k++) {
@@ -822,7 +824,7 @@ static float ang_between(Vec3 a, Vec3 b) { return acosf(fmaxf(-1.0f, fminf(1.0f,
 static void flame_at(Vec3 p, float h, float t);
 /* ---- an Ember Isles volcano (the launcher): smoking, lava running down it; charge 0..1 as it
  * rumbles to blow (more smoke, sparks, a shake); rise 0..1 as Magmaw's grows out of the lake */
-static void draw_volcano(int pl, float charge, float rise) {
+static NOINL void draw_volcano(int pl, float charge, float rise) {
     const EmberLook *L = &EMBER[s_ember];
     Vec3 vd = dir3(SHROOM[pl]); Mat3 vm = frame_on(vd, v3(0, 0, 1));
     Vec3 vb = on_planet(pl, vd, -0.1f - 2.8f * (1 - rise));
@@ -845,7 +847,7 @@ static void draw_volcano(int pl, float charge, float rise) {
 }
 /* ---- Ember Isles scenery: obsidian spires, basalt columns, glowing magma boulders, the volcano,
  * embers rising through the air */
-static void draw_ember_scenery(int pl) {
+static NOINL void draw_ember_scenery(int pl) {
     if (pl != s_cur_pl) return;                     /* other planets: too small to see */
     const EmberLook *L = &EMBER[s_ember];
     Vec3 tocam = v3_norm(v3_sub(s_cam, PL[pl].c));
@@ -890,7 +892,7 @@ static void draw_ember_scenery(int pl) {
         }
     }
 }
-static void draw_frost_scenery(int pl) {
+static NOINL void draw_frost_scenery(int pl) {
     if (pl != s_cur_pl) return;                     /* other planets: too small to see */
     Vec3 tocam = v3_norm(v3_sub(s_cam, PL[pl].c));
     /* spread evenly over the planet (a golden-angle spiral, jittered), pines in twos and threes
@@ -965,7 +967,7 @@ static int jet_ready(int pl);
 static float s_jetch, s_jetblast; static int s_jetpl;
 /* ---- Frost Drift's launcher, the ice jet (design candidates v = 0 A crystal geyser, 1 B frozen
  * fountain, 2 C ice flower). charge 0..1 builds up (frost wisps, a shake), blast > 0 is the jet. */
-static void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, float blast) {
+static NOINL void draw_icejet(int v, Vec3 base, const Mat3 *m, float t, float charge, float blast) {
     float sh = charge > 0 && blast <= 0 ? 0.03f * charge * sinf(t * 60) : 0;
     Vec3 b = v3_add(base, v3_scale(m->r[0], sh));
     float top = 0.05f;                                         /* where the jet comes out */
@@ -1043,7 +1045,7 @@ static void snowmon_surface(float y, float a, Vec3 *p, Vec3 *n) {
     *n = v3_norm(v3(sinf(a) / rx, 0.25f, cosf(a) / rz));
 }
 /* ================================================================ Frost Drift's baddies and hazards (models) */
-static void draw_slidey(Vec3 base, const Mat3 *m, float t, int sliding) {
+static NOINL void draw_slidey(Vec3 base, const Mat3 *m, float t, int sliding) {
     /* a penguin: navy back, white front, orange beak and feet, a pink scarf; belly-slides */
     Mat3 b = sliding ? pitch_frame(m, -1.45f) : *m;              /* flat on its tummy */
     Vec3 o = sliding ? at(base, m, 0, 0.34f, 0) : base;
@@ -1062,7 +1064,7 @@ static void draw_slidey(Vec3 base, const Mat3 *m, float t, int sliding) {
     ball(at(hd, &b, 0, -0.06f, 0.26f), 0.07f, &b, T_ORANGE);                         /* beak */
     for (int k = 0; k < 8; k++) { float a = k * 0.785f; ball(at(o, &b, cosf(a) * 0.22f, 0.67f, sinf(a) * 0.2f + 0.02f), 0.07f, &b, T_PINK); }
 }
-static void draw_frostbite(Vec3 base, const Mat3 *m, float t, int cracked) {
+static NOINL void draw_frostbite(Vec3 base, const Mat3 *m, float t, int cracked) {
     /* an ice beetle: a navy body under a dome of ice crystals (cracked: just stubs left) */
     ball(at(base, m, 0, 0.26f, -0.02f), 0.36f, m, T_NAVY);
     if (!cracked) {
@@ -1082,7 +1084,7 @@ static void draw_frostbite(Vec3 base, const Mat3 *m, float t, int cracked) {
             ball(at(base, m, sx * 0.36f, 0.05f + 0.03f * fmaxf(0, sinf(t * 10 + k * 2 + sx)), k * 0.18f), 0.05f, m, T_BLACK);
     }
 }
-static void draw_flurry(Vec3 base, const Mat3 *m, float t, float h) {
+static NOINL void draw_flurry(Vec3 base, const Mat3 *m, float t, float h) {
     /* a frost bat: a round lilac body, big ears of ice, wings of frost, little fangs */
     Vec3 c = at(base, m, 0, h + 0.1f * sinf(t * 5), 0);
     ball(c, 0.22f, m, T_LILAC);
@@ -1101,7 +1103,7 @@ static void draw_flurry(Vec3 base, const Mat3 *m, float t, float h) {
     Mat3 fm = *m;
     for (int k = -1; k <= 1; k += 2) toon_mesh(&fang_mesh, at(c, m, k * 0.05f, -0.07f, 0.2f), &fm, 0.5f);
 }
-static void draw_rollo(Vec3 base, const Mat3 *m, float t, int curled, float size) {
+static NOINL void draw_rollo(Vec3 base, const Mat3 *m, float t, int curled, float size) {
     /* a snow critter: curled up, a snowball with its ears tucked; uncurled, a fluffball with a face */
     if (curled) {
         Mat3 r = pitch_frame(m, t * 6);
@@ -1124,7 +1126,7 @@ static void draw_rollo(Vec3 base, const Mat3 *m, float t, int curled, float size
     }
     ball(at(c, m, 0, -0.06f, 0.41f), 0.05f, m, T_NAVY);
 }
-static void draw_puffle(Vec3 base, const Mat3 *m, float t, int blowing) {
+static NOINL void draw_puffle(Vec3 base, const Mat3 *m, float t, int blowing) {
     /* a cloud sprite: a puff of cloud with a round face; blowing, its cheeks puff and a gust streams out */
     Vec3 c = at(base, m, 0, 1.3f + 0.1f * sinf(t * 2), 0);
     for (int k = 0; k < 7; k++) { float a = k * 0.898f; ball(at(c, m, cosf(a) * 0.3f, sinf(a) * 0.18f + 0.05f, -0.08f), 0.2f + 0.04f * (k & 1), m, T_WHITE); }
@@ -1140,13 +1142,13 @@ static void draw_puffle(Vec3 base, const Mat3 *m, float t, int blowing) {
             bb(at(c, m, 0.15f * sinf(k * 2.3f + t * 3), -0.1f - 0.4f * u, 0.4f + u * 2.2f), &sparkle_img, 0, 0, 0, 0, 0.1f + 0.08f * u, MOTE_BLEND_ADD);
         }
 }
-static void draw_bigsnowball(Vec3 base, const Mat3 *m, float t, float size) {
+static NOINL void draw_bigsnowball(Vec3 base, const Mat3 *m, float t, float size) {
     Mat3 r = pitch_frame(m, t * 2.5f);
     Vec3 c = at(base, m, 0, size, 0);
     ball(c, size, &r, T_WHITE);
     for (int k = 0; k < 9; k++) { float a = k * 0.698f; ball(at(c, &r, cosf(a) * size * 0.9f, sinf(a) * size * 0.9f, ((k * 37) % 7 - 3) * 0.12f * size), 0.22f * size, &r, T_WHITE); }
 }
-static void draw_icicles(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_icicles(Vec3 base, const Mat3 *m, float t) {
     /* icicles under the tiers of a snowy pine, one dropping, its shadow growing below */
     toon_mesh(&trunk_mesh, base, m, 0.7f);
     for (int k = 0; k < 3; k++) {
@@ -1158,7 +1160,7 @@ static void draw_icicles(Vec3 base, const Mat3 *m, float t) {
     float ph = fmodf(t * 0.5f, 1.0f), h = 2.0f * (1 - ph * ph);
     spike_at(at(base, m, 0.9f, 0.1f + h, 0.3f), v3_scale(m->r[1], -1), m->r[2], 0.6f);
 }
-static void draw_aurora_beam(Vec3 c, Vec3 axis, float r, float t) {
+static NOINL void draw_aurora_beam(Vec3 c, Vec3 axis, float r, float t) {
     /* a wall of aurora light standing round the planet on a great circle that turns about `axis` */
     Mat3 f = frame_on(axis, v3(1, 0, 0));
     float spin = t * 0.5f;
@@ -1172,7 +1174,7 @@ static void draw_aurora_beam(Vec3 c, Vec3 axis, float r, float t) {
         }
     }
 }
-static void draw_thinice(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_thinice(Vec3 base, const Mat3 *m, float t) {
     /* a sheet of thin ice: pale, cracked in a star */
     for (int k = 0; k < 7; k++) {
         float a = k * 0.8976f + 0.2f;
@@ -1228,7 +1230,7 @@ static void fire_init(void) {
 #define FBALL 16
 static uint8_t s_fball[FBALL * FBALL];
 static MoteImage s_fball_img = { 0, FBALL, FBALL, 0xF81F, 0, 2, s_fball, s_fpal };
-static void fire_step(void) {
+static NOINL void fire_step(void) {
     int t = (int)(s_t * 60);
     /* the fireball: a round mask, eroded by noise flowing outward and round */
     for (int y = 0; y < FBALL; y++) for (int x = 0; x < FBALL; x++) {
@@ -1270,7 +1272,7 @@ static void part_emit(int pl, Vec3 p, Vec3 v, float life, float sz) {
     int i = s_partn++ % NPART;
     s_part[i].pl = pl; s_part[i].p = p; s_part[i].v = v; s_part[i].t = 0; s_part[i].life = life; s_part[i].sz = sz;
 }
-static void parts_update(float dt) {
+static NOINL void parts_update(float dt) {
     for (int i = 0; i < NPART; i++) {
         if (s_part[i].life <= 0) continue;
         s_part[i].t += dt;
@@ -1280,7 +1282,7 @@ static void parts_update(float dt) {
         s_part[i].p = v3_add(s_part[i].p, v3_scale(s_part[i].v, dt));
     }
 }
-static void parts_draw(void) {
+static NOINL void parts_draw(void) {
     for (int i = 0; i < NPART; i++) {
         if (s_part[i].life <= 0 || s_part[i].pl != s_cur_pl || behind_cam(s_part[i].p)) continue;
         float u = s_part[i].t / s_part[i].life;
@@ -1297,7 +1299,7 @@ static void fireball_at(int pl, Vec3 p, Vec3 vel, float sz, float t) {
     Vec3 j = v3(((h & 255) / 255.0f - 0.5f) * 0.6f, (((h >> 8) & 255) / 255.0f - 0.5f) * 0.6f, (((h >> 16) & 255) / 255.0f - 0.5f) * 0.6f);
     part_emit(pl, v3_sub(p, v3_scale(vel, 0.03f)), v3_add(v3_scale(vel, 0.15f), j), 0.45f, sz * 0.55f);
 }
-static void draw_cinderbug(Vec3 base, const Mat3 *m, float t, int doused) {
+static NOINL void draw_cinderbug(Vec3 base, const Mat3 *m, float t, int doused) {
     /* a charcoal beetle, glowing cracks in its shell, flames burning on its back (doused: smoke) */
     ball(at(base, m, 0, 0.3f, -0.05f), 0.4f, m, T_CINDER);
     Vec3 hd = at(base, m, 0, 0.24f, 0.38f);
@@ -1308,7 +1310,7 @@ static void draw_cinderbug(Vec3 base, const Mat3 *m, float t, int doused) {
     if (!doused) { flame_at(at(base, m, -0.1f, 0.95f, -0.08f), 0.8f, t); flame_at(at(base, m, 0.14f, 0.85f, 0.05f), 0.6f, t + 0.3f); }
     else if (((int)(t * 3)) & 1) bb(at(base, m, 0, 0.85f, 0), &smoke_img, 0, 0, 0, 0, 0.4f, MOTE_BLEND_NONE);
 }
-static void draw_spitter(Vec3 base, const Mat3 *m, float t, float puff) {
+static NOINL void draw_spitter(Vec3 base, const Mat3 *m, float t, float puff) {
     /* a red salamander: head, a wriggling body and a tapering tail, gold spots; cheeks puff to spit */
     for (int k = 0; k < 6; k++) {
         float z = 0.25f - k * 0.22f, w = 0.12f * sinf(t * 6 - k * 0.9f);
@@ -1322,7 +1324,7 @@ static void draw_spitter(Vec3 base, const Mat3 *m, float t, float puff) {
     }
     if (puff > 0.5f) { ball(at(hd, m, 0, -0.02f, 0.3f), 0.12f, m, T_MAGMA); flame_at(at(hd, m, 0, 0.1f, 0.35f), 0.4f, t); }
 }
-static void draw_flicker(Vec3 base, const Mat3 *m, float t) {
+static NOINL void draw_flicker(Vec3 base, const Mat3 *m, float t) {
     /* a living flame: a big flickering flame with a face, an ember at its foot */
     Vec3 c = at(base, m, 0.15f * sinf(t * 3), 0.1f + 0.08f * sinf(t * 5), 0);
     flame_at(at(c, m, 0, 0.55f, 0), 1.2f, t);                 /* a living flame: real fire, with eyes */
@@ -1331,7 +1333,7 @@ static void draw_flicker(Vec3 base, const Mat3 *m, float t) {
         ball(at(c, m, sx * 0.08f, 0.45f, 0.16f), 0.03f, m, T_BLACK);
     }
 }
-static void draw_magmite(Vec3 base, const Mat3 *m, float t, int hiding) {
+static NOINL void draw_magmite(Vec3 base, const Mat3 *m, float t, int hiding) {
     /* a rock crab: a shell of magma rock; peeking out, its eyes on stalks and its claws show */
     toon_model(&magmarock_a, at(base, m, 0, hiding ? -0.15f : 0.05f, 0), m, 0.9f);
     if (hiding) return;
@@ -1343,7 +1345,7 @@ static void draw_magmite(Vec3 base, const Mat3 *m, float t, int hiding) {
         for (int k = -1; k <= 1; k++) ball(at(base, m, sx * 0.45f, 0.04f, k * 0.18f), 0.05f, m, T_BLACK);
     }
 }
-static void draw_fizzle(Vec3 base, const Mat3 *m, float t, int lit) {
+static NOINL void draw_fizzle(Vec3 base, const Mat3 *m, float t, int lit) {
     /* a grumpy lump of coal with a fuse burning on top; lit, it glows red and swells */
     float sw = lit ? 1.0f + 0.12f * fabsf(sinf(t * 14)) : 1.0f;
     Vec3 c = at(base, m, 0, 0.36f * sw, 0);
@@ -1355,10 +1357,10 @@ static void draw_fizzle(Vec3 base, const Mat3 *m, float t, int lit) {
     flame_at(at(c, m, 0, 0.56f, 0), lit ? 0.45f : 0.25f, t);
 }
 static void fireball_at(int pl, Vec3 p, Vec3 vel, float sz, float t);
-static void draw_fireball(Vec3 p, float t) {               /* (the viewer's) a fireball */
+static NOINL void draw_fireball(Vec3 p, float t) {               /* (the viewer's) a fireball */
     fireball_at(s_cur_pl, p, v3(0, -3, 0), 0.6f, t);
 }
-static void draw_snowmon(Vec3 base, const Mat3 *m, float t, float wind) {
+static NOINL void draw_snowmon(Vec3 base, const Mat3 *m, float t, float wind) {
     float breathe = 0.03f * sinf(t * 1.8f);
     Mat3 bm = *m; bm.r[1] = v3_scale(m->r[1], 1.0f + breathe);
     toon_model(&snow_monster, base, &bm, 1.0f);
@@ -1430,7 +1432,7 @@ static void sb_arm(Vec3 sh, const Mat3 *m, float side, float wind, float len, fl
     *tip = v3_add(sh, v3_scale(dir, len + r * 0.6f));
     if (hand >= 0) ball(*tip, r * 1.1f, m, hand);
 }
-static void draw_snowboss(int v, Vec3 base, const Mat3 *m, float t, float wind) {
+static NOINL void draw_snowboss(int v, Vec3 base, const Mat3 *m, float t, float wind) {
     Vec3 tip;
     if (v == 0) {
         /* A: an ice snowman: three snowballs, coal eyes and smile, an icicle nose, a pink scarf,
@@ -1572,6 +1574,13 @@ static void lineup_place(Vec3 *tp, Vec3 *tup, Mat3 *tm) {
  * background pass, on both cores (each its own band), after the depth is cleared and
  * before any geometry, writing colour AND depth, so the scene then hides behind a
  * planet exactly where it should */
+/* each planet's ground, already shaded: its palette colours by 16 steps of light. Built when the
+ * galaxy on show changes (its light does), before any band is traced */
+static uint16_t s_lut[NPL][16][16];
+static NOINL void lut_build(void) {
+    for (int k = 0; k < NPL; k++)
+        for (int a = 0; a < s_npal[k]; a++) for (int b2 = 0; b2 < 16; b2++) s_lut[k][a][b2] = shade(PL[k].tex->palette[a], (b2 + 0.5f) / 16.0f, 0, 1.0f);
+}
 static void trace_band(uint16_t *fb, int by0, int by1) {
     uint16_t *depth = mote->depth_buffer ? (uint16_t *)mote->depth_buffer() : 0;
     if (!depth) return;
@@ -1613,7 +1622,7 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
         float pond_cos = cosf(P->prad * 1.18f);
         /* the shadows on this planet, with their rows and columns on screen, so each
          * pixel only looks at the few that could reach it */
-        int sh[NSHADOW], nsh = 0; int sy0[NSHADOW], sy1[NSHADOW], sx0[NSHADOW], sx1[NSHADOW];
+        uint8_t sh[NSHADOW]; int nsh = 0; int16_t sy0[NSHADOW], sy1[NSHADOW], sx0[NSHADOW], sx1[NSHADOW];     /* (small types: this runs on a 4 KB stack) */
         for (int i = 0; i < s_nsh; i++) {
             if (s_sh[i].pl != k) continue;
             Vec3 w2 = v3_sub(s_sh[i].p, s_cam);
@@ -1621,17 +1630,17 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
             if (z < 0.2f) continue;
             float sx = 64 + f * v3_dot(w2, s_camb.r[0]) / z, sy = 64 - f * v3_dot(w2, s_camb.r[1]) / z;
             float sr = f * sqrtf(s_sh[i].r2) / z + 2;
-            sx0[nsh] = (int)(sx - sr); sx1[nsh] = (int)(sx + sr) + 1; sy0[nsh] = (int)(sy - sr); sy1[nsh] = (int)(sy + sr) + 1;
-            sh[nsh++] = i;
+            if (!(sr < 4000.0f && fabsf(sx) < 8000.0f && fabsf(sy) < 8000.0f)) { sx = 64; sy = 64; sr = 4000; }     /* huge on screen: everywhere */
+            sx0[nsh] = (int16_t)(sx - sr); sx1[nsh] = (int16_t)(sx + sr + 1); sy0[nsh] = (int16_t)(sy - sr); sy1[nsh] = (int16_t)(sy + sr + 1);
+            sh[nsh++] = (uint8_t)i;
         }
         /* this planet's ground, already shaded: 16 palette colours by 16 steps of light */
-        uint16_t lut[16][16];
-        for (int a = 0; a < 16; a++) for (int b2 = 0; b2 < 16; b2++) lut[a][b2] = shade(P->tex->palette[a], (b2 + 0.5f) / 16.0f, 0, 1.0f);
+        const uint16_t (*lut)[16] = s_lut[k];
         const float inv_r = 1.0f / r;
         for (int py = y0; py < y1; py++) {
             float dy = -(py + 0.5f - 64.0f) / f;
-            int rsh[NSHADOW], nr = 0;                      /* shadows touching this row */
-            for (int i = 0; i < nsh; i++) if (py >= sy0[i] && py < sy1[i]) rsh[nr++] = i;
+            uint8_t rsh[NSHADOW]; int nr = 0;                      /* shadows touching this row */
+            for (int i = 0; i < nsh; i++) if (py >= sy0[i] && py < sy1[i]) rsh[nr++] = (uint8_t)i;
             for (int px = x0; px < x1; px++) {
                 float dx = (px + 0.5f - 64.0f) / f;
                 /* ray (dx, dy, 1) against the sphere at v */
@@ -1800,7 +1809,7 @@ static void trace_band(uint16_t *fb, int by0, int by1) {
 #define NTRAIL 72
 static struct { Vec3 p; float t; } s_trail[NTRAIL];
 static int s_trail_next; static float s_trail_emit;
-static void trail_update(float dt, int flying, Vec3 at_) {
+static NOINL void trail_update(float dt, int flying, Vec3 at_) {
     for (int i = 0; i < NTRAIL; i++) if (s_trail[i].t > 0) s_trail[i].t -= dt;
     if (!flying) return;
     s_trail_emit -= dt;
@@ -1812,7 +1821,7 @@ static void trail_update(float dt, int flying, Vec3 at_) {
         s_trail_next = (s_trail_next + 1) % NTRAIL;
     }
 }
-static void trail_draw(void) {
+static NOINL void trail_draw(void) {
     for (int i = 0; i < NTRAIL; i++) {
         float t = s_trail[i].t;
         if (t <= 0) continue;
@@ -1850,7 +1859,7 @@ static struct { uint32_t magic; int32_t coins; uint8_t gal, done, pad[2]; } s_sa
 static void save_game(void);
 static void lose(void) { N.hearts = 0; N.inv = 0; s_dying = 1.8f; s_msg = "OH NO!"; s_msg_t = 1.8f; SND(fail); }
 
-static void place_on(int pl) {
+static NOINL void place_on(int pl) {
     if (pl != N.pl || N.hearts <= 0) foes_reset(pl);
     s_grace = 2.5f;
     N.pl = pl; N.st = ST_WALK;
@@ -1863,7 +1872,7 @@ static void place_on(int pl) {
     s_msg = pl == BOSS_PL ? "QUEEN BLOOMJAW!" : pl == FBOSS_PL ? "THE FROST BRUTE!" : is_frost(pl) ? "FIND THE ICE JET" : pl == EBOSS_PL ? "MAGMAW!" : pl >= GAL3_PL ? "FIND THE VOLCANO" : "FIND THE TOADSTOOL"; s_msg_t = 3.0f;
 }
 
-static void draw_nova(void) {
+static NOINL void draw_nova(void) {
     Vec3 up = N.st == ST_FLY ? s_cup : v3_norm(v3_sub(N.pos, PL[N.pl].c));
     Mat3 m = frame_on(up, N.fwd);
     Vec3 base = N.pos;
@@ -1924,7 +1933,7 @@ static void draw_nova(void) {
 #define GRAV 16.0f
 #define SPEED 3.6f
 
-static void nova_update(const MoteInput *in, float dt) {
+static NOINL void nova_update(const MoteInput *in, float dt) {
     if (N.flap_t > 0) N.flap_t -= dt;
     if (s_squash > 0) s_squash -= dt * 3.0f;
     if (N.st == ST_FLY) {
@@ -2144,7 +2153,7 @@ static void foes_test(void) {
 static void boss_reset(void);
 static void fb_reset(void);
 static void mw_reset(void);
-static void foes_reset(int pl) {
+static NOINL void foes_reset(int pl) {
     if (pl == BOSS_PL) boss_reset();
     if (pl == FBOSS_PL) fb_reset();
     if (pl == EBOSS_PL) mw_reset();
@@ -2181,7 +2190,7 @@ static int spot_clear(int k, Vec3 d, float m) {
 static Vec3 rot_about(Vec3 d, Vec3 a, float t) {
     return v3_add(v3_add(v3_scale(d, cosf(t)), v3_scale(v3_cross(a, d), sinf(t))), v3_scale(a, v3_dot(a, d) * (1 - cosf(t))));
 }
-static void coins_place(void) {
+static NOINL void coins_place(void) {
     s_ncoin = 0;
     for (int k = 0; k < NPL; k++) {
         if (k == EBOSS_PL) continue;
@@ -2244,7 +2253,7 @@ static void got_coin(Vec3 p) {
     s_trail[s_trail_next].p = p; s_trail[s_trail_next].t = 0.5f; s_trail_next = (s_trail_next + 1) % NTRAIL;
     if (s_coins % 50 == 0 && N.hearts < 3) { N.hearts++; s_msg = "A HEART BACK!"; s_msg_t = 1.2f; SND(heart); }
 }
-static void coins_update(float dt) {
+static NOINL void coins_update(float dt) {
     if (s_coin_flash > 0) s_coin_flash -= dt;
 #ifdef MOTE_HOST
     { static int once; if (getenv("NOVA_DROPTEST") && !once && s_t > 0.3f) { once = 1;
@@ -2278,7 +2287,7 @@ static void coins_update(float dt) {
         if (s_loose[i].pl == N.pl && s_loose[i].t < 8.7f && v3_len(v3_sub(s_loose[i].p, nc)) < 0.8f) { s_loose[i].t = 0; got_coin(s_loose[i].p); }
     }
 }
-static void coins_draw(void) {
+static NOINL void coins_draw(void) {
     int fr = (int)(s_t * 10) & 7;
     for (int i = 0; i < s_ncoin; i++) {
         if (s_coin[i].got) continue;
@@ -2304,7 +2313,7 @@ static void burst(Vec3 p) {                    /* a puff of sparkles */
         s_trail_next = (s_trail_next + 1) % NTRAIL;
     }
 }
-static void hurt(Vec3 from) {
+static NOINL void hurt(Vec3 from) {
     if (N.inv > 0 || s_grace > 0 || s_dying > 0) return;
     N.hearts--; N.inv = 1.6f;
     Vec3 up = v3_norm(v3_sub(N.pos, PL[N.pl].c));
@@ -2369,7 +2378,7 @@ static void fire_launch(int pl, Vec3 from, Vec3 tgt_dir, float T) {      /* a fi
         return;
     }
 }
-static void fires_update(float dt, Vec3 nup) {
+static NOINL void fires_update(float dt, Vec3 nup) {
     for (int i = 0; i < NFIRE; i++) {
         if (!s_fire[i].on) continue;
         if (s_fire[i].pl != N.pl) { s_fire[i].on = 0; continue; }
@@ -2381,7 +2390,7 @@ static void fires_update(float dt, Vec3 nup) {
         if (s_fire[i].t > 0.2f && v3_len(v3_sub(s_fire[i].p, P->c)) < P->r + 0.15f) { s_fire[i].on = 0; burst(s_fire[i].p); SND(acorn); }
     }
 }
-static void fires_draw(void) {
+static NOINL void fires_draw(void) {
     for (int i = 0; i < NFIRE; i++) if (s_fire[i].on && s_fire[i].pl == s_cur_pl) {
         fireball_at(s_fire[i].pl, s_fire[i].p, s_fire[i].v, 0.6f, s_t + i * 0.37f);
         if (s_fire[i].T > 0.5f) add_shadow(s_fire[i].pl, s_fire[i].tgt, 0.15f + 0.3f * fminf(1, s_fire[i].t / s_fire[i].T));
@@ -2396,7 +2405,7 @@ static void explode_fx(int pl, Vec3 p) {
     }
 }
 static void launch_to(int to, Vec3 sd);
-static void explode(int pl, Vec3 p) {
+static NOINL void explode(int pl, Vec3 p) {
     for (int k = 0; k < 20; k++) {
         uint32_t h = hash32((uint32_t)k * 2654435761u + (uint32_t)(s_t * 997));
         Vec3 v = v3(((h & 255) / 127.5f - 1) * 5, ((h >> 8) & 255) / 255.0f * 6, (((h >> 16) & 255) / 127.5f - 1) * 5);
@@ -2446,7 +2455,7 @@ static void snowballs_place(void) {
     }
     s_throw.on = 0;
 }
-static void snowballs_update(const MoteInput *in, float dt) {
+static NOINL void snowballs_update(const MoteInput *in, float dt) {
     if (N.st == ST_FLY) return;
     int pl = N.pl;
     Vec3 nup = v3_norm(v3_sub(N.pos, PL[pl].c));
@@ -2536,7 +2545,7 @@ static void snowballs_update(const MoteInput *in, float dt) {
         for (int k = 0; k < NSB; k++) if (!s_sb[k].on) { s_sb[k].on = 1; s_sb[k].pl = s_throw.pl; s_sb[k].d = v3_norm(v3_sub(s_throw.p, P->c)); break; }
     }
 }
-static void snowballs_draw(void) {
+static NOINL void snowballs_draw(void) {
     for (int i = 0; i < NSB; i++) {
         if (!s_sb[i].on || !shown(s_sb[i].pl) || v3_len(v3_sub(PL[s_sb[i].pl].c, s_cam)) > 50) continue;
         if (v3_dot(s_sb[i].d, v3_norm(v3_sub(s_cam, PL[s_sb[i].pl].c))) < -0.2f || behind_cam(on_planet(s_sb[i].pl, s_sb[i].d, 0))) continue;
@@ -2560,30 +2569,11 @@ static void snowballs_draw(void) {
         for (int k = 0; k < 7; k++) { float a = k * 0.8976f; spike_at(at(N.pos, &m, cosf(a) * 0.42f, 0.1f + 0.25f * (k & 1), sinf(a) * 0.42f), v3_add(up, v3_scale(v3_add(v3_scale(m.r[0], cosf(a)), v3_scale(m.r[2], sinf(a))), 0.4f)), m.r[2], 0.7f); }
     }
 }
-static void foes_update(float dt) {
-    if (s_grace > 0) s_grace -= dt;
-#ifdef MOTE_HOST
-    if (getenv("NOVA_FOETEST")) { static int fr; if (++fr % 5 == 0) fprintf(stderr, "foe st %d tm %.2f hv %.2f dist %.2f hearts %d alive %d\n",
-        s_foe[0].st, s_foe[0].tm + 100 * s_foe[0].hp + 1000 * N.carry + 10000 * (N.frozen > 0), s_foe[0].hv, ang_between(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_foe[0].d) * PL[N.pl].r, N.hearts, s_foe[0].alive); }
-#endif
-    if (N.inv > 0) N.inv -= dt;
-    N.slip = 0;
-    int pl = N.pl;
-    Vec3 nup = v3_norm(v3_sub(N.pos, PL[pl].c));
-    float nh = v3_len(v3_sub(N.pos, PL[pl].c)) - PL[pl].r;
-    for (int i = 0; i < s_nfoe; i++) {
-        if (s_foe[i].pl != pl || !s_foe[i].alive) continue;
-        if (s_foe[i].type == F_FIZZLE && s_foe[i].st == 1 && !N.carry && N.st != ST_FLY &&
-            v3_len(v3_sub(on_planet(pl, s_foe[i].d, 0.36f), v3_add(N.pos, v3_scale(nup, 0.4f)))) < 0.8f) {
-            /* you pick the lit Fizzle up: its fuse keeps burning */
-            s_foe[i].alive = 0; N.carry = 2; s_fuse = 3.0f - s_foe[i].tm; SND(confirm);
-            continue;
-        }
-        float t = s_t + s_foe[i].ph, r = PL[pl].r;
-        Vec3 *d = &s_foe[i].d, *f = &s_foe[i].f;
-        /* where Nova is, along this planet's surface */
-        Vec3 to = v3_sub(nup, v3_scale(*d, v3_dot(nup, *d)));
-        float dist = ang_between(nup, *d) * r;
+/* one baddie's thinking for a frame: each galaxy's kinds in a function of their own, so no one
+ * function's frame holds every kind's working (the Thumby Color's stack is 4 KB) */
+static NOINL int foe_think_garden(int i, int pl, float dt, float t, float r, Vec3 nup, float nh, Vec3 to, float dist) {
+    Vec3 *d = &s_foe[i].d, *f = &s_foe[i].f;
+    (void)pl; (void)dt; (void)t; (void)r; (void)nup; (void)nh; (void)to; (void)dist; (void)d; (void)f;
         switch (s_foe[i].type) {
         case F_BUMBLE: {
             /* 0 patrol: circles. 1 chase: drifts after you, slowly. 2 wind-up: rises and shakes.
@@ -2691,6 +2681,14 @@ static void foes_update(float dt) {
             }
             break;
         }
+        default: break;
+        }
+    return 0;                      /* (1: nothing more for this one this frame) */
+}
+static NOINL int foe_think_frost(int i, int pl, float dt, float t, float r, Vec3 nup, float nh, Vec3 to, float dist) {
+    Vec3 *d = &s_foe[i].d, *f = &s_foe[i].f;
+    (void)pl; (void)dt; (void)t; (void)r; (void)nup; (void)nh; (void)to; (void)dist; (void)d; (void)f;
+        switch (s_foe[i].type) {
         case F_SLIDEY: {
             /* 0 waddles about; seeing you: 1 crouches and wiggles, 2 belly-slides straight at you,
              * 3 gets up (bop it now), then back to waddling */
@@ -2785,7 +2783,7 @@ static void foes_update(float dt) {
             Vec3 fl = v3_sub(dd, v3_scale(nup, v3_dot(dd, nup)));
             float l = v3_len(fl);
             if (l < 0.35f && l > 1e-4f) N.pos = v3_add(N.pos, v3_scale(fl, (0.35f - l) / l));
-            continue;
+            return 1;
         }
         case F_BEAM: {
             /* an arc of aurora light from pole to pole (d), sweeping round; jump it as it passes */
@@ -2795,8 +2793,16 @@ static void foes_update(float dt) {
             Vec3 tow = v3_add(v3_scale(fr.r[0], cosf(ph)), v3_scale(fr.r[2], sinf(ph)));      /* its side of the planet */
             float off = fabsf(v3_dot(nup, nrm)) * r;
             if (off < 0.3f && v3_dot(nup, tow) > 0 && fabsf(v3_dot(nup, *d)) < 0.88f && nh < 0.95f && N.st != ST_FLY) hurt(N.pos);
-            continue;
+            return 1;
         }
+        default: break;
+        }
+    return 0;                      /* (1: nothing more for this one this frame) */
+}
+static NOINL int foe_think_ember(int i, int pl, float dt, float t, float r, Vec3 nup, float nh, Vec3 to, float dist) {
+    Vec3 *d = &s_foe[i].d, *f = &s_foe[i].f;
+    (void)pl; (void)dt; (void)t; (void)r; (void)nup; (void)nh; (void)to; (void)dist; (void)d; (void)f;
+        switch (s_foe[i].type) {
         case F_CINDER: {
             float side = v3_dot(to, v3_cross(*d, *f));
             if (dist < 6.0f) slide(d, f, r, 1.1f, side > 0 ? 1.8f : -1.8f, dt);
@@ -2851,7 +2857,7 @@ static void foes_update(float dt) {
                 Vec3 land = v3_norm(v3_add(*d, v3_scale(v3_norm(v3_sub(out, v3_scale(*d, v3_dot(out, *d)))), 2.2f / r)));
                 fire_launch(pl, on_planet(pl, *d, 0.1f), land, 1.1f);
             }
-            continue;
+            return 1;
         }
         case F_VENT: {
             /* rumbles, then a column of fire */
@@ -2862,7 +2868,7 @@ static void foes_update(float dt) {
                 float h = v3_dot(rel, *d), fl = v3_len(v3_sub(rel, v3_scale(*d, h)));
                 if (fl < 0.75f && h < 4.0f) hurt(on_planet(pl, *d, 0.5f));
             }
-            continue;
+            return 1;
         }
         case F_EBOULDER: slide(d, f, r, 2.4f, 0.06f, dt); break;
         case F_METEOR: {
@@ -2880,7 +2886,7 @@ static void foes_update(float dt) {
                 burst(on_planet(pl, s_foe[i].aim, 0.2f)); SND(acorn); if (mote->rumble) mote->rumble(0.4f, 100);
                 *st = 0; *tm = 0;
             }
-            continue;
+            return 1;
         }
         case F_THINICE: {
             /* thin ice: it cracks while you stand on it, and gives way after a moment; it freezes over again */
@@ -2889,10 +2895,39 @@ static void foes_update(float dt) {
             if (*st == 0) { if (on) { s_foe[i].hv += dt; if (s_foe[i].hv > 1.1f) { *st = 1; *tm = 0; SND(splash); hurt(on_planet(pl, *d, 0)); N.vu = 7; N.st = ST_AIR; } }
                             else s_foe[i].hv = fmaxf(0, s_foe[i].hv - dt * 0.3f); }
             else { *tm += dt; if (*tm > 4.0f) { *st = 0; s_foe[i].hv = 0; } }
-            continue;
+            return 1;
         }
         default: break;
         }
+    return 0;                      /* (1: nothing more for this one this frame) */
+}
+static NOINL void foes_update(float dt) {
+    if (s_grace > 0) s_grace -= dt;
+#ifdef MOTE_HOST
+    if (getenv("NOVA_FOETEST")) { static int fr; if (++fr % 5 == 0) fprintf(stderr, "foe st %d tm %.2f hv %.2f dist %.2f hearts %d alive %d\n",
+        s_foe[0].st, s_foe[0].tm + 100 * s_foe[0].hp + 1000 * N.carry + 10000 * (N.frozen > 0), s_foe[0].hv, ang_between(v3_norm(v3_sub(N.pos, PL[N.pl].c)), s_foe[0].d) * PL[N.pl].r, N.hearts, s_foe[0].alive); }
+#endif
+    if (N.inv > 0) N.inv -= dt;
+    N.slip = 0;
+    int pl = N.pl;
+    Vec3 nup = v3_norm(v3_sub(N.pos, PL[pl].c));
+    float nh = v3_len(v3_sub(N.pos, PL[pl].c)) - PL[pl].r;
+    for (int i = 0; i < s_nfoe; i++) {
+        if (s_foe[i].pl != pl || !s_foe[i].alive) continue;
+        if (s_foe[i].type == F_FIZZLE && s_foe[i].st == 1 && !N.carry && N.st != ST_FLY &&
+            v3_len(v3_sub(on_planet(pl, s_foe[i].d, 0.36f), v3_add(N.pos, v3_scale(nup, 0.4f)))) < 0.8f) {
+            /* you pick the lit Fizzle up: its fuse keeps burning */
+            s_foe[i].alive = 0; N.carry = 2; s_fuse = 3.0f - s_foe[i].tm; SND(confirm);
+            continue;
+        }
+        float t = s_t + s_foe[i].ph, r = PL[pl].r;
+        Vec3 *d = &s_foe[i].d, *f = &s_foe[i].f;
+        /* where Nova is, along this planet's surface */
+        Vec3 to = v3_sub(nup, v3_scale(*d, v3_dot(nup, *d)));
+        float dist = ang_between(nup, *d) * r;
+        int ty = s_foe[i].type;
+        if (ty >= F_CINDER || ty == F_THINICE ? foe_think_ember(i, pl, dt, t, r, nup, nh, to, dist) :
+            ty >= F_SLIDEY ? foe_think_frost(i, pl, dt, t, r, nup, nh, to, dist) : foe_think_garden(i, pl, dt, t, r, nup, nh, to, dist)) continue;
         /* touching Nova? */
         float ch, cr, top, fo;
         int kind = body(i, t, &ch, &cr, &top, &fo);
@@ -2955,7 +2990,7 @@ static void foes_update(float dt) {
         }
     }
 }
-static void foes_draw(void) {
+static NOINL void foes_draw(void) {
     for (int i = 0; i < s_nfoe; i++) {
         if (!s_foe[i].alive) continue;
         int pl = s_foe[i].pl;
@@ -3166,7 +3201,7 @@ static void bj_take_aim(Vec3 up, Vec3 to, float dist, float r) {
     Vec3 tv = v3_len(to) > 1e-3f ? v3_norm(to) : BJ.face;      /* straight under her: snap along her gaze */
     BJ.aim = on_planet(BOSS_PL, v3_norm(v3_add(v3_scale(up, cosf(a)), v3_scale(tv, sinf(a)))), 0);
 }
-static void boss_update(float dt) {
+static NOINL void boss_update(float dt) {
     if (N.pl != BOSS_PL) return;
 #ifdef MOTE_HOST
     { static int fr; if (getenv("NOVA_BOSSDBG") && ++fr % 6 == 0) fprintf(stderr, "bj st %d tm %.2f hits %d hearts %d dist %.2f pods %d %d %d thistles %d giant %.2f\n",
@@ -3384,7 +3419,7 @@ static int fb_hit_by_snowball(Vec3 p) {                    /* Nova's snowball: d
     }
     return 1;
 }
-static void fb_update(float dt) {
+static NOINL void fb_update(float dt) {
     if (N.pl != FBOSS_PL) return;
 #ifdef MOTE_HOST
     { static int fr; if (getenv("NOVA_BOSSDBG") && ++fr % 6 == 0) { int sb = 0; for (int i = 0; i < NSB; i++) sb += s_sb[i].on && s_sb[i].pl == FBOSS_PL;
@@ -3482,7 +3517,7 @@ static void fb_update(float dt) {
         if (s_roll.tm > 3.6f) { s_roll.on = 0; burst(on_planet(FBOSS_PL, s_roll.d, 0.6f)); sb_drop(FBOSS_PL, s_roll.d); sb_drop(FBOSS_PL, v3_add(s_roll.d, v3_scale(s_roll.f, 0.12f))); }
     }
 }
-static void fb_draw(void) {
+static NOINL void fb_draw(void) {
     if (s_cur_pl != FBOSS_PL) return;               /* only on its planet */
     if (!shown(FBOSS_PL) || v3_len(v3_sub(PL[FBOSS_PL].c, s_cam)) > 70) return;
     Vec3 up = fb_up();
@@ -3537,7 +3572,7 @@ static int mw_bomb(Vec3 p) {
     else { s_msg = MW.hp == 2 ? "BOOM! TWO MORE!" : "BOOM! ONE MORE!"; s_msg_t = 1.5f; }
     return 1;
 }
-static void mw_update(float dt) {
+static NOINL void mw_update(float dt) {
     if (N.pl != EBOSS_PL) return;
 #ifdef MOTE_HOST
     { static int fr; if (getenv("NOVA_BOSSDBG") && ++fr % 10 == 0) fprintf(stderr, "mw st %d hp %d hearts %d h %.2f rise %.2f\n", MW.st, MW.hp, N.hearts, MW.h, MW.rise);
@@ -3584,7 +3619,7 @@ static void mw_update(float dt) {
     MW.head = on_planet(EBOSS_PL, MW.face, -1.5f + 4.0f * MW.h);
     if (MW.st == MW_HURT) MW.head = v3_add(MW.head, v3_scale(frame_on(MW.face, v3(0, 0, 1)).r[0], 0.25f * sinf(MW.tm * 30)));
 }
-static void mw_draw(void) {
+static NOINL void mw_draw(void) {
     if (s_cur_pl != EBOSS_PL || MW.st == MW_GONE) return;
     Vec3 L = mw_lake();
     if (MW.st == MW_SWIM || MW.st == MW_DIVE) {             /* its back and burning fin, circling */
@@ -3633,7 +3668,7 @@ static void mw_draw(void) {
 }
 /* ---- the volcanoes: walk up to one and it rumbles, then blows you to the next planet */
 static float s_volch;
-static void volcano_update(float dt) {
+static NOINL void volcano_update(float dt) {
     int pl = N.pl;
     if (!is_ember(pl) || N.st == ST_FLY || (pl == EBOSS_PL && !(MW.st == MW_GONE && MW.rise >= 1))) { s_volch = 0; return; }
     Vec3 vd = dir3(SHROOM[pl]);
@@ -3673,7 +3708,7 @@ static void launch_to(int to, Vec3 sd) {
     N.fdur = dist / 11.0f + 0.5f;
 }
 static int jet_ready(int pl) { return is_frost(pl) && (pl != FBOSS_PL || (FB.st == FB_GONE && FB.jet >= 1)); }
-static void jets_update(float dt) {
+static NOINL void jets_update(float dt) {
     if (s_jetblast > 0) s_jetblast -= dt;
     int pl = N.pl;
     if (!jet_ready(pl) || N.st == ST_FLY) { s_jetch = 0; return; }
@@ -3689,7 +3724,7 @@ static void jets_update(float dt) {
         }
     } else s_jetch = 0;
 }
-static void boss_draw(void) {
+static NOINL void boss_draw(void) {
     if (s_cur_pl != BOSS_PL) return;                /* only on her planet: from elsewhere she's a speck */
     if (!shown(BOSS_PL) || v3_len(v3_sub(PL[BOSS_PL].c, s_cam)) > 70) return;
     Vec3 up = bj_up();
@@ -3713,7 +3748,7 @@ static void boss_draw(void) {
 
 /* the camera: above and behind, looking down the way ahead (Nova low on the
  * screen); it swings round behind her lazily as she walks, LB/RB turn it */
-static void camera_update(const MoteInput *in, float dt) {
+static NOINL void camera_update(const MoteInput *in, float dt) {
     Vec3 up = N.st == ST_FLY ? s_cup : v3_norm(v3_sub(N.pos, PL[N.pl].c));
     s_cup = v3_norm(v3_add(s_cup, v3_scale(v3_sub(up, s_cup), fminf(1, 4 * dt))));
     float spin = (float)(mote_pressed(in, MOTE_BTN_RB) - mote_pressed(in, MOTE_BTN_LB)) * 2.0f * dt + s_orbit * dt;
@@ -3840,7 +3875,7 @@ static void g_init(void) {
 #ifdef MOTE_HOST
     {   /* any test hook starts straight in the game; NOVA_MODE shows a screen: title, saved (title with a save), over, end */
         extern char **environ;
-        for (char **e = environ; *e; e++) if (!strncmp(*e, "NOVA_", 5) && strncmp(*e, "NOVA_MODE", 9) && strncmp(*e, "NOVA_LOGO", 9)) s_mode = M_PLAY;
+        for (char **e = environ; *e; e++) if (!strncmp(*e, "NOVA_", 5) && strncmp(*e, "NOVA_MODE", 9)) s_mode = M_PLAY;
         const char *m = getenv("NOVA_MODE");
         if (m) {
             s_mode = !strcmp(m, "over") ? M_OVER : !strcmp(m, "end") ? M_END : M_TITLE;
@@ -3850,8 +3885,13 @@ static void g_init(void) {
     }
 #endif
     fast_tables(); textures(); sky_build(); warts_build(); aurora_tables();
+    for (int k = 0; k < NPL; k++) {
+        const MoteImage *im = PL[k].tex; int top = 0;
+        for (int i = 0; i < im->w * im->h / 2; i++) { int v = im->indices[i]; if ((v >> 4) > top) top = v >> 4; if ((v & 15) > top) top = v & 15; }
+        s_npal[k] = top + 1;
+    }
     for (int k = 0; k < NPL; k++)
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < s_npal[k]; i++) {
             uint16_t c = PL[k].tex->palette[i];
             int r = (c >> 11) << 3, g = ((c >> 5) & 63) << 2, b = (c & 31) << 3;
             s_water[k][i] = b > r + 50 && b > g + 10;
@@ -3908,6 +3948,7 @@ static void g_update(float dt) {
         s_skygal = s_gal; sky_build();
         TINT = s_gal == 2 ? MOTE_RGB565(110, 20, 40) : MOTE_RGB565(150, 130, 210);
         RIM = s_gal == 2 ? MOTE_RGB565(255, 120, 40) : MOTE_RGB565(255, 236, 240);
+        lut_build();
     }
     if (s_gal == 1) aurora_frame();
     if (s_gal == 2) { static int fi; if (!fi) { fire_init(); fi = 1; } fire_step(); parts_update(dt); }
@@ -4219,14 +4260,7 @@ static void say(uint16_t *fb, int size, int y, uint16_t col, const char *s, int 
     mote_ftextc(mote, fb, f, 64, y, col, s);
     if (mark) mote->blit(fb, &sparkle_img, 64 - mote_fontw(f, s) / 2 - 11, y + 3, 0, 0, 8, 8, 0, 0, 128);
 }
-static const MoteImage *logo(void) {
-    static const MoteImage *L[4] = { &logo_a_img, &logo_b_img, &logo_c_img, &logo_d_img };
-    int k = 0;
-#ifdef MOTE_HOST
-    if (getenv("NOVA_LOGO")) k = atoi(getenv("NOVA_LOGO")) & 3;
-#endif
-    return L[k];
-}
+static const MoteImage *logo(void) { return &logo_a_img; }
 static void g_overlay(uint16_t *fb) {
 #ifdef MOTE_HOST
     struct timespec ts0, ts1; clock_gettime(CLOCK_MONOTONIC, &ts0);
@@ -4307,7 +4341,10 @@ static void g_overlay(uint16_t *fb) {
             mote->blit(fb, lg, (128 - lg->w) / 2, 6, 0, 0, lg->w, lg->h, 0, 0, 128);
             say(fb, MOTE_FONT_MED, 96, GR, "A GAME BY", 0); say(fb, MOTE_FONT_MED, 110, WH, "AUSTINIO7116", 0);
         } else {
-            char b[24]; snprintf(b, sizeof b, "%d COINS", s_coins);
+            char b[24]; int n = s_coins, len = 0; char t[8];
+            do { t[len++] = (char)('0' + n % 10); n /= 10; } while (n && len < 7);
+            for (int k = 0; k < len; k++) b[k] = t[len - 1 - k];
+            memcpy(b + len, " COINS", 7);
             say(fb, MOTE_FONT_LARGE, 14, YL, "THE END", 0);
             say(fb, MOTE_FONT_MED, 96, WH, b, 0);
             if (blink && s_mode_t > 9.0f) say(fb, MOTE_FONT_MED, 110, GR, "PRESS A", 0);

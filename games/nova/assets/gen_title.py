@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nova's title logo candidates (logo_a..d.png) and the lives icon (life.png).
+"""Nova's title logo (logo_a.png, the one picked of four) and the lives icon (life.png).
 Drawn large and shrunk, then alpha made hard (the baker keys alpha < 128)."""
 import os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
@@ -87,9 +87,5 @@ def life():
 
 if __name__ == '__main__':
     logo('logo_a', 'assets/ui-font/Audiowide.ttf', 30, (255, 244, 150), (255, 150, 40), (60, 30, 90), track=1)
-    logo('logo_b', 'examples/fontdemo/assets/bigfont.ttf', 30, (255, 255, 255), (255, 160, 210), (110, 50, 150), bounce=(1, -2, 2, -1), tilt=(6, -5, 4, -6), track=1)
-    logo('logo_c', 'games/galaxyswarm/assets/galaxyfont.ttf', 28, (200, 250, 255), (70, 150, 255), (20, 30, 90), track=1)
-    logo('logo_d', 'studio/assets/gamefonts/Ubuntu.ttf', 32, None, None, (255, 255, 255), edge2=(50, 30, 90), bounce=(1, -2, 2, -1), tilt=(7, -6, 5, -7),
-         colours=[(255, 210, 60), (255, 120, 170), (90, 210, 255), (130, 220, 110)], track=3, sparkle=False)
     life()
     print('title art written')
