@@ -2258,7 +2258,7 @@ static void got_coin(Vec3 p) {
     if (getenv("NOVA_DBG")) fprintf(stderr, "coin %d\n", s_coins);
 #endif
     s_trail[s_trail_next].p = p; s_trail[s_trail_next].t = 0.5f; s_trail_next = (s_trail_next + 1) % NTRAIL;
-    if (s_coins % 50 == 0 && s_lives < 9) { s_lives++; s_msg = "EXTRA LIFE!"; s_msg_t = 1.5f; SND(heart); }
+    if (s_coins % 50 == 0 && N.hearts < 3) { N.hearts++; s_msg = "A HEART BACK!"; s_msg_t = 1.2f; SND(heart); }
 }
 static NOINL void coins_update(float dt) {
     if (s_coin_flash > 0) s_coin_flash -= dt;
