@@ -125,6 +125,7 @@ static NOINL void build(void) {
         if (s_has_save) add(C_WHITE, 0, "CONTINUE"); add(C_WHITE, 1, "NEW COMPANY"); break;
     case SC_HQ: s_title = "COMPANY HQ";
         add(C_WHITE, 0, "CONTRACTS"); add(C_WHITE, 1, "MECH BAY"); add(C_WHITE, 2, "LANCE"); add(C_WHITE, 3, "PILOTS"); add(C_WHITE, 4, "MARKET");
+        add(C_DIM, 5, g_co.look_normal ? "LOOK: NORMAL" : "LOOK: INVERTED");
         fmt(s_foot, sizeof s_foot, "CR %s  DAY %d  REP %d", m, g_co.day, g_co.rep); break;
     case SC_BOARD: s_title = "CONTRACTS";
         for (int i = 0; i < 3; i++) { char p[10]; money(p, sizeof p, s_offer[i].pay); add(C_WHITE, i, "%s", MISSION_NAME[s_offer[i].type]); add(C_DIM, i, " %s  LVL %d  %s", BIOME[s_offer[i].biome].name, s_offer[i].diff, p); }
@@ -268,7 +269,8 @@ static NOINL int act(int tag) {
     BayMech *b = &g_co.bay[s_bay];
     switch (s_sc) {
     case SC_TITLE: if (tag == 1) { company_new(); day_roll(); company_save(); s_has_save = 1; } go(SC_HQ); break;
-    case SC_HQ: go(tag == 0 ? SC_BOARD : tag == 1 ? SC_BAY : tag == 2 ? SC_LANCE : tag == 3 ? SC_PILOTS : SC_MARKET); break;
+    case SC_HQ: if (tag == 5) { g_co.look_normal ^= 1; company_save(); sfx(SX_CLICK, 0.6f); break; }
+        go(tag == 0 ? SC_BOARD : tag == 1 ? SC_BAY : tag == 2 ? SC_LANCE : tag == 3 ? SC_PILOTS : SC_MARKET); break;
     case SC_BOARD: s_off = tag; go(SC_OFFER); s_sel = 8; break;
     case SC_OFFER:
         if (tag == 0) { s_offer[s_off].terms = (uint8_t)((s_offer[s_off].terms + 1) % 3); sfx(SX_CLICK, 0.5f); }

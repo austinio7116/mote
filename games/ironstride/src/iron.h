@@ -198,7 +198,7 @@ int  hud_textw(const char *s);
 typedef struct { uint8_t used, chassis, pilot; uint8_t armor[NSEC], inner[NSEC]; uint8_t wp[MAXWP], grp[MAXWP]; } BayMech;
 typedef struct { uint8_t used, name, skill, kills, hurt; } Pilot;        /* skill 0..100; hurt: missions to sit out */
 typedef struct {
-    uint32_t magic; int32_t cr; uint16_t day; uint8_t rep, missions, cockpit, pad;
+    uint32_t magic; int32_t cr; uint16_t day; uint8_t rep, missions, cockpit, look_normal;     /* look_normal 0: up on the d-pad looks down (the default) */
     BayMech bay[NBAY]; Pilot pilot[NPILOT];
     uint8_t stock[NWEAPON];                 /* weapons in the stores */
     uint8_t lance[4];                       /* which bay mechs go out: [0] is yours (255: empty) */

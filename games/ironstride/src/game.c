@@ -110,7 +110,7 @@ static NOINL void player_control(const MoteInput *in, float dt) {
     if (p->alive && p->shut <= 0) {
         if (look) {
             p->twist = clampf(p->twist + lr * c->twist_rate * 0.8f * dt, -c->twist, c->twist);
-            p->pitch += ud * 0.9f * dt; s_look_t = 2.5f;
+            p->pitch += (g_co.look_normal ? ud : -ud) * 0.9f * dt; s_look_t = 2.5f;
         } else {
             if (ud > 0) p->thr = fminf(1, p->thr + 0.9f * dt);
             if (ud < 0) p->thr = fmaxf(-0.4f, p->thr - 0.9f * dt);
@@ -167,8 +167,9 @@ static NOINL void player_aim(float dt) {
 }
 
 static NOINL void pause_menu(void) {
-    static const char *const IT[] = { "RESUME", "SQUAD: ATTACK MY TARGET", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT" };
-    int r = g_api->menu("PAUSED", IT, 5);
+    const char *IT[] = { "RESUME", "SQUAD: ATTACK MY TARGET", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT", g_co.look_normal ? "LOOK UP/DOWN: NORMAL" : "LOOK UP/DOWN: INVERTED" };
+    int r = g_api->menu("PAUSED", IT, 6);
+    if (r == 5) { g_co.look_normal ^= 1; company_save(); hud_msg(g_co.look_normal ? "LOOK: NORMAL" : "LOOK: INVERTED", 2); }
     if (r == 1) { g_order = 1; hud_msg("SQUAD: ATTACKING", 2); }
     else if (r == 2) { g_order = 0; hud_msg("SQUAD: FORMING UP", 2); }
     else if (r == 3) { g_order = 2; for (int k = 1; k < 4; k++) g_mech[k].goal = g_mech[k].pos; hud_msg("SQUAD: HOLDING", 2); }
