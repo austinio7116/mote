@@ -210,7 +210,9 @@ typedef struct { uint8_t type, biome, diff, terms, employer, world; uint32_t see
 #define NSALV 10
 typedef struct {
     uint8_t won, kills, bonus_done, lost_mechs; int32_t pay, bonus;
-    uint8_t nsalv; struct { uint8_t chassis, cond, taken; uint8_t wp[MAXWP]; } salv[NSALV];
+    /* the wrecks left on the field, each exactly as it fell: what every part has left, and the weapons that
+     * came through (those in a part that was destroyed are gone; dam: bit per weapon in a part that was holed) */
+    uint8_t nsalv; struct { uint8_t chassis, taken, dam; uint8_t armor[NSEC], inner[NSEC], wp[MAXWP]; } salv[NSALV];
 } Result;
 extern Result g_result;
 extern Contract g_contract;

@@ -121,12 +121,15 @@ static void finish(int won) {
         if (m->side != 1 || m->alive || m->dying <= 0) continue;
         r->kills++;
         if (!won || mech_vehicle(m) || r->nsalv >= NSALV) continue;
-        /* what is left of it to haul away: better if it was not blown apart through the middle */
-        float a = 0, b = 0; const ChassisDef *c = &CHASSIS[m->chassis];
-        for (int s = 0; s < NSEC; s++) { a += m->inner[s] + m->armor[s] * 0.5f; b += c->inner[s] + c->armor[s] * 0.5f; }
+        const ChassisDef *c = &CHASSIS[m->chassis];
         int k = r->nsalv++;
-        r->salv[k].chassis = m->chassis; r->salv[k].cond = (uint8_t)(100 * a / b); r->salv[k].taken = 0;
-        for (int w = 0; w < MAXWP; w++) r->salv[k].wp[w] = w < m->nwp && mech_has(m, m->wp[w].sec) && (hash32((uint32_t)(i * 31 + w) + M.r) & 3) ? m->wp[w].type : WP_NONE;
+        r->salv[k].chassis = m->chassis; r->salv[k].taken = 0; r->salv[k].dam = 0;
+        for (int s = 0; s < NSEC; s++) { r->salv[k].armor[s] = (uint8_t)fmaxf(0, m->armor[s]); r->salv[k].inner[s] = (uint8_t)fmaxf(0, ceilf(m->inner[s])); }
+        for (int w = 0; w < MAXWP; w++) {
+            int ok = w < m->nwp && m->wp[w].group && mech_has(m, m->wp[w].sec);
+            r->salv[k].wp[w] = ok ? m->wp[w].type : WP_NONE;
+            if (ok && m->inner[m->wp[w].sec] < c->inner[m->wp[w].sec]) r->salv[k].dam |= (uint8_t)(1 << w);
+        }
     }
     for (int k = 1; k < 4; k++) if (g_co.lance[k] < NBAY && g_co.bay[g_co.lance[k]].used && !g_mech[k].alive) r->lost_mechs++;
     r->bonus_done = won && !M.bonus_fail;

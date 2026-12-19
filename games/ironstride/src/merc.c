@@ -25,7 +25,7 @@ int bay_health(const BayMech *b) {
 int bay_repair_cost(const BayMech *b) {
     const ChassisDef *c = &CHASSIS[b->chassis]; int cost = 0;
     for (int s = 0; s < NSEC; s++) cost += (c->armor[s] - b->armor[s]) * 40 + (c->inner[s] - b->inner[s]) * 130;
-    if (b->inner[S_CT] == 0) cost += c->price / 6;
+    for (int s = 0; s < NSEC; s++) if (b->inner[s] == 0) cost += s == S_CT ? c->price / 5 : c->price / 25;      /* a part gone altogether is rebuilt, the middle dearest of all */
     return cost;
 }
 float bay_tons(const BayMech *b) { float t = 0; for (int i = 0; i < MAXWP; i++) if (b->wp[i] != WP_NONE) t += WEAPON[b->wp[i]].tons; return t; }
@@ -93,8 +93,18 @@ static void day_roll(void) {
     for (int i = 0; i < 2; i++) { s_mkt.pil[i] = (uint8_t)(NEXT() % 12); s_mkt.pskill[i] = (uint8_t)(25 + NEXT() % (20 + g_co.rep * 3 > 60 ? 60 : 20 + g_co.rep * 3)); }
 #undef NEXT
 }
-static int32_t terms_pay(const Contract *c) { return c->terms == 0 ? c->pay * 5 / 4 : c->terms == 2 ? c->pay * 7 / 10 : c->pay; }
-static int terms_salv(const Contract *c) { return c->terms == 0 ? 2 : c->terms == 2 ? 7 + c->diff : 4 + c->diff / 2; }
+/* a wreck as a mech in the bay would be: its parts as they fell, the weapons that survived still fitted */
+static void wreck_bay(int w, BayMech *b) {
+    memset(b, 0, sizeof *b); b->used = 1; b->chassis = g_result.salv[w].chassis;
+    for (int s = 0; s < NSEC; s++) { b->armor[s] = g_result.salv[w].armor[s]; b->inner[s] = g_result.salv[w].inner[s]; }
+    for (int i = 0; i < MAXWP; i++) { b->wp[i] = g_result.salv[w].wp[i]; b->grp[i] = (uint8_t)(b->wp[i] == WP_NONE ? 1 : WEAPON[b->wp[i]].cls + 1); }
+}
+static int wreck_guns(int w, int *fee) {         /* how many weapons came through, and what mending the holed ones costs */
+    int n = 0, f = 0;
+    for (int i = 0; i < MAXWP; i++) if (g_result.salv[w].wp[i] != WP_NONE) { n++; if (g_result.salv[w].dam >> i & 1) f += WEAPON[g_result.salv[w].wp[i]].price / 4; }
+    *fee = f; return n;
+}
+static int wreck_fee(int w) { BayMech b; int f; wreck_bay(w, &b); wreck_guns(w, &f); return bay_repair_cost(&b) + f; }
 
 /* ------------------------------------------------------------ the screens: each is a list */
 enum { SC_TITLE, SC_HQ, SC_BOARD, SC_OFFER, SC_BAY, SC_MECH, SC_LOAD, SC_PICKW, SC_LANCE, SC_PICKM, SC_MARKET, SC_BUYM, SC_BUYW, SC_SELLW, SC_HIRE, SC_PILOTS, SC_DEBRIEF, SC_SALVAGE };
@@ -104,7 +114,7 @@ static int s_n, s_sel, s_top, s_sc = SC_TITLE, s_view;      /* s_view: a mech is
 static const char *s_title; static char s_foot[30]; static char s_note[30]; static float s_note_t;
 static int s_bay, s_slot, s_off, s_lslot, s_show = -1, s_has_save;
 static float s_spin;
-static struct { uint8_t kind, wreck, wp, cost; } s_item[LMAX]; static int s_nitem, s_pts;
+static int s_nitem;
 enum { C_WHITE, C_DIM, C_GOOD, C_WARN, C_BAD, C_HEAD };
 static void add(int col, int tag, const char *f, ...) {
     if (s_n >= LMAX) return;
@@ -130,12 +140,11 @@ static NOINL void build(void) {
     case SC_BOARD: s_title = "CONTRACTS";
         for (int i = 0; i < 3; i++) { char p[10]; money(p, sizeof p, s_offer[i].pay); add(C_WHITE, i, "%s", MISSION_NAME[s_offer[i].type]); add(C_DIM, i, " %s  LVL %d  %s", BIOME[s_offer[i].biome].name, s_offer[i].diff, p); }
         break;
-    case SC_OFFER: { Contract *c = &s_offer[s_off]; char L[5][26], p[10]; mission_brief(c, L); money(p, sizeof p, terms_pay(c));
-        s_title = MISSION_NAME[c->type];
+    case SC_OFFER: { Contract *c = &s_offer[s_off]; char L[5][26], p[10]; mission_brief(c, L);;
+        s_title = MISSION_NAME[c->type]; money(p, sizeof p, c->pay);
         add(C_DIM, -1, "%s", EMPLOYER[c->employer]); add(C_DIM, -1, "%s, %s", WORLD[c->world], BIOME[c->biome].name);
         add(C_WHITE, -1, "%s", L[0]); add(C_WHITE, -1, "%s", L[1]); add(C_WARN, -1, "%s", L[2]); add(C_DIM, -1, "%s", L[3]);
-        add(C_GOOD, 0, "TERMS: %s", c->terms == 0 ? "MORE PAY" : c->terms == 2 ? "MORE SALVAGE" : "EVEN");
-        add(C_DIM, -1, " PAY %s  SALVAGE %d", p, terms_salv(c));
+        add(C_WHITE, -1, "PAY %s AND SALVAGE", p);
         add(C_GOOD, 1, "ACCEPT"); break; }
     case SC_BAY: s_title = "MECH BAY";
         for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { BayMech *b = &g_co.bay[i]; int h = bay_health(b);
@@ -215,13 +224,15 @@ static NOINL void build(void) {
         add(C_GOOD, 0, r->won && s_nitem ? "TO THE SALVAGE" : "BACK TO HQ");
         fmt(s_foot, sizeof s_foot, "CR %s", m); break; }
     case SC_SALVAGE: s_title = "SALVAGE";
-        for (int i = 0; i < s_nitem; i++) {
-            Result *r = &g_result; int taken = s_item[i].kind == 0 ? r->salv[s_item[i].wreck].taken & 1 : (r->salv[s_item[i].wreck].taken >> (1 + s_item[i].wp)) & 1;
-            if (s_item[i].kind == 0) add(taken ? C_GOOD : s_item[i].cost > s_pts ? C_BAD : C_WHITE, i, "%s %d%% (%d)", CHASSIS[r->salv[s_item[i].wreck].chassis].name, r->salv[s_item[i].wreck].cond, s_item[i].cost);
-            else add(taken ? C_GOOD : s_item[i].cost > s_pts ? C_BAD : C_DIM, i, " %s (%d)", WEAPON[r->salv[s_item[i].wreck].wp[s_item[i].wp]].name, s_item[i].cost);
+        /* each wreck: take the whole mech, repaired, for what the repair costs; or just pull its weapons */
+        for (int w = 0; w < g_result.nsalv; w++) {
+            Result *r = &g_result; char p[10]; int gf, ng = wreck_guns(w, &gf), fee = wreck_fee(w);
+            if (r->salv[w].taken) { add(C_GOOD, -1, "%s  %s", CHASSIS[r->salv[w].chassis].name, r->salv[w].taken == 1 ? "TAKEN" : "STRIPPED"); continue; }
+            money(p, sizeof p, fee); add(fee > g_co.cr ? C_BAD : C_WHITE, w * 2, "%s  REPAIR %s", CHASSIS[r->salv[w].chassis].name, p);
+            if (ng) { money(p, sizeof p, gf); if (gf) add(gf > g_co.cr ? C_BAD : C_DIM, w * 2 + 1, " OR STRIP %d GUN%s %s", ng, ng > 1 ? "S" : "", p); else add(C_DIM, w * 2 + 1, " OR STRIP %d GUN%s FREE", ng, ng > 1 ? "S" : ""); }
         }
         add(C_GOOD, 99, "DONE");
-        fmt(s_foot, sizeof s_foot, "SALVAGE POINTS %d", s_pts); break;
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
     }
     if (s_sel >= s_n) s_sel = s_n - 1; if (s_sel < 0) s_sel = 0;
 }
@@ -252,12 +263,7 @@ static NOINL void settle(void) {
     int any = 0; for (int i = 0; i < NBAY; i++) any |= g_co.bay[i].used;
     if (!any && g_co.cr < CHASSIS[CH_KESTREL].price) { bay_stock(&g_co.bay[0], CH_KESTREL, 0); }
     if (g_co.lance[0] >= NBAY || !g_co.bay[g_co.lance[0]].used) { g_co.lance[0] = 255; for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { g_co.lance[0] = (uint8_t)i; break; } }
-    /* the salvage on offer */
-    s_nitem = 0; s_pts = r->won ? terms_salv(&g_contract) : 0;
-    for (int w = 0; w < r->nsalv && r->won; w++) {
-        if (s_nitem < LMAX - 2) { s_item[s_nitem].kind = 0; s_item[s_nitem].wreck = (uint8_t)w; s_item[s_nitem].cost = (uint8_t)(2 + CHASSIS[r->salv[w].chassis].cls * 2 + r->salv[w].cond / 40); s_nitem++; }
-        for (int i = 0; i < MAXWP; i++) if (r->salv[w].wp[i] != WP_NONE && s_nitem < LMAX - 2) { s_item[s_nitem].kind = 1; s_item[s_nitem].wreck = (uint8_t)w; s_item[s_nitem].wp = (uint8_t)i; s_item[s_nitem].cost = (uint8_t)(WEAPON[r->salv[w].wp[i]].price > 3000 ? 2 : 1); s_nitem++; }
-    }
+    s_nitem = r->won ? r->nsalv : 0;
     day_roll(); company_save();
 }
 void merc_debrief(void) { settle(); s_sc = SC_DEBRIEF; s_sel = 0; s_top = 0; }
@@ -273,10 +279,9 @@ static NOINL int act(int tag) {
         go(tag == 0 ? SC_BOARD : tag == 1 ? SC_BAY : tag == 2 ? SC_LANCE : tag == 3 ? SC_PILOTS : SC_MARKET); break;
     case SC_BOARD: s_off = tag; go(SC_OFFER); s_sel = 8; break;
     case SC_OFFER:
-        if (tag == 0) { s_offer[s_off].terms = (uint8_t)((s_offer[s_off].terms + 1) % 3); sfx(SX_CLICK, 0.5f); }
-        else if (tag == 1) {
+        if (tag == 1) {
             if (g_co.lance[0] >= NBAY || !bay_ready(&g_co.bay[g_co.lance[0]])) { note("YOUR MECH IS NOT FIT"); break; }
-            g_contract = s_offer[s_off]; g_contract.pay = terms_pay(&g_contract); g_contract.salvage = (uint8_t)terms_salv(&g_contract);
+            g_contract = s_offer[s_off];
             sfx(SX_OK, 1.0f); return 1;
         }
         break;
@@ -322,16 +327,22 @@ static NOINL int act(int tag) {
     case SC_DEBRIEF: go(g_result.won && s_nitem ? SC_SALVAGE : SC_HQ); break;
     case SC_SALVAGE: {
         if (tag == 99) { company_save(); go(SC_HQ); break; }
-        Result *r = &g_result; int w = s_item[tag].wreck, bit = s_item[tag].kind == 0 ? 1 : 2 << s_item[tag].wp;
-        if (r->salv[w].taken & bit) break;
-        if (s_item[tag].cost > s_pts) { note("NOT ENOUGH POINTS"); break; }
-        if (s_item[tag].kind == 0) {
-            int f = bay_free(); if (f < 0) { note("THE BAY IS FULL"); break; }
-            BayMech *nb = &g_co.bay[f]; bay_stock(nb, r->salv[w].chassis, 0);
-            for (int i = 0; i < MAXWP; i++) nb->wp[i] = WP_NONE;                    /* a bare hulk, as battered as it fell */
-            for (int s = 0; s < NSEC; s++) { nb->armor[s] = (uint8_t)(nb->armor[s] * r->salv[w].cond / 220); nb->inner[s] = (uint8_t)(1 + nb->inner[s] * r->salv[w].cond / 130); if (nb->inner[s] > CHASSIS[nb->chassis].inner[s]) nb->inner[s] = CHASSIS[nb->chassis].inner[s]; }
-        } else { int wt = r->salv[w].wp[s_item[tag].wp]; if (g_co.stock[wt] < 99) g_co.stock[wt]++; }
-        r->salv[w].taken |= (uint8_t)bit; s_pts -= s_item[tag].cost; sfx(SX_OK, 0.8f); break; }
+        Result *r = &g_result; int w = tag / 2, gf; wreck_guns(w, &gf);
+        if (r->salv[w].taken) break;
+        if (tag & 1) {                                   /* its weapons, into the stores */
+            if (gf > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
+            g_co.cr -= gf; for (int i = 0; i < MAXWP; i++) if (r->salv[w].wp[i] != WP_NONE && g_co.stock[r->salv[w].wp[i]] < 99) g_co.stock[r->salv[w].wp[i]]++;
+            r->salv[w].taken = 2;
+        } else {                                         /* the whole mech: hauled back and rebuilt, its surviving weapons still on it */
+            int fee = wreck_fee(w), f = bay_free();
+            if (fee > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
+            if (f < 0) { note("THE BAY IS FULL"); break; }
+            g_co.cr -= fee; wreck_bay(w, &g_co.bay[f]);
+            for (int s = 0; s < NSEC; s++) { g_co.bay[f].armor[s] = CHASSIS[g_co.bay[f].chassis].armor[s]; g_co.bay[f].inner[s] = CHASSIS[g_co.bay[f].chassis].inner[s]; }
+            for (int k = 1; k < 4; k++) if (g_co.lance[k] == 255) { g_co.lance[k] = (uint8_t)f; break; }
+            r->salv[w].taken = 1;
+        }
+        sfx(SX_OK, 0.8f); break; }
     }
     return 0;
 }
