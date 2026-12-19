@@ -27,15 +27,26 @@ const WeaponDef WEAPON[NWEAPON] = {
     { "LONGSPEAR 20",   "LS20", WC_MISSILE,   K_LRM,   20,   1.3f, 0.17f,  6.5f, 640, 130, 10.0f, 4, RGB(255, 240, 180), 6800 },
 };
 const ChassisDef CHASSIS[NCHASSIS] = {
-    /* name       mesh class tons speed turn twist rate   armour: HD CT LT RT LA RA LL RL          inner                          sinks hardpoints */
+    /* name       mesh class tons speed turn twist rate   armour: HD CT LT RT LA RA LL RL          inner                          sinks hardpoints, price, payload */
     { "KESTREL",  0, 0, 25, 30, 1.7f, 1.9f, 2.6f, { 8, 16, 12, 12, 8, 8, 12, 12 },       { 3, 8, 6, 6, 4, 4, 6, 6 },       10, 4,
-      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_BALLISTIC }, { S_LT, WC_MISSILE } }, 18000 },
-    { "LANCER",   1, 1, 45, 22, 1.3f, 1.6f, 2.0f, { 9, 28, 20, 20, 14, 14, 22, 22 },     { 3, 14, 10, 10, 7, 7, 10, 10 },  12, 5,
-      { { S_LA, WC_BALLISTIC }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_ENERGY }, { S_CT, WC_ENERGY } }, 42000 },
-    { "WARDEN",   2, 2, 65, 16, 1.0f, 1.4f, 1.6f, { 9, 40, 28, 28, 22, 22, 30, 30 },     { 3, 21, 15, 15, 10, 10, 15, 15 }, 15, 7,
-      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_ENERGY } }, 76000 },
-    { "COLOSSUS", 3, 3, 95, 12, 0.75f, 1.2f, 1.3f, { 9, 56, 40, 40, 32, 32, 42, 42 },    { 3, 30, 21, 21, 16, 16, 21, 21 }, 18, 8,
-      { { S_RT, WC_BALLISTIC }, { S_LT, WC_MISSILE }, { S_LA, WC_ENERGY }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_RA, WC_BALLISTIC }, { S_CT, WC_ENERGY }, { S_HEAD, WC_ENERGY } }, 128000 },
+      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_BALLISTIC }, { S_LT, WC_MISSILE } }, 18000, 6 },
+    { "JACKAL",   1, 0, 35, 27, 1.6f, 1.8f, 2.4f, { 9, 22, 16, 16, 11, 11, 17, 17 },     { 3, 11, 8, 8, 5, 5, 8, 8 },      11, 5,
+      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_BALLISTIC } }, 30000, 11 },
+    { "LANCER",   2, 1, 45, 22, 1.3f, 1.6f, 2.0f, { 9, 28, 20, 20, 14, 14, 22, 22 },     { 3, 14, 10, 10, 7, 7, 10, 10 },  12, 5,
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_ENERGY }, { S_CT, WC_ENERGY } }, 44000, 17 },
+    { "VAGRANT",  3, 1, 55, 20, 1.2f, 1.7f, 2.0f, { 9, 32, 24, 24, 16, 16, 26, 26 },     { 3, 18, 12, 12, 8, 8, 12, 12 },  13, 5,
+      { { S_LA, WC_MISSILE }, { S_RA, WC_MISSILE }, { S_CT, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_BALLISTIC } }, 58000, 23 },
+    { "WARDEN",   4, 2, 65, 16, 1.0f, 1.4f, 1.6f, { 9, 40, 28, 28, 22, 22, 30, 30 },     { 3, 21, 15, 15, 10, 10, 15, 15 }, 15, 7,
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_ENERGY } }, 78000, 32 },
+    { "RAVAGER",  5, 2, 75, 15, 0.95f, 1.3f, 1.5f, { 9, 46, 32, 32, 26, 26, 34, 34 },    { 3, 24, 17, 17, 12, 12, 17, 17 }, 16, 6,
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_MISSILE } }, 96000, 40 },
+    { "COLOSSUS", 6, 3, 95, 12, 0.75f, 1.2f, 1.3f, { 9, 56, 40, 40, 32, 32, 42, 42 },    { 3, 30, 21, 21, 16, 16, 21, 21 }, 18, 8,
+      { { S_RT, WC_BALLISTIC }, { S_LT, WC_MISSILE }, { S_LA, WC_ENERGY }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_RA, WC_BALLISTIC }, { S_CT, WC_ENERGY }, { S_HEAD, WC_ENERGY } }, 132000, 50 },
+    { "BEHEMOTH", 7, 3, 100, 11, 0.7f, 1.1f, 1.2f, { 9, 62, 44, 44, 34, 34, 44, 44 },    { 3, 32, 22, 22, 17, 17, 22, 22 }, 19, 8,
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_BALLISTIC }, { S_HEAD, WC_ENERGY } }, 156000, 56 },
+    { "RHINO",    8, 4, 40, 14, 0.9f, 3.2f, 1.6f, { 1, 34, 1, 1, 1, 1, 1, 1 },           { 1, 14, 1, 1, 1, 1, 1, 1 },      10, 2,
+      { { S_CT, WC_BALLISTIC }, { S_CT, WC_BALLISTIC } }, 0, 0 },
+    { "MULE",     9, 4, 30, 13, 0.9f, 0.1f, 0.1f, { 1, 26, 1, 1, 1, 1, 1, 1 },           { 1, 12, 1, 1, 1, 1, 1, 1 },      10, 0, { { 0, 0 } }, 0, 0 },
 };
 Mech g_mech[MAXMECH];
 
@@ -48,6 +59,7 @@ float mech_radius(const Mech *m) { return CM(m)->radius; }
 float mech_height(const Mech *m) { const ChassisMesh *c = CM(m); return c->lt + c->ls + c->footh + c->waist + c->eye.y + 1.0f; }
 Vec3 mech_centre(const Mech *m) { const ChassisMesh *c = CM(m); return v3(m->pos.x, m->pos.y + m->hip + c->waist + c->sh.y * 0.7f, m->pos.z); }
 int mech_has(const Mech *m, int sec) { return m->inner[sec] > 0; }
+int mech_vehicle(const Mech *m) { return CM(m)->bird == 2; }
 float mech_health(const Mech *m) {
     const ChassisDef *c = &CHASSIS[m->chassis]; float a = 0, b = 0;
     for (int i = 0; i < NSEC; i++) { a += fmaxf(0, m->armor[i]) + fmaxf(0, m->inner[i]); b += c->armor[i] + c->inner[i]; }
@@ -59,7 +71,7 @@ void mech_spawn(int i, int chassis, int side, Vec3 pos, float yaw) {
     m->alive = 1; m->id = (uint8_t)i; m->side = (uint8_t)side; m->chassis = (uint8_t)chassis;
     m->pos = pos; m->pos.y = world_h(pos.x, pos.z); m->yaw = yaw; m->target = -1;
     for (int k = 0; k < NSEC; k++) { m->armor[k] = c->armor[k]; m->inner[k] = c->inner[k]; }
-    m->sinks = c->sinks; m->skill = 0.5f;
+    m->sinks = c->sinks; m->skill = 0.5f; m->bay = 255; m->raid = -1;
     const ChassisMesh *g = CM(m); m->hip = g->lt + g->ls + g->footh;
 }
 void mech_arm(Mech *m, int slot, int type, int group) {
@@ -74,12 +86,21 @@ void mech_arm(Mech *m, int slot, int type, int group) {
 void mech_stock(Mech *m, int v) {
     static const uint8_t L[NCHASSIS][3][MAXWP][2] = {       /* { weapon, group } per hardpoint */
         { { { W_MLAS, 1 }, { W_MLAS, 1 }, { W_MG, 2 }, { W_ROCKET, 3 } },   { { W_PULSE, 1 }, { W_PULSE, 1 }, { W_MG, 2 }, { W_SRM4, 3 } },   { { W_SLAS, 1 }, { W_SLAS, 1 }, { W_AC_L, 2 }, { W_ROCKET, 3 } } },
+        { { { W_MLAS, 1 }, { W_MLAS, 1 }, { W_SLAS, 1 }, { W_SRM4, 3 }, { W_MG, 2 } },   { { W_PULSE, 1 }, { W_PULSE, 1 }, { W_FLAMER, 2 }, { W_ROCKET, 3 }, { W_AC_L, 2 } },   { { W_LLAS, 1 }, { W_MLAS, 1 }, { W_MLAS, 1 }, { W_SRM4, 3 }, { W_MG, 2 } } },
         { { { W_AC_M, 2 }, { W_MLAS, 1 }, { W_SRM4, 3 }, { W_MLAS, 1 }, { W_SLAS, 1 } },   { { W_AC_L, 2 }, { W_LLAS, 1 }, { W_LRM10, 3 }, { W_MLAS, 1 }, { W_MLAS, 1 } },   { { W_MG, 2 }, { W_PULSE, 1 }, { W_SRM6, 3 }, { W_PULSE, 1 }, { W_FLAMER, 2 } } },
+        { { { W_LRM10, 3 }, { W_LRM10, 3 }, { W_MLAS, 1 }, { W_MLAS, 1 }, { W_AC_L, 2 } },   { { W_SRM6, 3 }, { W_SRM6, 3 }, { W_PULSE, 1 }, { W_PULSE, 1 }, { W_MG, 2 } },   { { W_LRM20, 3 }, { W_ROCKET, 3 }, { W_LLAS, 1 }, { W_MLAS, 1 }, { W_AC_L, 2 } } },
         { { { W_AC_M, 2 }, { W_AC_M, 2 }, { W_MLAS, 1 }, { W_MLAS, 1 }, { W_LRM10, 3 }, { W_LRM10, 3 }, { W_LLAS, 1 } },   { { W_GAUSS, 2 }, { W_AC_L, 2 }, { W_PULSE, 1 }, { W_PULSE, 1 }, { W_SRM6, 3 }, { W_SRM6, 3 }, { W_MLAS, 1 } },
           { { W_AC_H, 2 }, { W_MG, 2 }, { W_ION, 1 }, { W_MLAS, 1 }, { W_SRM4, 3 }, { W_ROCKET, 3 }, { W_MLAS, 1 } } },
+        { { { W_AC_H, 2 }, { W_AC_H, 2 }, { W_MLAS, 1 }, { W_MLAS, 1 }, { W_LLAS, 1 }, { W_SRM6, 3 } },   { { W_GAUSS, 2 }, { W_GAUSS, 2 }, { W_PULSE, 1 }, { W_PULSE, 1 }, { W_MLAS, 1 }, { W_SRM4, 3 } },
+          { { W_AC_M, 2 }, { W_AC_M, 2 }, { W_ION, 1 }, { W_ION, 1 }, { W_MLAS, 1 }, { W_LRM10, 3 } } },
         { { { W_GAUSS, 2 }, { W_LRM20, 3 }, { W_LLAS, 1 }, { W_MLAS, 1 }, { W_LLAS, 1 }, { W_AC_M, 2 }, { W_MLAS, 1 }, { W_SLAS, 1 } },
           { { W_AC_H, 2 }, { W_SRM6, 3 }, { W_ION, 1 }, { W_MLAS, 1 }, { W_ION, 1 }, { W_AC_L, 2 }, { W_PULSE, 1 }, { W_SLAS, 1 } },
           { { W_AC_H, 2 }, { W_LRM20, 3 }, { W_PULSE, 1 }, { W_PULSE, 1 }, { W_PULSE, 1 }, { W_AC_H, 2 }, { W_FLAMER, 1 }, { W_SLAS, 1 } } },
+        { { { W_AC_H, 2 }, { W_AC_H, 2 }, { W_LLAS, 1 }, { W_LLAS, 1 }, { W_LRM20, 3 }, { W_LRM20, 3 }, { W_AC_M, 2 }, { W_MLAS, 1 } },
+          { { W_GAUSS, 2 }, { W_GAUSS, 2 }, { W_ION, 1 }, { W_ION, 1 }, { W_SRM6, 3 }, { W_SRM6, 3 }, { W_AC_L, 2 }, { W_PULSE, 1 } },
+          { { W_AC_M, 2 }, { W_AC_M, 2 }, { W_PULSE, 1 }, { W_PULSE, 1 }, { W_LRM10, 3 }, { W_SRM6, 3 }, { W_GAUSS, 2 }, { W_MLAS, 1 } } },
+        { { { W_AC_M, 1 }, { W_MG, 1 } }, { { W_AC_L, 1 }, { W_MG, 1 } }, { { W_AC_H, 1 }, { W_MG, 1 } } },
+        { { { 0, 0 } }, { { 0, 0 } }, { { 0, 0 } } },
     };
     const ChassisDef *c = &CHASSIS[m->chassis];
     for (int i = 0; i < c->nhp; i++) mech_arm(m, i, L[m->chassis][v % 3][i][0], L[m->chassis][v % 3][i][1]);
@@ -96,6 +117,7 @@ static void leg_pose(const Mech *m, int side, float *thigh, float *shin) {
 }
 static float leg_reach(const Mech *m, int side) {
     const ChassisMesh *c = CM(m); float t, s; leg_pose(m, side, &t, &s);
+    if (c->bird == 2) return c->footh;
     return c->lt * cosf(t) + c->ls * cosf(s) + c->footh;
 }
 void mech_move(Mech *m, float turn, float dt) {
@@ -140,7 +162,7 @@ void mech_move(Mech *m, float turn, float dt) {
     if (m->phase > 2 * PI) m->phase -= 2 * PI; if (m->phase < 0) m->phase += 2 * PI;
     /* a foot comes down each time the cycle passes a quarter and three quarters */
     int a = (int)floorf((before + PI * 0.5f) / PI), b = (int)floorf((m->phase + PI * 0.5f) / PI);
-    if (a != b && fabsf(m->speed) > 1.0f) {
+    if (a != b && fabsf(m->speed) > 1.0f && c->bird != 2) {
         m->step_l ^= 1;
         float w = d->tons / 95.0f;
         sfx_at(SX_STEP, m->pos, 0.35f + 0.65f * w);
@@ -154,13 +176,13 @@ void mech_frames(const Mech *m, Vec3 *hip, Mat3 *legs, Vec3 *torso_o, Mat3 *tors
     Mat3 L = yaw_frame(m->yaw);
     float sway = sinf(m->phase) * 0.035f * clampf(fabsf(m->speed) / CHASSIS[m->chassis].speed, 0, 1);
     Vec3 h = v3(m->pos.x, m->pos.y + m->hip, m->pos.z);
-    if (m->dying > 0) {                                  /* toppling forward about its feet */
+    if (m->dying > 0 && c->bird != 2) {                  /* toppling forward about its feet */
         float a = m->dying * m->dying * 1.45f;
         L = pitch_frame(L, -a);
         h = v3_add(m->pos, v3_scale(L.r[1], m->hip * (1 - 0.35f * m->dying)));
     }
     Mat3 T = yaw_frame(m->yaw + m->twist);
-    if (m->dying > 0) T = pitch_frame(T, -m->dying * m->dying * 1.45f);
+    if (m->dying > 0 && c->bird != 2) T = pitch_frame(T, -m->dying * m->dying * 1.45f);
     T = roll_frame(T, sway);
     *hip = h; *legs = L;
     *torso_o = v3_add(h, v3_scale(L.r[1], c->waist));
@@ -178,6 +200,7 @@ Vec3 mech_muzzle(const Mech *m, int wp) {
     mech_frames(m, &hip, &L, &to, &T, &A);
     int sec = m->wp[wp].sec;
     float off = ((wp * 5) % 3 - 1) * 0.25f;                /* weapons sharing a place sit a little apart */
+    if (c->bird == 2) return at(to, &T, v3(wp ? 0.9f : 0, c->muz_torso.y, c->muz_torso.z));
     if (sec == S_LA || sec == S_RA) {
         Vec3 sh = at(to, &T, v3(sec == S_LA ? -c->sh.x : c->sh.x, c->sh.y, c->sh.z));
         return at(sh, &A, v3(c->muz_arm.x + off, c->muz_arm.y, c->muz_arm.z));
@@ -224,6 +247,7 @@ NOINL void mech_draw(const Mech *m) {
     if (!m->alive && m->dying >= 1) all = RGB(44, 40, 40);                          /* a burnt-out wreck */
     model(c->pelvis, hip, &L, hull, all, dist);
     if (mech_has(m, S_CT) || !m->alive) model(c->torso, to, &T, hull, all, dist);
+    if (c->bird == 2) { if (dist < 260) g_api->scene_add_shadow(v3(m->pos.x, m->pos.y + 0.1f, m->pos.z), c->radius * 1.3f, 0.5f); return; }
     for (int s = 0; s < 2; s++) {
         if (!mech_has(m, s ? S_RA : S_LA)) continue;
         model(s ? c->arm_r : c->arm_l, at(to, &T, v3(s ? c->sh.x : -c->sh.x, c->sh.y, c->sh.z)), &A, hull, all, dist);
@@ -240,6 +264,14 @@ NOINL void mech_draw(const Mech *m) {
     if (dist < 260) g_api->scene_add_shadow(v3(m->pos.x, m->pos.y + 0.1f, m->pos.z), c->radius * 1.3f, 0.5f);
 }
 
+void mech_draw_at(int chassis, int side, Vec3 pos, float yaw, float phase) {
+    static Mech show;
+    memset(&show, 0, sizeof show);
+    show.alive = 1; show.chassis = (uint8_t)chassis; show.side = (uint8_t)side; show.pos = pos; show.yaw = yaw; show.phase = phase;
+    for (int k = 0; k < NSEC; k++) show.inner[k] = 1;
+    show.hip = fmaxf(leg_reach(&show, 0), leg_reach(&show, 1));
+    mech_draw(&show);
+}
 /* ------------------------------------------------------------ being hit */
 int mech_ray(const Mech *m, Vec3 from, Vec3 dir, float maxd, float *t) {
     float r = CM(m)->radius * 0.85f;
@@ -292,7 +324,8 @@ void mech_hit(Mech *m, Vec3 p, float dmg, int from) {
     Vec3 d = v3_sub(p, m->pos);
     float lx = v3_dot(d, T.r[0]) / c->sh.x, h = d.y;
     int sec;
-    if (h < m->hip * 0.92f) sec = v3_dot(d, L.r[0]) < 0 ? S_LL : S_RL;
+    if (c->bird == 2) sec = S_CT;
+    else if (h < m->hip * 0.92f) sec = v3_dot(d, L.r[0]) < 0 ? S_LL : S_RL;
     else if (fabsf(lx) > 0.72f) sec = lx < 0 ? S_LA : S_RA;
     else if (fabsf(lx) < 0.3f) sec = (h > m->hip + c->waist + c->eye.y - 0.4f && (rnd() & 3) == 0) ? S_HEAD : S_CT;
     else sec = lx < 0 ? S_LT : S_RT;

@@ -123,9 +123,10 @@ typedef struct {
     float tons, speed, turn, twist, twist_rate;          /* top speed m/s; leg turn rad/s; twist limit, rate */
     uint8_t armor[NSEC], inner[NSEC];
     uint8_t sinks, nhp; Hardpoint hp[MAXWP];
-    int price;
+    int price; float payload;               /* tons of weapons it can carry */
 } ChassisDef;
-#define NCHASSIS 4
+enum { CH_KESTREL, CH_JACKAL, CH_LANCER, CH_VAGRANT, CH_WARDEN, CH_RAVAGER, CH_COLOSSUS, CH_BEHEMOTH, CH_RHINO, CH_MULE, NCHASSIS };
+#define NMECHCH 8                           /* the first eight walk; the rest are vehicles */
 extern const ChassisDef CHASSIS[NCHASSIS];
 typedef struct { uint8_t type, sec, group, burst; int16_t ammo; float cd, bt; } Weapon;
 typedef struct {
@@ -139,6 +140,8 @@ typedef struct {
     int8_t target; uint8_t sel;             /* who it is fighting (-1 none) */
     /* the pilot (ai.c) */
     uint8_t ai, order; float ai_t, strafe; Vec3 goal; float skill;
+    int8_t raid;                            /* AI_RAID: the structure it is out to destroy */
+    uint8_t bay, boss;                      /* the company's mech this is (255 none); a mission's marked target */
     Vec3 aim;                               /* the point its guns are laid on */
     uint8_t step_l;                         /* which foot came down last (for the sound) */
 } Mech;
@@ -159,6 +162,8 @@ void  mech_draw(const Mech *m);
 void  mech_hit(Mech *m, Vec3 point, float dmg, int from);
 int   mech_ray(const Mech *m, Vec3 from, Vec3 dir, float maxd, float *t);
 int   mech_has(const Mech *m, int sec);
+int   mech_vehicle(const Mech *m);
+void  mech_draw_at(int chassis, int side, Vec3 pos, float yaw, float phase);     /* a chassis on show (the mech bay) */
 float mech_health(const Mech *m);               /* 0..1 over all sections */
 uint16_t side_col(int side);
 
@@ -174,7 +179,8 @@ extern float g_shake;                           /* the player's cockpit shaking 
 void turret_fire(int st, Vec3 at_point);
 
 /* ------------------------------------------------------------ pilots */
-enum { AI_NONE, AI_HUNT, AI_GUARD, AI_FOLLOW };
+enum { AI_NONE, AI_HUNT, AI_GUARD, AI_FOLLOW, AI_RAID, AI_CONVOY, AI_HOLD };
+int  combat_trigger(Mech *m, int i);
 void ai_update(float dt);
 int  mech_visible(const Mech *a, const Mech *b);
 
@@ -184,6 +190,51 @@ void hud_text(uint16_t *fb, int x, int y, int col, const char *s);       /* the 
 void hud_num(uint16_t *fb, int x, int y, int col, int v);
 void hud_msg(const char *s, float t);
 int  hud_textw(const char *s);
+
+/* ------------------------------------------------------------ the company (merc.c) */
+#define NBAY 8
+#define NPILOT 6
+#define WP_NONE 255
+typedef struct { uint8_t used, chassis, pilot; uint8_t armor[NSEC], inner[NSEC]; uint8_t wp[MAXWP], grp[MAXWP]; } BayMech;
+typedef struct { uint8_t used, name, skill, kills, hurt; } Pilot;        /* skill 0..100; hurt: missions to sit out */
+typedef struct {
+    uint32_t magic; int32_t cr; uint16_t day; uint8_t rep, missions, cockpit, pad;
+    BayMech bay[NBAY]; Pilot pilot[NPILOT];
+    uint8_t stock[NWEAPON];                 /* weapons in the stores */
+    uint8_t lance[4];                       /* which bay mechs go out: [0] is yours (255: empty) */
+    uint32_t seed;
+} Company;
+extern Company g_co;
+enum { M_STRIKE, M_RAZE, M_DEFEND, M_KILL, M_ESCORT, M_RECON, M_NTYPE };
+typedef struct { uint8_t type, biome, diff, terms, employer, world; uint32_t seed; int32_t pay; uint8_t salvage; } Contract;
+#define NSALV 10
+typedef struct {
+    uint8_t won, kills, bonus_done, lost_mechs; int32_t pay, bonus;
+    uint8_t nsalv; struct { uint8_t chassis, cond, taken; uint8_t wp[MAXWP]; } salv[NSALV];
+} Result;
+extern Result g_result;
+extern Contract g_contract;
+void  merc_init(void);
+int   merc_update(const MoteInput *in, float dt);      /* 1: a contract was signed, go and fly it */
+void  merc_scene(float dt);
+void  merc_overlay(uint16_t *fb);
+void  merc_debrief(void);
+void  merc_title(void);
+void  bay_to_mech(int bay, Mech *m);
+void  mech_to_bay(const Mech *m);
+int   bay_health(const BayMech *b);                    /* percent */
+int   bay_repair_cost(const BayMech *b);
+float bay_tons(const BayMech *b);
+void  company_save(void);
+
+/* ------------------------------------------------------------ a mission (mission.c) */
+void  mission_start(const Contract *c);
+int   mission_update(float dt);                        /* 0 going on, 1 won, 2 lost */
+void  mission_hud(uint16_t *fb);
+void  mission_brief(const Contract *c, char lines[5][26]);
+extern Vec3 g_nav; extern int g_nav_on; extern const char *g_nav_name;
+extern const char *const MISSION_NAME[M_NTYPE];
+extern float g_mission_t;
 
 /* ------------------------------------------------------------ sound */
 enum { SX_LASER, SX_PULSE, SX_ION, SX_CANNON, SX_GAUSS, SX_MG, SX_MISSILE, SX_BOOM, SX_BIGBOOM, SX_HIT, SX_STEP, SX_LOCK, SX_WARN, SX_CLICK, SX_OK, SX_SHUTDOWN, SX_FLAME, SX_N };

@@ -57,7 +57,7 @@ NOINL void hud_draw(uint16_t *fb, float swx, float swy) {
         if (!view_project(v3(c.x, m->pos.y + mech_height(m), c.z), &tx, &ty)) continue;
         int h = sy - ty; if (h < 3) h = 3; if (h > 40) h = 40;
         if (sx < -20 || sx > 148 || sy < -20 || sy > 110) continue;
-        uint16_t col = m->side == 1 ? RED : RGB(110, 220, 255);
+        uint16_t col = m->side == 1 ? (m->boss ? AMBER : RED) : RGB(110, 220, 255);
         int sel = p->target == i, w = h, k = sel ? 3 : 1;
         if (m->side != 1 && !sel) { px(fb, sx, ty - 3, col); px(fb, sx - 1, ty - 4, col); px(fb, sx + 1, ty - 4, col); continue; }   /* a friend: just a chevron over it */
         for (int a = 0; a < 4; a++) {
@@ -89,7 +89,14 @@ NOINL void hud_draw(uint16_t *fb, float swx, float swy) {
         else if (a % 30 == 0) line(fb, x, y + 1, x, y + 3, GREEN);
         else if (a % 10 == 0) px(fb, x, y + 2, RGB(50, 140, 70));
       }
-      px(fb, 64 + ox, 20 + oy, AMBER); px(fb, 63 + ox, 21 + oy, AMBER); px(fb, 65 + ox, 21 + oy, AMBER); }
+      px(fb, 64 + ox, 20 + oy, AMBER); px(fb, 63 + ox, 21 + oy, AMBER); px(fb, 65 + ox, 21 + oy, AMBER);
+      /* the nav point: a diamond on the compass where it lies, and how far */
+      if (g_nav_on) {
+        Vec3 d = v3_sub(g_nav, p->pos); float brg = wrap_pi(atan2f(d.x, d.z) - heading) * 57.2958f;
+        int x = 64 + (int)clampf(brg * 1.5f, -42, 42) + ox, y = 22 + oy; uint16_t c = RGB(110, 220, 255);
+        px(fb, x, y - 1, c); px(fb, x - 1, y, c); px(fb, x + 1, y, c); px(fb, x, y + 1, c); px(fb, x, y, c);
+        hud_text(fb, 24 + ox, 32 + oy, 4, g_nav_name); hud_num(fb, 24 + ox, 39 + oy, 4, (int)sqrtf(d.x * d.x + d.z * d.z));
+      } }
     /* ---- heat, up the left; throttle and speed, up the right */
     { int x = 4 + ox, y0 = 28 + oy, h = 56, f = (int)(clampf(p->heat, 0, 1) * h);
       rect(fb, x - 1, y0 - 1, 5, h + 2, RGB(20, 26, 22), 1);
@@ -140,7 +147,8 @@ NOINL void hud_draw(uint16_t *fb, float swx, float swy) {
         hud_text(fb, 117 + ox - hud_textw(CHASSIS[t->chassis].name), 32 + oy, 2, CHASSIS[t->chassis].name);
         doll(fb, 96 + ox, 39 + oy, t);
     }
-    if (s_msg_t > 0 && s_msg) textc(fb, 64, 24 + oy, 3, s_msg);
+    mission_hud(fb);
+    if (s_msg_t > 0 && s_msg) textc(fb, 64, 25 + oy, 3, s_msg);
     if (p->shut > 0) textc(fb, 64, 50, 2, "SHUTDOWN");
     else if (p->heat > 0.8f && (g_api->micros() / 200000) & 1) textc(fb, 64, 50, 2, "HEAT CRITICAL");
 }

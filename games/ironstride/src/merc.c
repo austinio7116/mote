@@ -1,0 +1,406 @@
+/* Ironstride — the company: its money, mechs, pilots and stores, and every screen between missions
+ * (the contract board, the mech bay, the lance, the market, the debrief and the salvage). */
+#include "iron.h"
+#include <stdarg.h>
+
+Company g_co; Contract g_contract;
+#define CO_MAGIC 0x314E5249u
+static const char *const PNAME[12] = { "VEGA", "ROOK", "MARLOW", "JUNO", "TALLIS", "BRANDT", "OKORO", "SILAS", "WREN", "HALE", "IBARRA", "QUILL" };
+static const char *const EMPLOYER[5] = { "HELION WORKS", "THE TESSARY", "FREE BELT", "KOVAC LINE", "ARDENT STATE" };
+static const char *const WORLD[8] = { "CALDER", "VESH", "ORRIN IV", "TAMSIN", "KHEPRI", "NULL REACH", "ISOLDE", "DRAVA" };
+static const char *const CLASSN[5] = { "LIGHT", "MEDIUM", "HEAVY", "ASSAULT", "VEHICLE" };
+static const char *const SECN[NSEC] = { "HD", "CT", "LT", "RT", "LA", "RA", "LL", "RL" };
+static const char *const WCN = "EBM";
+
+static void fmt(char *out, int cap, const char *f, ...) {
+    char b[72]; va_list ap; va_start(ap, f); mote_vfmt(b, sizeof b, f, ap); va_end(ap);
+    int i = 0; for (; b[i] && i < cap - 1; i++) out[i] = b[i]; out[i] = 0;
+}
+/* ------------------------------------------------------------ the mechs in the bay */
+int bay_health(const BayMech *b) {
+    const ChassisDef *c = &CHASSIS[b->chassis]; int a = 0, t = 0;
+    for (int s = 0; s < NSEC; s++) { a += b->armor[s] + b->inner[s]; t += c->armor[s] + c->inner[s]; }
+    return a * 100 / t;
+}
+int bay_repair_cost(const BayMech *b) {
+    const ChassisDef *c = &CHASSIS[b->chassis]; int cost = 0;
+    for (int s = 0; s < NSEC; s++) cost += (c->armor[s] - b->armor[s]) * 40 + (c->inner[s] - b->inner[s]) * 130;
+    if (b->inner[S_CT] == 0) cost += c->price / 6;
+    return cost;
+}
+float bay_tons(const BayMech *b) { float t = 0; for (int i = 0; i < MAXWP; i++) if (b->wp[i] != WP_NONE) t += WEAPON[b->wp[i]].tons; return t; }
+static int bay_ready(const BayMech *b) { return b->used && b->inner[S_CT] > 0 && (b->inner[S_LL] > 0 || b->inner[S_RL] > 0); }
+static void bay_stock(BayMech *b, int chassis, int variant) {
+    static Mech tmp;
+    memset(b, 0, sizeof *b); memset(&tmp, 0, sizeof tmp);
+    b->used = 1; b->chassis = (uint8_t)chassis; tmp.chassis = (uint8_t)chassis;
+    mech_stock(&tmp, variant);
+    for (int s = 0; s < NSEC; s++) { b->armor[s] = CHASSIS[chassis].armor[s]; b->inner[s] = CHASSIS[chassis].inner[s]; }
+    for (int i = 0; i < MAXWP; i++) { b->wp[i] = i < tmp.nwp ? tmp.wp[i].type : WP_NONE; b->grp[i] = i < tmp.nwp ? tmp.wp[i].group : 1; }
+}
+static int bay_free(void) { for (int i = 0; i < NBAY; i++) if (!g_co.bay[i].used) return i; return -1; }
+static Pilot *lance_pilot(int slot) {           /* slot 1..3: the next pilot fit to go */
+    int k = 0; for (int i = 0; i < NPILOT; i++) if (g_co.pilot[i].used && !g_co.pilot[i].hurt && ++k == slot) return &g_co.pilot[i];
+    return 0;
+}
+void bay_to_mech(int bi, Mech *m) {
+    const BayMech *b = &g_co.bay[bi];
+    m->bay = (uint8_t)bi; m->nwp = 0;
+    for (int i = 0; i < CHASSIS[b->chassis].nhp; i++) {
+        if (b->wp[i] != WP_NONE) mech_arm(m, i, b->wp[i], b->grp[i]);
+        else { m->wp[i].type = 0; m->wp[i].ammo = 0; m->wp[i].group = 0; m->wp[i].sec = CHASSIS[b->chassis].hp[i].sec; if (i >= m->nwp) m->nwp = (uint8_t)(i + 1); }
+    }
+    for (int s = 0; s < NSEC; s++) { m->armor[s] = b->armor[s]; m->inner[s] = b->inner[s]; }
+    m->group = 1; m->skill = 0.6f;
+    if (m->id >= 1 && m->id <= 3) { Pilot *p = lance_pilot(m->id); if (p) m->skill = 0.35f + p->skill * 0.006f; else { m->alive = 0; m->bay = 255; } }
+}
+void mech_to_bay(const Mech *m) {
+    if (m->bay >= NBAY) return;
+    BayMech *b = &g_co.bay[m->bay];
+    for (int s = 0; s < NSEC; s++) { b->armor[s] = (uint8_t)fmaxf(0, m->armor[s]); b->inner[s] = (uint8_t)fmaxf(0, ceilf(m->inner[s])); }
+    if (!m->alive) b->inner[S_CT] = 0;
+}
+void company_save(void) { g_co.magic = CO_MAGIC; if (g_api->save) g_api->save(0, &g_co, sizeof g_co); }
+static void company_new(void) {
+    memset(&g_co, 0, sizeof g_co);
+    g_co.cr = 26000; g_co.day = 1; g_co.rep = 1; g_co.seed = (uint32_t)g_api->micros() | 1;
+    bay_stock(&g_co.bay[0], CH_JACKAL, 0); bay_stock(&g_co.bay[1], CH_KESTREL, 0);
+    g_co.pilot[0].used = 1; g_co.pilot[0].name = 0; g_co.pilot[0].skill = 35;
+    g_co.lance[0] = 0; g_co.lance[1] = 1; g_co.lance[2] = g_co.lance[3] = 255;
+    g_co.stock[W_MLAS] = 1; g_co.stock[W_MG] = 1; g_co.stock[W_SLAS] = 2;
+}
+static int company_load(void) {
+    if (!g_api->load || g_api->load(0, &g_co, sizeof g_co) < (int)sizeof g_co || g_co.magic != CO_MAGIC) return 0;
+    return 1;
+}
+
+/* ------------------------------------------------------------ contracts and the market, from the day's seed */
+static Contract s_offer[3];
+static struct { uint8_t mech[3], mvar[3], wp[6], pil[2], pskill[2]; } s_mkt;
+static void day_roll(void) {
+    uint32_t r = hash32(g_co.seed + g_co.day * 7919u);
+#define NEXT() (r = hash32(r + 0x9E3779B9u))
+    for (int i = 0; i < 3; i++) {
+        Contract *c = &s_offer[i];
+        int d = 1 + g_co.rep / 3 + (int)(NEXT() % 3) - 1 + (i == 2); if (d < 1) d = 1; if (d > 10) d = 10;
+        c->type = (uint8_t)(NEXT() % M_NTYPE); if (g_co.missions == 0 && i == 0) { c->type = M_STRIKE; d = 1; }
+        c->biome = (uint8_t)(NEXT() % NBIOME); c->diff = (uint8_t)d; c->terms = 1; c->employer = (uint8_t)(NEXT() % 5); c->world = (uint8_t)(NEXT() % 8);
+        c->seed = NEXT() | 1; c->pay = (int32_t)((12000 + d * 8500) * (0.9f + (NEXT() & 255) / 850.0f)) / 100 * 100;
+    }
+    int top = g_co.rep < 4 ? CH_LANCER : g_co.rep < 8 ? CH_WARDEN : g_co.rep < 13 ? CH_RAVAGER : CH_BEHEMOTH;
+    for (int i = 0; i < 3; i++) { s_mkt.mech[i] = (uint8_t)(NEXT() % (top + 1)); s_mkt.mvar[i] = (uint8_t)(NEXT() % 3); }
+    for (int i = 0; i < 6; i++) { s_mkt.wp[i] = (uint8_t)(NEXT() % NWEAPON); if (WEAPON[s_mkt.wp[i]].price > 4000 + g_co.rep * 700) s_mkt.wp[i] = (uint8_t)(NEXT() % 8); }
+    for (int i = 0; i < 2; i++) { s_mkt.pil[i] = (uint8_t)(NEXT() % 12); s_mkt.pskill[i] = (uint8_t)(25 + NEXT() % (20 + g_co.rep * 3 > 60 ? 60 : 20 + g_co.rep * 3)); }
+#undef NEXT
+}
+static int32_t terms_pay(const Contract *c) { return c->terms == 0 ? c->pay * 5 / 4 : c->terms == 2 ? c->pay * 7 / 10 : c->pay; }
+static int terms_salv(const Contract *c) { return c->terms == 0 ? 2 : c->terms == 2 ? 7 + c->diff : 4 + c->diff / 2; }
+
+/* ------------------------------------------------------------ the screens: each is a list */
+enum { SC_TITLE, SC_HQ, SC_BOARD, SC_OFFER, SC_BAY, SC_MECH, SC_LOAD, SC_PICKW, SC_LANCE, SC_PICKM, SC_MARKET, SC_BUYM, SC_BUYW, SC_SELLW, SC_HIRE, SC_PILOTS, SC_DEBRIEF, SC_SALVAGE };
+#define LMAX 26
+static char s_line[LMAX][28]; static uint8_t s_col[LMAX]; static int16_t s_tag[LMAX];
+static int s_n, s_sel, s_top, s_sc = SC_TITLE, s_view;      /* s_view: a mech is on show behind the list */
+static const char *s_title; static char s_foot[30]; static char s_note[30]; static float s_note_t;
+static int s_bay, s_slot, s_off, s_lslot, s_show = -1, s_has_save;
+static float s_spin;
+static struct { uint8_t kind, wreck, wp, cost; } s_item[LMAX]; static int s_nitem, s_pts;
+enum { C_WHITE, C_DIM, C_GOOD, C_WARN, C_BAD, C_HEAD };
+static void add(int col, int tag, const char *f, ...) {
+    if (s_n >= LMAX) return;
+    char b[72]; va_list ap; va_start(ap, f); mote_vfmt(b, sizeof b, f, ap); va_end(ap);
+    int i = 0; for (; b[i] && i < 27; i++) s_line[s_n][i] = b[i]; s_line[s_n][i] = 0;
+    s_col[s_n] = (uint8_t)col; s_tag[s_n] = (int16_t)tag; s_n++;
+}
+static void note(const char *s) { fmt(s_note, sizeof s_note, "%s", s); s_note_t = 2.0f; sfx(SX_WARN, 0.6f); }
+static void go(int sc) { s_sc = sc; s_sel = 0; s_top = 0; sfx(SX_OK, 0.6f); }
+static void money(char *b, int cap, int32_t v) { if (v >= 10000 || v <= -10000) fmt(b, cap, "%dK", v / 1000); else fmt(b, cap, "%d", v); }
+
+static NOINL void build(void) {
+    char m[12];
+    s_n = 0; s_view = 0; s_show = -1; s_foot[0] = 0;
+    money(m, sizeof m, g_co.cr);
+    switch (s_sc) {
+    case SC_TITLE: s_title = ""; s_view = 1; s_show = CH_WARDEN;
+        if (s_has_save) add(C_WHITE, 0, "CONTINUE"); add(C_WHITE, 1, "NEW COMPANY"); break;
+    case SC_HQ: s_title = "COMPANY HQ";
+        add(C_WHITE, 0, "CONTRACTS"); add(C_WHITE, 1, "MECH BAY"); add(C_WHITE, 2, "LANCE"); add(C_WHITE, 3, "PILOTS"); add(C_WHITE, 4, "MARKET");
+        fmt(s_foot, sizeof s_foot, "CR %s  DAY %d  REP %d", m, g_co.day, g_co.rep); break;
+    case SC_BOARD: s_title = "CONTRACTS";
+        for (int i = 0; i < 3; i++) { char p[10]; money(p, sizeof p, s_offer[i].pay); add(C_WHITE, i, "%s", MISSION_NAME[s_offer[i].type]); add(C_DIM, i, " %s  LVL %d  %s", BIOME[s_offer[i].biome].name, s_offer[i].diff, p); }
+        break;
+    case SC_OFFER: { Contract *c = &s_offer[s_off]; char L[5][26], p[10]; mission_brief(c, L); money(p, sizeof p, terms_pay(c));
+        s_title = MISSION_NAME[c->type];
+        add(C_DIM, -1, "%s", EMPLOYER[c->employer]); add(C_DIM, -1, "%s, %s", WORLD[c->world], BIOME[c->biome].name);
+        add(C_WHITE, -1, "%s", L[0]); add(C_WHITE, -1, "%s", L[1]); add(C_WARN, -1, "%s", L[2]); add(C_DIM, -1, "%s", L[3]);
+        add(C_GOOD, 0, "TERMS: %s", c->terms == 0 ? "MORE PAY" : c->terms == 2 ? "MORE SALVAGE" : "EVEN");
+        add(C_DIM, -1, " PAY %s  SALVAGE %d", p, terms_salv(c));
+        add(C_GOOD, 1, "ACCEPT"); break; }
+    case SC_BAY: s_title = "MECH BAY";
+        for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { BayMech *b = &g_co.bay[i]; int h = bay_health(b);
+            add(!bay_ready(b) ? C_BAD : h < 70 ? C_WARN : C_WHITE, i, "%s  %d%%", CHASSIS[b->chassis].name, h); }
+        if (!s_n) add(C_DIM, -1, "NO MECHS");
+        if (s_n && s_tag[s_sel < s_n ? s_sel : 0] >= 0) { s_view = 1; s_show = g_co.bay[s_tag[s_sel < s_n ? s_sel : 0]].chassis; }
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_MECH: { BayMech *b = &g_co.bay[s_bay]; const ChassisDef *c = &CHASSIS[b->chassis]; char p[10];
+        s_title = c->name; s_view = 1; s_show = b->chassis;
+        add(C_DIM, -1, "%s %dT  %dKPH", CLASSN[c->cls], (int)c->tons, (int)(c->speed * 3.6f));
+        add(C_WHITE, 0, "LOADOUT");
+        int rc = bay_repair_cost(b); money(p, sizeof p, rc);
+        if (rc > 0) add(rc > g_co.cr ? C_BAD : C_WARN, 1, "REPAIR  %s", p); else add(C_DIM, -1, "NO DAMAGE");
+        money(p, sizeof p, c->price * 6 / 10 * bay_health(b) / 100); add(C_WHITE, 2, "SELL  %s", p);
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break; }
+    case SC_LOAD: { BayMech *b = &g_co.bay[s_bay]; const ChassisDef *c = &CHASSIS[b->chassis];
+        s_title = "LOADOUT";
+        for (int i = 0; i < c->nhp; i++) {
+            if (b->wp[i] == WP_NONE) add(C_DIM, i, "%s %c  EMPTY", SECN[c->hp[i].sec], WCN[c->hp[i].cls]);
+            else add(C_WHITE, i, "%s %c  %s  G%d", SECN[c->hp[i].sec], WCN[c->hp[i].cls], WEAPON[b->wp[i]].tag, b->grp[i]);
+        }
+        fmt(s_foot, sizeof s_foot, "TONS %d/%d  < > GROUP", (int)(bay_tons(b) + 0.5f), (int)c->payload); break; }
+    case SC_PICKW: { BayMech *b = &g_co.bay[s_bay]; const ChassisDef *c = &CHASSIS[b->chassis]; int cls = c->hp[s_slot].cls;
+        s_title = cls == WC_ENERGY ? "ENERGY" : cls == WC_BALLISTIC ? "BALLISTIC" : "MISSILE";
+        add(C_DIM, WP_NONE, "REMOVE");
+        for (int w = 0; w < NWEAPON; w++) if (WEAPON[w].cls == cls && g_co.stock[w]) add(C_WHITE, w, "%s x%d", WEAPON[w].name, g_co.stock[w]);
+        if (s_sel < s_n && s_tag[s_sel] != WP_NONE) { const WeaponDef *w = &WEAPON[s_tag[s_sel]]; fmt(s_foot, sizeof s_foot, "%dT D%d R%d H%d", (int)(w->tons + 0.5f), (int)(w->dmg * w->salvo), (int)w->range, (int)(w->heat * 100)); }
+        break; }
+    case SC_LANCE: s_title = "LANCE";
+        for (int k = 0; k < 4; k++) {
+            int b = g_co.lance[k]; Pilot *p = k ? lance_pilot(k) : 0;
+            const char *who = k == 0 ? "YOU" : p ? PNAME[p->name] : "NO PILOT";
+            if (b < NBAY && g_co.bay[b].used) add(!bay_ready(&g_co.bay[b]) ? C_BAD : (k && !p) ? C_DIM : C_WHITE, k, "%d %s  %s", k + 1, who, CHASSIS[g_co.bay[b].chassis].name);
+            else add(C_DIM, k, "%d %s  EMPTY", k + 1, who);
+        }
+        fmt(s_foot, sizeof s_foot, "A: CHANGE THE MECH"); break;
+    case SC_PICKM: s_title = "WHICH MECH";
+        if (s_lslot) add(C_DIM, 255, "NONE");
+        for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { int in = 0; for (int k = 0; k < 4; k++) if (k != s_lslot && g_co.lance[k] == i) in = 1;
+            if (!in) add(bay_ready(&g_co.bay[i]) ? C_WHITE : C_BAD, i, "%s  %d%%", CHASSIS[g_co.bay[i].chassis].name, bay_health(&g_co.bay[i])); }
+        break;
+    case SC_PILOTS: s_title = "PILOTS";
+        for (int i = 0; i < NPILOT; i++) if (g_co.pilot[i].used) { Pilot *p = &g_co.pilot[i];
+            if (p->hurt) add(C_BAD, i, "%s  HURT", PNAME[p->name]); else add(C_WHITE, i, "%s  SKILL %d", PNAME[p->name], p->skill);
+            add(C_DIM, i, "  %d KILLS", p->kills); }
+        if (!s_n) add(C_DIM, -1, "NO PILOTS. HIRE AT THE MARKET");
+        break;
+    case SC_MARKET: s_title = "MARKET";
+        add(C_WHITE, 0, "BUY A MECH"); add(C_WHITE, 1, "BUY WEAPONS"); add(C_WHITE, 2, "SELL WEAPONS"); add(C_WHITE, 3, "HIRE A PILOT");
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_BUYM: s_title = "MECHS FOR SALE";
+        for (int i = 0; i < 3; i++) if (s_mkt.mech[i] != 255) { char p[10]; money(p, sizeof p, CHASSIS[s_mkt.mech[i]].price);
+            add(CHASSIS[s_mkt.mech[i]].price > g_co.cr ? C_BAD : C_WHITE, i, "%s  %s", CHASSIS[s_mkt.mech[i]].name, p); }
+        if (!s_n) add(C_DIM, -1, "SOLD OUT");
+        if (s_n && s_tag[s_sel < s_n ? s_sel : 0] >= 0) { s_view = 1; s_show = s_mkt.mech[s_tag[s_sel < s_n ? s_sel : 0]]; }
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_BUYW: s_title = "WEAPONS";
+        for (int i = 0; i < 6; i++) if (s_mkt.wp[i] != 255) { char p[10]; money(p, sizeof p, WEAPON[s_mkt.wp[i]].price);
+            add(WEAPON[s_mkt.wp[i]].price > g_co.cr ? C_BAD : C_WHITE, i, "%s %s", WEAPON[s_mkt.wp[i]].name, p); }
+        if (!s_n) add(C_DIM, -1, "SOLD OUT");
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_SELLW: s_title = "SELL WEAPONS";
+        for (int w = 0; w < NWEAPON; w++) if (g_co.stock[w]) { char p[10]; money(p, sizeof p, WEAPON[w].price / 2); add(C_WHITE, w, "%s x%d %s", WEAPON[w].tag, g_co.stock[w], p); }
+        if (!s_n) add(C_DIM, -1, "NOTHING IN THE STORES");
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_HIRE: s_title = "PILOTS FOR HIRE";
+        for (int i = 0; i < 2; i++) if (s_mkt.pil[i] != 255) { char p[10]; money(p, sizeof p, 4000 + s_mkt.pskill[i] * 220);
+            add(C_WHITE, i, "%s  SKILL %d", PNAME[s_mkt.pil[i]], s_mkt.pskill[i]); add(C_DIM, i, "  FEE %s", p); }
+        if (!s_n) add(C_DIM, -1, "NOBODY LOOKING FOR WORK");
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_DEBRIEF: { Result *r = &g_result; char p[10];
+        s_title = r->won ? "CONTRACT COMPLETE" : "CONTRACT FAILED";
+        money(p, sizeof p, r->pay); add(C_WHITE, -1, "PAY  %s", p);
+        if (r->bonus) { money(p, sizeof p, r->bonus); add(C_GOOD, -1, "BONUS  %s", p); } else if (r->won) add(C_DIM, -1, "NO BONUS");
+        add(C_WHITE, -1, "KILLS  %d", r->kills);
+        if (r->lost_mechs) add(C_BAD, -1, "LANCE MECHS DOWN  %d", r->lost_mechs);
+        add(C_GOOD, 0, r->won && s_nitem ? "TO THE SALVAGE" : "BACK TO HQ");
+        fmt(s_foot, sizeof s_foot, "CR %s", m); break; }
+    case SC_SALVAGE: s_title = "SALVAGE";
+        for (int i = 0; i < s_nitem; i++) {
+            Result *r = &g_result; int taken = s_item[i].kind == 0 ? r->salv[s_item[i].wreck].taken & 1 : (r->salv[s_item[i].wreck].taken >> (1 + s_item[i].wp)) & 1;
+            if (s_item[i].kind == 0) add(taken ? C_GOOD : s_item[i].cost > s_pts ? C_BAD : C_WHITE, i, "%s %d%% (%d)", CHASSIS[r->salv[s_item[i].wreck].chassis].name, r->salv[s_item[i].wreck].cond, s_item[i].cost);
+            else add(taken ? C_GOOD : s_item[i].cost > s_pts ? C_BAD : C_DIM, i, " %s (%d)", WEAPON[r->salv[s_item[i].wreck].wp[s_item[i].wp]].name, s_item[i].cost);
+        }
+        add(C_GOOD, 99, "DONE");
+        fmt(s_foot, sizeof s_foot, "SALVAGE POINTS %d", s_pts); break;
+    }
+    if (s_sel >= s_n) s_sel = s_n - 1; if (s_sel < 0) s_sel = 0;
+}
+static void back(void) {
+    static const uint8_t B[] = { SC_TITLE, SC_HQ, SC_HQ, SC_BOARD, SC_HQ, SC_BAY, SC_MECH, SC_LOAD, SC_HQ, SC_LANCE, SC_HQ, SC_MARKET, SC_MARKET, SC_MARKET, SC_MARKET, SC_HQ, SC_DEBRIEF, SC_SALVAGE };
+    if (s_sc == SC_HQ || s_sc == SC_TITLE || s_sc == SC_DEBRIEF || s_sc == SC_SALVAGE) return;
+    int from = s_sc; s_sc = B[s_sc]; s_sel = from == SC_OFFER ? s_off * 2 : 0; s_top = 0; sfx(SX_CLICK, 0.5f);
+}
+/* what the debrief does to the company, once */
+static NOINL void settle(void) {
+    Result *r = &g_result;
+    g_co.cr += r->pay + r->bonus; g_co.missions++; g_co.day += 2 + (hash32(g_co.day) & 3);
+    if (r->won) g_co.rep = (uint8_t)(g_co.rep + 1 + g_contract.diff / 3 > 30 ? 30 : g_co.rep + 1 + g_contract.diff / 3); else if (g_co.rep > 1) g_co.rep--;
+    for (int i = 0; i < NPILOT; i++) if (g_co.pilot[i].used && g_co.pilot[i].hurt) g_co.pilot[i].hurt--;
+    for (int k = 0; k < 4; k++) {
+        Mech *m = &g_mech[k];
+        if (m->bay >= NBAY) continue;
+        Pilot *p = k ? lance_pilot(k) : 0;
+        mech_to_bay(m);
+        if (p) { g_co.cr -= 1200 + p->skill * 30; if (p->skill < 95) p->skill += 2; }
+        if (!m->alive) {
+            if (!r->won) { g_co.bay[m->bay].used = 0; for (int q = 0; q < 4; q++) if (g_co.lance[q] == m->bay) g_co.lance[q] = 255; }   /* left on the field */
+            if (p) { if ((rnd() & 3) == 0) p->used = 0; else p->hurt = 2; }
+        }
+    }
+    for (int i = 1; i < MAXMECH; i++) if (g_mech[i].side == 1 && !g_mech[i].alive && g_mech[i].dying > 0) { Pilot *p = lance_pilot(1 + (int)(rnd() % 3)); if (p && (rnd() & 1)) p->kills++; }
+    /* never stranded: with no machine to fly and no money for one, the insurers send a Kestrel */
+    int any = 0; for (int i = 0; i < NBAY; i++) any |= g_co.bay[i].used;
+    if (!any && g_co.cr < CHASSIS[CH_KESTREL].price) { bay_stock(&g_co.bay[0], CH_KESTREL, 0); }
+    if (g_co.lance[0] >= NBAY || !g_co.bay[g_co.lance[0]].used) { g_co.lance[0] = 255; for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { g_co.lance[0] = (uint8_t)i; break; } }
+    /* the salvage on offer */
+    s_nitem = 0; s_pts = r->won ? terms_salv(&g_contract) : 0;
+    for (int w = 0; w < r->nsalv && r->won; w++) {
+        if (s_nitem < LMAX - 2) { s_item[s_nitem].kind = 0; s_item[s_nitem].wreck = (uint8_t)w; s_item[s_nitem].cost = (uint8_t)(2 + CHASSIS[r->salv[w].chassis].cls * 2 + r->salv[w].cond / 40); s_nitem++; }
+        for (int i = 0; i < MAXWP; i++) if (r->salv[w].wp[i] != WP_NONE && s_nitem < LMAX - 2) { s_item[s_nitem].kind = 1; s_item[s_nitem].wreck = (uint8_t)w; s_item[s_nitem].wp = (uint8_t)i; s_item[s_nitem].cost = (uint8_t)(WEAPON[r->salv[w].wp[i]].price > 3000 ? 2 : 1); s_nitem++; }
+    }
+    day_roll(); company_save();
+}
+void merc_debrief(void) { settle(); s_sc = SC_DEBRIEF; s_sel = 0; s_top = 0; }
+void merc_title(void) { s_sc = SC_TITLE; s_sel = 0; }
+void merc_goto_hq(void) { s_sc = SC_HQ; s_sel = 0; day_roll(); }
+void merc_init(void) { s_has_save = company_load(); if (!s_has_save) company_new(); day_roll(); s_sc = SC_TITLE; }
+
+static NOINL int act(int tag) {
+    BayMech *b = &g_co.bay[s_bay];
+    switch (s_sc) {
+    case SC_TITLE: if (tag == 1) { company_new(); day_roll(); company_save(); s_has_save = 1; } go(SC_HQ); break;
+    case SC_HQ: go(tag == 0 ? SC_BOARD : tag == 1 ? SC_BAY : tag == 2 ? SC_LANCE : tag == 3 ? SC_PILOTS : SC_MARKET); break;
+    case SC_BOARD: s_off = tag; go(SC_OFFER); s_sel = 8; break;
+    case SC_OFFER:
+        if (tag == 0) { s_offer[s_off].terms = (uint8_t)((s_offer[s_off].terms + 1) % 3); sfx(SX_CLICK, 0.5f); }
+        else if (tag == 1) {
+            if (g_co.lance[0] >= NBAY || !bay_ready(&g_co.bay[g_co.lance[0]])) { note("YOUR MECH IS NOT FIT"); break; }
+            g_contract = s_offer[s_off]; g_contract.pay = terms_pay(&g_contract); g_contract.salvage = (uint8_t)terms_salv(&g_contract);
+            sfx(SX_OK, 1.0f); return 1;
+        }
+        break;
+    case SC_BAY: if (tag >= 0) { s_bay = tag; go(SC_MECH); s_sel = 1; } break;
+    case SC_MECH:
+        if (tag == 0) go(SC_LOAD);
+        else if (tag == 1) { int c = bay_repair_cost(b); if (c > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
+            g_co.cr -= c; for (int s = 0; s < NSEC; s++) { b->armor[s] = CHASSIS[b->chassis].armor[s]; b->inner[s] = CHASSIS[b->chassis].inner[s]; } sfx(SX_OK, 0.8f); company_save(); }
+        else if (tag == 2) { int n = 0; for (int i = 0; i < NBAY; i++) n += g_co.bay[i].used;
+            if (n <= 1) { note("YOUR LAST MECH"); break; }
+            g_co.cr += CHASSIS[b->chassis].price * 6 / 10 * bay_health(b) / 100;
+            for (int i = 0; i < MAXWP; i++) if (b->wp[i] != WP_NONE && g_co.stock[b->wp[i]] < 99) g_co.stock[b->wp[i]]++;
+            b->used = 0; for (int k = 0; k < 4; k++) if (g_co.lance[k] == s_bay) g_co.lance[k] = 255;
+            if (g_co.lance[0] == 255) for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { g_co.lance[0] = (uint8_t)i; break; }
+            company_save(); go(SC_BAY); }
+        break;
+    case SC_LOAD: s_slot = tag; go(SC_PICKW); break;
+    case SC_PICKW: {
+        float t = bay_tons(b) - (b->wp[s_slot] != WP_NONE ? WEAPON[b->wp[s_slot]].tons : 0) + (tag != WP_NONE ? WEAPON[tag].tons : 0);
+        if (t > CHASSIS[b->chassis].payload + 0.01f) { note("TOO HEAVY FOR IT"); break; }
+        if (b->wp[s_slot] != WP_NONE && g_co.stock[b->wp[s_slot]] < 99) g_co.stock[b->wp[s_slot]]++;
+        if (tag != WP_NONE) g_co.stock[tag]--;
+        b->wp[s_slot] = (uint8_t)tag; company_save(); go(SC_LOAD); s_sel = s_slot; break; }
+    case SC_LANCE: s_lslot = tag; go(SC_PICKM); break;
+    case SC_PICKM: g_co.lance[s_lslot] = (uint8_t)tag; company_save(); go(SC_LANCE); s_sel = s_lslot; break;
+    case SC_MARKET: go(tag == 0 ? SC_BUYM : tag == 1 ? SC_BUYW : tag == 2 ? SC_SELLW : SC_HIRE); break;
+    case SC_BUYM: { if (tag < 0) break; int ch = s_mkt.mech[tag], f = bay_free();
+        if (CHASSIS[ch].price > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
+        if (f < 0) { note("THE BAY IS FULL"); break; }
+        g_co.cr -= CHASSIS[ch].price; bay_stock(&g_co.bay[f], ch, s_mkt.mvar[tag]); s_mkt.mech[tag] = 255;
+        for (int k = 1; k < 4; k++) if (g_co.lance[k] == 255) { g_co.lance[k] = (uint8_t)f; break; }
+        sfx(SX_OK, 1.0f); company_save(); break; }
+    case SC_BUYW: { if (tag < 0) break; int w = s_mkt.wp[tag];
+        if (WEAPON[w].price > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
+        g_co.cr -= WEAPON[w].price; if (g_co.stock[w] < 99) g_co.stock[w]++; s_mkt.wp[tag] = 255; sfx(SX_OK, 0.8f); company_save(); break; }
+    case SC_SELLW: if (tag >= 0 && g_co.stock[tag]) { g_co.stock[tag]--; g_co.cr += WEAPON[tag].price / 2; sfx(SX_OK, 0.6f); company_save(); } break;
+    case SC_HIRE: { if (tag < 0) break; int fee = 4000 + s_mkt.pskill[tag] * 220, f = -1;
+        for (int i = 0; i < NPILOT; i++) if (!g_co.pilot[i].used) { f = i; break; }
+        if (fee > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
+        if (f < 0) { note("NO MORE BUNKS"); break; }
+        g_co.cr -= fee; memset(&g_co.pilot[f], 0, sizeof(Pilot)); g_co.pilot[f].used = 1; g_co.pilot[f].name = s_mkt.pil[tag]; g_co.pilot[f].skill = s_mkt.pskill[tag];
+        s_mkt.pil[tag] = 255; sfx(SX_OK, 1.0f); company_save(); break; }
+    case SC_DEBRIEF: go(g_result.won && s_nitem ? SC_SALVAGE : SC_HQ); break;
+    case SC_SALVAGE: {
+        if (tag == 99) { company_save(); go(SC_HQ); break; }
+        Result *r = &g_result; int w = s_item[tag].wreck, bit = s_item[tag].kind == 0 ? 1 : 2 << s_item[tag].wp;
+        if (r->salv[w].taken & bit) break;
+        if (s_item[tag].cost > s_pts) { note("NOT ENOUGH POINTS"); break; }
+        if (s_item[tag].kind == 0) {
+            int f = bay_free(); if (f < 0) { note("THE BAY IS FULL"); break; }
+            BayMech *nb = &g_co.bay[f]; bay_stock(nb, r->salv[w].chassis, 0);
+            for (int i = 0; i < MAXWP; i++) nb->wp[i] = WP_NONE;                    /* a bare hulk, as battered as it fell */
+            for (int s = 0; s < NSEC; s++) { nb->armor[s] = (uint8_t)(nb->armor[s] * r->salv[w].cond / 220); nb->inner[s] = (uint8_t)(1 + nb->inner[s] * r->salv[w].cond / 130); if (nb->inner[s] > CHASSIS[nb->chassis].inner[s]) nb->inner[s] = CHASSIS[nb->chassis].inner[s]; }
+        } else { int wt = r->salv[w].wp[s_item[tag].wp]; if (g_co.stock[wt] < 99) g_co.stock[wt]++; }
+        r->salv[w].taken |= (uint8_t)bit; s_pts -= s_item[tag].cost; sfx(SX_OK, 0.8f); break; }
+    }
+    return 0;
+}
+int merc_update(const MoteInput *in, float dt) {
+    s_spin += dt * 0.6f; if (s_note_t > 0) s_note_t -= dt;
+    build();
+    int start = 0;
+    if (mote_just_pressed(in, MOTE_BTN_DOWN)) { int g = 0; do { s_sel = (s_sel + 1) % s_n; } while (s_tag[s_sel] < 0 && ++g < s_n); sfx(SX_CLICK, 0.4f); }
+    if (mote_just_pressed(in, MOTE_BTN_UP)) { int g = 0; do { s_sel = (s_sel + s_n - 1) % s_n; } while (s_tag[s_sel] < 0 && ++g < s_n); sfx(SX_CLICK, 0.4f); }
+    if (s_n && s_tag[s_sel] < 0) { int g = 0; do { s_sel = (s_sel + 1) % s_n; } while (s_tag[s_sel] < 0 && ++g < s_n); }
+    if (s_sc == SC_LOAD && s_n && (mote_just_pressed(in, MOTE_BTN_LEFT) || mote_just_pressed(in, MOTE_BTN_RIGHT))) {
+        BayMech *b = &g_co.bay[s_bay]; int i = s_tag[s_sel];
+        b->grp[i] = (uint8_t)((b->grp[i] - 1 + (mote_just_pressed(in, MOTE_BTN_RIGHT) ? 1 : 2)) % 3 + 1); sfx(SX_CLICK, 0.5f);
+    }
+    if (mote_just_pressed(in, MOTE_BTN_A) && s_n && s_tag[s_sel] >= 0) start = act(s_tag[s_sel]);
+    else if (mote_just_pressed(in, MOTE_BTN_B)) back();
+    build();
+    return start;
+}
+/* the mech on show: out on the apron, turning slowly */
+void merc_scene(float dt) {
+    (void)dt;
+    Mat3 f = yaw_frame(0.4f);
+    float h = world_h(0, 0);
+    Vec3 tgt = v3(0, h + 6.5f, 0), eye = v3_add(tgt, v3_add(v3_scale(f.r[2], -30), v3(0, 3, 0)));
+    Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw)); Mat3 cam;
+    cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw;
+    /* the list sits low on the screen: look a little down so the mech stands in the clear upper part */
+    cam = pitch_frame(cam, -0.2f);
+    V.pos = eye; V.b = cam; V.tanh = tanf(25 * PI / 180);
+    g_api->scene_camera(&cam, eye, 50);
+    world_view(); world_draw();
+    if (s_view && s_show >= 0) mech_draw_at(s_show, 0, v3(0, h, 0), s_spin + 2.6f, s_sc == SC_TITLE ? s_spin * 4 : 0);
+}
+#ifdef MOTE_HOST
+/* for pictures: one chassis on the apron, from where you like */
+void merc_show(int ch, int side, float yaw, float phase, float back, float high, float cam_yaw) {
+    Mat3 f = yaw_frame(cam_yaw); float h = world_h(0, 0);
+    Vec3 tgt = v3(0, h + 5.5f, 0), eye = v3_add(tgt, v3_add(v3_scale(f.r[2], -back), v3(0, high, 0)));
+    Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw)); Mat3 cam;
+    cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw;
+    V.pos = eye; V.b = cam; V.tanh = tanf(20 * PI / 180);
+    g_api->scene_camera(&cam, eye, 40);
+    world_view(); world_draw();
+    static Mech show; memset(&show, 0, sizeof show);
+    mech_spawn(11, ch, side, v3(0, 0, 0), yaw); g_mech[11].phase = phase; g_mech[11].speed = phase != 0 ? CHASSIS[ch].speed * 0.9f : 0; mech_move(&g_mech[11], 0, 0.0001f); g_mech[11].pos = v3(0, h, 0);
+    mech_draw(&g_mech[11]);
+}
+#endif
+void merc_overlay(uint16_t *fb) {
+    const MoteFont *F = g_api->ui_font(MOTE_FONT_MED), *T = g_api->ui_font(MOTE_FONT_LARGE);
+    static const uint16_t COL[6] = { RGB(236, 236, 240), RGB(130, 140, 160), RGB(110, 255, 130), RGB(255, 200, 60), RGB(255, 90, 70), RGB(255, 200, 60) };
+    int rows = s_view ? 4 : 8, y0 = s_view ? 68 : 17;
+    if (s_sc == SC_TITLE) { rows = 2; y0 = 92; }
+    if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 128, RGB(10, 14, 22), 1, 0, 128);
+    else if (s_sc != SC_TITLE) { for (int y = y0 - 3; y < 128; y++) for (int x = 0; x < 128; x++) fb[y * 128 + x] = scale565(fb[y * 128 + x], 9); }
+    if (s_sc == SC_TITLE) {
+        mote_ftextc(g_api, fb, T, 65, 9, RGB(20, 14, 10), "IRONSTRIDE"); mote_ftextc(g_api, fb, T, 64, 8, RGB(255, 190, 70), "IRONSTRIDE");
+    } else {
+        if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 14, RGB(26, 34, 50), 1, 0, 128);
+        mote_ftext(g_api, fb, F, s_title, 3, 1, COL[C_HEAD]);
+    }
+    if (s_sel < s_top) s_top = s_sel; if (s_sel >= s_top + rows) s_top = s_sel - rows + 1;
+    if (s_top > 0 && s_tag[s_top - 1] < 0 && s_sel - (s_top - 1) < rows) s_top--;        /* keep a heading line above its choice in view */
+    for (int i = 0; i < rows && s_top + i < s_n; i++) {
+        int k = s_top + i, y = y0 + i * 12;
+        if (k == s_sel && s_tag[k] >= 0) g_api->draw_rect(fb, 0, y, 128, 12, RGB(40, 60, 96), 1, 0, 128);
+        if (s_sc == SC_TITLE) mote_ftextc(g_api, fb, F, 64, y, COL[s_col[k]], s_line[k]); else mote_ftext(g_api, fb, F, s_line[k], 3, y, COL[s_col[k]]);
+    }
+    if (s_top + rows < s_n) g_api->draw_rect(fb, 122, y0 + rows * 12 - 3, 3, 2, COL[C_DIM], 1, 0, 128);
+    if (s_top > 0) g_api->draw_rect(fb, 122, y0, 3, 2, COL[C_DIM], 1, 0, 128);
+    if (s_note_t > 0) { g_api->draw_rect(fb, 0, 115, 128, 13, RGB(90, 20, 20), 1, 0, 128); mote_ftextc(g_api, fb, F, 64, 115, 0xFFFF, s_note); }
+    else if (s_foot[0]) hud_text(fb, 3, 120, 1, s_foot);
+}

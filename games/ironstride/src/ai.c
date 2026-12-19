@@ -1,6 +1,6 @@
 /* Ironstride — the other pilots: enemies that hunt or guard, and the player's squad. */
 #include "iron.h"
-int combat_trigger(Mech *m, int i);
+int g_order, g_bot;                      /* the squad's orders: 0 form on me, 1 attack my target, 2 hold where you are */
 
 static int hostile(const Mech *a, const Mech *b) { return (a->side == 1) != (b->side == 1); }
 int mech_visible(const Mech *a, const Mech *b) {
@@ -10,6 +10,12 @@ int mech_visible(const Mech *a, const Mech *b) {
 }
 static NOINL void pilot(Mech *m, float dt) {
     const ChassisDef *c = &CHASSIS[m->chassis];
+    if (m->ai == AI_HOLD) { m->thr = 0; mech_move(m, 0, dt); return; }
+    if (m->ai == AI_CONVOY) {                                    /* a hauler: along its road at a steady pace, come what may */
+        Vec3 to = v3_sub(m->goal, m->pos); float dy = wrap_pi(atan2f(to.x, to.z) - m->yaw);
+        m->thr = approach(m->thr, fabsf(dy) > 1.0f ? 0.3f : 9.5f / c->speed, dt);
+        mech_move(m, clampf(dy * 3, -1, 1), dt); return;
+    }
     m->ai_t -= dt;
     /* who to fight: the nearest hostile it can find, looked for now and then */
     if (m->ai_t <= 0 || (m->target >= 0 && !g_mech[m->target].alive)) {
@@ -24,15 +30,19 @@ static NOINL void pilot(Mech *m, float dt) {
             if (d < best) { best = d; bi = i; }
         }
         m->target = (int8_t)bi;
+        if (m->ai == AI_FOLLOW && g_order == 1 && PLAYER->target >= 0) m->target = PLAYER->target;
+        if (m->ai == AI_RAID && bi >= 0 && best > 230) m->target = -1;            /* raiders keep to their errand unless something is close */
         if ((rnd() & 3) == 0) m->strafe = -m->strafe;
         if (m->strafe == 0) m->strafe = (rnd() & 1) ? 1 : -1;
     }
     float turn = 0;
     Vec3 dest = m->goal; float want_thr = 0; int fight = m->target >= 0;
-    if (m->ai == AI_FOLLOW) {                                    /* in formation behind the player */
+    if (m == PLAYER) { if (g_nav_on) dest = g_nav; }             /* (the test pilot: on to the next nav point) */
+    else if (m->ai == AI_FOLLOW && g_order == 2) dest = m->goal;
+    else if (m->ai == AI_FOLLOW) {                               /* in formation behind the player */
         Mat3 pf = yaw_frame(PLAYER->yaw);
         dest = at(PLAYER->pos, &pf, v3(((m->id & 1) ? 1 : -1) * 22.0f * ((m->id + 1) / 2), 0, -24.0f));
-        if (fight && v3_len(v3_sub(g_mech[m->target].pos, PLAYER->pos)) > 520) fight = 0;
+        if (fight && g_order != 1 && v3_len(v3_sub(g_mech[m->target].pos, PLAYER->pos)) > 520) fight = 0;
     }
     if (fight) {
         Mech *t = &g_mech[m->target];
@@ -68,6 +78,17 @@ static NOINL void pilot(Mech *m, float dt) {
                 if (combat_trigger(m, i)) room -= w->heat;
             }
         }
+    } else if (m->ai == AI_RAID && m->raid >= 0 && g_st[m->raid].alive && v3_len(v3_sub(v3(g_st[m->raid].x, m->pos.y, g_st[m->raid].z), m->pos)) < 200) {
+        /* at its mark: stand off and pour fire into the building */
+        Struct *st = &g_st[m->raid];
+        Vec3 aim = v3(st->x, st->y0 + st->h * 0.5f, st->z), ad = v3_sub(aim, mech_centre(m)); float dist = v3_len(ad);
+        float ab = atan2f(ad.x, ad.z), tw = wrap_pi(ab - m->yaw);
+        turn = clampf(tw * 2, -1, 1); want_thr = dist > 120 ? 0.5f : 0;
+        m->twist = approach(m->twist, clampf(tw, -c->twist, c->twist), c->twist_rate * dt);
+        m->pitch = approach(m->pitch, atan2f(ad.y, sqrtf(ad.x * ad.x + ad.z * ad.z)), 1.5f * dt);
+        m->aim = aim;
+        if (fabsf(wrap_pi(ab - (m->yaw + m->twist))) < 0.1f && m->heat < 0.7f)
+            for (int i = 0; i < m->nwp; i++) if (dist < WEAPON[m->wp[i].type].range && WEAPON[m->wp[i].type].kind != K_LRM) combat_trigger(m, i);
     } else {
         Vec3 to = v3_sub(dest, m->pos); float dist = v3_len(to);
         m->twist = approach(m->twist, 0, c->twist_rate * dt); m->pitch = approach(m->pitch, 0, dt);
@@ -82,9 +103,10 @@ static NOINL void pilot(Mech *m, float dt) {
     mech_move(m, turn, dt);
 }
 NOINL void ai_update(float dt) {
-    for (int i = 1; i < MAXMECH; i++) {
+    for (int i = g_bot ? 0 : 1; i < MAXMECH; i++) {
         Mech *m = &g_mech[i];
         if (!m->alive) { if (m->dying > 0) mech_move(m, 0, dt); continue; }
+        if (i == 0) { pilot(m, dt); continue; }
         if (m->ai == AI_NONE) { mech_move(m, 0, dt); continue; }
         pilot(m, dt);
     }

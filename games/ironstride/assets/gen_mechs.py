@@ -181,6 +181,128 @@ def colossus():
     CH.append(dict(name=n, tons=95, bird=0, hipx=1.75, lt=2.8, ls=3.0, footh=0.7, waist=0.9, sh=(3.8, 2.25, 0.0), eye=(0, 2.4, 2.3),
                    muz_arm=(0, -2.45, 3.2), muz_torso=(1.4, 4.0, 4.6), radius=4.0, stride=0.36, knee=0.42))
 
+# ---------------------------------------------------------------- JACKAL: 35 t, a lean runner with a long snout
+def jackal():
+    n = 'jackal'
+    leg_parts(n, 2.2, 2.3, 0.55, False, 1.7, 0.5, 0.4)
+    pelvis(n, 0.85, 0.65, 0.6)
+    o = Obj()
+    o.hexa({'*': 'hull', 'back': 'trim'}, (-1.05, 0.25, -0.9), (1.05, 2.0, 0.9), bot=((-0.7, -0.6), (0.7, 0.7)), top=((-1.2, -0.9), (1.2, 0.9)))
+    o.hexa({'*': 'hull', 'top': 'glass'}, (-0.5, 1.5, 0.9), (0.5, 2.2, 2.4), top=((-0.35, 0.9), (0.35, 1.9)), bot=((-0.45, 0.9), (0.45, 2.4)))       # the snout, glazed on top
+    o.hexa('trim', (-0.25, 2.0, -0.8), (0.25, 2.9, 0.1), top=((-0.12, -0.8), (0.12, -0.3)))                                                    # a dorsal fin
+    o.hexa('glow', (-0.5, 0.7, -0.96), (0.5, 1.2, -0.9))
+    o.hexa('metal', (-1.6, 1.3, -0.35), (1.6, 1.75, 0.35))
+    o.write(n + '_torso')
+    for sx, tag in ((-1, 'l'), (1, 'r')):
+        a = Obj()
+        a.hexa({'*': 'hull', 'top': 'trim'}, (-0.4, -0.3, -0.6), (0.4, 0.5, 0.6))
+        a.hexa('trim', (-0.28, -1.3, -0.3), (0.28, -0.3, 0.3))
+        a.hexa({'*': 'hull', 'front': 'metal'}, (-0.35, -1.9, -0.4), (0.35, -1.2, 1.3))
+        a.barrel('metal', 0, -1.55, 1.3, 2.3, 0.12)
+        a.write(n + '_arm_' + tag)
+    CH.append(dict(name=n, tons=35, bird=0, hipx=0.85, lt=2.2, ls=2.3, footh=0.4, waist=0.55, sh=(1.9, 1.5, 0.0), eye=(0, 1.9, 1.6),
+                   muz_arm=(0, -1.55, 2.3), muz_torso=(0, 1.2, 2.4), radius=2.3, stride=0.58, knee=0.7))
+
+# ---------------------------------------------------------------- VAGRANT: 55 t, bird legs, two missile drums for arms
+def vagrant():
+    n = 'vagrant'
+    leg_parts(n, 2.4, 2.9, 0.75, True, 2.3, 0.65, 0.5)
+    pelvis(n, 1.1, 0.85, 0.85)
+    o = Obj()
+    o.hexa({'*': 'hull', 'bot': 'trim'}, (-1.3, 0.25, -1.7), (1.3, 2.2, 1.4), top=((-1.0, -1.4), (1.0, 1.0)))
+    o.hexa({'*': 'hull', 'front': 'glass', 'top': 'trim'}, (-0.9, 0.9, 1.4), (0.9, 2.0, 2.3), top=((-0.6, 1.4), (0.6, 1.9)), bot=((-0.8, 1.4), (0.8, 2.3)))
+    o.hexa('trim', (-0.7, 2.2, -1.3), (0.7, 2.6, 0.3)); o.hexa('glow', (-0.8, 0.7, -1.76), (0.8, 1.5, -1.7))
+    o.barrel('metal', -0.5, 0.45, 1.6, 2.9, 0.13); o.barrel('metal', 0.5, 0.45, 1.6, 2.9, 0.13)
+    o.hexa('metal', (-2.0, 1.1, -0.45), (2.0, 1.6, 0.45))
+    o.write(n + '_torso')
+    for sx, tag in ((-1, 'l'), (1, 'r')):
+        a = Obj()
+        a.hexa({'*': 'hull', 'front': 'metal', 'back': 'trim'}, (-0.6, -0.75, -1.3), (0.6, 0.75, 1.3))                                         # the drum
+        for i in range(3):
+            for j in range(3): a.hexa('glow', (-0.42 + i * 0.3, -0.5 + j * 0.37, 1.3), (-0.42 + i * 0.3 + 0.22, -0.5 + j * 0.37 + 0.26, 1.34))
+        a.write(n + '_arm_' + tag)
+    CH.append(dict(name=n, tons=55, bird=1, hipx=1.25, lt=2.4, ls=2.9, footh=0.5, waist=0.7, sh=(2.5, 1.35, 0.0), eye=(0, 1.55, 1.9),
+                   muz_arm=(0, 0.0, 1.4), muz_torso=(0.5, 0.45, 2.9), radius=3.0, stride=0.55, knee=0.7))
+
+# ---------------------------------------------------------------- RAVAGER: 75 t, low and wide, both arms great cannon
+def ravager():
+    n = 'ravager'
+    leg_parts(n, 2.5, 2.7, 1.0, False, 2.7, 0.9, 0.6)
+    pelvis(n, 1.6, 1.0, 1.0)
+    o = Obj()
+    o.hexa({'*': 'hull', 'back': 'trim'}, (-2.3, 0.25, -1.4), (2.3, 2.2, 1.5), bot=((-1.4, -1.0), (1.4, 1.1)), top=((-2.0, -1.2), (2.0, 1.2)))
+    o.hexa({'*': 'hull', 'front': 'glass'}, (-0.7, 2.2, -0.2), (0.7, 2.9, 1.3), top=((-0.5, 0.0), (0.5, 0.9)))                                  # a low turret of a head
+    o.hexa('trim', (-2.5, 1.6, -1.0), (-1.7, 2.7, 1.0)); o.hexa('trim', (1.7, 1.6, -1.0), (2.5, 2.7, 1.0))                                       # shoulder guards
+    o.hexa('trim', (-1.3, 0.6, 1.5), (1.3, 1.6, 1.85)); o.hexa('glow', (-1.0, 0.8, -1.46), (1.0, 1.5, -1.4))
+    o.hexa('metal', (-3.1, 1.4, -0.5), (3.1, 2.0, 0.5))
+    o.write(n + '_torso')
+    for sx, tag in ((-1, 'l'), (1, 'r')):
+        a = Obj()
+        a.hexa({'*': 'hull', 'top': 'trim'}, (-0.7, -0.8, -1.4), (0.7, 0.8, 1.6))                                                              # the breech
+        a.barrel('metal', 0, 0, 1.6, 4.4, 0.3); a.hexa('trim', (-0.42, -0.42, 3.9), (0.42, 0.42, 4.4))                                          # the barrel and its brake
+        a.barrel('metal', 0, -0.6, 1.6, 2.6, 0.14)
+        a.write(n + '_arm_' + tag)
+    CH.append(dict(name=n, tons=75, bird=0, hipx=1.55, lt=2.5, ls=2.7, footh=0.6, waist=0.8, sh=(3.5, 1.7, 0.0), eye=(0, 2.55, 0.9),
+                   muz_arm=(0, 0, 4.4), muz_torso=(0, 1.1, 1.9), radius=3.6, stride=0.42, knee=0.48))
+
+# ---------------------------------------------------------------- BEHEMOTH: 100 t, a walking fortress
+def behemoth():
+    n = 'behemoth'
+    leg_parts(n, 3.0, 3.2, 1.3, False, 3.3, 1.2, 0.8)
+    pelvis(n, 2.0, 1.3, 1.3)
+    o = Obj()
+    o.hexa({'*': 'hull', 'back': 'trim'}, (-2.7, 0.25, -1.8), (2.7, 3.4, 1.8), bot=((-1.8, -1.3), (1.8, 1.3)))
+    o.hexa({'*': 'trim', 'front': 'hull'}, (-2.0, 0.8, 1.8), (2.0, 3.0, 2.4), top=((-1.7, 1.8), (1.7, 2.2)))                                     # a glacis
+    o.hexa({'*': 'hull', 'front': 'glass'}, (-0.8, 3.4, 0.2), (0.8, 4.2, 1.7), top=((-0.6, 0.4), (0.6, 1.3)))
+    for sx in (-1, 1):
+        o.hexa({'*': 'trim', 'front': 'metal'}, (sx * 2.0 - 0.8, 3.4, -1.5), (sx * 2.0 + 0.8, 4.8, 1.0))                                          # twin racks
+        for i in range(2):
+            for j in range(3): o.hexa('glow', (sx * 2.0 - 0.55 + i * 0.6, 3.6 + j * 0.38, 1.0), (sx * 2.0 - 0.55 + i * 0.6 + 0.45, 3.6 + j * 0.38 + 0.26, 1.04))
+    o.barrel('metal', 0, 1.6, 2.3, 4.2, 0.26)                                                                                              # a hull gun
+    o.hexa('glow', (-1.4, 1.0, -1.86), (1.4, 2.0, -1.8))
+    o.hexa('metal', (-3.7, 2.2, -0.7), (3.7, 3.0, 0.7))
+    o.write(n + '_torso')
+    for sx, tag in ((-1, 'l'), (1, 'r')):
+        a = Obj()
+        a.hexa({'*': 'hull', 'top': 'trim'}, (-0.9, -0.7, -1.2), (0.9, 1.1, 1.2), top=((-0.7, -1.0), (0.7, 1.0)))
+        a.hexa('trim', (-0.6, -2.2, -0.7), (0.6, -0.7, 0.7))
+        a.hexa({'*': 'hull', 'front': 'metal'}, (-0.9, -3.6, -1.1), (0.9, -2.1, 2.2))
+        a.barrel('metal', -0.35, -2.6, 2.2, 3.7, 0.2); a.barrel('metal', 0.35, -2.6, 2.2, 3.7, 0.2); a.barrel('metal', 0, -3.2, 2.2, 3.3, 0.16)
+        a.write(n + '_arm_' + tag)
+    CH.append(dict(name=n, tons=100, bird=0, hipx=1.95, lt=3.0, ls=3.2, footh=0.8, waist=0.95, sh=(4.3, 2.6, 0.0), eye=(0, 3.8, 1.3),
+                   muz_arm=(0, -2.7, 3.7), muz_torso=(2.0, 4.1, 1.1), radius=4.4, stride=0.33, knee=0.4))
+
+# ---------------------------------------------------------------- vehicles: a hull (the "pelvis") and a turret (the "torso"); bird = 2 marks them
+def stub(name):
+    for p in ('thigh', 'shin', 'foot', 'arm_l', 'arm_r'):
+        o = Obj(); o.hexa({'*': 'metal', 'top': 'trim'}, (-0.05, -0.05, -0.05), (0.05, 0.05, 0.05)); o.write(name + '_' + p)   # (two materials: a part bakes as a model)
+def rhino():
+    n = 'rhino'; stub(n)
+    o = Obj()
+    o.hexa({'*': 'hull', 'bot': 'metal'}, (-2.2, -0.6, -3.4), (2.2, 0.9, 3.4), top=((-1.9, -3.0), (1.9, 2.4)))
+    for sx in (-1, 1): o.hexa('metal', (sx * 2.2 - 0.5, -1.4, -3.6), (sx * 2.2 + 0.5, 0.1, 3.6), bot=((sx * 2.2 - 0.5, -3.0), (sx * 2.2 + 0.5, 3.0)))   # the tracks
+    o.hexa('glow', (-1.0, 0.0, -3.46), (1.0, 0.5, -3.4))
+    o.write(n + '_pelvis')
+    t = Obj()
+    t.hexa({'*': 'hull', 'top': 'trim'}, (-1.4, 0.0, -1.6), (1.4, 1.1, 1.5), top=((-1.1, -1.3), (1.1, 1.0)))
+    t.barrel('metal', 0, 0.55, 1.5, 5.0, 0.22); t.hexa('trim', (-0.3, 0.25, 4.5), (0.3, 0.85, 5.0))
+    t.hexa('glass', (-0.5, 1.1, -0.6), (0.1, 1.4, 0.0))
+    t.write(n + '_torso')
+    CH.append(dict(name=n, tons=40, bird=2, hipx=0, lt=0, ls=0, footh=1.4, waist=0.9, sh=(1.5, 0.5, 0.0), eye=(0, 1.2, 0.0),
+                   muz_arm=(0, 0, 1), muz_torso=(0, 0.55, 5.0), radius=3.2, stride=0.3, knee=0.3))
+def mule():
+    n = 'mule'; stub(n)
+    o = Obj()
+    o.hexa({'*': 'trim', 'bot': 'metal'}, (-1.8, -0.4, -4.0), (1.8, 0.2, 4.0))
+    for sx in (-1, 1):
+        for z in (-2.8, 0.0, 2.8): o.hexa('metal', (sx * 1.8 - 0.35, -1.3, z - 0.75), (sx * 1.8 + 0.35, 0.0, z + 0.75))                         # six wheels
+    o.hexa({'*': 'hull', 'front': 'glass'}, (-1.7, 0.2, 2.0), (1.7, 2.2, 4.0), top=((-1.5, 2.2), (1.5, 3.4)))                                   # the cab
+    o.hexa('hull', (-1.7, 0.2, -3.9), (1.7, 2.6, 1.7)); o.hexa('trim', (-1.75, 1.2, -3.95), (1.75, 1.5, 1.75))                                  # the load
+    o.write(n + '_pelvis')
+    t = Obj(); t.hexa({'*': 'metal', 'top': 'trim'}, (-0.3, 0, -0.3), (0.3, 0.3, 0.3)); t.write(n + '_torso')
+    CH.append(dict(name=n, tons=30, bird=2, hipx=0, lt=0, ls=0, footh=1.3, waist=2.6, sh=(1.5, 0.5, 0.0), eye=(0, 1.0, 0.0),
+                   muz_arm=(0, 0, 1), muz_torso=(0, 0.3, 1.0), radius=3.2, stride=0.3, knee=0.3))
+
 def meta():
     with open(os.path.join(HERE, '..', 'src', 'chassis_meta.h'), 'w') as f:
         f.write('/* GENERATED by assets/gen_mechs.py: each chassis\'s parts and joints. Do not edit. */\n')
@@ -195,5 +317,5 @@ def meta():
         f.write('};\n')
 
 if __name__ == '__main__':
-    kestrel(); lancer(); warden(); colossus(); meta()
+    kestrel(); jackal(); lancer(); vagrant(); warden(); ravager(); colossus(); behemoth(); rhino(); mule(); meta()
     print('mechs written:', ', '.join(c['name'] for c in CH))

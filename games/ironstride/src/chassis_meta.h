@@ -6,6 +6,13 @@
 #include "kestrel_foot.h"
 #include "kestrel_arm_l.h"
 #include "kestrel_arm_r.h"
+#include "jackal_pelvis.h"
+#include "jackal_torso.h"
+#include "jackal_thigh.h"
+#include "jackal_shin.h"
+#include "jackal_foot.h"
+#include "jackal_arm_l.h"
+#include "jackal_arm_r.h"
 #include "lancer_pelvis.h"
 #include "lancer_torso.h"
 #include "lancer_thigh.h"
@@ -13,6 +20,13 @@
 #include "lancer_foot.h"
 #include "lancer_arm_l.h"
 #include "lancer_arm_r.h"
+#include "vagrant_pelvis.h"
+#include "vagrant_torso.h"
+#include "vagrant_thigh.h"
+#include "vagrant_shin.h"
+#include "vagrant_foot.h"
+#include "vagrant_arm_l.h"
+#include "vagrant_arm_r.h"
 #include "warden_pelvis.h"
 #include "warden_torso.h"
 #include "warden_thigh.h"
@@ -20,6 +34,13 @@
 #include "warden_foot.h"
 #include "warden_arm_l.h"
 #include "warden_arm_r.h"
+#include "ravager_pelvis.h"
+#include "ravager_torso.h"
+#include "ravager_thigh.h"
+#include "ravager_shin.h"
+#include "ravager_foot.h"
+#include "ravager_arm_l.h"
+#include "ravager_arm_r.h"
 #include "colossus_pelvis.h"
 #include "colossus_torso.h"
 #include "colossus_thigh.h"
@@ -27,14 +48,47 @@
 #include "colossus_foot.h"
 #include "colossus_arm_l.h"
 #include "colossus_arm_r.h"
-#define NCHASSIS_MESH 4
+#include "behemoth_pelvis.h"
+#include "behemoth_torso.h"
+#include "behemoth_thigh.h"
+#include "behemoth_shin.h"
+#include "behemoth_foot.h"
+#include "behemoth_arm_l.h"
+#include "behemoth_arm_r.h"
+#include "rhino_pelvis.h"
+#include "rhino_torso.h"
+#include "rhino_thigh.h"
+#include "rhino_shin.h"
+#include "rhino_foot.h"
+#include "rhino_arm_l.h"
+#include "rhino_arm_r.h"
+#include "mule_pelvis.h"
+#include "mule_torso.h"
+#include "mule_thigh.h"
+#include "mule_shin.h"
+#include "mule_foot.h"
+#include "mule_arm_l.h"
+#include "mule_arm_r.h"
+#define NCHASSIS_MESH 10
 static const ChassisMesh CHASSIS_MESH[NCHASSIS_MESH] = {
     { &kestrel_pelvis, &kestrel_torso, &kestrel_thigh, &kestrel_shin, &kestrel_foot, &kestrel_arm_l, &kestrel_arm_r,
       1, 0.950f, 1.900f, 2.300f, 0.350f, 0.550f, { 1.750f, 0.950f, 0.000f }, { 0.000f, 1.150f, 1.600f }, { 0.000f, 0.100f, 2.200f }, { 0.000f, 0.200f, 2.700f }, 2.200f, 0.620f, 0.750f },
+    { &jackal_pelvis, &jackal_torso, &jackal_thigh, &jackal_shin, &jackal_foot, &jackal_arm_l, &jackal_arm_r,
+      0, 0.850f, 2.200f, 2.300f, 0.400f, 0.550f, { 1.900f, 1.500f, 0.000f }, { 0.000f, 1.900f, 1.600f }, { 0.000f, -1.550f, 2.300f }, { 0.000f, 1.200f, 2.400f }, 2.300f, 0.580f, 0.700f },
     { &lancer_pelvis, &lancer_torso, &lancer_thigh, &lancer_shin, &lancer_foot, &lancer_arm_l, &lancer_arm_r,
       0, 1.000f, 2.300f, 2.500f, 0.450f, 0.650f, { 2.300f, 2.000f, 0.000f }, { 0.000f, 2.850f, 0.600f }, { 0.000f, -1.800f, 2.600f }, { 0.000f, 1.600f, 1.300f }, 2.600f, 0.500f, 0.600f },
+    { &vagrant_pelvis, &vagrant_torso, &vagrant_thigh, &vagrant_shin, &vagrant_foot, &vagrant_arm_l, &vagrant_arm_r,
+      1, 1.250f, 2.400f, 2.900f, 0.500f, 0.700f, { 2.500f, 1.350f, 0.000f }, { 0.000f, 1.550f, 1.900f }, { 0.000f, 0.000f, 1.400f }, { 0.500f, 0.450f, 2.900f }, 3.000f, 0.550f, 0.700f },
     { &warden_pelvis, &warden_torso, &warden_thigh, &warden_shin, &warden_foot, &warden_arm_l, &warden_arm_r,
       0, 1.350f, 2.600f, 2.800f, 0.550f, 0.750f, { 3.050f, 2.000f, 0.000f }, { 0.000f, 2.350f, 1.500f }, { 0.000f, -2.100f, 3.000f }, { 1.550f, 3.300f, 1.200f }, 3.300f, 0.440f, 0.500f },
+    { &ravager_pelvis, &ravager_torso, &ravager_thigh, &ravager_shin, &ravager_foot, &ravager_arm_l, &ravager_arm_r,
+      0, 1.550f, 2.500f, 2.700f, 0.600f, 0.800f, { 3.500f, 1.700f, 0.000f }, { 0.000f, 2.550f, 0.900f }, { 0.000f, 0.000f, 4.400f }, { 0.000f, 1.100f, 1.900f }, 3.600f, 0.420f, 0.480f },
     { &colossus_pelvis, &colossus_torso, &colossus_thigh, &colossus_shin, &colossus_foot, &colossus_arm_l, &colossus_arm_r,
       0, 1.750f, 2.800f, 3.000f, 0.700f, 0.900f, { 3.800f, 2.250f, 0.000f }, { 0.000f, 2.400f, 2.300f }, { 0.000f, -2.450f, 3.200f }, { 1.400f, 4.000f, 4.600f }, 4.000f, 0.360f, 0.420f },
+    { &behemoth_pelvis, &behemoth_torso, &behemoth_thigh, &behemoth_shin, &behemoth_foot, &behemoth_arm_l, &behemoth_arm_r,
+      0, 1.950f, 3.000f, 3.200f, 0.800f, 0.950f, { 4.300f, 2.600f, 0.000f }, { 0.000f, 3.800f, 1.300f }, { 0.000f, -2.700f, 3.700f }, { 2.000f, 4.100f, 1.100f }, 4.400f, 0.330f, 0.400f },
+    { &rhino_pelvis, &rhino_torso, &rhino_thigh, &rhino_shin, &rhino_foot, &rhino_arm_l, &rhino_arm_r,
+      2, 0.000f, 0.000f, 0.000f, 1.400f, 0.900f, { 1.500f, 0.500f, 0.000f }, { 0.000f, 1.200f, 0.000f }, { 0.000f, 0.000f, 1.000f }, { 0.000f, 0.550f, 5.000f }, 3.200f, 0.300f, 0.300f },
+    { &mule_pelvis, &mule_torso, &mule_thigh, &mule_shin, &mule_foot, &mule_arm_l, &mule_arm_r,
+      2, 0.000f, 0.000f, 0.000f, 1.300f, 2.600f, { 1.500f, 0.500f, 0.000f }, { 0.000f, 1.000f, 0.000f }, { 0.000f, 0.000f, 1.000f }, { 0.000f, 0.300f, 1.000f }, 3.200f, 0.300f, 0.300f },
 };

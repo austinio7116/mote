@@ -1,0 +1,214 @@
+/* Ironstride — missions: each contract's ground, forces and objectives, built from its seed. */
+#include "iron.h"
+
+const char *const MISSION_NAME[M_NTYPE] = { "STRIKE", "DEMOLITION", "DEFENCE", "ASSASSINATION", "ESCORT", "RECON" };
+Vec3 g_nav; int g_nav_on; const char *g_nav_name; float g_mission_t;
+Result g_result;
+static struct {
+    uint8_t type, diff, stage, complete, bonus_fail;
+    float t, hold, end_t, wave_t;
+    int wave, hq, need0, boss;
+    Vec3 nav[4]; int nnav, navi;
+    int convoy[3]; Vec3 route[4]; uint8_t leg[3];
+    uint32_t r;
+} M;
+static const char *const NAVN[4] = { "NAV A", "NAV B", "NAV C", "NAV D" };
+#define NEXT() (M.r = hash32(M.r + 0x9E3779B9u))
+#define FR() ((NEXT() & 0xFFFF) / 65535.0f)
+
+static int free_slot(void) { for (int i = 4; i < MAXMECH; i++) if (!g_mech[i].alive && g_mech[i].dying <= 0) return i; return -1; }
+static int enemy(int chassis, Vec3 pos, int ai) {
+    int i = free_slot(); if (i < 0) return -1;
+    mech_spawn(i, chassis, 1, pos, PI + (FR() - 0.5f)); mech_stock(&g_mech[i], NEXT() % 3);
+    g_mech[i].ai = (uint8_t)ai; g_mech[i].goal = g_mech[i].pos;
+    g_mech[i].skill = clampf(0.25f + M.diff * 0.055f + FR() * 0.15f, 0.2f, 0.92f);
+    return i;
+}
+/* a force worth so many tons, heavier machines the harder the contract */
+static void force(float tons, Vec3 c, float spread, int ai) {
+    int cap = M.diff <= 2 ? CH_LANCER : M.diff <= 4 ? CH_WARDEN : M.diff <= 6 ? CH_COLOSSUS : CH_BEHEMOTH;
+    for (int guard = 0; guard < 8 && tons > 12; guard++) {
+        int ch = (int)(NEXT() % (cap + 1));
+        if ((NEXT() & 7) < 2 && M.diff < 8) ch = CH_RHINO;
+        while (ch > 0 && ch < NMECHCH && CHASSIS[ch].tons > tons + 12) ch--;
+        float a = FR() * 6.283f, d = spread * (0.3f + 0.7f * FR());
+        if (enemy(ch, v3(c.x + cosf(a) * d, 0, c.z + sinf(a) * d), ai) < 0) break;
+        tons -= CHASSIS[ch].tons;
+    }
+}
+static int find_struct(int type, int nth) { for (int i = 0; i < g_nst; i++) if (g_st[i].type == type && nth-- == 0) return i; return -1; }
+static int count_alive(int type, int side) { int n = 0; for (int i = 0; i < g_nst; i++) n += g_st[i].type == type && g_st[i].alive && (side < 0 || g_st[i].side == side); return n; }
+static int hostiles(int mechs_only) { int n = 0; for (int i = 4; i < MAXMECH; i++) n += g_mech[i].alive && g_mech[i].side == 1 && !(mechs_only && mech_vehicle(&g_mech[i])); return n; }
+static void set_nav(int i) { M.navi = i; g_nav_on = i < M.nnav; if (g_nav_on) { g_nav = M.nav[i]; g_nav_name = NAVN[i]; } }
+
+NOINL void mission_start(const Contract *c) {
+    memset(&M, 0, sizeof M); memset(&g_result, 0, sizeof g_result);
+    M.type = c->type; M.diff = c->diff; M.r = c->seed; M.hq = -1; M.boss = -1; g_mission_t = 0;
+    world_gen(c->seed, c->biome); combat_reset();
+    memset(g_mech, 0, sizeof g_mech);
+    float tons = 34 + c->diff * 26;
+    Vec3 start = v3(0, 0, 0); float yaw0 = 0;
+    switch (c->type) {
+    case M_STRIKE: {
+        M.nav[0] = v3((FR() - 0.5f) * 300, 0, 470); M.nav[1] = v3((FR() - 0.5f) * 500, 0, 930); M.nnav = 2;
+        world_town(world_site(M.nav[0].x + 150, M.nav[0].z + 60, 95), 3, 3, c->seed + 1);
+        world_town(world_site(M.nav[1].x - 120, M.nav[1].z + 80, 80), 0, 1, c->seed + 2);
+        force(tons * 0.5f, M.nav[0], 90, AI_GUARD); force(tons * 0.5f, M.nav[1], 90, AI_GUARD);
+        break; }
+    case M_RAZE: {
+        M.nav[0] = v3((FR() - 0.5f) * 300, 0, 640); M.nnav = 1;
+        world_town(world_site(M.nav[0].x, M.nav[0].z, 125), 2, 1, c->seed + 1);
+        world_town(world_site(M.nav[0].x - 330, M.nav[0].z - 200, 90), 3, 1, c->seed + 2);
+        force(tons * 0.8f, v3(M.nav[0].x, 0, M.nav[0].z - 150), 110, AI_GUARD);
+        M.need0 = count_alive(ST_HQ, 1) + count_alive(ST_HANGAR, 1) + count_alive(ST_DISH, 1);
+        break; }
+    case M_DEFEND: {
+        world_town(world_site(0, 60, 125), 2, 0, c->seed + 1);
+        world_town(world_site(300, -180, 100), 1, 3, c->seed + 2);
+        M.hq = find_struct(ST_HQ, 0); if (M.hq >= 0) g_st[M.hq].hp *= 2.5f;
+        start = v3(150, 0, 60); yaw0 = 1.57f;
+        M.nav[0] = v3(0, 0, 60); M.nnav = 1; M.wave_t = 8;
+        break; }
+    case M_KILL: {
+        M.nav[0] = v3((FR() - 0.5f) * 400, 0, 720); M.nnav = 1;
+        world_town(world_site(M.nav[0].x, M.nav[0].z, 100), 0, 1, c->seed + 1);
+        world_town(world_site(M.nav[0].x + 260, M.nav[0].z - 240, 120), 1, 3, c->seed + 2);
+        int cap = M.diff <= 2 ? CH_VAGRANT : M.diff <= 4 ? CH_RAVAGER : CH_BEHEMOTH;
+        M.boss = enemy(cap - (int)(NEXT() & 1), v3(M.nav[0].x + 20, 0, M.nav[0].z + 40), AI_GUARD);
+        if (M.boss >= 0) { g_mech[M.boss].boss = 1; g_mech[M.boss].skill = clampf(0.55f + M.diff * 0.045f, 0, 0.95f); }
+        force(tons * 0.55f, M.nav[0], 80, AI_GUARD);
+        break; }
+    case M_ESCORT: {
+        M.route[0] = v3(0, 0, 60); M.route[1] = v3(150 * (FR() - 0.5f) * 2, 0, 520); M.route[2] = v3(160 * (FR() - 0.5f) * 2, 0, 1000); M.route[3] = v3(0, 0, 1420);
+        world_town(world_site(M.route[3].x, M.route[3].z + 60, 95), 0, 0, c->seed + 1);
+        world_town(world_site(M.route[1].x + 330, M.route[1].z, 100), 3, 3, c->seed + 2);
+        for (int k = 0; k < 3; k++) {
+            M.convoy[k] = 4 + k;
+            mech_spawn(4 + k, CH_MULE, 0, v3(0, 0, 40.0f - k * 22.0f), 0);
+            g_mech[4 + k].ai = AI_CONVOY; g_mech[4 + k].goal = M.route[1]; M.leg[k] = 1;
+        }
+        force(tons * 0.4f, v3(M.route[1].x + 240, 0, M.route[1].z + 60), 60, AI_GUARD);
+        force(tons * 0.45f, v3(M.route[2].x - 250, 0, M.route[2].z + 40), 60, AI_GUARD);
+        M.nav[0] = M.route[3]; M.nnav = 1;
+        start = v3(30, 0, 30);
+        break; }
+    case M_RECON: {
+        M.nav[0] = v3(-320 + FR() * 120, 0, 480); M.nav[1] = v3(300 - FR() * 120, 0, 880); M.nav[2] = v3((FR() - 0.5f) * 200, 0, 1280); M.nnav = 3;
+        world_town(world_site(M.nav[0].x, M.nav[0].z + 70, 90), 3, 1, c->seed + 1);
+        world_town(world_site(M.nav[1].x + 60, M.nav[1].z + 40, 90), 0, 1, c->seed + 2);
+        world_town(world_site(M.nav[2].x, M.nav[2].z + 250, 120), 2, 1, c->seed + 3);      /* the base is looked at from well outside its guns */
+        force(tons * 0.3f, M.nav[0], 70, AI_GUARD); force(tons * 0.3f, M.nav[1], 70, AI_GUARD); force(tons * 0.3f, v3(M.nav[2].x, 0, M.nav[2].z - 60), 70, AI_GUARD);
+        break; }
+    }
+    /* the company's lance */
+    Mat3 f = yaw_frame(yaw0);
+    for (int k = 0; k < 4; k++) {
+        int b = g_co.lance[k];
+        if (b >= NBAY || !g_co.bay[b].used) continue;
+        mech_spawn(k, g_co.bay[b].chassis, 0, at(start, &f, v3(k == 0 ? 0 : ((k & 1) ? 24.0f : -24.0f) * ((k + 1) / 2), 0, k == 0 ? 0 : -26)), yaw0);
+        bay_to_mech(b, &g_mech[k]);
+        if (k) g_mech[k].ai = AI_FOLLOW;
+    }
+    set_nav(0);
+    static const char *const GO[M_NTYPE] = { "DESTROY ALL HOSTILE MECHS", "DESTROY THE BASE", "DEFEND THE COMMAND POST", "KILL THE COMMANDER", "PROTECT THE CONVOY", "SCAN EACH NAV POINT" };
+    hud_msg(GO[c->type], 5.0f);
+}
+static void finish(int won) {
+    Result *r = &g_result;
+    r->won = (uint8_t)won;
+    for (int i = 4; i < MAXMECH; i++) {
+        Mech *m = &g_mech[i];
+        if (m->side != 1 || m->alive || m->dying <= 0) continue;
+        r->kills++;
+        if (!won || mech_vehicle(m) || r->nsalv >= NSALV) continue;
+        /* what is left of it to haul away: better if it was not blown apart through the middle */
+        float a = 0, b = 0; const ChassisDef *c = &CHASSIS[m->chassis];
+        for (int s = 0; s < NSEC; s++) { a += m->inner[s] + m->armor[s] * 0.5f; b += c->inner[s] + c->armor[s] * 0.5f; }
+        int k = r->nsalv++;
+        r->salv[k].chassis = m->chassis; r->salv[k].cond = (uint8_t)(100 * a / b); r->salv[k].taken = 0;
+        for (int w = 0; w < MAXWP; w++) r->salv[k].wp[w] = w < m->nwp && mech_has(m, m->wp[w].sec) && (hash32((uint32_t)(i * 31 + w) + M.r) & 3) ? m->wp[w].type : WP_NONE;
+    }
+    for (int k = 1; k < 4; k++) if (g_co.lance[k] < NBAY && g_co.bay[g_co.lance[k]].used && !g_mech[k].alive) r->lost_mechs++;
+    r->bonus_done = won && !M.bonus_fail;
+    r->pay = won ? g_contract.pay : g_contract.pay / 10;
+    r->bonus = r->bonus_done ? g_contract.pay / 5 : 0;
+}
+void mission_abort(void) { finish(0); }
+NOINL int mission_update(float dt) {
+    g_mission_t += dt;
+    if (M.complete) { M.end_t += dt; if (M.end_t > 4.5f) { finish(M.complete == 1); return M.complete; } return 0; }
+    if (!PLAYER->alive) { M.complete = 2; hud_msg("MECH DESTROYED", 4); return 0; }
+    for (int k = 1; k < 4; k++) if (g_co.lance[k] < NBAY && g_co.bay[g_co.lance[k]].used && !g_mech[k].alive && M.type != M_ESCORT && M.type != M_KILL) M.bonus_fail = 1;
+    int won = 0;
+    switch (M.type) {
+    case M_STRIKE:
+        if (M.navi == 0) { int near = 0; for (int i = 4; i < MAXMECH; i++) if (g_mech[i].alive && g_mech[i].side == 1 && v3_len(v3_sub(g_mech[i].pos, M.nav[0])) < 260) near++; if (!near) set_nav(1); }
+        won = hostiles(1) == 0; break;
+    case M_RAZE: {
+        int left = count_alive(ST_HQ, 1) + count_alive(ST_HANGAR, 1) + count_alive(ST_DISH, 1);
+        if (left != M.stage && left > 0 && M.stage) hud_msg(left == 1 ? "ONE TARGET LEFT" : "TARGET DESTROYED", 2.5f);
+        M.stage = (uint8_t)left;
+        if (count_alive(ST_SILO, 1)) M.bonus_fail = 1; else M.bonus_fail = 0;
+        won = left == 0; break; }
+    case M_DEFEND: {
+        if (M.hq >= 0 && !g_st[M.hq].alive) { M.complete = 2; hud_msg("COMMAND POST LOST", 4); return 0; }
+        if (count_alive(ST_HANGAR, 0) < 2) M.bonus_fail = 1;
+        M.wave_t -= dt;
+        if (M.wave < 3 && (M.wave_t <= 0 || (M.wave > 0 && hostiles(0) == 0 && M.wave_t > 6))) {
+            if (M.wave_t > 0) { M.wave_t = 6; break; }
+            float a = FR() * 6.283f; Vec3 c = v3(cosf(a) * 560, 0, 60 + sinf(a) * 560);
+            int before[MAXMECH]; for (int i = 0; i < MAXMECH; i++) before[i] = g_mech[i].alive;
+            force((34 + M.diff * 26) * (0.42f + 0.1f * M.wave), c, 60, AI_RAID);
+            for (int i = 4; i < MAXMECH; i++) if (g_mech[i].alive && !before[i]) { g_mech[i].raid = (int8_t)M.hq; g_mech[i].goal = v3(0, 0, 60); }
+            M.wave++; M.wave_t = 75;
+            hud_msg(M.wave == 1 ? "HOSTILES INBOUND" : M.wave == 2 ? "SECOND WAVE INBOUND" : "LAST WAVE INBOUND", 3.5f);
+            M.nav[0] = v3(cosf(a) * 300, 0, 60 + sinf(a) * 300); g_nav = M.nav[0]; g_nav_name = "WAVE";
+        }
+        won = M.wave >= 3 && hostiles(0) == 0; break; }
+    case M_KILL:
+        if (g_mission_t > 240) M.bonus_fail = 1;
+        won = M.boss < 0 || !g_mech[M.boss].alive; break;
+    case M_ESCORT: {
+        int alive = 0, home = 0;
+        for (int k = 0; k < 3; k++) {
+            Mech *m = &g_mech[M.convoy[k]];
+            if (!m->alive) continue;
+            alive++;
+            if (v3_len(v3_sub(m->pos, m->goal)) < 30 + k * 16) { if (M.leg[k] < 3) m->goal = M.route[++M.leg[k]]; else { home++; m->ai = AI_HOLD; } }
+            else if (M.leg[k] == 3 && m->ai == AI_HOLD) home++;
+        }
+        if (alive < 3) M.bonus_fail = 1;
+        if (alive == 0) { M.complete = 2; hud_msg("CONVOY LOST", 4); return 0; }
+        if (alive != M.stage && M.stage && alive < M.stage) hud_msg("HAULER LOST", 2.5f);
+        M.stage = (uint8_t)alive;
+        won = home == alive; break; }
+    case M_RECON: {
+        if (g_mission_t > 330) M.bonus_fail = 1;
+        if (M.navi < M.nnav) {
+            if (v3_len(v3_sub(v3(PLAYER->pos.x, 0, PLAYER->pos.z), M.nav[M.navi])) < 55) {
+                M.hold += dt;
+                if (M.hold > 4) { M.hold = 0; set_nav(M.navi + 1); hud_msg(M.navi < M.nnav ? "SCAN COMPLETE. NEXT NAV" : "ALL SCANS COMPLETE", 3); sfx(SX_LOCK, 0.8f); }
+            } else M.hold = 0;
+        }
+        won = M.navi >= M.nnav; break; }
+    }
+    if (won) { M.complete = 1; g_nav_on = 0; hud_msg("MISSION COMPLETE", 4.5f); sfx(SX_OK, 1.0f); }
+    return 0;
+}
+NOINL void mission_hud(uint16_t *fb) {
+    if (M.type == M_RECON && M.hold > 0) { hud_text(fb, 46, 72, 4, "SCANNING"); g_api->draw_rect(fb, 44, 79, (int)(40 * M.hold / 4), 2, RGB(110, 220, 255), 1, 0, 128); }
+    if (M.type == M_DEFEND && M.hq >= 0) { hud_text(fb, 24, 90, 4, "POST"); g_api->draw_rect(fb, 42, 91, (int)(20 * clampf(g_st[M.hq].hp / (260 * 2.5f * 1.6f), 0, 1)) + 1, 3, RGB(110, 220, 255), 1, 0, 128); }
+    if (M.type == M_ESCORT) { char b[10] = "CONVOY 0"; b[7] = (char)('0' + M.stage); hud_text(fb, 24, 90, 4, b); }
+    if (M.type == M_RAZE && M.stage) { char b[10] = "TARGETS 0"; b[8] = (char)('0' + M.stage); hud_text(fb, 24, 90, 4, b); }
+}
+/* the words for the contract screen: what, where, what stands against you */
+void mission_brief(const Contract *c, char L[5][26]) {
+    static const char *const WHAT[M_NTYPE] = { "FIND AND DESTROY THE", "LEVEL THE COMMAND POST", "HOLD OUR COMMAND POST", "ONE TARGET: THE ENEMY", "BRING OUR HAULERS HOME", "SCAN THREE SITES AND" };
+    static const char *const WHAT2[M_NTYPE] = { "ENEMY LANCES", "HANGARS AND DISH", "AGAINST THREE WAVES", "COMMANDER", "THROUGH TWO AMBUSHES", "GET OUT" };
+    static const char *const BONUS[M_NTYPE] = { "BONUS: LOSE NO MECH", "BONUS: FUEL TANKS TOO", "BONUS: KEEP BOTH HANGARS", "BONUS: UNDER 4 MINUTES", "BONUS: ALL THREE ARRIVE", "BONUS: UNDER 5:30" };
+    strcpy(L[0], WHAT[c->type]); strcpy(L[1], WHAT2[c->type]); strcpy(L[2], BONUS[c->type]);
+    int t = 34 + c->diff * 26; char *p = L[3];
+    strcpy(p, "OPPOSITION ABOUT "); p += strlen(p);
+    if (t >= 100) *p++ = (char)('0' + t / 100); *p++ = (char)('0' + t / 10 % 10); *p++ = (char)('0' + t % 10); strcpy(p, " T");
+    L[4][0] = 0;
+}

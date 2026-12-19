@@ -210,7 +210,7 @@ static void box(float x0, float y0, float z0, float x1, float y1, float z1, uint
 static NOINL void floors(const Struct *s, float y0, float y1, uint16_t wall, uint16_t glass, float dist, int nf) {
     float fh = (y1 - y0) / nf, x0 = s->x - s->w, x1 = s->x + s->w, z0 = s->z - s->d, z1 = s->z + s->d;
     for (int f = 0; f < nf; f++) {
-        float a = y0 + f * fh, b = a + fh * 0.45f, c = a + fh;
+        float a = y0 + f * fh, b = a + fh * 0.55f, c = a + fh;
         box(x0, a, z0, x1, b, z1, wall, wall, dist, 1);
         box(x0 + 0.01f, b, z0 + 0.01f, x1 - 0.01f, c - fh * 0.12f, z1 - 0.01f, glass, glass, dist, 1);
         box(x0, c - fh * 0.12f, z0, x1, c, z1, wall, wall, dist, 1);
@@ -232,7 +232,9 @@ static NOINL void struct_draw(const Struct *s, int idx) {
         return;
     }
     int near = dist < 170;
-    uint16_t glass = (s->style & 4) ? RGB(250, 220, 130) : RGB(60, 90, 120);
+    /* windows: dark glass by day; where the sky is dark, some buildings have their lights on */
+    int night = g_biome == 3 || g_biome == 4;
+    uint16_t glass = night && (s->style & 4) ? RGB(240, 210, 130) : mix565(RGB(50, 70, 96), wall, 8);
     switch (s->type) {
     case ST_BLOCK: case ST_HQ: {
         int nf = (int)(s->h / 7.0f); if (nf < 1) nf = 1; if (nf > 6) nf = 6;

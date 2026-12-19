@@ -48,42 +48,52 @@ static float s_swx, s_swy;                 /* the canopy's sway, in pixels */
 static int s_ext;                          /* an outside camera (for pictures) */
 static float s_t;
 
-/* a quick battle to try things in: a base to attack, a town, some of each side */
-static NOINL void skirmish(uint32_t seed, int biome, int chassis) {
-    world_gen(seed, biome); combat_reset();
+extern int g_order, g_bot;
+void mission_abort(void);
+enum { GS_BASE, GS_MISSION };
+static int s_state = GS_BASE;
+/* back at the company's base: a quiet apron for the mech on show to stand on */
+static NOINL void enter_base(void) {
+    world_gen(g_co.seed ^ 0x5151u, g_co.day % NBIOME); combat_reset();
+    world_site(0, 0, 70);
     memset(g_mech, 0, sizeof g_mech);
-    int base = world_site(0, 420, 120), town = world_site(-330, 150, 150), works = world_site(320, 60, 90);
-    world_town(base, 2, 1, seed + 1); world_town(town, 1, 3, seed + 2); world_town(works, 3, 1, seed + 3);
-    mech_spawn(0, chassis, 0, v3(0, 0, -60), 0); mech_stock(PLAYER, 0);
-    mech_spawn(1, 1, 0, v3(-26, 0, -86), 0); mech_stock(&g_mech[1], 1); g_mech[1].ai = AI_FOLLOW; g_mech[1].skill = 0.6f;
-    mech_spawn(2, 0, 0, v3(26, 0, -86), 0); mech_stock(&g_mech[2], 0); g_mech[2].ai = AI_FOLLOW; g_mech[2].skill = 0.6f;
-    static const struct { int8_t ch, v; int16_t x, z; } E[] = { { 0, 0, -40, 230 }, { 1, 0, 50, 260 }, { 2, 0, 10, 330 }, { 1, 2, 300, 120 }, { 3, 0, -20, 470 }, { 0, 1, -260, 240 } };
-    for (int i = 0; i < 6; i++) {
-        mech_spawn(3 + i, E[i].ch, 1, v3(E[i].x, 0, E[i].z), PI); mech_stock(&g_mech[3 + i], E[i].v);
-        g_mech[3 + i].ai = i < 3 ? AI_HUNT : AI_GUARD; g_mech[3 + i].goal = g_mech[3 + i].pos; g_mech[3 + i].skill = 0.35f + 0.08f * i;
-    }
-    hud_msg("DESTROY ALL HOSTILES", 4.0f);
+    s_state = GS_BASE;
+}
+static NOINL void enter_mission(void) {
+    mission_start(&g_contract);
+    g_order = 0; s_state = GS_MISSION; s_swx = s_swy = 0; g_cockpit = g_co.cockpit;
 }
 
 static void g_init(void) {
     g_api = mote;
     g_api->scene_set_near(0.4f);
-    uint32_t seed = 7; int biome = 0, chassis = 1;
+    merc_init();
+    enter_base();
 #ifdef MOTE_HOST
-    if (getenv("IRON_SEED")) seed = (uint32_t)atoi(getenv("IRON_SEED"));
-    if (getenv("IRON_BIOME")) biome = atoi(getenv("IRON_BIOME"));
-    if (getenv("IRON_CHASSIS")) chassis = atoi(getenv("IRON_CHASSIS")) % NCHASSIS;
-    if (getenv("IRON_COCKPIT")) g_cockpit = atoi(getenv("IRON_COCKPIT")) % 3;
     if (getenv("IRON_EXT")) s_ext = 1;
-#endif
-    skirmish(seed, biome, chassis);
-#ifdef MOTE_HOST
-    if (getenv("IRON_LINEUP")) {                       /* the chassis in a row in front of the camera, nobody fighting */
+    if (getenv("IRON_BOT")) g_bot = 1;
+    if (getenv("IRON_CR")) g_co.cr = atoi(getenv("IRON_CR"));
+    if (getenv("IRON_REP")) { g_co.rep = (uint8_t)atoi(getenv("IRON_REP")); merc_init(); if (getenv("IRON_CR")) g_co.cr = atoi(getenv("IRON_CR")); g_co.rep = (uint8_t)atoi(getenv("IRON_REP")); }
+    if (getenv("IRON_HQ")) { extern void merc_goto_hq(void); merc_goto_hq(); }      /* past the title, keeping what the hooks set */
+    if (getenv("IRON_MISSION")) {                      /* straight into a contract: type, and IRON_DIFF, IRON_BIOME, IRON_SEED, IRON_CHASSIS */
+        g_contract.type = (uint8_t)(atoi(getenv("IRON_MISSION")) % M_NTYPE);
+        g_contract.diff = (uint8_t)(getenv("IRON_DIFF") ? atoi(getenv("IRON_DIFF")) : 2);
+        g_contract.biome = (uint8_t)(getenv("IRON_BIOME") ? atoi(getenv("IRON_BIOME")) % NBIOME : 0);
+        g_contract.seed = getenv("IRON_SEED") ? (uint32_t)atoi(getenv("IRON_SEED")) : 7; g_contract.pay = 20000; g_contract.salvage = 6;
+        if (getenv("IRON_CHASSIS")) { g_co.bay[0].chassis = (uint8_t)(atoi(getenv("IRON_CHASSIS")) % NMECHCH); const ChassisDef *c = &CHASSIS[g_co.bay[0].chassis]; static Mech t; memset(&t, 0, sizeof t); t.chassis = g_co.bay[0].chassis; mech_stock(&t, 0);
+            for (int s = 0; s < NSEC; s++) { g_co.bay[0].armor[s] = c->armor[s]; g_co.bay[0].inner[s] = c->inner[s]; }
+            for (int i = 0; i < MAXWP; i++) { g_co.bay[0].wp[i] = i < t.nwp ? t.wp[i].type : WP_NONE; g_co.bay[0].grp[i] = i < t.nwp ? t.wp[i].group : 1; } }
+        if (getenv("IRON_COCKPIT")) g_co.cockpit = (uint8_t)(atoi(getenv("IRON_COCKPIT")) % 3);
+        enter_mission();
+    }
+    if (getenv("IRON_LINEUP")) {                       /* the chassis in two rows in front of the camera, nobody fighting */
+        g_contract.type = M_STRIKE; g_contract.diff = 1; g_contract.seed = 7; g_contract.biome = (uint8_t)(getenv("IRON_BIOME") ? atoi(getenv("IRON_BIOME")) : 0); enter_mission();
         for (int i = 1; i < MAXMECH; i++) g_mech[i].alive = 0;
-        for (int i = 0; i < NCHASSIS; i++) { mech_spawn(1 + i, i, atoi(getenv("IRON_LINEUP")), v3(-21.0f + i * 14.0f, 0, -60), 0.0f); mech_stock(&g_mech[1 + i], 0); g_mech[1 + i].ai = AI_NONE;
-                                             if (getenv("IRON_WALK")) { g_mech[1 + i].phase = 1.2f; g_mech[1 + i].speed = CHASSIS[i].speed * 0.9f; g_mech[1 + i].hip *= 0.97f; }
+        int first = getenv("IRON_FIRST") ? atoi(getenv("IRON_FIRST")) : 0;
+        for (int i = 0; i < 5 && first + i < NCHASSIS; i++) { mech_spawn(1 + i, first + i, atoi(getenv("IRON_LINEUP")), v3(-30.0f + i * 15.0f, 0, 0), 0.0f); mech_stock(&g_mech[1 + i], 0); g_mech[1 + i].ai = AI_NONE;
+                                             if (getenv("IRON_WALK")) { g_mech[1 + i].phase = 1.2f; g_mech[1 + i].speed = CHASSIS[first + i].speed * 0.9f; g_mech[1 + i].hip *= 0.97f; }
                                              if (getenv("IRON_YAW")) g_mech[1 + i].yaw = (float)atof(getenv("IRON_YAW")); }
-        g_mech[0].pos = v3(0, 0, -60); g_mech[0].alive = 0;
+        g_mech[0].pos = v3(0, 0, 0); g_mech[0].alive = 0; g_nav_on = 0; s_state = 99;
     }
 #endif
 }
@@ -155,15 +165,43 @@ static NOINL void player_aim(float dt) {
     } else p->pitch = approach(p->pitch, 0, 0.25f * dt);
 }
 
+static NOINL void pause_menu(void) {
+    static const char *const IT[] = { "RESUME", "SQUAD: ATTACK MY TARGET", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT" };
+    int r = g_api->menu("PAUSED", IT, 5);
+    if (r == 1) { g_order = 1; hud_msg("SQUAD: ATTACKING", 2); }
+    else if (r == 2) { g_order = 0; hud_msg("SQUAD: FORMING UP", 2); }
+    else if (r == 3) { g_order = 2; for (int k = 1; k < 4; k++) g_mech[k].goal = g_mech[k].pos; hud_msg("SQUAD: HOLDING", 2); }
+    else if (r == 4) { mission_abort(); merc_debrief(); enter_base(); }
+}
 static void g_update(float dt) {
     if (dt > 0.05f) dt = 0.05f;
     s_t += dt;
     const MoteInput *in = g_api->input();
+    if (s_state == GS_BASE) {
+#ifdef MOTE_HOST
+        if (getenv("IRON_SHOW")) {                      /* "chassis side yaw phase back high camyaw" */
+            extern void merc_show(int, int, float, float, float, float, float);
+            int ch = 0, sd = 0; float yw = 0, ph = 0, bk = 30, hi = 4, cy = 0; sscanf(getenv("IRON_SHOW"), "%d %d %f %f %f %f %f", &ch, &sd, &yw, &ph, &bk, &hi, &cy);
+            merc_show(ch, sd, yw, ph, bk, hi, cy); s_ext = 1; return;
+        }
+#endif
+        if (merc_update(in, dt)) { enter_mission(); return; }
+        merc_scene(dt);
+        return;
+    }
     hud_tick(dt);
+    if (s_state == GS_MISSION && mote_just_pressed(in, MOTE_BTN_MENU)) { pause_menu(); if (s_state != GS_MISSION) return; }
+    if (g_bot) { static MoteInput none; in = &none; } else
     player_control(in, dt);
     ai_update(dt);
-    player_aim(dt);
+    if (!g_bot) player_aim(dt);
     combat_update(dt);
+    if (s_state == GS_MISSION && mission_update(dt)) {
+#ifdef MOTE_HOST
+        if (getenv("IRON_BOT")) fprintf(stderr, "MISSION %s after %.0f s: kills %d, salvage %d, bonus %d, player health %d%%\n", g_result.won ? "WON" : "LOST", g_mission_t, g_result.kills, g_result.nsalv, g_result.bonus_done, (int)(mech_health(PLAYER) * 100));
+#endif
+        merc_debrief(); enter_base(); return;
+    }
     /* the camera: in the cockpit, shaken by steps, hits and the big guns */
     Mech *p = PLAYER; Mat3 cam; Vec3 eye = mech_eye(p, &cam);
     float sk = g_shake;
@@ -196,6 +234,7 @@ static void g_overlay(uint16_t *fb) {
 #ifdef MOTE_HOST
     if (s_ext) return;
 #endif
+    if (s_state == GS_BASE) { merc_overlay(fb); return; }
     hud_draw(fb, s_swx, s_swy);
 }
 static const MoteGameVtbl k_vtbl = {
