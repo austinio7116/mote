@@ -45,6 +45,7 @@ void sfx_at(int id, Vec3 p, float vol) {
 
 float g_aim_range; int g_aim_on; int g_cockpit;
 static float s_swx, s_swy;                 /* the canopy's sway, in pixels */
+static float s_look_t; static int s_centre;   /* just looked about by hand (the guns leave your aim alone a while); swinging back to the front */
 static int s_ext;                          /* an outside camera (for pictures) */
 static float s_t;
 
@@ -98,39 +99,39 @@ static void g_init(void) {
 #endif
 }
 
+/* The controls. The d-pad drives: up and down the throttle, left and right the legs. Hold LB and the
+ * d-pad looks about instead: the torso twists left and right, the guns tip up and down, while the legs
+ * carry on as they were. RB picks the next weapon group. A fires the group, B fires everything. */
 static NOINL void player_control(const MoteInput *in, float dt) {
     Mech *p = PLAYER; const ChassisDef *c = &CHASSIS[p->chassis];
     float turn = 0;
-    int b = mote_pressed(in, MOTE_BTN_B);
+    int look = mote_pressed(in, MOTE_BTN_LB);
+    int ud = mote_pressed(in, MOTE_BTN_UP) - mote_pressed(in, MOTE_BTN_DOWN), lr = mote_pressed(in, MOTE_BTN_RIGHT) - mote_pressed(in, MOTE_BTN_LEFT);
     if (p->alive && p->shut <= 0) {
-        if (!b) {
-            if (mote_pressed(in, MOTE_BTN_UP)) p->thr = fminf(1, p->thr + 0.9f * dt);
-            if (mote_pressed(in, MOTE_BTN_DOWN)) p->thr = fmaxf(-0.4f, p->thr - 0.9f * dt);
+        if (look) {
+            p->twist = clampf(p->twist + lr * c->twist_rate * 0.8f * dt, -c->twist, c->twist);
+            p->pitch += ud * 0.9f * dt; s_look_t = 2.5f;
         } else {
-            if (mote_pressed(in, MOTE_BTN_UP)) p->pitch += 0.8f * dt;
-            if (mote_pressed(in, MOTE_BTN_DOWN)) p->pitch -= 0.8f * dt;
+            if (ud > 0) p->thr = fminf(1, p->thr + 0.9f * dt);
+            if (ud < 0) p->thr = fmaxf(-0.4f, p->thr - 0.9f * dt);
+            if (fabsf(p->thr) < 0.04f && !ud) p->thr = 0;
+            turn = (float)lr;
         }
-        if (fabsf(p->thr) < 0.04f && !mote_pressed(in, MOTE_BTN_UP) && !mote_pressed(in, MOTE_BTN_DOWN)) p->thr = 0;
-        turn = (float)(mote_pressed(in, MOTE_BTN_RIGHT) - mote_pressed(in, MOTE_BTN_LEFT));
-        int tl = mote_pressed(in, MOTE_BTN_LB), tr = mote_pressed(in, MOTE_BTN_RB);
-        if (tl && tr) p->twist = approach(p->twist, 0, c->twist_rate * dt);            /* both: face front again */
-        else p->twist = clampf(p->twist + (tr - tl) * c->twist_rate * 0.8f * dt, -c->twist, c->twist);
-        /* turning the legs carries the torso round with them unless you hold it */
-        if (mote_just_released(in, MOTE_BTN_B) && in->hold_ms[MOTE_BTN_B] == 0 && !s_ext) { }
+        /* LB tapped, not held: the torso swings back to face front */
+        static float held;
+        if (look) held += dt; else { if (held > 0 && held < 0.25f) s_centre = 1; held = 0; }
+        if (look || lr == 0) { } 
+        if (s_centre) { p->twist = approach(p->twist, 0, c->twist_rate * dt); p->pitch = approach(p->pitch, 0, 1.2f * dt); if (fabsf(p->twist) < 0.01f || look) s_centre = 0; }
     }
+    if (s_look_t > 0) s_look_t -= dt;
     mech_move(p, turn, dt);
-    /* B, tapped: the next weapon group. B held with A: everything at once */
-    static float bheld; static int bused;
-    if (b) { bheld += dt; if (mote_pressed(in, MOTE_BTN_UP) || mote_pressed(in, MOTE_BTN_DOWN) || mote_pressed(in, MOTE_BTN_A)) bused = 1; }
-    else {
-        if (bheld > 0 && bheld < 0.35f && !bused) {
-            int has[4] = { 0 }; for (int i = 0; i < p->nwp; i++) has[p->wp[i].group & 3] = 1;
-            for (int k = 0; k < 3; k++) { p->group = (uint8_t)(p->group % 3 + 1); if (has[p->group]) break; }
-            sfx(SX_CLICK, 0.6f);
-        }
-        bheld = 0; bused = 0;
+    if (mote_just_pressed(in, MOTE_BTN_RB)) {
+        int has[4] = { 0 }; for (int i = 0; i < p->nwp; i++) has[p->wp[i].group & 3] = 1;
+        for (int k = 0; k < 3; k++) { p->group = (uint8_t)(p->group % 3 + 1); if (has[p->group]) break; }
+        sfx(SX_CLICK, 0.6f);
     }
-    if (mote_pressed(in, MOTE_BTN_A)) combat_fire(p, p->group, b);
+    if (mote_pressed(in, MOTE_BTN_B)) combat_fire(p, 0, 1);
+    else if (mote_pressed(in, MOTE_BTN_A)) combat_fire(p, p->group, 0);
 }
 /* what the crosshair is on, how far off it is, and who is locked */
 static NOINL void player_aim(float dt) {
@@ -161,8 +162,8 @@ static NOINL void player_aim(float dt) {
     if (p->target >= 0) {
         Vec3 d = v3_sub(mech_centre(&g_mech[p->target]), eye);
         float off = fabsf(wrap_pi(atan2f(d.x, d.z) - (p->yaw + p->twist)));
-        if (off < 0.22f) p->pitch = approach(p->pitch, atan2f(d.y, sqrtf(d.x * d.x + d.z * d.z)), 0.9f * dt);
-    } else p->pitch = approach(p->pitch, 0, 0.25f * dt);
+        if (off < 0.22f && s_look_t <= 0) p->pitch = approach(p->pitch, atan2f(d.y, sqrtf(d.x * d.x + d.z * d.z)), 0.9f * dt);
+    } else if (s_look_t <= 0) p->pitch = approach(p->pitch, 0, 0.25f * dt);
 }
 
 static NOINL void pause_menu(void) {
