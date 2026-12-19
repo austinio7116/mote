@@ -1,0 +1,207 @@
+/* Ironstride — the module: start-up, a mission's frame, the controls. */
+#include "iron.h"
+MOTE_GAME_MODULE();
+#ifdef MOTE_MODULE_BUILD
+#include "mote_module.h"
+MOTE_MODULE_HEADER();
+#endif
+#include "laser.sfx.h"
+#include "pulse.sfx.h"
+#include "ion.sfx.h"
+#include "cannon.sfx.h"
+#include "gauss.sfx.h"
+#include "mg.sfx.h"
+#include "missile.sfx.h"
+#include "boom.sfx.h"
+#include "bigboom.sfx.h"
+#include "hit.sfx.h"
+#include "step.sfx.h"
+#include "lock.sfx.h"
+#include "warn.sfx.h"
+#include "click.sfx.h"
+#include "ok.sfx.h"
+#include "shutdown.sfx.h"
+#include "flame.sfx.h"
+
+const MoteApi *g_api;
+void hud_tick(float dt);
+static uint32_t s_rng = 0x1234567u;
+uint32_t rnd(void) { s_rng ^= s_rng << 13; s_rng ^= s_rng >> 17; s_rng ^= s_rng << 5; return s_rng; }
+
+static const MoteSfx *const SFX[SX_N] = { &laser_sfx, &pulse_sfx, &ion_sfx, &cannon_sfx, &gauss_sfx, &mg_sfx, &missile_sfx, &boom_sfx, &bigboom_sfx, &hit_sfx,
+                                          &step_sfx, &lock_sfx, &warn_sfx, &click_sfx, &ok_sfx, &shutdown_sfx, &flame_sfx };
+static uint32_t s_sfx_last[SX_N];
+void sfx(int id, float vol) {
+    if (!g_api->audio_play_sfx || vol < 0.04f) return;
+    uint32_t now = (uint32_t)g_api->micros();
+    if (now - s_sfx_last[id] < 45000u) return;          /* the same sound piled on itself is just noise */
+    s_sfx_last[id] = now;
+    g_api->audio_play_sfx(SFX[id], vol > 1 ? 1 : vol);
+}
+void sfx_at(int id, Vec3 p, float vol) {
+    float d = v3_len(v3_sub(p, PLAYER->pos));
+    sfx(id, vol * clampf(1.0f - d / 520.0f, 0, 1) * (d < 30 ? 1.0f : 30.0f / d * 0.6f + 0.4f));
+}
+
+float g_aim_range; int g_aim_on; int g_cockpit;
+static float s_swx, s_swy;                 /* the canopy's sway, in pixels */
+static int s_ext;                          /* an outside camera (for pictures) */
+static float s_t;
+
+/* a quick battle to try things in: a base to attack, a town, some of each side */
+static NOINL void skirmish(uint32_t seed, int biome, int chassis) {
+    world_gen(seed, biome); combat_reset();
+    memset(g_mech, 0, sizeof g_mech);
+    int base = world_site(0, 420, 120), town = world_site(-330, 150, 150), works = world_site(320, 60, 90);
+    world_town(base, 2, 1, seed + 1); world_town(town, 1, 3, seed + 2); world_town(works, 3, 1, seed + 3);
+    mech_spawn(0, chassis, 0, v3(0, 0, -60), 0); mech_stock(PLAYER, 0);
+    mech_spawn(1, 1, 0, v3(-26, 0, -86), 0); mech_stock(&g_mech[1], 1); g_mech[1].ai = AI_FOLLOW; g_mech[1].skill = 0.6f;
+    mech_spawn(2, 0, 0, v3(26, 0, -86), 0); mech_stock(&g_mech[2], 0); g_mech[2].ai = AI_FOLLOW; g_mech[2].skill = 0.6f;
+    static const struct { int8_t ch, v; int16_t x, z; } E[] = { { 0, 0, -40, 230 }, { 1, 0, 50, 260 }, { 2, 0, 10, 330 }, { 1, 2, 300, 120 }, { 3, 0, -20, 470 }, { 0, 1, -260, 240 } };
+    for (int i = 0; i < 6; i++) {
+        mech_spawn(3 + i, E[i].ch, 1, v3(E[i].x, 0, E[i].z), PI); mech_stock(&g_mech[3 + i], E[i].v);
+        g_mech[3 + i].ai = i < 3 ? AI_HUNT : AI_GUARD; g_mech[3 + i].goal = g_mech[3 + i].pos; g_mech[3 + i].skill = 0.35f + 0.08f * i;
+    }
+    hud_msg("DESTROY ALL HOSTILES", 4.0f);
+}
+
+static void g_init(void) {
+    g_api = mote;
+    g_api->scene_set_near(0.4f);
+    uint32_t seed = 7; int biome = 0, chassis = 1;
+#ifdef MOTE_HOST
+    if (getenv("IRON_SEED")) seed = (uint32_t)atoi(getenv("IRON_SEED"));
+    if (getenv("IRON_BIOME")) biome = atoi(getenv("IRON_BIOME"));
+    if (getenv("IRON_CHASSIS")) chassis = atoi(getenv("IRON_CHASSIS")) % NCHASSIS;
+    if (getenv("IRON_COCKPIT")) g_cockpit = atoi(getenv("IRON_COCKPIT")) % 3;
+    if (getenv("IRON_EXT")) s_ext = 1;
+#endif
+    skirmish(seed, biome, chassis);
+#ifdef MOTE_HOST
+    if (getenv("IRON_LINEUP")) {                       /* the chassis in a row in front of the camera, nobody fighting */
+        for (int i = 1; i < MAXMECH; i++) g_mech[i].alive = 0;
+        for (int i = 0; i < NCHASSIS; i++) { mech_spawn(1 + i, i, atoi(getenv("IRON_LINEUP")), v3(-21.0f + i * 14.0f, 0, -60), 0.0f); mech_stock(&g_mech[1 + i], 0); g_mech[1 + i].ai = AI_NONE;
+                                             if (getenv("IRON_WALK")) { g_mech[1 + i].phase = 1.2f; g_mech[1 + i].speed = CHASSIS[i].speed * 0.9f; g_mech[1 + i].hip *= 0.97f; }
+                                             if (getenv("IRON_YAW")) g_mech[1 + i].yaw = (float)atof(getenv("IRON_YAW")); }
+        g_mech[0].pos = v3(0, 0, -60); g_mech[0].alive = 0;
+    }
+#endif
+}
+
+static NOINL void player_control(const MoteInput *in, float dt) {
+    Mech *p = PLAYER; const ChassisDef *c = &CHASSIS[p->chassis];
+    float turn = 0;
+    int b = mote_pressed(in, MOTE_BTN_B);
+    if (p->alive && p->shut <= 0) {
+        if (!b) {
+            if (mote_pressed(in, MOTE_BTN_UP)) p->thr = fminf(1, p->thr + 0.9f * dt);
+            if (mote_pressed(in, MOTE_BTN_DOWN)) p->thr = fmaxf(-0.4f, p->thr - 0.9f * dt);
+        } else {
+            if (mote_pressed(in, MOTE_BTN_UP)) p->pitch += 0.8f * dt;
+            if (mote_pressed(in, MOTE_BTN_DOWN)) p->pitch -= 0.8f * dt;
+        }
+        if (fabsf(p->thr) < 0.04f && !mote_pressed(in, MOTE_BTN_UP) && !mote_pressed(in, MOTE_BTN_DOWN)) p->thr = 0;
+        turn = (float)(mote_pressed(in, MOTE_BTN_RIGHT) - mote_pressed(in, MOTE_BTN_LEFT));
+        int tl = mote_pressed(in, MOTE_BTN_LB), tr = mote_pressed(in, MOTE_BTN_RB);
+        if (tl && tr) p->twist = approach(p->twist, 0, c->twist_rate * dt);            /* both: face front again */
+        else p->twist = clampf(p->twist + (tr - tl) * c->twist_rate * 0.8f * dt, -c->twist, c->twist);
+        /* turning the legs carries the torso round with them unless you hold it */
+        if (mote_just_released(in, MOTE_BTN_B) && in->hold_ms[MOTE_BTN_B] == 0 && !s_ext) { }
+    }
+    mech_move(p, turn, dt);
+    /* B, tapped: the next weapon group. B held with A: everything at once */
+    static float bheld; static int bused;
+    if (b) { bheld += dt; if (mote_pressed(in, MOTE_BTN_UP) || mote_pressed(in, MOTE_BTN_DOWN) || mote_pressed(in, MOTE_BTN_A)) bused = 1; }
+    else {
+        if (bheld > 0 && bheld < 0.35f && !bused) {
+            int has[4] = { 0 }; for (int i = 0; i < p->nwp; i++) has[p->wp[i].group & 3] = 1;
+            for (int k = 0; k < 3; k++) { p->group = (uint8_t)(p->group % 3 + 1); if (has[p->group]) break; }
+            sfx(SX_CLICK, 0.6f);
+        }
+        bheld = 0; bused = 0;
+    }
+    if (mote_pressed(in, MOTE_BTN_A)) combat_fire(p, p->group, b);
+}
+/* what the crosshair is on, how far off it is, and who is locked */
+static NOINL void player_aim(float dt) {
+    Mech *p = PLAYER; Mat3 cam; Vec3 eye = mech_eye(p, &cam);
+    int hs; float best = world_ray(eye, cam.r[2], 800, &hs); g_aim_on = 0;
+    for (int i = 1; i < MAXMECH; i++) {
+        Mech *m = &g_mech[i]; float t;
+        if (!m->alive || m->side != 1) continue;
+        if (mech_ray(m, eye, cam.r[2], best, &t)) { best = t; g_aim_on = 1; }
+    }
+    if (hs >= 0 && g_st[hs].side == 1) g_aim_on = 1;
+    g_aim_range = best;
+    p->aim = v3_add(eye, v3_scale(cam.r[2], best < 40 ? 40 : best));
+    /* the lock: the enemy nearest the crosshair, kept unless another is clearly nearer it */
+    float bs = 0.30f; int bi = -1;
+    for (int i = 1; i < MAXMECH; i++) {
+        Mech *m = &g_mech[i];
+        if (!m->alive || m->side != 1) continue;
+        Vec3 d = v3_sub(mech_centre(m), eye); float l = v3_len(d);
+        if (l > 720) continue;
+        float ang = acosf(clampf(v3_dot(d, cam.r[2]) / l, -1, 1));
+        if (i == p->target) ang *= 0.6f;
+        if (ang < bs) { bs = ang; bi = i; }
+    }
+    if (bi != p->target && bi >= 0) sfx(SX_LOCK, 0.5f);
+    if (bi >= 0 || (p->target >= 0 && !g_mech[p->target].alive)) p->target = (int8_t)bi;
+    /* the guns rise and fall to the locked target by themselves when you are turned on to it */
+    if (p->target >= 0) {
+        Vec3 d = v3_sub(mech_centre(&g_mech[p->target]), eye);
+        float off = fabsf(wrap_pi(atan2f(d.x, d.z) - (p->yaw + p->twist)));
+        if (off < 0.22f) p->pitch = approach(p->pitch, atan2f(d.y, sqrtf(d.x * d.x + d.z * d.z)), 0.9f * dt);
+    } else p->pitch = approach(p->pitch, 0, 0.25f * dt);
+}
+
+static void g_update(float dt) {
+    if (dt > 0.05f) dt = 0.05f;
+    s_t += dt;
+    const MoteInput *in = g_api->input();
+    hud_tick(dt);
+    player_control(in, dt);
+    ai_update(dt);
+    player_aim(dt);
+    combat_update(dt);
+    /* the camera: in the cockpit, shaken by steps, hits and the big guns */
+    Mech *p = PLAYER; Mat3 cam; Vec3 eye = mech_eye(p, &cam);
+    float sk = g_shake;
+    float jx = sinf(s_t * 61) * sk, jy = cosf(s_t * 47) * sk;
+    eye = v3_add(eye, v3_add(v3_scale(cam.r[0], jx * 0.05f), v3_scale(cam.r[1], jy * 0.07f)));
+    cam = roll_frame(cam, jx * 0.006f);
+    float fov = 70;
+#ifdef MOTE_HOST
+    if (s_ext) {                                        /* IRON_EXT: stand back and look at the scene */
+        float b = 30, h = 9, yaw = 0; sscanf(getenv("IRON_EXT"), "%f %f %f", &b, &h, &yaw);
+        Mat3 f = yaw_frame(p->yaw + yaw);
+        Vec3 tgt = v3_add(p->pos, v3(0, 6, 0));
+        eye = v3_add(tgt, v3_add(v3_scale(f.r[2], -b), v3(0, h, 0)));
+        Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw));
+        cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw; fov = 50;
+    }
+#endif
+    V.pos = eye; V.b = cam; V.tanh = tanf(fov * 0.5f * PI / 180);
+    g_api->scene_camera(&cam, eye, fov);
+    world_view();
+    world_draw();
+    for (int i = s_ext && p->alive ? 0 : 1; i < MAXMECH; i++) if (g_mech[i].alive || g_mech[i].dying > 0) mech_draw(&g_mech[i]);
+    combat_draw();
+    /* the canopy sways against the view: with the stride, the turn, and every jolt */
+    float a = clampf(fabsf(p->speed) / CHASSIS[p->chassis].speed, 0, 1);
+    float wx = sinf(p->phase) * 2.2f * a + jx * 1.6f, wy = -fabsf(cosf(p->phase)) * 2.0f * a + 1.0f * a + jy * 1.8f;
+    s_swx += (wx - s_swx) * fminf(1, 14 * dt); s_swy += (wy - s_swy) * fminf(1, 14 * dt);
+}
+static void g_overlay(uint16_t *fb) {
+#ifdef MOTE_HOST
+    if (s_ext) return;
+#endif
+    hud_draw(fb, s_swx, s_swy);
+}
+static const MoteGameVtbl k_vtbl = {
+    .init = g_init, .update = g_update, .overlay = g_overlay,
+    .config = { .depth = 1, .max_tris = 4200, .max_lines = 120, .max_points = 80, .max_discs = 60, .max_billboards = 110, .max_shadows = 12 },
+};
+static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
+MOTE_GAME_META("Ironstride", "austinio7116");
+MOTE_GAME_VERSION("0.1.0");

@@ -1,0 +1,193 @@
+/*
+ * Ironstride — a mech combat sim for the Thumby Color (Mote engine).
+ * Shared types. The game is split by job:
+ *   game.c    the module, the states, input
+ *   world.c   the procedural planet: terrain, sky, structures
+ *   mech.c    chassis and weapon tables, a mech's body, drawing, damage
+ *   combat.c  shots, beams, missiles, explosions, particles
+ *   ai.c      enemy and squad pilots
+ *   hud.c     the cockpit and its instruments
+ */
+#ifndef IRON_H
+#define IRON_H
+#include <math.h>
+#include <string.h>
+#include <stdint.h>
+#include <stdlib.h>
+#ifdef MOTE_HOST
+#include <stdio.h>
+#endif
+#include "mote_api.h"
+#include "mote_build.h"
+
+/* The Thumby Color runs a game on a 4 KB stack per core, with no guard: big functions stay
+ * out of line so their frames do not pile up under their callers. */
+#define NOINL __attribute__((noinline))
+#define PI 3.14159265f
+#define RGB MOTE_RGB565
+
+extern const MoteApi *g_api;
+
+/* ------------------------------------------------------------ small maths */
+static inline float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
+static inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
+static inline float wrap_pi(float a) { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; }
+static inline float approach(float v, float to, float step) { return v < to ? (v + step > to ? to : v + step) : (v - step < to ? to : v - step); }
+static inline uint32_t hash32(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
+uint32_t rnd(void);                    /* the game's random stream */
+static inline float frnd(void) { return (rnd() & 0xFFFF) / 65535.0f; }
+static inline float srnd(void) { return frnd() * 2 - 1; }
+static inline uint16_t mix565(uint16_t a, uint16_t b, int t) {      /* t 0..32 */
+    int r = ((a >> 11) * (32 - t) + (b >> 11) * t) >> 5, g = (((a >> 5) & 63) * (32 - t) + ((b >> 5) & 63) * t) >> 5, bl = ((a & 31) * (32 - t) + (b & 31) * t) >> 5;
+    return (uint16_t)(r << 11 | g << 5 | bl);
+}
+static inline uint16_t scale565(uint16_t c, int k) {                /* k 0..32 */
+    return (uint16_t)((((c >> 11) * k) >> 5) << 11 | ((((c >> 5) & 63) * k) >> 5) << 5 | (((c & 31) * k) >> 5));
+}
+/* a frame turned about the vertical: rows right / up / forward */
+static inline Mat3 yaw_frame(float yaw) {
+    float s = sinf(yaw), c = cosf(yaw); Mat3 m;
+    m.r[0] = v3(c, 0, -s); m.r[1] = v3(0, 1, 0); m.r[2] = v3(s, 0, c); return m;
+}
+/* tipped about its right axis: positive looks up (forward rises) */
+static inline Mat3 pitch_frame(Mat3 m, float a) {
+    float s = sinf(a), c = cosf(a); Mat3 o;
+    o.r[0] = m.r[0];
+    o.r[1] = v3_sub(v3_scale(m.r[1], c), v3_scale(m.r[2], s));
+    o.r[2] = v3_add(v3_scale(m.r[2], c), v3_scale(m.r[1], s)); return o;
+}
+static inline Mat3 roll_frame(Mat3 m, float a) {
+    float s = sinf(a), c = cosf(a); Mat3 o;
+    o.r[2] = m.r[2];
+    o.r[0] = v3_add(v3_scale(m.r[0], c), v3_scale(m.r[1], s));
+    o.r[1] = v3_sub(v3_scale(m.r[1], c), v3_scale(m.r[0], s)); return o;
+}
+static inline Vec3 at(Vec3 o, const Mat3 *m, Vec3 l) {
+    return v3_add(o, v3_add(v3_scale(m->r[0], l.x), v3_add(v3_scale(m->r[1], l.y), v3_scale(m->r[2], l.z))));
+}
+
+/* ------------------------------------------------------------ the view */
+typedef struct { Vec3 pos; Mat3 b; float tanh; uint16_t fog; float fog0, fog1; Vec3 sun; } View;
+extern View V;
+int  view_project(Vec3 w, int *sx, int *sy);       /* 1 if in front of the camera */
+uint16_t view_fog(uint16_t c, float dist);
+
+/* ------------------------------------------------------------ the world */
+typedef struct {
+    const char *name;
+    float amp, base, ridge;                 /* hill height, hill size, 0 rolling .. 1 ridged */
+    uint8_t low[3], mid[3], high[3], rock[3];
+    uint8_t sky_top[3], sky_hor[3], fog[3], sunc[3];
+    uint8_t wall[3], roof[3];
+    float ambient;                          /* heat the place adds (+) or takes away (-), per second */
+    uint8_t stars;
+} Biome;
+#define NBIOME 5
+extern const Biome BIOME[NBIOME];
+enum { ST_BLOCK, ST_TOWER, ST_HANGAR, ST_SILO, ST_WALL, ST_TURRET, ST_DISH, ST_HQ, ST_DEPOT, ST_NTYPE };
+typedef struct {
+    float x, z, w, d, h, y0;                /* centre, half sizes, height, ground height */
+    uint8_t type, alive, side, style;
+    float hp, cd, aim;                      /* turrets: reload and where the gun points */
+} Struct;
+#define MAXST 110
+extern Struct g_st[MAXST];
+extern int g_nst, g_biome;
+void  world_gen(uint32_t seed, int biome);
+int   world_site(float x, float z, float r);        /* flatten a place for buildings; returns its index */
+void  world_town(int site, int kind, int side, uint32_t seed);
+float world_h(float x, float z);
+void  world_view(void);                             /* after the camera is set: caches, sun */
+void  world_draw(void);
+int   world_push(Vec3 *p, float r);                 /* keep a body out of the buildings */
+float world_ray(Vec3 from, Vec3 dir, float maxd, int *hit_st);   /* terrain and buildings */
+void  struct_damage(int i, float dmg);
+
+/* ------------------------------------------------------------ mechs */
+enum { S_HEAD, S_CT, S_LT, S_RT, S_LA, S_RA, S_LL, S_RL, NSEC };
+enum { WC_ENERGY, WC_BALLISTIC, WC_MISSILE };
+enum { K_BEAM, K_PULSE, K_BOLT, K_MG, K_SHELL, K_SLUG, K_ROCKET, K_SRM, K_LRM, K_FLAME };
+enum { W_SLAS, W_MLAS, W_LLAS, W_PULSE, W_ION, W_FLAMER, W_MG, W_AC_L, W_AC_M, W_AC_H, W_GAUSS, W_ROCKET, W_SRM4, W_SRM6, W_LRM10, W_LRM20, NWEAPON };
+typedef struct {
+    const char *name, *tag;                 /* full name; four letters for the cockpit */
+    uint8_t cls, kind, salvo;               /* shots per trigger pull */
+    float dmg, heat, reload, range, speed;  /* damage per shot; range in metres; shot speed (0: instant) */
+    float tons; int16_t ammo;               /* rounds per ton of ammunition (0: needs none) */
+    uint16_t col; int price;
+} WeaponDef;
+extern const WeaponDef WEAPON[NWEAPON];
+typedef struct { uint8_t sec, cls; } Hardpoint;         /* where a weapon sits, and what kind it takes */
+#define MAXWP 8
+typedef struct {
+    const char *name; uint8_t mesh, cls;    /* 0 light 1 medium 2 heavy 3 assault */
+    float tons, speed, turn, twist, twist_rate;          /* top speed m/s; leg turn rad/s; twist limit, rate */
+    uint8_t armor[NSEC], inner[NSEC];
+    uint8_t sinks, nhp; Hardpoint hp[MAXWP];
+    int price;
+} ChassisDef;
+#define NCHASSIS 4
+extern const ChassisDef CHASSIS[NCHASSIS];
+typedef struct { uint8_t type, sec, group, burst; int16_t ammo; float cd, bt; } Weapon;
+typedef struct {
+    uint8_t alive, side, chassis, id;
+    Vec3 pos; float yaw, twist, pitch;      /* legs' heading; torso relative to legs; aim up/down */
+    float thr, speed, phase, hip;           /* throttle wanted -0.4..1; ground speed; walk cycle; hip height now */
+    float armor[NSEC], inner[NSEC];
+    float heat, sinks, shut;                /* heat 0..1.3; cooling per second; shut down for this long */
+    Weapon wp[MAXWP]; uint8_t nwp, group;
+    float flash, dying, shake;              /* just hit; falling (0..1), then a wreck */
+    int8_t target; uint8_t sel;             /* who it is fighting (-1 none) */
+    /* the pilot (ai.c) */
+    uint8_t ai, order; float ai_t, strafe; Vec3 goal; float skill;
+    Vec3 aim;                               /* the point its guns are laid on */
+    uint8_t step_l;                         /* which foot came down last (for the sound) */
+} Mech;
+#define MAXMECH 12
+extern Mech g_mech[MAXMECH];
+#define PLAYER (&g_mech[0])
+void  mech_spawn(int i, int chassis, int side, Vec3 pos, float yaw);
+void  mech_arm(Mech *m, int slot, int type, int group);
+void  mech_stock(Mech *m, int variant);
+void  mech_move(Mech *m, float turn, float dt);
+void  mech_frames(const Mech *m, Vec3 *hip, Mat3 *legs, Vec3 *torso_o, Mat3 *torso, Mat3 *arms);
+Vec3  mech_eye(const Mech *m, Mat3 *cam);
+Vec3  mech_muzzle(const Mech *m, int wp);
+Vec3  mech_centre(const Mech *m);
+float mech_height(const Mech *m);
+float mech_radius(const Mech *m);
+void  mech_draw(const Mech *m);
+void  mech_hit(Mech *m, Vec3 point, float dmg, int from);
+int   mech_ray(const Mech *m, Vec3 from, Vec3 dir, float maxd, float *t);
+int   mech_has(const Mech *m, int sec);
+float mech_health(const Mech *m);               /* 0..1 over all sections */
+uint16_t side_col(int side);
+
+/* ------------------------------------------------------------ combat */
+void combat_reset(void);
+void combat_fire(Mech *m, int group, int all);  /* pull the trigger on a weapon group */
+void combat_update(float dt);
+void combat_draw(void);
+void fx_boom(Vec3 p, float size);
+void fx_smoke(Vec3 p, float size, int dark);
+void fx_sparks(Vec3 p, int n, uint16_t col);
+extern float g_shake;                           /* the player's cockpit shaking */
+void turret_fire(int st, Vec3 at_point);
+
+/* ------------------------------------------------------------ pilots */
+enum { AI_NONE, AI_HUNT, AI_GUARD, AI_FOLLOW };
+void ai_update(float dt);
+int  mech_visible(const Mech *a, const Mech *b);
+
+/* ------------------------------------------------------------ the cockpit */
+void hud_draw(uint16_t *fb, float swx, float swy);
+void hud_text(uint16_t *fb, int x, int y, int col, const char *s);       /* the 3x5 font: 0 green 1 amber 2 red 3 white 4 cyan 5 dim */
+void hud_num(uint16_t *fb, int x, int y, int col, int v);
+void hud_msg(const char *s, float t);
+int  hud_textw(const char *s);
+
+/* ------------------------------------------------------------ sound */
+enum { SX_LASER, SX_PULSE, SX_ION, SX_CANNON, SX_GAUSS, SX_MG, SX_MISSILE, SX_BOOM, SX_BIGBOOM, SX_HIT, SX_STEP, SX_LOCK, SX_WARN, SX_CLICK, SX_OK, SX_SHUTDOWN, SX_FLAME, SX_N };
+void sfx(int id, float vol);
+void sfx_at(int id, Vec3 p, float vol);         /* quieter with distance from the player */
+
+#endif

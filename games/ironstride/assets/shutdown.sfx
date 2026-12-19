@@ -1,0 +1,5 @@
+# the reactor shutting down
+wave 1
+freq 0.40 0.05 -0.12 0
+env 0.0 0.4 0.0 0.3
+lpf 0.6 -0.1 0

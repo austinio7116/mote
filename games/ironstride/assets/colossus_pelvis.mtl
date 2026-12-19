@@ -1,0 +1,15 @@
+newmtl hull
+Kd 1.000 0.000 1.000
+
+newmtl trim
+Kd 0.275 0.298 0.361
+
+newmtl metal
+Kd 0.180 0.188 0.227
+
+newmtl glass
+Kd 1.000 0.745 0.275
+
+newmtl glow
+Kd 1.000 0.353 0.157
+

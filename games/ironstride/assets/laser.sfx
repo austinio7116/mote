@@ -1,0 +1,5 @@
+# a laser: a falling whine
+wave 1
+freq 0.62 0.2 -0.32 0
+duty 0.3 0.1
+env 0.0 0.10 0.2 0.12

@@ -1,0 +1,5 @@
+# a menu move
+wave 0
+freq 0.44 0 0 0
+duty 0.4 0
+env 0.0 0.01 0.0 0.03
