@@ -99,18 +99,19 @@ static void g_init(void) {
 #endif
 }
 
-/* The controls. The d-pad drives: up and down the throttle, left and right the legs. Hold LB and the
- * d-pad looks about instead: the torso twists left and right, the guns tip up and down, while the legs
- * carry on as they were. RB picks the next weapon group. A fires the group, B fires everything. */
+/* The controls. The d-pad looks about: the torso twists left and right, the guns tip up and down, while
+ * the legs carry on as they were. Hold LB and the d-pad drives instead: up and down the throttle, left
+ * and right the legs (the whole mech turns). RB picks the next weapon group. A fires the group, B fires
+ * everything. */
 static NOINL void player_control(const MoteInput *in, float dt) {
     Mech *p = PLAYER; const ChassisDef *c = &CHASSIS[p->chassis];
     float turn = 0;
-    int look = mote_pressed(in, MOTE_BTN_LB);
+    int lb = mote_pressed(in, MOTE_BTN_LB), look = !lb;
     int ud = mote_pressed(in, MOTE_BTN_UP) - mote_pressed(in, MOTE_BTN_DOWN), lr = mote_pressed(in, MOTE_BTN_RIGHT) - mote_pressed(in, MOTE_BTN_LEFT);
     if (p->alive && p->shut <= 0) {
         if (look) {
             p->twist = clampf(p->twist + lr * c->twist_rate * 0.8f * dt, -c->twist, c->twist);
-            p->pitch += (g_co.look_normal ? ud : -ud) * 0.9f * dt; s_look_t = 2.5f;
+            p->pitch += (g_co.look_normal ? ud : -ud) * 0.9f * dt;
         } else {
             if (ud > 0) p->thr = fminf(1, p->thr + 0.9f * dt);
             if (ud < 0) p->thr = fmaxf(-0.4f, p->thr - 0.9f * dt);
@@ -118,10 +119,10 @@ static NOINL void player_control(const MoteInput *in, float dt) {
             turn = (float)lr;
         }
         /* LB tapped, not held: the torso swings back to face front */
+        if (look && (ud || lr)) s_look_t = 2.5f;
         static float held;
-        if (look) held += dt; else { if (held > 0 && held < 0.25f) s_centre = 1; held = 0; }
-        if (look || lr == 0) { } 
-        if (s_centre) { p->twist = approach(p->twist, 0, c->twist_rate * dt); p->pitch = approach(p->pitch, 0, 1.2f * dt); if (fabsf(p->twist) < 0.01f || look) s_centre = 0; }
+        if (lb) held += dt; else { if (held > 0 && held < 0.25f) s_centre = 1; held = 0; }
+        if (s_centre) { p->twist = approach(p->twist, 0, c->twist_rate * dt); p->pitch = approach(p->pitch, 0, 1.2f * dt); if (fabsf(p->twist) < 0.01f || (look && lr)) s_centre = 0; }
     }
     if (s_look_t > 0) s_look_t -= dt;
     mech_move(p, turn, dt);
