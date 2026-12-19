@@ -165,7 +165,9 @@ void mech_move(Mech *m, float turn, float dt) {
     if (a != b && fabsf(m->speed) > 1.0f && c->bird != 2) {
         m->step_l ^= 1;
         float w = d->tons / 95.0f;
-        sfx_at(SX_STEP, m->pos, 0.35f + 0.65f * w);
+        /* your footfalls, and those of anything walking close by: every mech on the field stepping was a constant patter */
+        if (m == PLAYER) sfx(SX_STEP, 0.4f + 0.6f * w);
+        else if (v3_len(v3_sub(m->pos, PLAYER->pos)) < 70) sfx_at(SX_STEP, m->pos, 0.5f * w);
         if (m == PLAYER) g_shake += 0.25f + 0.5f * w;
     }
     m->hip = fmaxf(leg_reach(m, 0), leg_reach(m, 1));
