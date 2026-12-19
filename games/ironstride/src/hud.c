@@ -6,7 +6,7 @@
 #include "cockpit_c.h"
 
 extern float g_aim_range; extern int g_aim_on;       /* what the crosshair is on (game.c) */
-extern int g_cockpit;
+extern int g_cockpit; extern uint8_t g_los[MAXMECH];
 static const char *s_msg; static float s_msg_t;
 void hud_msg(const char *s, float t) { s_msg = s; s_msg_t = t; }
 void hud_tick(float dt) { if (s_msg_t > 0) s_msg_t -= dt; }
@@ -58,14 +58,17 @@ NOINL void hud_draw(uint16_t *fb, float swx, float swy) {
         int h = sy - ty; if (h < 3) h = 3; if (h > 40) h = 40;
         if (sx < -20 || sx > 148 || sy < -20 || sy > 110) continue;
         uint16_t col = m->side == 1 ? (m->boss ? AMBER : RED) : RGB(110, 220, 255);
-        int sel = p->target == i, w = h, k = sel ? 3 : 1;
+        int hid = !g_los[i];
+        if (hid) col = m->side == 1 ? RGB(120, 44, 40) : RGB(50, 96, 116);          /* behind a hill or a building: its marks go dim */
+        if (h < 5) h = 5;                                                            /* far off: the box stays big enough to find */
+        int sel = p->target == i, w = h, k = sel ? 3 : 2;
         if (m->side != 1 && !sel) { px(fb, sx, ty - 3, col); px(fb, sx - 1, ty - 4, col); px(fb, sx + 1, ty - 4, col); continue; }   /* a friend: just a chevron over it */
         for (int a = 0; a < 4; a++) {
             int cx = sx + ((a & 1) ? w : -w), cy = sy + ((a & 2) ? h : -h), dx = (a & 1) ? -1 : 1, dy = (a & 2) ? -1 : 1;
             line(fb, cx, cy, cx + dx * k, cy, col); line(fb, cx, cy, cx, cy + dy * k, col);
         }
         if (sel) { char b[8]; int n = (int)dist, l = 0; char t[6]; do { t[l++] = (char)('0' + n % 10); n /= 10; } while (n); for (int q = 0; q < l; q++) b[q] = t[l - 1 - q]; b[l] = 'M'; b[l + 1] = 0;
-                   textc(fb, sx, sy + h + 3, 2, b); }
+                   textc(fb, sx, sy + h + 3, hid ? 5 : 2, b); if (hid) textc(fb, sx, sy - h - 8, 5, "HIDDEN"); }
     }
     /* ---- the crosshair, and under it the torso's turn against the legs */
     { uint16_t c = g_aim_on ? RED : GREEN;

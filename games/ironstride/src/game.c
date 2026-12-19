@@ -44,6 +44,7 @@ void sfx_at(int id, Vec3 p, float vol) {
 }
 
 float g_aim_range; int g_aim_on; int g_cockpit;
+uint8_t g_los[MAXMECH];                    /* can you see it from the cockpit, or is there ground or a building in the way? */
 static float s_swx, s_swy;                 /* the canopy's sway, in pixels */
 static float s_look_t; static int s_centre;   /* just looked about by hand (the guns leave your aim alone a while); swinging back to the front */
 static int s_ext;                          /* an outside camera (for pictures) */
@@ -146,6 +147,10 @@ static NOINL void player_aim(float dt) {
     if (hs >= 0 && g_st[hs].side == 1) g_aim_on = 1;
     g_aim_range = best;
     p->aim = v3_add(eye, v3_scale(cam.r[2], best < 40 ? 40 : best));
+    /* a clear line to each mech: one looked at per frame, turn about (a long look over far ground is not cheap) */
+    { static int k; k = k % (MAXMECH - 1) + 1;
+      Mech *m = &g_mech[k];
+      if (m->alive) { Vec3 d = v3_sub(mech_centre(m), eye); float l = v3_len(d); g_los[k] = l < 2 || world_ray(eye, v3_scale(d, 1 / l), l, 0) >= l - 2.0f; } }
     /* the lock: the enemy nearest the crosshair, kept unless another is clearly nearer it */
     float bs = 0.30f; int bi = -1;
     for (int i = 1; i < MAXMECH; i++) {
