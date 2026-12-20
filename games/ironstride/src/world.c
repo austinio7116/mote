@@ -278,23 +278,39 @@ static void box(float x0, float y0, float z0, float x1, float y1, float z1, uint
     if (p.z < z0) { uint16_t c = lit(col, v3(0, 0, -1), dist); tri(v3(x0, y0, z0), v3(x1, y0, z0), v3(x1, y1, z0), c); tri(v3(x0, y0, z0), v3(x1, y1, z0), v3(x0, y1, z0), c); }
     if (p.z > z1) { uint16_t c = lit(col, v3(0, 0, 1), dist); tri(v3(x0, y0, z1), v3(x1, y0, z1), v3(x1, y1, z1), c); tri(v3(x0, y0, z1), v3(x1, y1, z1), v3(x0, y1, z1), c); }
 }
-/* rows of windows: one band of glass a floor, laid just proud of each wall that faces the camera */
-static NOINL void windows(float x0, float z0, float x1, float z1, float y0, float y1, int nf, uint16_t glass, float dist) {
-    float fh = (y1 - y0) / nf, ix = (x1 - x0) * 0.07f, iz = (z1 - z0) * 0.07f, e = 0.06f + dist * dist * 3.0e-5f;   /* further off, set further out: the depth buffer is coarser there */
-    Vec3 p = V.pos;
-    for (int f = 0; f < nf; f++) {
-        float a = y0 + f * fh + fh * 0.32f, b = y0 + f * fh + fh * 0.78f;
-        if (p.z < z0) { uint16_t c = lit(glass, v3(0, 0, -1), dist); tri(v3(x0 + ix, a, z0 - e), v3(x1 - ix, a, z0 - e), v3(x1 - ix, b, z0 - e), c); tri(v3(x0 + ix, a, z0 - e), v3(x1 - ix, b, z0 - e), v3(x0 + ix, b, z0 - e), c); }
-        if (p.z > z1) { uint16_t c = lit(glass, v3(0, 0, 1), dist); tri(v3(x0 + ix, a, z1 + e), v3(x1 - ix, a, z1 + e), v3(x1 - ix, b, z1 + e), c); tri(v3(x0 + ix, a, z1 + e), v3(x1 - ix, b, z1 + e), v3(x0 + ix, b, z1 + e), c); }
-        if (p.x < x0) { uint16_t c = lit(glass, v3(-1, 0, 0), dist); tri(v3(x0 - e, a, z0 + iz), v3(x0 - e, a, z1 - iz), v3(x0 - e, b, z1 - iz), c); tri(v3(x0 - e, a, z0 + iz), v3(x0 - e, b, z1 - iz), v3(x0 - e, b, z0 + iz), c); }
-        if (p.x > x1) { uint16_t c = lit(glass, v3(1, 0, 0), dist); tri(v3(x1 + e, a, z0 + iz), v3(x1 + e, a, z1 - iz), v3(x1 + e, b, z1 - iz), c); tri(v3(x1 + e, a, z0 + iz), v3(x1 + e, b, z1 - iz), v3(x1 + e, b, z0 + iz), c); }
+/* Walls with rows of windows, built as bands side by side in the wall's own plane (wall, glass, wall...)
+ * so that nothing overlaps and nothing can flicker. Only the walls facing the camera are drawn. The glass
+ * sits in [g0, g1], split into nf floors; close by, each glass row stops short of the corners. */
+static void band(int face, float x0, float z0, float x1, float z1, float u0, float u1, float a, float b, uint16_t c) {
+    /* face 0 -z, 1 +z, 2 -x, 3 +x; u0..u1 the share of the wall's width */
+    Vec3 p0, p1;
+    if (face < 2) { float z = face ? z1 : z0; p0 = v3(lerpf(x0, x1, u0), 0, z); p1 = v3(lerpf(x0, x1, u1), 0, z); }
+    else { float x = face == 3 ? x1 : x0; p0 = v3(x, 0, lerpf(z0, z1, u0)); p1 = v3(x, 0, lerpf(z0, z1, u1)); }
+    tri(v3(p0.x, a, p0.z), v3(p1.x, a, p1.z), v3(p1.x, b, p1.z), c); tri(v3(p0.x, a, p0.z), v3(p1.x, b, p1.z), v3(p0.x, b, p0.z), c);
+}
+static NOINL void walls(float x0, float z0, float x1, float z1, float yb, float yt, float g0, float g1, int nf, uint16_t wall, uint16_t glass, float dist) {
+    static const Vec3 N[4] = { { 0, 0, -1 }, { 0, 0, 1 }, { -1, 0, 0 }, { 1, 0, 0 } };
+    Vec3 p = V.pos; float fh = (g1 - g0) / nf, m = dist < 70 ? 0.07f : 0;
+    for (int face = 0; face < 4; face++) {
+        if (!(face == 0 ? p.z < z0 : face == 1 ? p.z > z1 : face == 2 ? p.x < x0 : p.x > x1)) continue;
+        uint16_t cw = lit(wall, N[face], dist), cg = lit(glass, N[face], dist);
+        float y = yb;
+        for (int f = 0; f < nf; f++) {
+            float a = g0 + f * fh + fh * 0.32f, b = g0 + f * fh + fh * 0.78f;
+            band(face, x0, z0, x1, z1, 0, 1, y, a, cw);                      /* the wall up to this row of windows */
+            if (m > 0) { band(face, x0, z0, x1, z1, 0, m, a, b, cw); band(face, x0, z0, x1, z1, 1 - m, 1, a, b, cw); }
+            band(face, x0, z0, x1, z1, m, 1 - m, a, b, cg);
+            y = b;
+        }
+        band(face, x0, z0, x1, z1, 0, 1, y, yt, cw);                         /* and on to the top */
     }
 }
 /* a block with its windows, from y0 to y1 */
 static void block(float x0, float z0, float x1, float z1, float y0, float y1, uint16_t wall, uint16_t roof, uint16_t glass, float dist, int near) {
-    box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 1);
+    if (!near) { box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 1); return; }
+    box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 0);                        /* just its top */
     int nf = (int)((y1 - fmaxf(y0, y1 - 60)) / 5.5f); if (nf < 1) nf = 1; if (nf > 9) nf = 9;
-    if (near) windows(x0, z0, x1, z1, fmaxf(y0 + 0.5f, y1 - nf * 5.5f), y1 - 0.8f, nf, glass, dist);
+    walls(x0, z0, x1, z1, y0, y1, fmaxf(y0 + 0.5f, y1 - nf * 5.5f), y1 - 0.8f, nf, wall, glass, dist);
 }
 /* a pitched roof along x (ridge at the middle in z), from wall top y to ridge y + h */
 static void gable(float x0, float z0, float x1, float z1, float y, float h, uint16_t roof, uint16_t wall, float dist) {
@@ -335,8 +351,9 @@ static NOINL void struct_draw(const Struct *s, int idx) {
             x0 = s->x - kx; x1 = s->x + kx; z0 = s->z - kz; z1 = s->z + kz;
         } else block(x0, z0, x1, z1, y0, y1, near ? wall : mix565(wall, glass, 9), roof, glass, dist, near);
         if (s->type == ST_HQ) {                                /* a second tier, a mast with a light */
-            box(s->x - s->w * 0.55f, y1, s->z - s->d * 0.55f, s->x + s->w * 0.55f, y1 + s->h * 0.45f, s->z + s->d * 0.55f, scale565(wall, 28), roof, dist, 1);
-            if (near) windows(s->x - s->w * 0.55f, s->z - s->d * 0.55f, s->x + s->w * 0.55f, s->z + s->d * 0.55f, y1, y1 + s->h * 0.45f, 2, glass, dist);
+            { float tx0 = s->x - s->w * 0.55f, tz0 = s->z - s->d * 0.55f, tx1 = s->x + s->w * 0.55f, tz1 = s->z + s->d * 0.55f, ty = y1 + s->h * 0.45f;
+              if (near) { box(tx0, y1, tz0, tx1, ty, tz1, scale565(wall, 28), roof, dist, 0); walls(tx0, tz0, tx1, tz1, y1, ty, y1, ty - 0.6f, 2, scale565(wall, 28), glass, dist); }
+              else box(tx0, y1, tz0, tx1, ty, tz1, scale565(wall, 28), roof, dist, 1); }
             box(s->x - 0.5f, y1 + s->h * 0.45f, s->z - 0.5f, s->x + 0.5f, y1 + s->h * 0.45f + 12, s->z + 0.5f, steel, RGB(255, 60, 40), dist, 1);
         } else if (near) {                                     /* on the roof: a plant room, a water tank or an aerial */
             float rw = (x1 - x0) * 0.5f, rd = (z1 - z0) * 0.5f, cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f;
@@ -349,13 +366,14 @@ static NOINL void struct_draw(const Struct *s, int idx) {
     case ST_HOUSE: {
         static const uint16_t RF[4] = { RGB(150, 64, 48), RGB(84, 90, 104), RGB(120, 92, 60), RGB(66, 96, 80) };
         uint16_t rc = RF[(s->style >> 2) & 3];
-        box(x0, y0, z0, x1, y1, z1, mix565(wall, RGB(230, 220, 200), 10), rc, dist, 1);
-        gable(x0, z0, x1, z1, y1, s->h * 0.6f, rc, mix565(wall, RGB(230, 220, 200), 10), dist);
-        if (near) windows(x0, z0, x1, z1, s->y0 + 0.4f, y1 - 0.4f, 1, glass, dist);
+        uint16_t hw = mix565(wall, RGB(230, 220, 200), 10);
+        if (near) { box(x0, y0, z0, x1, y1, z1, hw, rc, dist, 0); walls(x0, z0, x1, z1, y0, y1, s->y0 + 0.4f, y1 - 0.4f, 1, hw, glass, dist); }
+        else box(x0, y0, z0, x1, y1, z1, hw, rc, dist, 1);
+        gable(x0, z0, x1, z1, y1, s->h * 0.6f, rc, hw, dist);
         break; }
     case ST_FACTORY: {
-        box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 1);
-        if (near) windows(x0, z0, x1, z1, y1 - 4, y1 - 0.8f, 1, glass, dist);
+        if (near) { box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 0); walls(x0, z0, x1, z1, y0, y1, y1 - 4, y1 - 0.8f, 1, wall, glass, dist); }
+        else box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 1);
         int nt = 3; float tw = (x1 - x0) / nt, th = 3.5f; Vec3 c = v3(s->x, y1 + th * 0.4f, s->z);
         for (int k = 0; k < nt; k++) {                          /* a sawtooth roof: north lights and slopes */
             float a = x0 + k * tw, b = a + tw;
