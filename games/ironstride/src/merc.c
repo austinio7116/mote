@@ -127,7 +127,7 @@ static const char *s_title; static char s_foot[30]; static char s_note[30]; stat
 static int s_bay, s_slot, s_off, s_lslot, s_show = -1, s_has_save;
 static float s_spin;
 static int s_nitem;
-static float s_scroll, s_peek;              /* the map: how far it is scrolled, and how far you are looking ahead */
+static float s_scroll, s_peek; static int s_key;              /* the map: how far it is scrolled, and how far you are looking ahead */
 static int s_after = SC_MAP, s_bay_ret = SC_HQ, s_ev, s_mapsel, s_end_why;   /* after the salvage; where the bay goes back to; the event; the place picked on the map; why it ended (0 lost, 1 won, 2 abandoned, 3 broke) */
 static char s_res[4][26]; static int s_ev_fight, s_want = -1;     /* s_want: once built, put the cursor on the line with this tag */
 int merc_screen(void) { return s_sc; }
@@ -410,6 +410,7 @@ static void map_update(const MoteInput *in) {
     if (mote_just_pressed(in, MOTE_BTN_B)) { go(SC_HQ); return; }
     /* up and down look along the map; the view drifts back when you choose again */
     if (mote_pressed(in, MOTE_BTN_UP)) s_peek += 3; if (mote_pressed(in, MOTE_BTN_DOWN)) s_peek -= 3;
+    s_key = mote_pressed(in, MOTE_BTN_LB);
     if (r->pending) { if (mote_just_pressed(in, MOTE_BTN_A)) open_node(); return; }
     if (n == 0) return;
     if (s_mapsel >= n) s_mapsel = 0;
@@ -420,7 +421,7 @@ static void map_update(const MoteInput *in) {
 /* the map is taller than the screen: it scrolls to keep the next row in view (and up and down look further) */
 #define ROWH 17
 #define MAPTOP 24
-#define MAPBOT 116
+#define MAPBOT 111
 static void node_xy(int row, int col, int *x, int *y) {
     int n = g_co.run.n[row]; uint32_t h = hash32(g_co.run.seed + (uint32_t)(row * 8 + col) * 131u + g_co.run.world);
     *x = 64 + (int)((col - (n - 1) * 0.5f) * (n >= 4 ? 29 : 34)) + (int)(h % 7) - 3;
@@ -436,13 +437,13 @@ static NOINL void map_overlay(uint16_t *fb) {
     char t[32]; fmt(t, sizeof t, "WORLD %d: %s", r->world + 1, BIOME[r->order[r->world]].name);
     mote_ftext(g_api, fb, F, t, 3, 1, RGB(255, 200, 60));
     { char m[12]; money(m, sizeof m, g_co.cr); int fit = 0, all = 0; for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { all++; fit += bay_ready(&g_co.bay[i]); }
-      fmt(t, sizeof t, "CR %s  MECHS %d/%d FIT", m, fit, all); hud_text(fb, 3, 15, 5, t); }
+      fmt(t, sizeof t, "CR %s  MECHS %d/%d FIT", m, fit, all); hud_text(fb, 3, 15, 5, t); hud_text(fb, 101, 15, 1, "LB:KEY"); }
     int cols[MAP_W], n = run_next(cols); if (s_mapsel >= n) s_mapsel = 0;
     int blink = (g_api->micros() / 250000) & 1;
     { int focus = r->row == 255 ? 0 : r->pending ? r->row : r->row + 1; if (focus > MAP_ROWS - 1) focus = MAP_ROWS - 1;
-      float maxs = (MAP_ROWS - 1) * ROWH - (MAPBOT - MAPTOP - 20);
-      s_peek = clampf(s_peek, -focus * ROWH, maxs);
-      float want = clampf(focus * ROWH - 30 + s_peek, 0, maxs);
+      float maxs = (MAP_ROWS - 1) * ROWH - (MAPBOT - MAPTOP - 22), base = focus * ROWH - 30;   /* (maxs: the boss row in full view) */
+      s_peek = clampf(s_peek, -base, maxs - base);
+      float want = clampf(base + s_peek, 0, maxs);
       s_scroll += (want - s_scroll) * 0.2f; if (fabsf(want - s_scroll) < 0.5f) s_scroll = want;
       if (s_scroll > 1) for (int x = 60; x <= 68; x++) fb[(MAPBOT + 1) * 128 + x] = RGB(120, 130, 150);      /* more map below */
       if (s_scroll < maxs - 1) for (int x = 60; x <= 68; x++) fb[(MAPTOP - 2) * 128 + x] = RGB(120, 130, 150); }   /* and above */
@@ -467,15 +468,30 @@ static NOINL void map_overlay(uint16_t *fb) {
         char l[2] = { NL[ty], 0 }; if (y - 2 >= MAPTOP && y + 3 <= MAPBOT) hud_text(fb, x - 1, y - 2, past && !done ? 5 : ty == N_ELITE || ty == N_BOSS ? 2 : ty == N_EVENT ? 4 : ty == N_MARKET ? 1 : ty == N_REPAIR ? 0 : 3, l);
         if ((sel && !r->pending) || (here && r->pending)) {
             if (blink) g_api->draw_rect(fb, x - hw - 2, y - hh - 2, hw * 2 + 5, hh * 2 + 5, RGB(255, 200, 60), 0, MAPTOP, MAPBOT);
-            /* what it is, along the foot */
-            char d[32];
-            if (ty == N_CONTRACT || ty == N_ELITE) { Contract cc; run_contract(row, c, &cc); char p[10]; money(p, sizeof p, cc.pay); fmt(d, sizeof d, "%s LVL %d %s", MISSION_NAME[cc.type], cc.diff, p); }
-            else if (ty == N_BOSS) fmt(d, sizeof d, "BOSS: %s", BOSS[r->world & 3].name);
-            else fmt(d, sizeof d, "%s", NODE_NAME[ty]);
-            hud_text(fb, 64 - hud_textw(d) / 2, 121, ty == N_ELITE || ty == N_BOSS ? 2 : 3, d);
+            /* what it is, along the foot: its name, then what it means */
+            char d[32], e[32]; int c1 = ty == N_ELITE || ty == N_BOSS ? 2 : ty == N_EVENT ? 4 : ty == N_MARKET ? 1 : ty == N_REPAIR ? 0 : 3;
+            if (ty == N_CONTRACT || ty == N_ELITE) { Contract cc; run_contract(row, c, &cc); char p[10]; money(p, sizeof p, cc.pay);
+                fmt(d, sizeof d, "%s: %s", ty == N_ELITE ? "ELITE" : "CONTRACT", MISSION_NAME[cc.type]); fmt(e, sizeof e, "LEVEL %d, PAYS %s", cc.diff, p); }
+            else if (ty == N_BOSS) { fmt(d, sizeof d, "BOSS: %s", BOSS[r->world & 3].name); fmt(e, sizeof e, "WIN TO LEAVE THIS WORLD"); }
+            else if (ty == N_EVENT) { fmt(d, sizeof d, "EVENT"); fmt(e, sizeof e, "SOMETHING ON THE ROAD"); }
+            else if (ty == N_MARKET) { fmt(d, sizeof d, "MARKET"); fmt(e, sizeof e, "BUY, SELL, HIRE PILOTS"); }
+            else { fmt(d, sizeof d, "WORKSHOP"); fmt(e, sizeof e, "EVERY MECH MENDED FREE"); }
+            hud_text(fb, 64 - hud_textw(d) / 2, 115, c1, d);
+            hud_text(fb, 64 - hud_textw(e) / 2, 122, 3, e);
         } else if (can && blink) g_api->draw_rect(fb, x - hw - 1, y - hh - 1, hw * 2 + 3, hh * 2 + 3, scale565(RGB(255, 200, 60), 16), 0, MAPTOP, MAPBOT);
     }
-    if (r->pending) hud_text(fb, 3, 121, 1, "");
+    /* LB held: what each mark means */
+    if (s_key) {
+        g_api->draw_rect(fb, 10, 26, 108, 84, RGB(14, 18, 28), 1, 0, 128); g_api->draw_rect(fb, 10, 26, 108, 84, RGB(80, 90, 110), 0, 0, 128);
+        static const char *const KN[N_NTYPE] = { "CONTRACT: A FIGHT", "ELITE: HARD, PAYS MORE", "EVENT: ON THE ROAD", "MARKET: BUY AND SELL", "WORKSHOP: FREE REPAIRS", "BOSS: THE WORLD'S END" };
+        static const uint8_t KC[N_NTYPE] = { 3, 2, 4, 1, 0, 2 };
+        for (int k = 0; k < N_NTYPE; k++) {
+            int y = 32 + k * 12; char l[2] = { NL[k], 0 };
+            g_api->draw_rect(fb, 15, y - 2, 9, 9, NC[k], 0, 0, 128); hud_text(fb, 18, y, KC[k], l);
+            hud_text(fb, 28, y, 3, KN[k]);
+        }
+        hud_text(fb, 16, 102, 5, "YELLOW: THE ROAD YOU TOOK");
+    }
 }
 static NOINL int act(int tag) {
     BayMech *b = &g_co.bay[s_bay];
