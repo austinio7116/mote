@@ -71,6 +71,9 @@ static void company_new(void) {
     memset(&g_co, 0, sizeof g_co);
     g_co.best = best; g_co.wins = wins; g_co.look_normal = look; g_co.cockpit = ck;
     g_co.cr = 26000; g_co.day = 1; g_co.rep = 1; g_co.seed = (uint32_t)g_api->micros() | 1;
+#ifdef MOTE_HOST
+    if (getenv("IRON_RUNSEED")) g_co.seed = hash32((uint32_t)atoi(getenv("IRON_RUNSEED"))) | 1;
+#endif
     bay_stock(&g_co.bay[0], CH_JACKAL, 0); bay_stock(&g_co.bay[1], CH_KESTREL, 0);
     g_co.pilot[0].used = 1; g_co.pilot[0].name = 0; g_co.pilot[0].skill = 35;
     g_co.lance[0] = 0; g_co.lance[1] = 1; g_co.lance[2] = g_co.lance[3] = 255;
@@ -369,7 +372,12 @@ void merc_init(void) { s_has_save = company_load(); if (!s_has_save) company_new
 static void open_node(void) {
     Run *r = &g_co.run;
     switch (r->node[r->row][r->col].type) {
-    case N_CONTRACT: case N_ELITE: case N_BOSS: run_contract(r->row, r->col, &s_offer[0]); s_off = 0; go(SC_OFFER); s_want = 1; break;
+    case N_CONTRACT: case N_ELITE: case N_BOSS: run_contract(r->row, r->col, &s_offer[0]); s_off = 0; go(SC_OFFER); s_want = 1;
+#ifdef MOTE_HOST
+        if (getenv("IRON_AUTO")) for (int k = 0; k < 4; k++) { int b = g_co.lance[k]; if (b >= NBAY) continue; int c = bay_repair_cost(&g_co.bay[b]) * 3 / 2;     /* (the stand-in player mends before a fight) */
+            if (c && c <= g_co.cr) { g_co.cr -= c; for (int q = 0; q < NSEC; q++) { g_co.bay[b].armor[q] = CHASSIS[g_co.bay[b].chassis].armor[q]; g_co.bay[b].inner[q] = CHASSIS[g_co.bay[b].chassis].inner[q]; } } }
+#endif
+        break;
     case N_EVENT: s_ev = event_pick(r->row, r->col); go(SC_EVENT); break;
     case N_MARKET: go(SC_MARKET); break;
     case N_REPAIR:

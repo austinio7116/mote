@@ -8,7 +8,7 @@ typedef struct {
 #include "chassis_meta.h"
 
 const WeaponDef WEAPON[NWEAPON] = {
-    /* name              tag     class         kind      salvo dmg   heat   reload range speed tons ammo colour              price */
+    /* name              tag     class         kind      salvo dmg   heat   reload range speed tons volleys colour           price */
     { "LIGHT LASER",    "LLAS", WC_ENERGY,    K_BEAM,   1,   3.0f, 0.035f, 1.6f, 160,   0, 0.5f,  0, RGB(255, 60, 50),    600 },
     { "MEDIUM LASER",   "MLAS", WC_ENERGY,    K_BEAM,   1,   5.0f, 0.065f, 2.4f, 270,   0, 1.0f,  0, RGB(90, 255, 110),  1400 },
     { "HEAVY LASER",    "HLAS", WC_ENERGY,    K_BEAM,   1,   9.0f, 0.15f,  3.6f, 420,   0, 5.0f,  0, RGB(90, 170, 255),  3600 },

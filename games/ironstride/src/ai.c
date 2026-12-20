@@ -32,12 +32,18 @@ static NOINL void pilot(Mech *m, float dt) {
         m->target = (int8_t)bi;
         if (m->ai == AI_FOLLOW && g_order == 1 && PLAYER->target >= 0) m->target = PLAYER->target;
         if (m->ai == AI_RAID && bi >= 0 && best > 230) m->target = -1;            /* raiders keep to their errand unless something is close */
+        if (m == PLAYER) {                                                      /* (the test pilot: buildings to knock down, when there are no mechs near) */
+            float bs = 900; m->raid = -1;
+            for (int i = 0; i < g_nst; i++) { Struct *s = &g_st[i]; if (!s->alive || s->side != 1 || (s->type != ST_HQ && s->type != ST_HANGAR && s->type != ST_DISH)) continue;
+                float d = v3_len(v3_sub(v3(s->x, m->pos.y, s->z), m->pos)); if (d < bs) { bs = d; m->raid = (int8_t)i; } }
+            if (m->raid >= 0 && bi >= 0 && best > 200) m->target = -1;
+        }
         if ((rnd() & 3) == 0) m->strafe = -m->strafe;
         if (m->strafe == 0) m->strafe = (rnd() & 1) ? 1 : -1;
     }
     float turn = 0;
     Vec3 dest = m->goal; float want_thr = 0; int fight = m->target >= 0;
-    if (m == PLAYER) { if (g_nav_on) dest = g_nav; }             /* (the test pilot: on to the next nav point) */
+    if (m == PLAYER) { if (m->raid >= 0) dest = v3(g_st[m->raid].x, 0, g_st[m->raid].z); else if (g_nav_on) dest = g_nav; }   /* (the test pilot: on to the next nav point) */
     else if (m->ai == AI_FOLLOW && g_order == 2) dest = m->goal;
     else if (m->ai == AI_FOLLOW) {                               /* in formation behind the player */
         Mat3 pf = yaw_frame(PLAYER->yaw);
@@ -79,7 +85,7 @@ static NOINL void pilot(Mech *m, float dt) {
                 if (combat_trigger(m, i)) room -= w->heat;
             }
         }
-    } else if (m->ai == AI_RAID && m->raid >= 0 && g_st[m->raid].alive && v3_len(v3_sub(v3(g_st[m->raid].x, m->pos.y, g_st[m->raid].z), m->pos)) < 200) {
+    } else if ((m->ai == AI_RAID || m == PLAYER) && m->raid >= 0 && g_st[m->raid].alive && v3_len(v3_sub(v3(g_st[m->raid].x, m->pos.y, g_st[m->raid].z), m->pos)) < 200) {
         /* at its mark: stand off and pour fire into the building */
         Struct *st = &g_st[m->raid];
         Vec3 aim = v3(st->x, st->y0 + st->h * 0.5f, st->z), ad = v3_sub(aim, mech_centre(m)); float dist = v3_len(ad);
@@ -101,8 +107,8 @@ static NOINL void pilot(Mech *m, float dt) {
         Mat3 f = yaw_frame(m->yaw + m->twist); m->aim = at(mech_centre(m), &f, v3(0, 0, 300));
     }
     /* walking into a wall or a slope and getting nowhere: turn off to one side for a while, then try again */
-    if (m->unstick > 0) { m->unstick -= dt; turn = m->strafe ? m->strafe : 1; want_thr = 0.8f; }
-    else if (m->thr > 0.3f && fabsf(m->speed) < 1.5f) { m->stuck += dt; if (m->stuck > 1.5f) { m->stuck = 0; m->unstick = 1.8f; if (m->strafe == 0) m->strafe = 1; } }
+    if (m->unstick > 0) { m->unstick -= dt; turn = m->unstick > 2.0f ? (m->strafe ? m->strafe : 1) : 0; want_thr = 0.9f; }      /* turn away, then walk on a while */
+    else if (m->thr > 0.3f && fabsf(m->speed) < 1.5f) { m->stuck += dt; if (m->stuck > 1.5f) { m->stuck = 0; m->unstick = 3.0f; m->strafe = (rnd() & 1) ? 1 : -1; } }
     else m->stuck = fmaxf(0, m->stuck - dt);
     m->thr = approach(m->thr, want_thr, 1.5f * dt);
     mech_move(m, turn, dt);

@@ -74,7 +74,6 @@ static NOINL void emit(Mech *m, int wi) {
     if (spread > 0) dir = v3_norm(v3_add(dir, v3(srnd() * spread, srnd() * spread, srnd() * spread)));
     int me = (int)(m - g_mech);
     sfx_at(KSND[d->kind], mz, m == PLAYER ? 0.8f : 0.6f);
-    if (w->ammo > 0) w->ammo--;
     switch (d->kind) {
     case K_BEAM: case K_PULSE: { float t = strike(me, m->side, mz, dir, d->range, d->dmg, 0); beam(mz, v3_add(mz, v3_scale(dir, t)), d->col, d->kind == K_PULSE ? 0.07f : 0.2f, d->dmg > 6); break; }
     case K_MG: { float t = strike(me, m->side, mz, dir, d->range, d->dmg, 0); beam(v3_add(mz, v3_scale(dir, t * 0.3f)), v3_add(mz, v3_scale(dir, t * 0.6f)), d->col, 0.04f, 0); break; }
@@ -93,6 +92,7 @@ static int trigger(Mech *m, int i) {
     if (w->cd > 0 || w->burst || w->ammo == 0 || !mech_has(m, w->sec) || m->shut > 0 || !m->alive) return 0;
     if (d->kind == K_LRM && m->target < 0) return 0;                       /* needs something to home on */
     w->cd = d->reload; w->burst = d->salvo; w->bt = 0;
+    if (w->ammo > 0) w->ammo--;                                            /* ammunition is counted in volleys */
     m->heat += d->heat;
     return 1;
 }
@@ -120,7 +120,7 @@ NOINL void combat_update(float dt) {
             if (!w->burst) continue;
             w->bt -= dt;
             while (w->burst && w->bt <= 0) {
-                if (w->ammo == 0 || !mech_has(m, w->sec)) { w->burst = 0; break; }
+                if (!mech_has(m, w->sec)) { w->burst = 0; break; }
                 emit(m, k); w->burst--;
                 int kd = WEAPON[w->type].kind;
                 w->bt += kd == K_PULSE ? 0.07f : kd == K_SHELL ? 0.11f : kd == K_LRM ? 0.05f : 0.08f;
