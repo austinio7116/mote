@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ironstride — Player's Guide</title>
+<style>
+  :root{
+    --bg:#080b14; --panel:#101627; --panel2:#161e33; --ink:#e4e9f4;
+    --dim:#94a0b8; --blue:#3f86ff; --bluel:#8fc0ff; --orange:#ff8a24; --gold:#ffcf4a;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#24304d; --grid:#151c30;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #3a3010 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #0f2a66 0%, transparent 60%),
+      linear-gradient(180deg,#0e1426,#080b14);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #5a2a08;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(8,11,20,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hrow">
+      <img class="hicon" src="img/gallery/ironstride-icon.png" alt="Ironstride icon">
+      <div class="htext">
+        <h1>IRONSTRIDE</h1>
+        <div class="sub">Command a lance of walking war machines across four worlds.</div>
+        <div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine</div>
+        <div class="badges">
+          <span class="badge">8 MECHS</span>
+          <span class="badge">16 WEAPONS</span>
+          <span class="badge">4 WORLDS A CAMPAIGN</span>
+          <span class="badge">6 KINDS OF CONTRACT</span>
+          <span class="badge">15 EVENTS</span>
+          <span class="badge">4 BOSSES</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#game">The game</a>
+  <a href="#controls">Controls</a>
+  <a href="#cockpit">The cockpit</a>
+  <a href="#heat">Heat and damage</a>
+  <a href="#weapons">Weapons</a>
+  <a href="#mechs">Mechs</a>
+  <a href="#campaign">The campaign</a>
+  <a href="#contracts">Contracts</a>
+  <a href="#events">Events</a>
+  <a href="#bosses">Bosses</a>
+  <a href="#company">Your company</a>
+  <a href="#tips">Tips</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="game">
+  <h2>The game</h2>
+  <p class="lede">You pilot a mech, a walking tank many metres tall, and lead a small company of them for hire.
+  Each campaign crosses four worlds. On each you choose a road across a map of contracts, events, markets and workshops, and at the end of the road the world's boss is waiting.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/ironstride-title.png" alt="The title screen"><div class="shotcap">The title screen</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-2.png" alt="A world map: the boss waits at the top"><div class="shotcap">A world map: the boss waits at the top</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-1.png" alt="In the cockpit"><div class="shotcap">In the cockpit</div></div>
+  </div>
+  <ul>
+    <li>Every world is made fresh for each campaign: hills and mountain ranges, forests, towns, bases and works.</li>
+    <li>Win a fight and you are paid, and you can take what is left of the enemy mechs: rebuild them for your bay, or strip their weapons.</li>
+    <li>Beat all four bosses to win the campaign. Lose a boss fight, or be left with no mech that can fight, and the campaign is over.</li>
+  </ul>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <div class="side">
+    <div>
+      <h3>In a fight</h3>
+      <div class="keys">
+        <span class="kb">▲ ▼ ◀ ▶</span><span><b>Look.</b> ◀ ▶ turn the upper body; ▲ ▼ aim lower or higher (the other way round unless you set LOOK: NORMAL). The legs keep walking the way they were.</span>
+        <span class="kb">LB + ▲ ▼</span><span><b>Throttle</b> up and down. The throttle stays where you leave it.</span>
+        <span class="kb">LB + ◀ ▶</span><span><b>Turn</b> the whole mech.</span>
+        <span class="kb">LB (tap)</span><span>Swing the upper body back to face the way you are walking.</span>
+        <span class="kb">A</span><span><b>Fire</b> the weapon group that is selected.</span>
+        <span class="kb">B</span><span><b>Fire everything</b> at once.</span>
+        <span class="kb">RB (tap)</span><span>Select the next <b>weapon group</b>.</span>
+        <span class="kb">RB + ▲ ▼</span><span><b>Zoom</b> in (2x, 4x) and out.</span>
+        <span class="kb">MENU</span><span><b>Pause</b>: squad orders, look up/down setting, abandon the contract.</span>
+      </div>
+      <h3>In the menus</h3>
+      <p>▲ ▼ to choose, A to pick, B to go back. On the map, ◀ ▶ choose where to go next.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/ironstride-zoom.png" alt="Zoomed in 4x"><div class="shotcap">Zoomed in 4x</div></div>
+  </div>
+</section>
+
+<section id="cockpit">
+  <h2>The cockpit</h2>
+  <p class="lede">The canopy sways with every stride and shakes when you are hit or fire a big gun.</p>
+  <div class="tw"><table><thead><tr><th>Where</th><th>What it shows</th></tr></thead><tbody>
+<tr><td class="nm">Top</td><td>A compass. The blue diamond on it is the nav point you are heading for; its name and distance are below on the left.</td></tr>
+<tr><td class="nm">Middle</td><td>The crosshair. It turns red when it is on an enemy, and the number beside it is the range in metres.</td></tr>
+<tr><td class="nm">Under the crosshair</td><td>How far the upper body is turned from the legs.</td></tr>
+<tr><td class="nm">Left</td><td>Heat. Red near the top means shutdown is close.</td></tr>
+<tr><td class="nm">Right</td><td>Throttle (green forwards, amber reverse) and your speed in km/h.</td></tr>
+<tr><td class="nm">Bottom left</td><td>Your mech: each part coloured by what is left of it (green, amber, red; dark means gone).</td></tr>
+<tr><td class="nm">Bottom middle</td><td>Radar, turned with your upper body: red dots enemies, blue friends, amber gun turrets.</td></tr>
+<tr><td class="nm">Bottom right</td><td>The selected weapon group and its weapons: green ready, amber reloading, red out of ammunition or destroyed.</td></tr>
+<tr><td class="nm">Top right</td><td>The locked enemy: its name and the state of each of its parts.</td></tr>
+</tbody></table></div>
+  <ul>
+    <li>Enemies have red corner marks round them; a <b>boss or a marked target</b> is purple and has amber marks. The one nearest your crosshair is locked, with a heavier box and its range.</li>
+    <li>When a hill or a building is between you and an enemy, its marks go dim and say <b>HIDDEN</b>.</li>
+    <li>Your guns rise and fall to the locked enemy by themselves once your upper body is turned onto it.</li>
+  </ul>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/ironstride-hidden.png" alt="Locked on, the enemy hidden behind a ridge"><div class="shotcap">Locked on, the enemy hidden behind a ridge</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-4.png" alt="Snow, hills and a town ahead"><div class="shotcap">Snow, hills and a town ahead</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-raze.png" alt="A demolition contract: four targets to destroy"><div class="shotcap">A demolition contract: four targets to destroy</div></div>
+  </div>
+</section>
+
+<section id="heat">
+  <h2>Heat and damage</h2>
+  <h3>Heat</h3>
+  <ul>
+    <li>Every weapon adds heat when it fires (the table below gives how much). Heat sinks take it away again; heavier mechs have more of them.</li>
+    <li>Above 80% your mech slows down. At 100% the reactor <b>shuts down</b> for four seconds: you cannot move or fire.</li>
+    <li>Ice worlds cool you a little faster; volcanic and desert worlds a little slower. A flamer heats its target.</li>
+  </ul>
+  <h3>Damage</h3>
+  <ul>
+    <li>A mech has eight parts: head, centre torso, left and right torso, two arms and two legs. Each has armour, and under it the structure.</li>
+    <li>Lose an arm and its weapons go with it. Lose a side torso and the arm on that side goes too.</li>
+    <li>Lose one leg and you limp at a third of your speed. Lose both, or the centre torso, or the head, and the mech is destroyed.</li>
+    <li>Shots from behind do 40% more damage to the torso.</li>
+  </ul>
+</section>
+
+<section id="weapons">
+  <h2>Weapons</h2>
+  <p class="lede">Every weapon fits a <b>hardpoint</b> of the same class: energy, ballistic or missile. Damage is per volley; heat is the share of the shutdown point one volley adds. Energy weapons need no ammunition; the others carry the number of volleys shown.</p>
+  <h3>Energy</h3>
+  <div class="tw"><table><thead><tr><th>Weapon</th><th>Tag</th><th>Damage</th><th>Reload</th><th>Range</th><th>Heat</th><th>Weight</th><th>Volleys</th><th>How it fires</th></tr></thead><tbody>
+<tr><td class="nm">Light Laser</td><td>LLAS</td><td>3</td><td>1.6 s</td><td>160 m</td><td>3.5%</td><td>0.5 t</td><td>–</td><td>Instant beam</td></tr>
+<tr><td class="nm">Medium Laser</td><td>MLAS</td><td>5</td><td>2.4 s</td><td>270 m</td><td>6.5%</td><td>1 t</td><td>–</td><td>Instant beam</td></tr>
+<tr><td class="nm">Heavy Laser</td><td>HLAS</td><td>9</td><td>3.6 s</td><td>420 m</td><td>15%</td><td>5 t</td><td>–</td><td>Instant, thicker beam</td></tr>
+<tr><td class="nm">Pulse Laser</td><td>PULS</td><td>4 × 1.7</td><td>2.0 s</td><td>220 m</td><td>8.5%</td><td>2 t</td><td>–</td><td>Four quick pulses</td></tr>
+<tr><td class="nm">Ion Lance</td><td>ION</td><td>11</td><td>4.5 s</td><td>520 m</td><td>24%</td><td>7 t</td><td>–</td><td>Slow glowing bolt with a blast</td></tr>
+<tr><td class="nm">Flamer</td><td>FLAM</td><td>1.2</td><td>0.35 s</td><td>70 m</td><td>4.5%</td><td>1 t</td><td>–</td><td>A stream of fire; heats the target too</td></tr>
+</tbody></table></div>
+  <h3>Ballistic</h3>
+  <div class="tw"><table><thead><tr><th>Weapon</th><th>Tag</th><th>Damage</th><th>Reload</th><th>Range</th><th>Heat</th><th>Weight</th><th>Volleys</th><th>How it fires</th></tr></thead><tbody>
+<tr><td class="nm">Machine Gun</td><td>MGUN</td><td>0.7</td><td>0.28 s</td><td>140 m</td><td>0</td><td>0.5 t</td><td>200</td><td>Instant, a little spread</td></tr>
+<tr><td class="nm">Autocannon 30</td><td>AC30</td><td>3 × 1.6</td><td>1.5 s</td><td>480 m</td><td>2%</td><td>6 t</td><td>45</td><td>Three-shell burst; shells drop at range</td></tr>
+<tr><td class="nm">Autocannon 60</td><td>AC60</td><td>2 × 4</td><td>2.6 s</td><td>380 m</td><td>4.5%</td><td>9 t</td><td>24</td><td>Two-shell burst</td></tr>
+<tr><td class="nm">Autocannon 120</td><td>A120</td><td>15</td><td>4.6 s</td><td>230 m</td><td>10%</td><td>14 t</td><td>8</td><td>One heavy shell with a blast</td></tr>
+<tr><td class="nm">Gauss Rifle</td><td>GAUS</td><td>15</td><td>5.2 s</td><td>620 m</td><td>2%</td><td>15 t</td><td>8</td><td>A very fast slug with a blast and a big kick</td></tr>
+</tbody></table></div>
+  <h3>Missile</h3>
+  <p>Every missile and rocket also does 30% of its damage to other enemies within 7 metres of where it lands.</p>
+  <div class="tw"><table><thead><tr><th>Weapon</th><th>Tag</th><th>Damage</th><th>Reload</th><th>Range</th><th>Heat</th><th>Weight</th><th>Volleys</th><th>How it fires</th></tr></thead><tbody>
+<tr><td class="nm">Rocket Pod</td><td>RCKT</td><td>6 × 2.2</td><td>4.0 s</td><td>300 m</td><td>7%</td><td>2 t</td><td>10</td><td>Unguided; spreads and drops</td></tr>
+<tr><td class="nm">Viper 4</td><td>VIP4</td><td>4 × 2.6</td><td>3.6 s</td><td>240 m</td><td>7%</td><td>3 t</td><td>12</td><td>Home on your locked target</td></tr>
+<tr><td class="nm">Viper 6</td><td>VIP6</td><td>6 × 2.6</td><td>4.2 s</td><td>240 m</td><td>10%</td><td>4.5 t</td><td>10</td><td>Home on your locked target</td></tr>
+<tr><td class="nm">Longspear 10</td><td>LS10</td><td>10 × 1.3</td><td>5.5 s</td><td>640 m</td><td>10%</td><td>5 t</td><td>12</td><td>Lofted, then home in; need a lock to fire</td></tr>
+<tr><td class="nm">Longspear 20</td><td>LS20</td><td>20 × 1.3</td><td>6.5 s</td><td>640 m</td><td>17%</td><td>10 t</td><td>8</td><td>Lofted, then home in; need a lock to fire</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="mechs">
+  <h2>Mechs</h2>
+  <p class="lede">Faster mechs are lighter and carry less. <b>Payload</b> is the weight of weapons a mech can carry.</p>
+  <div class="tw"><table><thead><tr><th>Mech</th><th>Weight</th><th>Class</th><th>Top speed</th><th>Energy</th><th>Ballistic</th><th>Missile</th><th>Payload</th></tr></thead><tbody>
+<tr><td class="nm">Kestrel</td><td>25 t</td><td>Light</td><td>108 km/h</td><td>2</td><td>1</td><td>1</td><td>9 t</td></tr>
+<tr><td class="nm">Jackal</td><td>35 t</td><td>Light</td><td>97 km/h</td><td>3</td><td>1</td><td>1</td><td>13 t</td></tr>
+<tr><td class="nm">Lancer</td><td>45 t</td><td>Medium</td><td>79 km/h</td><td>3</td><td>1</td><td>1</td><td>18 t</td></tr>
+<tr><td class="nm">Vagrant</td><td>55 t</td><td>Medium</td><td>72 km/h</td><td>2</td><td>1</td><td>2</td><td>24 t</td></tr>
+<tr><td class="nm">Warden</td><td>65 t</td><td>Heavy</td><td>58 km/h</td><td>3</td><td>2</td><td>2</td><td>35 t</td></tr>
+<tr><td class="nm">Ravager</td><td>75 t</td><td>Heavy</td><td>54 km/h</td><td>3</td><td>2</td><td>1</td><td>42 t</td></tr>
+<tr><td class="nm">Colossus</td><td>95 t</td><td>Assault</td><td>43 km/h</td><td>5</td><td>2</td><td>1</td><td>60 t</td></tr>
+<tr><td class="nm">Behemoth</td><td>100 t</td><td>Assault</td><td>40 km/h</td><td>3</td><td>3</td><td>2</td><td>68 t</td></tr>
+</tbody></table></div>
+  <p>You will also meet tanks and supply haulers. They have no salvage worth taking.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/ironstride-bay.png" alt="The mech bay"><div class="shotcap">The mech bay</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-mech.png" alt="A mech: loadout, repairs, sale"><div class="shotcap">A mech: loadout, repairs, sale</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-load.png" alt="A loadout: place, class, weapon, group"><div class="shotcap">A loadout: place, class, weapon, group</div></div>
+  </div>
+</section>
+
+<section id="campaign">
+  <h2>The campaign</h2>
+  <div class="side">
+    <div>
+      <p>Start a <b>new campaign</b> from the title and choose your lance:</p>
+      <div class="tw"><table><thead><tr><th>Lance</th><th>You start with</th></tr></thead><tbody>
+<tr><td class="nm">Recon lance</td><td>A Jackal for you, a Kestrel with a pilot, 30,000</td></tr>
+<tr><td class="nm">Line lance</td><td>A Lancer for you, a Jackal with a pilot, 16,000</td></tr>
+<tr><td class="nm">Iron Fist</td><td>A Warden for you alone, 9,000</td></tr>
+</tbody></table></div>
+      <p>Then the first world's map. You start at the bottom; the boss is at the top. Each step you choose one of the places joined to where you are. You cannot go back.</p>
+    </div>
+    <div><img class="shot" src="img/gallery/ironstride-start.png" alt="Choosing a lance"><div class="shotcap">Choosing a lance</div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Mark</th><th>Place</th><th>What happens</th></tr></thead><tbody>
+<tr><td class="nm">C</td><td>Contract</td><td>A fight for pay and salvage (see below).</td></tr>
+<tr><td class="nm">E</td><td>Elite contract</td><td>A harder fight that pays more.</td></tr>
+<tr><td class="nm">?</td><td>Event</td><td>Something happens on the road, and you choose what to do (see below).</td></tr>
+<tr><td class="nm">M</td><td>Market</td><td>Buy mechs and weapons, sell weapons, hire pilots, and use your mech bay. Choose LEAVE when you are done.</td></tr>
+<tr><td class="nm">+</td><td>Workshop</td><td>Every mech is mended for nothing, and hurt pilots recover a fight sooner.</td></tr>
+<tr><td class="nm">B</td><td>Boss</td><td>The fight for the world.</td></tr>
+</tbody></table></div>
+  <ul>
+    <li>Each world gets harder: tougher contracts, heavier enemies and better mechs for sale. Every world has at least one market and one workshop before its boss.</li>
+    <li>The worlds are four of five: desert, tundra, grassland, volcanic and airless, in a different order each campaign.</li>
+    <li>Press B on the map for your company: mech bay, lance, pilots, settings, and to abandon the campaign.</li>
+    <li>The campaign is saved as you go. CONTINUE on the title picks it up. Your best result and your wins are kept between campaigns.</li>
+  </ul>
+</section>
+
+<section id="contracts">
+  <h2>Contracts</h2>
+  <p class="lede">Before a contract you see what it is, the bonus, the opposition in tons and the pay. LAUNCH starts it; MECH BAY and LANCE let you get ready first.</p>
+  <div class="tw"><table><thead><tr><th>Contract</th><th>The job</th><th>Bonus (20% more pay)</th></tr></thead><tbody>
+<tr><td class="nm">Strike</td><td>Find and destroy the enemy lances at two nav points.</td><td>Lose none of your lance.</td></tr>
+<tr><td class="nm">Demolition</td><td>Destroy the command post, its hangars and its dish. The base has gun turrets.</td><td>Destroy the fuel tanks too.</td></tr>
+<tr><td class="nm">Defence</td><td>Hold your command post against three waves.</td><td>Keep both hangars standing.</td></tr>
+<tr><td class="nm">Assassination</td><td>Kill the enemy commander (in purple).</td><td>Do it in under 4 minutes.</td></tr>
+<tr><td class="nm">Escort</td><td>Bring three haulers home past two ambushes.</td><td>All three arrive.</td></tr>
+<tr><td class="nm">Recon</td><td>Stand at three nav points while you scan each one.</td><td>Finish in under 5 minutes 30.</td></tr>
+</tbody></table></div>
+  <p>If the mech you are flying is destroyed, the contract is lost, and the mechs that fell are left on the field. You carry on with what you have left.</p>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/ironstride-offer.png" alt="A boss contract"><div class="shotcap">A boss contract</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-salvage.png" alt="Salvage after a win"><div class="shotcap">Salvage after a win</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-market.png" alt="The market"><div class="shotcap">The market</div></div>
+  </div>
+</section>
+
+<section id="events">
+  <h2>Events</h2>
+  <p class="lede">A <b>?</b> on the map is one of these. Each choice is on a separate line.</p>
+  <div class="tw"><table><thead><tr><th>Event</th><th>Choices and what they do</th></tr></thead><tbody>
+<tr><td class="nm">Distress call</td><td>Go to their aid: a fight against raiders who are already close. It pays (9,000 on the first world, 6,000 more on each world after) and there is salvage.<br>Keep moving: nothing happens.</td></tr>
+<tr><td class="nm">Empty depot</td><td>Search it: usually you find a weapon for your stores; sometimes it is booby-trapped and your mech loses 30% of its armour.<br>Leave it.</td></tr>
+<tr><td class="nm">Fallen mech</td><td>Haul it in (4,000): a light or medium mech (heavier on later worlds) joins your bay, badly battered.<br>Take its guns: two weapons for your stores.<br>Leave it.</td></tr>
+<tr><td class="nm">Pilot for hire</td><td>Hire them (5,000): a pilot of skill 40 to 69 joins.<br>No thanks.</td></tr>
+<tr><td class="nm">Storm front</td><td>Push through: every mech loses 15% of its armour.<br>Wait it out: 3,000 in supplies.</td></tr>
+<tr><td class="nm">Smugglers</td><td>Buy it (5,000): a gauss rifle for your stores.<br>Turn them in: the police pay you 2,500.<br>Ignore them.</td></tr>
+<tr><td class="nm">Farm workshop</td><td>Pay for repairs: every mech mended at half the usual price.<br>Decline.</td></tr>
+<tr><td class="nm">Ambush</td><td>Fight: hostile mechs close in. Nobody pays, but there is salvage.</td></tr>
+<tr><td class="nm">Rival ace</td><td>Accept: a duel with one enemy ace, alone. The prize is 15,000, plus salvage.<br>Refuse.</td></tr>
+<tr><td class="nm">Supply cache</td><td>Take them: 3,000 to 8,000 credits, and sometimes a weapon.</td></tr>
+<tr><td class="nm">Fever (only if a hired pilot is fit)</td><td>Medicine (3,000): all is well.<br>Let them rest: a pilot sits out the next two fights.</td></tr>
+<tr><td class="nm">Scrap dealer (only if you have spare weapons)</td><td>Sell them all: every weapon in your stores, at 60% of its price.<br>Not today.</td></tr>
+<tr><td class="nm">Old battlefield</td><td>Scavenge: usually two weapons, one perhaps a big one; sometimes a mine, and your legs lose 40% of their armour.<br>Move on.</td></tr>
+<tr><td class="nm">Minefield</td><td>Cross it: your mech's legs lose 60% of their armour.<br>Go round: 2,500.</td></tr>
+<tr><td class="nm">Deserters</td><td>Take the deal: a light or medium mech joins, in fair condition.<br>Turn them away.</td></tr>
+</tbody></table></div>
+  <div class="grid g3">
+    <div><img class="shot" src="img/gallery/ironstride-event.png" alt="An event"><div class="shotcap">An event</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-end.png" alt="The end of a campaign"><div class="shotcap">The end of a campaign</div></div>
+    <div><img class="shot" src="img/gallery/ironstride-titan.png" alt="Fighting the Titan"><div class="shotcap">Fighting the Titan</div></div>
+  </div>
+</section>
+
+<section id="bosses">
+  <h2>Bosses</h2>
+  <p class="lede">Every world ends with the same boss in the same order. Each is a mech built bigger and armoured far beyond the usual, painted purple, with its name and a bar of what it has left at the top of your view. The bonus for each is to destroy its escort too.</p>
+  <div class="tw"><table><thead><tr><th>World</th><th>Boss</th><th>What to expect</th></tr></thead><tbody>
+<tr><td class="nm">1</td><td>The Hound</td><td>A Ravager a third bigger than usual, flown by an ace, with two hunters at its side. It comes for you once you are close.</td></tr>
+<tr><td class="nm">2</td><td>The Bulwark</td><td>A Behemoth half as big again in a walled base, with gun turrets on the corners and tanks about it.</td></tr>
+<tr><td class="nm">3</td><td>Stormcaller</td><td>A missile-carrying Vagrant half as big again. It calls down shellfire: a red ring appears on the ground where you are going, and blows up three seconds later. Keep moving.</td></tr>
+<tr><td class="nm">4</td><td>The Titan</td><td>A Colossus more than twice the usual size. As it weakens it calls in reinforcements, twice.</td></tr>
+</tbody></table></div>
+  <p>Win and the boss's wreck can be salvaged like any other. Lose and the campaign is over.</p>
+  <div><img class="shot" src="img/gallery/ironstride-bulwark.png" alt="The Bulwark"><div class="shotcap">The Bulwark</div></div>
+</section>
+
+<section id="company">
+  <h2>Your company</h2>
+  <h3>Mech bay</h3>
+  <ul>
+    <li>Choose a mech to change its <b>loadout</b>, <b>repair</b> it or <b>sell</b> it.</li>
+    <li>Repairs here are field repairs and cost half as much again. A workshop on the map mends everything for nothing.</li>
+    <li>In the loadout, each line is a hardpoint: its place (LA left arm, RT right torso and so on), its class (E, B or M), the weapon and its group. Pick a line to change the weapon from your stores; ◀ ▶ change its group (1, 2 or 3). The total at the bottom must stay within the payload.</li>
+  </ul>
+  <h3>Lance and pilots</h3>
+  <ul>
+    <li>Up to four mechs go out: yours and three more. Each needs a pilot. Pilots get better with every fight they fly, and cost a fee each time.</li>
+    <li>A pilot whose mech is destroyed is hurt and sits out two fights, or sometimes does not come back.</li>
+    <li>From the pause menu you can order your lance to <b>attack your target</b>, <b>form on you</b> or <b>hold where they are</b>.</li>
+  </ul>
+  <h3>Salvage</h3>
+  <ul>
+    <li>After a win, every enemy mech you destroyed is listed. Pay its repair bill to take the whole mech, with its surviving weapons still fitted, or strip its weapons for your stores.</li>
+    <li>A clean kill is cheap salvage: a mech brought down through the legs or the head costs much less to rebuild than one blown apart through the middle.</li>
+  </ul>
+</section>
+
+<section id="tips">
+  <h2>Tips</h2>
+  <ul>
+    <li><b>Mind your heat.</b> Firing everything at once with B is powerful, but a shutdown in a fight is often the end.</li>
+    <li><b>Keep moving.</b> A moving mech is hit less, and Stormcaller's shellfire lands where you were going.</li>
+    <li><b>Use the hills.</b> If its marks say HIDDEN, it cannot hit you either.</li>
+    <li><b>Twist, don't turn.</b> Keep walking past an enemy and turn your upper body to keep firing.</li>
+    <li><b>Spend on repairs before a boss.</b> Plan your road through a workshop.</li>
+    <li><b>Take the legs.</b> A legged mech is slow, and cheap to salvage.</li>
+  </ul>
+</section>
+
+</main>
+<footer><div class="wrap">Ironstride 1.0.0 · by austinio7116 · a Mote engine game for the Thumby Color</div></footer>
+</body>
+</html>
