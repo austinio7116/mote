@@ -212,7 +212,7 @@ static void g_update(float dt) {
         if (++fr % 6 == 0) {
             int sc = merc_screen(); if (sc != last) { last = sc; stay = 0; }
             static const MoteBtnId SEQ[6] = { MOTE_BTN_A, MOTE_BTN_A, MOTE_BTN_DOWN, MOTE_BTN_A, MOTE_BTN_DOWN, MOTE_BTN_B };
-            MoteBtnId b = SEQ[stay++ % 6]; fake.just_pressed[b] = 1; fake.held[b] = 1;
+            MoteBtnId b = sc == 10 ? MOTE_BTN_B : SEQ[stay++ % 6]; fake.just_pressed[b] = 1; fake.held[b] = 1;     /* (in a market: just leave) */
         }
         in = &fake;
     }
