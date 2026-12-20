@@ -1,8 +1,49 @@
 {
  "schema": 1,
- "generated": "2026-12-12T11:11:21+00:00",
+ "generated": "2026-12-20T09:50:58+00:00",
  "min_firmware": "1.34.0",
  "games": [
+  {
+   "id": "ironstride",
+   "name": "Ironstride",
+   "author": "austinio7116",
+   "version": "1.0.0",
+   "abi": 47,
+   "size": 254660,
+   "sha256": "377b693fe3220ba0e9d84dc6ad4b30f455868b65f86e93ba445e092ee64de177",
+   "file": "games/Ironstride.mote",
+   "icon": "img/gallery/ironstride-icon.png",
+   "thumb": "img/gallery/ironstride-1.png",
+   "screenshots": [
+    "img/gallery/ironstride-1.png",
+    "img/gallery/ironstride-2.png",
+    "img/gallery/ironstride-3.png",
+    "img/gallery/ironstride-4.png"
+   ],
+   "tag": "Mech combat and a mercenary campaign",
+   "desc": "Pilot a walking war machine from the cockpit and lead a lance of them for hire. The canopy sways with every stride; twist the upper body while the legs walk on, watch your heat, and fire in groups: lasers, pulse lasers, an ion lance, flamers, machine guns, autocannon, a gauss rifle, rockets and homing missiles, sixteen weapons in all across eight mechs from 25 to 100 tons. Every part of a mech takes damage on its own: shoot off an arm and its guns go with it, take a leg and it limps. A CAMPAIGN crosses four worlds drawn from five (desert, tundra, grassland, volcanic, airless), each made fresh with hills, mountain ranges, forests, towns, bases and works. Climb each world's branching map through contracts (strike, demolition, defence, assassination, escort, recon), elite contracts, fifteen kinds of event, markets and workshops, to its boss: the Hound, the Bulwark, Stormcaller and the Titan. After a win, salvage what is left of the enemy: rebuild a wreck for your bay or strip its weapons. Hire pilots, refit your mechs, and keep your company alive.<br><br><b>Controls:</b> D-pad look · LB + D-pad throttle and turn · A fire group · B fire all · RB next group · RB + up/down zoom.",
+   "guide": "ironstride-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_ironstride.so",
+     "size": 405424,
+     "sha256": "2ab9ff790390b584a57f7b5ec5a4af2af574a1434316d16192a992c4ab9fbec8"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_ironstride.so",
+     "size": 386004,
+     "sha256": "89b170172a7d6f1d55c9e29d27d7375daaeecb4bf7431b5ce5cfdc7d45c46bf2"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_ironstride.so",
+     "size": 425016,
+     "sha256": "3efb5b152a48a922bc2bc76a7ee02022db3b793525824d28971ef58149eeeb9d"
+    }
+   }
+  },
   {
    "id": "nova",
    "name": "Nova",
