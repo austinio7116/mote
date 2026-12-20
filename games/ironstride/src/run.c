@@ -27,6 +27,9 @@ void run_new(int start) {
     else if (start == 1) { bay_stock(&g_co.bay[0], CH_LANCER, 0); bay_stock(&g_co.bay[1], CH_JACKAL, 1); g_co.cr = 16000; }
     else { bay_stock(&g_co.bay[0], CH_WARDEN, 0); g_co.cr = 9000; }
     g_co.lance[0] = 0;
+#ifdef MOTE_HOST
+    if (getenv("IRON_START_CH")) bay_stock(&g_co.bay[0], atoi(getenv("IRON_START_CH")) % NMECHCH, 0);     /* (tests: a stronger mech to see the later worlds) */
+#endif
     if (start < 2) { g_co.lance[1] = 1; g_co.pilot[0].used = 1; g_co.pilot[0].name = (uint8_t)(r->seed % 12); g_co.pilot[0].skill = 40; }
     g_co.stock[W_MLAS] = 1; g_co.stock[W_MG] = 1;
     run_world(0);

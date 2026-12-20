@@ -15,7 +15,7 @@ const WeaponDef WEAPON[NWEAPON] = {
     { "PULSE LASER",    "PULS", WC_ENERGY,    K_PULSE,  4,   1.7f, 0.085f, 2.0f, 220,   0, 2.0f,  0, RGB(255, 210, 60),  2400 },
     { "ION LANCE",      "ION ", WC_ENERGY,    K_BOLT,   1,  11.0f, 0.24f,  4.5f, 520, 260, 7.0f,  0, RGB(150, 190, 255), 5200 },
     { "FLAMER",         "FLAM", WC_ENERGY,    K_FLAME,  1,   1.2f, 0.045f, 0.35f, 70,   0, 1.0f,  0, RGB(255, 150, 40),   700 },
-    { "MACHINE GUN",    "MGUN", WC_BALLISTIC, K_MG,     1,   0.7f, 0.0f,   0.11f, 140,  0, 0.5f, 200, RGB(255, 230, 150), 300 },
+    { "MACHINE GUN",    "MGUN", WC_BALLISTIC, K_MG,     1,   0.7f, 0.0f,   0.28f, 140,  0, 0.5f, 200, RGB(255, 230, 150), 300 },
     { "AUTOCANNON 30",  "AC30", WC_BALLISTIC, K_SHELL,  3,   1.6f, 0.02f,  1.5f, 480, 330, 6.0f, 45, RGB(255, 220, 120), 2200 },
     { "AUTOCANNON 60",  "AC60", WC_BALLISTIC, K_SHELL,  2,   4.0f, 0.045f, 2.6f, 380, 280, 9.0f, 24, RGB(255, 200, 100), 3800 },
     { "AUTOCANNON 120", "A120", WC_BALLISTIC, K_SHELL,  1,  15.0f, 0.10f,  4.6f, 230, 220, 14.0f, 8, RGB(255, 180, 80),  6200 },
@@ -29,21 +29,21 @@ const WeaponDef WEAPON[NWEAPON] = {
 const ChassisDef CHASSIS[NCHASSIS] = {
     /* name       mesh class tons speed turn twist rate   armour: HD CT LT RT LA RA LL RL          inner                          sinks hardpoints, price, payload */
     { "KESTREL",  0, 0, 25, 30, 1.7f, 1.9f, 2.6f, { 8, 16, 12, 12, 8, 8, 12, 12 },       { 3, 8, 6, 6, 4, 4, 6, 6 },       10, 4,
-      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_BALLISTIC }, { S_LT, WC_MISSILE } }, 18000, 6 },
+      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_BALLISTIC }, { S_LT, WC_MISSILE } }, 18000, 9 },
     { "JACKAL",   1, 0, 35, 27, 1.6f, 1.8f, 2.4f, { 9, 22, 16, 16, 11, 11, 17, 17 },     { 3, 11, 8, 8, 5, 5, 8, 8 },      11, 5,
-      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_BALLISTIC } }, 30000, 11 },
+      { { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_BALLISTIC } }, 30000, 13 },
     { "LANCER",   2, 1, 45, 22, 1.3f, 1.6f, 2.0f, { 9, 28, 20, 20, 14, 14, 22, 22 },     { 3, 14, 10, 10, 7, 7, 10, 10 },  12, 5,
-      { { S_LA, WC_BALLISTIC }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_ENERGY }, { S_CT, WC_ENERGY } }, 44000, 17 },
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_ENERGY }, { S_CT, WC_ENERGY } }, 44000, 18 },
     { "VAGRANT",  3, 1, 55, 20, 1.2f, 1.7f, 2.0f, { 9, 32, 24, 24, 16, 16, 26, 26 },     { 3, 18, 12, 12, 8, 8, 12, 12 },  13, 5,
-      { { S_LA, WC_MISSILE }, { S_RA, WC_MISSILE }, { S_CT, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_BALLISTIC } }, 58000, 23 },
+      { { S_LA, WC_MISSILE }, { S_RA, WC_MISSILE }, { S_CT, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_BALLISTIC } }, 58000, 24 },
     { "WARDEN",   4, 2, 65, 16, 1.0f, 1.4f, 1.6f, { 9, 40, 28, 28, 22, 22, 30, 30 },     { 3, 21, 15, 15, 10, 10, 15, 15 }, 15, 7,
-      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_ENERGY } }, 78000, 32 },
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_ENERGY } }, 78000, 35 },
     { "RAVAGER",  5, 2, 75, 15, 0.95f, 1.3f, 1.5f, { 9, 46, 32, 32, 26, 26, 34, 34 },    { 3, 24, 17, 17, 12, 12, 17, 17 }, 16, 6,
-      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_MISSILE } }, 96000, 40 },
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_CT, WC_ENERGY }, { S_LT, WC_MISSILE } }, 96000, 42 },
     { "COLOSSUS", 6, 3, 95, 12, 0.75f, 1.2f, 1.3f, { 9, 56, 40, 40, 32, 32, 42, 42 },    { 3, 30, 21, 21, 16, 16, 21, 21 }, 18, 8,
-      { { S_RT, WC_BALLISTIC }, { S_LT, WC_MISSILE }, { S_LA, WC_ENERGY }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_RA, WC_BALLISTIC }, { S_CT, WC_ENERGY }, { S_HEAD, WC_ENERGY } }, 132000, 50 },
+      { { S_RT, WC_BALLISTIC }, { S_LT, WC_MISSILE }, { S_LA, WC_ENERGY }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_RA, WC_BALLISTIC }, { S_CT, WC_ENERGY }, { S_HEAD, WC_ENERGY } }, 132000, 60 },
     { "BEHEMOTH", 7, 3, 100, 11, 0.7f, 1.1f, 1.2f, { 9, 62, 44, 44, 34, 34, 44, 44 },    { 3, 32, 22, 22, 17, 17, 22, 22 }, 19, 8,
-      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_BALLISTIC }, { S_HEAD, WC_ENERGY } }, 156000, 56 },
+      { { S_LA, WC_BALLISTIC }, { S_RA, WC_BALLISTIC }, { S_LA, WC_ENERGY }, { S_RA, WC_ENERGY }, { S_LT, WC_MISSILE }, { S_RT, WC_MISSILE }, { S_CT, WC_BALLISTIC }, { S_HEAD, WC_ENERGY } }, 156000, 68 },
     { "RHINO",    8, 4, 40, 14, 0.9f, 3.2f, 1.6f, { 1, 34, 1, 1, 1, 1, 1, 1 },           { 1, 14, 1, 1, 1, 1, 1, 1 },      10, 2,
       { { S_CT, WC_BALLISTIC }, { S_CT, WC_BALLISTIC } }, 0, 0 },
     { "MULE",     9, 4, 30, 13, 0.9f, 0.1f, 0.1f, { 1, 26, 1, 1, 1, 1, 1, 1 },           { 1, 12, 1, 1, 1, 1, 1, 1 },      10, 0, { { 0, 0 } }, 0, 0 },
@@ -307,6 +307,9 @@ int mech_ray(const Mech *m, Vec3 from, Vec3 dir, float maxd, float *t) {
 }
 static void kill(Mech *m, int from) {
     if (!m->alive) return;
+#ifdef MOTE_HOST
+    if (getenv("IRON_DEATHS") && m == PLAYER) { fprintf(stderr, "PLAYER KILLED by %d:", from); for (int k = 0; k < NSEC; k++) fprintf(stderr, " %.0f/%.0f", m->armor[k], m->inner[k]); fprintf(stderr, "\n"); }
+#endif
     m->alive = 0; m->dying = 0.001f; m->thr = 0;
     fx_boom(mech_centre(m), CM(m)->radius * 2.2f);
     sfx_at(SX_BIGBOOM, m->pos, 1.0f);
@@ -336,12 +339,13 @@ void mech_hit(Mech *m, Vec3 p, float dmg, int from) {
     const ChassisMesh *c = CM(m);
     Mat3 T = yaw_frame(m->yaw + m->twist), L = yaw_frame(m->yaw);
     Vec3 d = v3_sub(p, m->pos);
-    float lx = v3_dot(d, T.r[0]) / c->sh.x, h = d.y;
+    float lx = v3_dot(d, T.r[0]) / c->sh.x + srnd() * 0.45f, h = d.y;      /* a walking target: hits wander across the plate */
+    dmg *= 0.6f;                                                             /* armour shrugs off more than the raw figures */
     int sec;
     if (c->bird == 2) sec = S_CT;
     else if (h < m->hip * 0.92f) sec = v3_dot(d, L.r[0]) < 0 ? S_LL : S_RL;
     else if (fabsf(lx) > 0.72f) sec = lx < 0 ? S_LA : S_RA;
-    else if (fabsf(lx) < 0.3f) sec = (h > m->hip + c->waist + c->eye.y - 0.4f && (rnd() & 3) == 0) ? S_HEAD : S_CT;
+    else if (fabsf(lx) < 0.3f) sec = (h > m->hip + c->waist + c->eye.y - 0.4f && (rnd() & 7) == 0) || (rnd() & 31) == 0 ? S_HEAD : S_CT;
     else sec = lx < 0 ? S_LT : S_RT;
     if ((sec == S_LA || sec == S_RA) && !mech_has(m, sec)) sec = sec == S_LA ? S_LT : S_RT;
     if (v3_dot(d, T.r[2]) < -0.4f * c->radius && sec >= S_CT && sec <= S_RT) dmg *= 1.4f;     /* from behind: thinner plate */

@@ -362,6 +362,15 @@ void merc_debug_screen(const char *v) {
     if (sc == SC_EVENT) s_ev = arg;
     if (sc == SC_EVRES) { s_ev = arg; s_ev_fight = event_choose(arg, 0, s_res); }
     if (sc == SC_OFFER) { Run *r = &g_co.run; r->row = arg ? MAP_ROWS - 1 : 2; r->col = 0; if (!arg) r->node[2][0].type = N_ELITE; run_contract(r->row, 0, &s_offer[0]); s_off = 0; s_want = 1; }
+    if (sc == SC_SALVAGE || sc == SC_DEBRIEF) {
+        Result *r = &g_result; memset(r, 0, sizeof *r); r->won = 1; r->kills = 3; r->pay = 31000; r->bonus = 6200; r->bonus_done = 1; r->nsalv = 2;
+        r->salv[0].chassis = CH_LANCER; r->salv[1].chassis = CH_WARDEN;
+        for (int k = 0; k < NSEC; k++) { r->salv[0].armor[k] = (uint8_t)(CHASSIS[CH_LANCER].armor[k] * 2 / 3); r->salv[0].inner[k] = CHASSIS[CH_LANCER].inner[k];
+                                         r->salv[1].armor[k] = (uint8_t)(CHASSIS[CH_WARDEN].armor[k] / 4); r->salv[1].inner[k] = (uint8_t)(CHASSIS[CH_WARDEN].inner[k] / 2); }
+        r->salv[1].inner[S_CT] = 0;
+        for (int w = 0; w < MAXWP; w++) { r->salv[0].wp[w] = w < 3 ? (uint8_t)(w == 0 ? W_AC_M : w == 1 ? W_MLAS : W_SRM4) : WP_NONE; r->salv[1].wp[w] = w < 2 ? (uint8_t)W_LRM10 : WP_NONE; }
+        r->salv[1].dam = 1; s_nitem = 2; s_after = SC_MAP; g_co.cr = 52000;
+    }
     if (sc == SC_END) { g_co.run.battles = 14; g_co.run.kills = 31; g_co.run.world = 2; finish_run(0); }
     if (sc == SC_MAP && arg) { Run *r = &g_co.run; r->row = 2; r->col = 0; r->path[0] = 1; r->path[1] = 0; r->path[2] = 0; }
 }
@@ -630,6 +639,7 @@ void merc_overlay(uint16_t *fb) {
         g_api->blit(fb, lg, (128 - lg->w) / 2, 4, 0, 0, lg->w, lg->h, 0, 0, 128);
     } else {
         if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 14, RGB(26, 34, 50), 1, 0, 128);
+        else for (int y = 0; y < 14; y++) for (int x = 0; x < 128; x++) fb[y * 128 + x] = scale565(fb[y * 128 + x], 9);   /* over the picture: the title on a dark band */
         mote_ftext(g_api, fb, F, s_title, 3, 1, COL[C_HEAD]);
     }
     if (s_sel < s_top) s_top = s_sel; if (s_sel >= s_top + rows) s_top = s_sel - rows + 1;

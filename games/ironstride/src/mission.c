@@ -22,7 +22,7 @@ static int enemy(int chassis, Vec3 pos, int ai) {
     int i = free_slot(); if (i < 0) return -1;
     mech_spawn(i, chassis, 1, pos, PI + (FR() - 0.5f)); mech_stock(&g_mech[i], NEXT() % 3);
     g_mech[i].ai = (uint8_t)ai; g_mech[i].goal = g_mech[i].pos;
-    g_mech[i].skill = clampf(0.25f + M.diff * 0.055f + FR() * 0.15f, 0.2f, 0.92f);
+    g_mech[i].skill = clampf(0.18f + M.diff * 0.055f + FR() * 0.15f, 0.15f, 0.92f);
     return i;
 }
 /* a force worth so many tons, heavier machines the harder the contract */
@@ -47,7 +47,7 @@ NOINL void mission_start(const Contract *c) {
     M.type = c->type; M.diff = c->diff; M.r = c->seed; M.hq = -1; M.boss = -1; g_mission_t = 0;
     world_gen(c->seed, c->biome); combat_reset();
     memset(g_mech, 0, sizeof g_mech);
-    float tons = 34 + c->diff * 26;
+    float tons = 22 + c->diff * 24;                      /* the enemy's weight in the field: a level 1 job is a light lance */
     Vec3 start = v3(0, 0, 0); float yaw0 = 0;
     switch (c->type) {
     case M_BOSS: {
@@ -287,7 +287,7 @@ void mission_brief(const Contract *c, char L[5][26]) {
     static const char *const WHAT2[M_NTYPE] = { "ENEMY LANCES", "HANGARS AND DISH", "AGAINST THREE WAVES", "COMMANDER", "THROUGH TWO AMBUSHES", "GET OUT", "STANDS IN YOUR WAY" };
     static const char *const BONUS[M_NTYPE] = { "BONUS: LOSE NO MECH", "BONUS: FUEL TANKS TOO", "BONUS: KEEP BOTH HANGARS", "BONUS: UNDER 4 MINUTES", "BONUS: ALL THREE ARRIVE", "BONUS: UNDER 5:30", "BONUS: ITS ESCORT TOO" };
     strcpy(L[0], WHAT[c->type]); strcpy(L[1], WHAT2[c->type]); strcpy(L[2], BONUS[c->type]);
-    int t = 34 + c->diff * 26; char *p = L[3];
+    int t = 22 + c->diff * 24; char *p = L[3];
     strcpy(p, "OPPOSITION ABOUT "); p += strlen(p);
     if (t >= 100) *p++ = (char)('0' + t / 100); *p++ = (char)('0' + t / 10 % 10); *p++ = (char)('0' + t % 10); strcpy(p, " T");
     L[4][0] = 0;
