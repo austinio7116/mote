@@ -130,7 +130,12 @@ NOINL void combat_update(float dt) {
         if (mech_health(m) < 0.5f && (rnd() & 31) < 2) fx_smoke(mech_centre(m), 2.5f, 1);
     }
     for (int i = 0; i < MAXMECH; i++) { Mech *m = &g_mech[i]; if (!m->alive && m->dying >= 1 && (rnd() & 63) < 2) fx_smoke(v3_add(m->pos, v3(0, 2, 0)), 3.5f, 1); }
-    for (int i = 0; i < g_nst; i++) if (!g_st[i].alive && g_st[i].type != ST_WALL && (rnd() & 127) < 2) fx_smoke(v3(g_st[i].x, g_st[i].y0 + 3, g_st[i].z), 4, 1);
+    for (int i = 0; i < g_nst; i++) {
+        Struct *s = &g_st[i];
+        if (!s->alive && s->type != ST_WALL && (rnd() & 127) < 2) fx_smoke(v3(s->x, s->y0 + 3, s->z), 4, 1);
+        else if (s->alive && s->type == ST_FACTORY && (rnd() & 63) < 2 && v3_len2(v3_sub(V.pos, v3(s->x, s->y0, s->z))) < 300 * 300)
+            fx_smoke(v3(s->x + s->w - 3, s->y0 + s->h * 2.3f, s->z - s->d + 3), 3, 0);      /* the works are working */
+    }
     for (int i = 0; i < NSHOT; i++) {
         Shot *s = &s_shot[i];
         if (!s->on) continue;

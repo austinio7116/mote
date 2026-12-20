@@ -24,6 +24,7 @@ MOTE_MODULE_HEADER();
 #include "flame.sfx.h"
 
 const MoteApi *g_api;
+int g_ntri; float g_dt;
 void hud_tick(float dt);
 static uint32_t s_rng = 0x1234567u;
 uint32_t rnd(void) { s_rng ^= s_rng << 13; s_rng ^= s_rng >> 17; s_rng ^= s_rng << 5; return s_rng; }
@@ -47,7 +48,9 @@ float g_aim_range; int g_aim_on; int g_cockpit;
 uint8_t g_los[MAXMECH];                    /* can you see it from the cockpit, or is there ground or a building in the way? */
 static float s_swx, s_swy;                 /* the canopy's sway, in pixels */
 static float s_look_t; static int s_centre;   /* just looked about by hand (the guns leave your aim alone a while); swinging back to the front */
-static int s_ext;                          /* an outside camera (for pictures) */
+static int s_ext;
+int g_zoom;                                   /* 0 normal, 1 twice, 2 four times */
+static const float ZOOM_FOV[3] = { 70, 35, 17.5f };                          /* an outside camera (for pictures) */
 static float s_t;
 
 extern int g_order, g_bot;
@@ -55,22 +58,23 @@ void mission_abort(void);
 enum { GS_BASE, GS_MISSION };
 static int s_state = GS_BASE;
 /* back at the company's base: a quiet apron for the mech on show to stand on */
-static NOINL void enter_base(void) {
-    world_gen(g_co.seed ^ 0x5151u, g_co.day % NBIOME); combat_reset();
+static NOINL void enter_base(int title) {
+    extern int merc_title_biome(void);
+    world_gen(g_co.seed ^ 0x5151u, title ? merc_title_biome() : g_co.day % NBIOME); combat_reset();
     world_site(0, 0, 70);
     memset(g_mech, 0, sizeof g_mech);
     s_state = GS_BASE;
 }
 static NOINL void enter_mission(void) {
     mission_start(&g_contract);
-    g_order = 0; s_state = GS_MISSION; s_swx = s_swy = 0; g_cockpit = g_co.cockpit;
+    g_order = 0; g_zoom = 0; s_state = GS_MISSION; s_swx = s_swy = 0; g_cockpit = g_co.cockpit;
 }
 
 static void g_init(void) {
     g_api = mote;
     g_api->scene_set_near(0.4f);
     merc_init();
-    enter_base();
+    enter_base(1);
 #ifdef MOTE_HOST
     if (getenv("IRON_EXT")) s_ext = 1;
     if (getenv("IRON_BOT")) g_bot = 1;
@@ -87,6 +91,7 @@ static void g_init(void) {
             for (int i = 0; i < MAXWP; i++) { g_co.bay[0].wp[i] = i < t.nwp ? t.wp[i].type : WP_NONE; g_co.bay[0].grp[i] = i < t.nwp ? t.wp[i].group : 1; } }
         if (getenv("IRON_COCKPIT")) g_co.cockpit = (uint8_t)(atoi(getenv("IRON_COCKPIT")) % 3);
         enter_mission();
+        if (getenv("IRON_MDBG")) { extern void world_debug(void); world_debug(); }
     }
     if (getenv("IRON_LINEUP")) {                       /* the chassis in two rows in front of the camera, nobody fighting */
         g_contract.type = M_STRIKE; g_contract.diff = 1; g_contract.seed = 7; g_contract.biome = (uint8_t)(getenv("IRON_BIOME") ? atoi(getenv("IRON_BIOME")) : 0); enter_mission();
@@ -107,13 +112,14 @@ static void g_init(void) {
 static NOINL void player_control(const MoteInput *in, float dt) {
     Mech *p = PLAYER; const ChassisDef *c = &CHASSIS[p->chassis];
     float turn = 0;
-    int lb = mote_pressed(in, MOTE_BTN_LB), look = !lb;
+    int lb = mote_pressed(in, MOTE_BTN_LB), rb = mote_pressed(in, MOTE_BTN_RB), look = !lb && !rb;
+    float zk = ZOOM_FOV[g_zoom] / 70.0f;                      /* zoomed in, the look moves finer */
     int ud = mote_pressed(in, MOTE_BTN_UP) - mote_pressed(in, MOTE_BTN_DOWN), lr = mote_pressed(in, MOTE_BTN_RIGHT) - mote_pressed(in, MOTE_BTN_LEFT);
     if (p->alive && p->shut <= 0) {
         if (look) {
-            p->twist = clampf(p->twist + lr * c->twist_rate * 0.8f * dt, -c->twist, c->twist);
-            p->pitch += (g_co.look_normal ? ud : -ud) * 0.9f * dt;
-        } else {
+            p->twist = clampf(p->twist + lr * c->twist_rate * 0.8f * zk * dt, -c->twist, c->twist);
+            p->pitch += (g_co.look_normal ? ud : -ud) * 0.9f * zk * dt;
+        } else if (lb) {
             if (ud > 0) p->thr = fminf(1, p->thr + 0.9f * dt);
             if (ud < 0) p->thr = fmaxf(-0.4f, p->thr - 0.9f * dt);
             if (fabsf(p->thr) < 0.04f && !ud) p->thr = 0;
@@ -127,10 +133,19 @@ static NOINL void player_control(const MoteInput *in, float dt) {
     }
     if (s_look_t > 0) s_look_t -= dt;
     mech_move(p, turn, dt);
-    if (mote_just_pressed(in, MOTE_BTN_RB)) {
-        int has[4] = { 0 }; for (int i = 0; i < p->nwp; i++) has[p->wp[i].group & 3] = 1;
-        for (int k = 0; k < 3; k++) { p->group = (uint8_t)(p->group % 3 + 1); if (has[p->group]) break; }
-        sfx(SX_CLICK, 0.6f);
+    /* RB tapped: the next weapon group. RB held with up or down: zoom in or out */
+    static int rb_used;
+    if (rb) {
+        if (mote_just_pressed(in, MOTE_BTN_UP) && g_zoom < 2) { g_zoom++; rb_used = 1; sfx(SX_CLICK, 0.5f); }
+        if (mote_just_pressed(in, MOTE_BTN_DOWN) && g_zoom > 0) { g_zoom--; rb_used = 1; sfx(SX_CLICK, 0.5f); }
+        if (mote_pressed(in, MOTE_BTN_UP) || mote_pressed(in, MOTE_BTN_DOWN)) rb_used = 1;
+    } else if (mote_just_released(in, MOTE_BTN_RB)) {
+        if (!rb_used) {
+            int has[4] = { 0 }; for (int i = 0; i < p->nwp; i++) has[p->wp[i].group & 3] = 1;
+            for (int k = 0; k < 3; k++) { p->group = (uint8_t)(p->group % 3 + 1); if (has[p->group]) break; }
+            sfx(SX_CLICK, 0.6f);
+        }
+        rb_used = 0;
     }
     if (mote_pressed(in, MOTE_BTN_B)) combat_fire(p, 0, 1);
     else if (mote_pressed(in, MOTE_BTN_A)) combat_fire(p, p->group, 0);
@@ -179,11 +194,11 @@ static NOINL void pause_menu(void) {
     if (r == 1) { g_order = 1; hud_msg("SQUAD: ATTACKING", 2); }
     else if (r == 2) { g_order = 0; hud_msg("SQUAD: FORMING UP", 2); }
     else if (r == 3) { g_order = 2; for (int k = 1; k < 4; k++) g_mech[k].goal = g_mech[k].pos; hud_msg("SQUAD: HOLDING", 2); }
-    else if (r == 4) { mission_abort(); merc_debrief(); enter_base(); }
+    else if (r == 4) { mission_abort(); merc_debrief(); enter_base(0); }
 }
 static void g_update(float dt) {
     if (dt > 0.05f) dt = 0.05f;
-    s_t += dt;
+    s_t += dt; g_dt = dt;
     const MoteInput *in = g_api->input();
     if (s_state == GS_BASE) {
 #ifdef MOTE_HOST
@@ -208,7 +223,7 @@ static void g_update(float dt) {
 #ifdef MOTE_HOST
         if (getenv("IRON_BOT")) fprintf(stderr, "MISSION %s after %.0f s: kills %d, salvage %d, bonus %d, player health %d%%\n", g_result.won ? "WON" : "LOST", g_mission_t, g_result.kills, g_result.nsalv, g_result.bonus_done, (int)(mech_health(PLAYER) * 100));
 #endif
-        merc_debrief(); enter_base(); return;
+        merc_debrief(); enter_base(0); return;
     }
     /* the camera: in the cockpit, shaken by steps, hits and the big guns */
     Mech *p = PLAYER; Mat3 cam; Vec3 eye = mech_eye(p, &cam);
@@ -216,9 +231,9 @@ static void g_update(float dt) {
     float jx = sinf(s_t * 61) * sk, jy = cosf(s_t * 47) * sk;
     eye = v3_add(eye, v3_add(v3_scale(cam.r[0], jx * 0.05f), v3_scale(cam.r[1], jy * 0.07f)));
     cam = roll_frame(cam, jx * 0.006f);
-    float fov = 70;
+    float fov = ZOOM_FOV[g_zoom];
 #ifdef MOTE_HOST
-    if (s_ext) {                                        /* IRON_EXT: stand back and look at the scene */
+    if (s_ext && getenv("IRON_EXT")) {                 /* IRON_EXT: stand back and look at the scene */
         float b = 30, h = 9, yaw = 0; sscanf(getenv("IRON_EXT"), "%f %f %f", &b, &h, &yaw);
         Mat3 f = yaw_frame(p->yaw + yaw);
         Vec3 tgt = v3_add(p->pos, v3(0, 6, 0));
@@ -226,13 +241,27 @@ static void g_update(float dt) {
         Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw));
         cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw; fov = 50;
     }
+    if (getenv("IRON_CAM")) {                           /* "x y z  tx ty tz": a camera anywhere, heights above the ground there */
+        float c[6] = { 0 }; sscanf(getenv("IRON_CAM"), "%f %f %f %f %f %f", &c[0], &c[1], &c[2], &c[3], &c[4], &c[5]);
+        eye = v3(c[0], world_h(c[0], c[2]) + c[1], c[2]); Vec3 tgt = v3(c[3], world_h(c[3], c[5]) + c[4], c[5]);
+        Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw));
+        cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw; fov = 60; s_ext = 1;
+    }
 #endif
     V.pos = eye; V.b = cam; V.tanh = tanf(fov * 0.5f * PI / 180);
     g_api->scene_camera(&cam, eye, fov);
     world_view();
+    g_ntri = 0;
     world_draw();
+#ifdef MOTE_HOST
+    int nw = g_ntri;
+#endif
     for (int i = s_ext && p->alive ? 0 : 1; i < MAXMECH; i++) if (g_mech[i].alive || g_mech[i].dying > 0) mech_draw(&g_mech[i]);
     combat_draw();
+#ifdef MOTE_HOST
+    { static int fr, mx, mw; if (g_ntri > mx) mx = g_ntri; if (nw > mw) mw = nw;
+      if (getenv("IRON_PROF") && ++fr % 30 == 0) { fprintf(stderr, "tris %d (world %d) max %d (world %d) arena free %u\n", g_ntri, nw, mx, mw, (unsigned)g_api->arena_free()); } }
+#endif
     /* the canopy sways against the view: with the stride, the turn, and every jolt */
     float a = clampf(fabsf(p->speed) / CHASSIS[p->chassis].speed, 0, 1);
     float wx = sinf(p->phase) * 2.2f * a + jx * 1.6f, wy = -fabsf(cosf(p->phase)) * 2.0f * a + 1.0f * a + jy * 1.8f;

@@ -2,6 +2,11 @@
  * (the contract board, the mech bay, the lance, the market, the debrief and the salvage). */
 #include "iron.h"
 #include <stdarg.h>
+#include "logo_a.h"
+#include "logo_b.h"
+#include "logo_c.h"
+#include "logo_d.h"
+#include "logo_e.h"
 
 Company g_co; Contract g_contract;
 #define CO_MAGIC 0x314E5249u
@@ -362,9 +367,35 @@ int merc_update(const MoteInput *in, float dt) {
     build();
     return start;
 }
+/* the title: one of the big mechs, close and from low down, walking at you; the lettering over it */
+static struct { int ch, side; float yaw, ang, back, eh, lh, fov; } TT = { CH_BEHEMOTH, 0, -0.45f, 3.5f, 30, 0.8f, 14, 50 };
+static int s_logo = 4;
+static const MoteImage *logo_img(void) { static const MoteImage *L[5] = { &logo_a_img, &logo_b_img, &logo_c_img, &logo_d_img, &logo_e_img }; return L[s_logo]; }
+int merc_title_biome(void) {
+#ifdef MOTE_HOST
+    if (getenv("IRON_TBIOME")) return atoi(getenv("IRON_TBIOME"));
+#endif
+    return 3;
+}
+static NOINL void title_scene(void) {
+#ifdef MOTE_HOST
+    { static int once; if (!once) { once = 1;
+        if (getenv("IRON_TITLE")) sscanf(getenv("IRON_TITLE"), "%d %d %f %f %f %f %f %f", &TT.ch, &TT.side, &TT.yaw, &TT.ang, &TT.back, &TT.eh, &TT.lh, &TT.fov);
+        if (getenv("IRON_LOGO")) s_logo = (getenv("IRON_LOGO")[0] - 'a') % 5; } }
+#endif
+    float h = world_h(0, 0);
+    Vec3 eye = v3(sinf(TT.ang) * TT.back, h + TT.eh, cosf(TT.ang) * TT.back), tgt = v3(0, h + TT.lh, 0);
+    Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw)); Mat3 cam;
+    cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw;
+    V.pos = eye; V.b = cam; V.tanh = tanf(TT.fov * 0.5f * PI / 180);
+    g_api->scene_camera(&cam, eye, TT.fov);
+    world_view(); world_draw();
+    mech_draw_at(TT.ch, TT.side, v3(0, h, 0), TT.ang + TT.yaw, s_spin * 2.2f);
+}
 /* the mech on show: out on the apron, turning slowly */
 void merc_scene(float dt) {
     (void)dt;
+    if (s_sc == SC_TITLE) { title_scene(); return; }
     Mat3 f = yaw_frame(0.4f);
     float h = world_h(0, 0);
     Vec3 tgt = v3(0, h + 6.5f, 0), eye = v3_add(tgt, v3_add(v3_scale(f.r[2], -30), v3(0, 3, 0)));
@@ -393,14 +424,18 @@ void merc_show(int ch, int side, float yaw, float phase, float back, float high,
 }
 #endif
 void merc_overlay(uint16_t *fb) {
+#ifdef MOTE_HOST
+    if (getenv("IRON_NOUI")) return;
+#endif
     const MoteFont *F = g_api->ui_font(MOTE_FONT_MED), *T = g_api->ui_font(MOTE_FONT_LARGE);
     static const uint16_t COL[6] = { RGB(236, 236, 240), RGB(130, 140, 160), RGB(110, 255, 130), RGB(255, 200, 60), RGB(255, 90, 70), RGB(255, 200, 60) };
     int rows = s_view ? 4 : 8, y0 = s_view ? 68 : 17;
-    if (s_sc == SC_TITLE) { rows = 2; y0 = 92; }
+    if (s_sc == SC_TITLE) { rows = 2; y0 = 101; }
     if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 128, RGB(10, 14, 22), 1, 0, 128);
     else if (s_sc != SC_TITLE) { for (int y = y0 - 3; y < 128; y++) for (int x = 0; x < 128; x++) fb[y * 128 + x] = scale565(fb[y * 128 + x], 9); }
     if (s_sc == SC_TITLE) {
-        mote_ftextc(g_api, fb, T, 65, 9, RGB(20, 14, 10), "IRONSTRIDE"); mote_ftextc(g_api, fb, T, 64, 8, RGB(255, 190, 70), "IRONSTRIDE");
+        const MoteImage *lg = logo_img(); (void)T;
+        g_api->blit(fb, lg, (128 - lg->w) / 2, 4, 0, 0, lg->w, lg->h, 0, 0, 128);
     } else {
         if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 14, RGB(26, 34, 50), 1, 0, 128);
         mote_ftext(g_api, fb, F, s_title, 3, 1, COL[C_HEAD]);
@@ -409,8 +444,15 @@ void merc_overlay(uint16_t *fb) {
     if (s_top > 0 && s_tag[s_top - 1] < 0 && s_sel - (s_top - 1) < rows) s_top--;        /* keep a heading line above its choice in view */
     for (int i = 0; i < rows && s_top + i < s_n; i++) {
         int k = s_top + i, y = y0 + i * 12;
+        if (s_sc == SC_TITLE) {                    /* over the picture: outlined words, the chosen one amber */
+            static const int8_t O[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } };
+            uint16_t c = k == s_sel ? RGB(255, 200, 60) : RGB(236, 236, 240);
+            for (int q = 0; q < 8; q++) mote_ftextc(g_api, fb, F, 64 + O[q][0], y + O[q][1], RGB(10, 8, 6), s_line[k]);
+            mote_ftextc(g_api, fb, F, 64, y, c, s_line[k]);
+            continue;
+        }
         if (k == s_sel && s_tag[k] >= 0) g_api->draw_rect(fb, 0, y, 128, 12, RGB(40, 60, 96), 1, 0, 128);
-        if (s_sc == SC_TITLE) mote_ftextc(g_api, fb, F, 64, y, COL[s_col[k]], s_line[k]); else mote_ftext(g_api, fb, F, s_line[k], 3, y, COL[s_col[k]]);
+        mote_ftext(g_api, fb, F, s_line[k], 3, y, COL[s_col[k]]);
     }
     if (s_top + rows < s_n) g_api->draw_rect(fb, 122, y0 + rows * 12 - 3, 3, 2, COL[C_DIM], 1, 0, 128);
     if (s_top > 0) g_api->draw_rect(fb, 122, y0, 3, 2, COL[C_DIM], 1, 0, 128);

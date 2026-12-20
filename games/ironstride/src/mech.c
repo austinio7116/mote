@@ -155,6 +155,7 @@ void mech_move(Mech *m, float turn, float dt) {
         if (d2 < rr * rr && d2 > 1e-4f) { float l = sqrtf(d2); np.x += dx / l * (rr - l); np.z += dz / l * (rr - l); }
     }
     m->pos = np; m->pos.y = world_h(np.x, np.z);
+    if (fabsf(m->speed) > 0.5f && v3_len2(v3_sub(m->pos, PLAYER->pos)) < 190.0f * 190.0f) world_trample(m->pos, c->radius * 0.75f + 1.0f, m->yaw, m == PLAYER);
     /* the stride: one cycle is two steps, each the reach of a swinging leg */
     float step = 2.0f * (c->lt + c->ls) * sinf(c->stride) * 1.15f;
     float before = m->phase;
@@ -234,7 +235,7 @@ static NOINL void model(const MoteModel *md, Vec3 pos, const Mat3 *b, uint16_t h
             if (facing <= 0) continue;
             float k = glow ? 1.0f : 0.36f + 0.5f * fmaxf(0, v3_dot(n, V.sun)) + 0.2f * facing / (v3_len(tc) + 1e-3f);
             int ki = (int)(k * 32); if (ki > 32) ki = 32;
-            g_api->scene_add_tri(s_wv[fc->a], s_wv[fc->b], s_wv[fc->c], view_fog(scale565(base, ki), dist), 0);
+            add_tri(s_wv[fc->a], s_wv[fc->b], s_wv[fc->c], view_fog(scale565(base, ki), dist));
         }
     }
 }

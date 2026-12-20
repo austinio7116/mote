@@ -6,7 +6,7 @@
 #include "cockpit_c.h"
 
 extern float g_aim_range; extern int g_aim_on;       /* what the crosshair is on (game.c) */
-extern int g_cockpit; extern uint8_t g_los[MAXMECH];
+extern int g_cockpit, g_zoom; extern uint8_t g_los[MAXMECH];
 static const char *s_msg; static float s_msg_t;
 void hud_msg(const char *s, float t) { s_msg = s; s_msg_t = t; }
 void hud_tick(float dt) { if (s_msg_t > 0) s_msg_t -= dt; }
@@ -74,6 +74,7 @@ NOINL void hud_draw(uint16_t *fb, float swx, float swy) {
     { uint16_t c = g_aim_on ? RED : GREEN;
       line(fb, 64 - 7, 64, 64 - 3, 64, c); line(fb, 64 + 3, 64, 64 + 7, 64, c); line(fb, 64, 64 - 7, 64, 64 - 3, c); line(fb, 64, 64 + 3, 64, 64 + 7, c); px(fb, 64, 64, c);
       if (g_aim_range < 790) { hud_num(fb, 74, 67, g_aim_on ? 2 : 0, (int)g_aim_range); }
+      if (g_zoom) hud_text(fb, 46, 67, 1, g_zoom == 1 ? "2X" : "4X");
       int tw = (int)(p->twist / pc->twist * 18);
       line(fb, 64 - 18, 84, 64 + 18, 84, RGB(40, 110, 60)); line(fb, 64, 82, 64, 86, RGB(40, 110, 60));
       line(fb, 64 + tw, 81, 64 + tw, 87, GREEN); }

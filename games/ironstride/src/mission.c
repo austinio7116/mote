@@ -100,6 +100,12 @@ NOINL void mission_start(const Contract *c) {
         force(tons * 0.3f, M.nav[0], 70, AI_GUARD); force(tons * 0.3f, M.nav[1], 70, AI_GUARD); force(tons * 0.3f, v3(M.nav[2].x, 0, M.nav[2].z - 60), 70, AI_GUARD);
         break; }
     }
+    /* the ground the mission crosses is kept clear of mountains: from the start to each nav point in turn */
+    { Vec3 prev = start;
+      if (c->type == M_ESCORT) for (int k = 0; k < 4; k++) { world_keep(k ? M.route[k - 1] : start, M.route[k], 130); }
+      else if (c->type == M_DEFEND) world_keep(v3(0, 0, 60), v3(0, 0, 60), 560);
+      else for (int k = 0; k < M.nnav; k++) { world_keep(prev, M.nav[k], 80); prev = M.nav[k]; }
+      world_keep(start, start, 120); }
     /* the company's lance */
     Mat3 f = yaw_frame(yaw0);
     for (int k = 0; k < 4; k++) {

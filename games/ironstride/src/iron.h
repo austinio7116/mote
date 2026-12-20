@@ -27,6 +27,9 @@
 #define RGB MOTE_RGB565
 
 extern const MoteApi *g_api;
+extern int g_ntri;
+extern float g_dt;                          /* this frame's time step */                          /* triangles sent this frame (for measuring) */
+static inline void add_tri(Vec3 a, Vec3 b, Vec3 c, uint16_t col) { g_ntri += g_api->scene_add_tri(a, b, c, col, 0); }
 
 /* ------------------------------------------------------------ small maths */
 static inline float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
@@ -81,20 +84,24 @@ typedef struct {
     uint8_t wall[3], roof[3];
     float ambient;                          /* heat the place adds (+) or takes away (-), per second */
     uint8_t stars;
+    float mount; uint8_t peak[3];             /* how high its mountain ranges stand, and the colour of their tops */
+    float tree0, tree1;                     /* how thick the trees and rocks are in the open, and in its forests */
 } Biome;
 #define NBIOME 5
 extern const Biome BIOME[NBIOME];
-enum { ST_BLOCK, ST_TOWER, ST_HANGAR, ST_SILO, ST_WALL, ST_TURRET, ST_DISH, ST_HQ, ST_DEPOT, ST_NTYPE };
+enum { ST_BLOCK, ST_TOWER, ST_HANGAR, ST_SILO, ST_WALL, ST_TURRET, ST_DISH, ST_HQ, ST_DEPOT, ST_HOUSE, ST_FACTORY, ST_NTYPE };
 typedef struct {
     float x, z, w, d, h, y0;                /* centre, half sizes, height, ground height */
     uint8_t type, alive, side, style;
     float hp, cd, aim;                      /* turrets: reload and where the gun points */
 } Struct;
-#define MAXST 110
+#define MAXST 150
 extern Struct g_st[MAXST];
 extern int g_nst, g_biome;
 void  world_gen(uint32_t seed, int biome);
 int   world_site(float x, float z, float r);        /* flatten a place for buildings; returns its index */
+void  world_keep(Vec3 a, Vec3 b, float r);          /* keep the mountains back from this stretch (where a mission goes) */
+void  world_trample(Vec3 p, float r, float yaw, int loud);   /* a mech walking through the trees knocks them down */
 void  world_town(int site, int kind, int side, uint32_t seed);
 float world_h(float x, float z);
 void  world_view(void);                             /* after the camera is set: caches, sun */
