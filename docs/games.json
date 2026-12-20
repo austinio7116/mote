@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated": "2026-12-20T09:50:58+00:00",
+ "generated": "2026-12-20T13:59:49+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
    "id": "ironstride",
    "name": "Ironstride",
    "author": "austinio7116",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "abi": 47,
-   "size": 254660,
-   "sha256": "377b693fe3220ba0e9d84dc6ad4b30f455868b65f86e93ba445e092ee64de177",
+   "size": 254360,
+   "sha256": "cd5cd801ca77f49cbb34825de124106337ee535fba73bff8fc1ed0d0cf3a7593",
    "file": "games/Ironstride.mote",
    "icon": "img/gallery/ironstride-icon.png",
    "thumb": "img/gallery/ironstride-1.png",
@@ -27,20 +27,20 @@
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_ironstride.so",
-     "size": 405424,
-     "sha256": "2ab9ff790390b584a57f7b5ec5a4af2af574a1434316d16192a992c4ab9fbec8"
+     "size": 405904,
+     "sha256": "5e573d884167485eb14949912d9738daf17734d0e71b3d7b270eba227fda0887"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_ironstride.so",
-     "size": 386004,
-     "sha256": "89b170172a7d6f1d55c9e29d27d7375daaeecb4bf7431b5ce5cfdc7d45c46bf2"
+     "size": 386916,
+     "sha256": "98feeb7ccfe5c7adcf77cc941ab4f001110f85481d5b04591041ab83f6a417a9"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_ironstride.so",
      "size": 425016,
-     "sha256": "3efb5b152a48a922bc2bc76a7ee02022db3b793525824d28971ef58149eeeb9d"
+     "sha256": "a04dedd8bafe9d4e9d09d0bed1d35f9fdf26da162283dcfa82a222296156fc3b"
     }
    }
   },
