@@ -42,20 +42,22 @@ void run_world(int w) {
     uint32_t s = h3(r->seed, (uint32_t)w * 7919u + 3, 11);
 #define RND() (s = hash32(s + 0x9E3779B9u))
     for (int row = 0; row < MAP_ROWS; row++) {
-        r->n[row] = (uint8_t)(row == MAP_ROWS - 1 ? 1 : 2 + (RND() % 2));
+        r->n[row] = (uint8_t)(row == MAP_ROWS - 1 ? 1 : row == 0 ? 3 : 2 + (RND() % 3));
         for (int c = 0; c < r->n[row]; c++) {
             int t, q = (int)(RND() % 100);
             if (row == MAP_ROWS - 1) t = N_BOSS;
             else if (row == 0) t = N_CONTRACT;
-            else t = q < 34 ? N_CONTRACT : q < 64 ? N_EVENT : q < 77 && row >= 2 ? N_ELITE : q < 89 ? N_MARKET : N_REPAIR;
+            else t = q < 36 ? N_CONTRACT : q < 64 ? N_EVENT : q < 77 && row >= 3 ? N_ELITE : q < 88 ? N_MARKET : N_REPAIR;
             r->node[row][c].type = (uint8_t)t;
         }
     }
-    /* somewhere to mend and to shop before the boss */
-    int fix = 0, shop = 0;
-    for (int row = 2; row < MAP_ROWS - 1; row++) for (int c = 0; c < r->n[row]; c++) { fix |= r->node[row][c].type == N_REPAIR; shop |= r->node[row][c].type == N_MARKET; }
-    if (!fix) r->node[MAP_ROWS - 2][RND() % r->n[MAP_ROWS - 2]].type = N_REPAIR;
-    if (!shop) r->node[2][RND() % r->n[2]].type = N_MARKET;
+    /* somewhere to mend and to shop in each half of the world */
+    for (int half = 0; half < 2; half++) {
+        int lo = half ? 6 : 1, hi = half ? MAP_ROWS - 2 : 5, fix = 0, shop = 0;
+        for (int row = lo; row <= hi; row++) for (int c = 0; c < r->n[row]; c++) { fix |= r->node[row][c].type == N_REPAIR; shop |= r->node[row][c].type == N_MARKET; }
+        if (!fix) { int row = hi - (int)(RND() % 2); r->node[row][RND() % r->n[row]].type = N_REPAIR; }
+        if (!shop) { int row = lo + 1 + (int)(RND() % 2); r->node[row][RND() % r->n[row]].type = N_MARKET; }
+    }
     /* the roads: each place to the nearest above it, now and then a second; every place above reached from somewhere */
     for (int row = 0; row < MAP_ROWS - 1; row++) {
         int n = r->n[row], m = r->n[row + 1];
@@ -63,7 +65,7 @@ void run_world(int w) {
             float x = (c + 0.5f) / n; int best = 0; float bd = 9;
             for (int j = 0; j < m; j++) { float d = fabsf((j + 0.5f) / m - x); if (d < bd) { bd = d; best = j; } }
             r->node[row][c].links |= (uint8_t)(1 << best);
-            if ((RND() & 1) && m > 1) { int j2 = best + ((c * 2 + 1) * m > n * (2 * best + 1) ? 1 : -1); if (j2 >= 0 && j2 < m) r->node[row][c].links |= (uint8_t)(1 << j2); }
+            if ((RND() % 10) < 6 && m > 1) { int j2 = best + ((c * 2 + 1) * m > n * (2 * best + 1) ? 1 : -1); if (j2 >= 0 && j2 < m) r->node[row][c].links |= (uint8_t)(1 << j2); }
         }
         for (int j = 0; j < m; j++) {
             int in = 0; for (int c = 0; c < n; c++) in |= r->node[row][c].links >> j & 1;
@@ -91,7 +93,7 @@ void run_contract(int row, int col, Contract *c) {
         return;
     }
     c->type = (uint8_t)(row == 0 ? M_STRIKE : (s >> 4) % M_NREG);
-    int d = 1 + r->world * 2 + row / 2 + (nd->type == N_ELITE ? 2 : 0); c->diff = (uint8_t)(d > 10 ? 10 : d);
+    int d = 1 + r->world * 2 + row / 4 + (nd->type == N_ELITE ? 2 : 0); c->diff = (uint8_t)(d > 10 ? 10 : d);
     c->pay = (int32_t)((12000 + c->diff * 8500) * (0.9f + ((s >> 12) & 255) / 850.0f)) / 100 * 100;
     if (nd->type == N_ELITE) { c->special = SP_ELITE; c->pay = c->pay * 8 / 5; }
 }

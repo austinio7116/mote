@@ -207,13 +207,14 @@ int  hud_textw(const char *s);
 typedef struct { uint8_t used, chassis, pilot; uint8_t armor[NSEC], inner[NSEC]; uint8_t wp[MAXWP], grp[MAXWP]; } BayMech;
 typedef struct { uint8_t used, name, skill, kills, hurt; } Pilot;        /* skill 0..100; hurt: missions to sit out */
 /* the campaign: four worlds, each a map of places to go, a boss at the top (run.c) */
-#define MAP_ROWS 6
+#define MAP_ROWS 12                         /* eleven rows of places and the boss on top */
+#define MAP_W 4                             /* at most four places to a row */
 enum { N_CONTRACT, N_ELITE, N_EVENT, N_MARKET, N_REPAIR, N_BOSS, N_NTYPE };
 typedef struct { uint8_t type, links; } MapNode;          /* links: bit j joins it to node j of the row above */
 typedef struct {
     uint8_t active, world, row, col, pending;              /* row 255: at the foot of the map; pending: the place chosen is not done with yet */
     uint8_t order[4];                                      /* each world's ground */
-    uint8_t n[MAP_ROWS], path[MAP_ROWS]; MapNode node[MAP_ROWS][3];
+    uint8_t n[MAP_ROWS], path[MAP_ROWS]; MapNode node[MAP_ROWS][MAP_W];
     uint16_t kills, battles; uint32_t seed;
 } Run;
 typedef struct {

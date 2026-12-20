@@ -9,7 +9,7 @@
 #include "logo_e.h"
 
 Company g_co; Contract g_contract;
-#define CO_MAGIC 0x324E5249u
+#define CO_MAGIC 0x334E5249u
 static const char *const PNAME[12] = { "VEGA", "ROOK", "MARLOW", "JUNO", "TALLIS", "BRANDT", "OKORO", "SILAS", "WREN", "HALE", "IBARRA", "QUILL" };
 static const char *const EMPLOYER[5] = { "HELION WORKS", "THE TESSARY", "FREE BELT", "KOVAC LINE", "ARDENT STATE" };
 static const char *const WORLD[8] = { "CALDER", "VESH", "ORRIN IV", "TAMSIN", "KHEPRI", "NULL REACH", "ISOLDE", "DRAVA" };
@@ -127,6 +127,7 @@ static const char *s_title; static char s_foot[30]; static char s_note[30]; stat
 static int s_bay, s_slot, s_off, s_lslot, s_show = -1, s_has_save;
 static float s_spin;
 static int s_nitem;
+static float s_scroll, s_peek;              /* the map: how far it is scrolled, and how far you are looking ahead */
 static int s_after = SC_MAP, s_bay_ret = SC_HQ, s_ev, s_mapsel, s_end_why;   /* after the salvage; where the bay goes back to; the event; the place picked on the map; why it ended (0 lost, 1 won, 2 abandoned, 3 broke) */
 static char s_res[4][26]; static int s_ev_fight, s_want = -1;     /* s_want: once built, put the cursor on the line with this tag */
 int merc_screen(void) { return s_sc; }
@@ -372,7 +373,7 @@ void merc_debug_screen(const char *v) {
         r->salv[1].dam = 1; s_nitem = 2; s_after = SC_MAP; g_co.cr = 52000;
     }
     if (sc == SC_END) { g_co.run.battles = 14; g_co.run.kills = 31; g_co.run.world = 2; finish_run(0); }
-    if (sc == SC_MAP && arg) { Run *r = &g_co.run; r->row = 2; r->col = 0; r->path[0] = 1; r->path[1] = 0; r->path[2] = 0; }
+    if (sc == SC_MAP && arg) { Run *r = &g_co.run; int c = 0; for (int row = 0; row < arg && row < MAP_ROWS - 1; row++) { int cols[MAP_W]; int n = run_next(cols); c = cols[n / 2]; r->row = (uint8_t)row; r->col = (uint8_t)c; r->path[row] = (uint8_t)c; } }
 }
 #endif
 void merc_init(void) { s_has_save = company_load(); if (!s_has_save) company_new(); day_roll(); s_sc = SC_TITLE; }
@@ -397,7 +398,7 @@ static void open_node(void) {
 }
 static void enter_node(int row, int col) {
     Run *r = &g_co.run;
-    r->row = (uint8_t)row; r->col = (uint8_t)col; r->path[row] = (uint8_t)col; r->pending = 1; g_co.day++;
+    r->row = (uint8_t)row; r->col = (uint8_t)col; r->path[row] = (uint8_t)col; r->pending = 1; g_co.day++; s_peek = 0;
 #ifdef MOTE_HOST
     fprintf(stderr, "CAMPAIGN world %d row %d: %s  (cr %d)\n", r->world + 1, row, NODE_NAME[r->node[row][col].type], g_co.cr);
 #endif
@@ -405,56 +406,74 @@ static void enter_node(int row, int col) {
     company_save(); open_node();
 }
 static void map_update(const MoteInput *in) {
-    Run *r = &g_co.run; int cols[3], n = run_next(cols);
+    Run *r = &g_co.run; int cols[MAP_W], n = run_next(cols);
     if (mote_just_pressed(in, MOTE_BTN_B)) { go(SC_HQ); return; }
+    /* up and down look along the map; the view drifts back when you choose again */
+    if (mote_pressed(in, MOTE_BTN_UP)) s_peek += 3; if (mote_pressed(in, MOTE_BTN_DOWN)) s_peek -= 3;
     if (r->pending) { if (mote_just_pressed(in, MOTE_BTN_A)) open_node(); return; }
     if (n == 0) return;
     if (s_mapsel >= n) s_mapsel = 0;
-    if (mote_just_pressed(in, MOTE_BTN_RIGHT) || mote_just_pressed(in, MOTE_BTN_UP)) { s_mapsel = (s_mapsel + 1) % n; sfx(SX_CLICK, 0.4f); }
-    if (mote_just_pressed(in, MOTE_BTN_LEFT) || mote_just_pressed(in, MOTE_BTN_DOWN)) { s_mapsel = (s_mapsel + n - 1) % n; sfx(SX_CLICK, 0.4f); }
+    if (mote_just_pressed(in, MOTE_BTN_RIGHT)) { s_mapsel = (s_mapsel + 1) % n; s_peek = 0; sfx(SX_CLICK, 0.4f); }
+    if (mote_just_pressed(in, MOTE_BTN_LEFT)) { s_mapsel = (s_mapsel + n - 1) % n; s_peek = 0; sfx(SX_CLICK, 0.4f); }
     if (mote_just_pressed(in, MOTE_BTN_A)) enter_node(r->row == 255 ? 0 : r->row + 1, cols[s_mapsel]);
 }
-static void node_xy(int row, int col, int *x, int *y) { int n = g_co.run.n[row]; *x = 64 + (int)((col - (n - 1) * 0.5f) * 38); *y = 110 - row * 16; }
+/* the map is taller than the screen: it scrolls to keep the next row in view (and up and down look further) */
+#define ROWH 17
+#define MAPTOP 24
+#define MAPBOT 116
+static void node_xy(int row, int col, int *x, int *y) {
+    int n = g_co.run.n[row]; uint32_t h = hash32(g_co.run.seed + (uint32_t)(row * 8 + col) * 131u + g_co.run.world);
+    *x = 64 + (int)((col - (n - 1) * 0.5f) * (n >= 4 ? 29 : 34)) + (int)(h % 7) - 3;
+    *y = MAPBOT - 7 - row * ROWH + (int)s_scroll;
+}
 static NOINL void map_overlay(uint16_t *fb) {
     Run *r = &g_co.run;
     static const uint16_t NC[N_NTYPE] = { RGB(220, 224, 236), RGB(255, 90, 70), RGB(110, 220, 255), RGB(255, 200, 60), RGB(110, 255, 130), RGB(255, 60, 60) };
     static const char NL[N_NTYPE] = { 'C', 'E', '?', 'M', '+', 'B' };
     g_api->draw_rect(fb, 0, 0, 128, 128, RGB(10, 14, 22), 1, 0, 128);
-    for (int y = 24; y < 116; y += 8) for (int x = 4; x < 128; x += 8) fb[y * 128 + x] = RGB(26, 32, 46);
+    for (int y = MAPTOP; y < MAPBOT; y += 8) for (int x = 4; x < 128; x += 8) fb[y * 128 + x] = RGB(26, 32, 46);
     const MoteFont *F = g_api->ui_font(MOTE_FONT_MED);
     char t[32]; fmt(t, sizeof t, "WORLD %d: %s", r->world + 1, BIOME[r->order[r->world]].name);
     mote_ftext(g_api, fb, F, t, 3, 1, RGB(255, 200, 60));
     { char m[12]; money(m, sizeof m, g_co.cr); int fit = 0, all = 0; for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { all++; fit += bay_ready(&g_co.bay[i]); }
       fmt(t, sizeof t, "CR %s  MECHS %d/%d FIT", m, fit, all); hud_text(fb, 3, 15, 5, t); }
-    int cols[3], n = run_next(cols); if (s_mapsel >= n) s_mapsel = 0;
+    int cols[MAP_W], n = run_next(cols); if (s_mapsel >= n) s_mapsel = 0;
     int blink = (g_api->micros() / 250000) & 1;
+    { int focus = r->row == 255 ? 0 : r->pending ? r->row : r->row + 1; if (focus > MAP_ROWS - 1) focus = MAP_ROWS - 1;
+      float maxs = (MAP_ROWS - 1) * ROWH - (MAPBOT - MAPTOP - 20);
+      s_peek = clampf(s_peek, -focus * ROWH, maxs);
+      float want = clampf(focus * ROWH - 30 + s_peek, 0, maxs);
+      s_scroll += (want - s_scroll) * 0.2f; if (fabsf(want - s_scroll) < 0.5f) s_scroll = want;
+      if (s_scroll > 1) for (int x = 60; x <= 68; x++) fb[(MAPBOT + 1) * 128 + x] = RGB(120, 130, 150);      /* more map below */
+      if (s_scroll < maxs - 1) for (int x = 60; x <= 68; x++) fb[(MAPTOP - 2) * 128 + x] = RGB(120, 130, 150); }   /* and above */
     /* the roads */
     for (int row = 0; row < MAP_ROWS - 1; row++) for (int c = 0; c < r->n[row]; c++) for (int j = 0; j < r->n[row + 1]; j++) {
         if (!(r->node[row][c].links >> j & 1)) continue;
         int x0, y0, x1, y1; node_xy(row, c, &x0, &y0); node_xy(row + 1, j, &x1, &y1);
         int trod = r->path[row] == c && r->path[row + 1] == j;
-        g_api->draw_line(fb, x0, y0 - 5, x1, y1 + 5, trod ? RGB(255, 200, 60) : RGB(56, 66, 88), 0, 128);
+        g_api->draw_line(fb, x0, y0 - 5, x1, y1 + 5, trod ? RGB(255, 200, 60) : RGB(56, 66, 88), MAPTOP, MAPBOT);
     }
     /* the places */
     for (int row = 0; row < MAP_ROWS; row++) for (int c = 0; c < r->n[row]; c++) {
         int x, y; node_xy(row, c, &x, &y); int ty = r->node[row][c].type, big = ty == N_BOSS;
+        if (y < MAPTOP - 8 || y > MAPBOT + 8) continue;
         int hw = big ? 7 : 5, hh = big ? 6 : 5;
         int done = r->path[row] == c && (row < r->row || (row == r->row && !r->pending)), here = row == r->row && c == r->col && r->row != 255;
         int can = 0, sel = 0; for (int k = 0; k < n; k++) if ((r->row == 255 ? 0 : r->row + 1) == row && cols[k] == c) { can = 1; sel = k == s_mapsel; }
         int past = r->row != 255 && row <= r->row && !here;
         uint16_t col = NC[ty];
-        g_api->draw_rect(fb, x - hw, y - hh, hw * 2 + 1, hh * 2 + 1, done || here ? scale565(col, 14) : RGB(18, 22, 32), 1, 0, 128);
-        g_api->draw_rect(fb, x - hw, y - hh, hw * 2 + 1, hh * 2 + 1, past && !done ? RGB(44, 48, 60) : col, 0, 0, 128);
-        char l[2] = { NL[ty], 0 }; hud_text(fb, x - 1, y - 2, past && !done ? 5 : ty == N_ELITE || ty == N_BOSS ? 2 : ty == N_EVENT ? 4 : ty == N_MARKET ? 1 : ty == N_REPAIR ? 0 : 3, l);
+        g_api->draw_rect(fb, x - hw, y - hh, hw * 2 + 1, hh * 2 + 1, done || here ? scale565(col, 14) : RGB(18, 22, 32), 1, MAPTOP, MAPBOT);
+        g_api->draw_rect(fb, x - hw, y - hh, hw * 2 + 1, hh * 2 + 1, past && !done ? RGB(44, 48, 60) : col, 0, MAPTOP, MAPBOT);
+        char l[2] = { NL[ty], 0 }; if (y - 2 >= MAPTOP && y + 3 <= MAPBOT) hud_text(fb, x - 1, y - 2, past && !done ? 5 : ty == N_ELITE || ty == N_BOSS ? 2 : ty == N_EVENT ? 4 : ty == N_MARKET ? 1 : ty == N_REPAIR ? 0 : 3, l);
         if ((sel && !r->pending) || (here && r->pending)) {
-            if (blink) g_api->draw_rect(fb, x - hw - 2, y - hh - 2, hw * 2 + 5, hh * 2 + 5, RGB(255, 200, 60), 0, 0, 128);
+            if (blink) g_api->draw_rect(fb, x - hw - 2, y - hh - 2, hw * 2 + 5, hh * 2 + 5, RGB(255, 200, 60), 0, MAPTOP, MAPBOT);
             /* what it is, along the foot */
             char d[32];
             if (ty == N_CONTRACT || ty == N_ELITE) { Contract cc; run_contract(row, c, &cc); char p[10]; money(p, sizeof p, cc.pay); fmt(d, sizeof d, "%s LVL %d %s", MISSION_NAME[cc.type], cc.diff, p); }
             else if (ty == N_BOSS) fmt(d, sizeof d, "BOSS: %s", BOSS[r->world & 3].name);
             else fmt(d, sizeof d, "%s", NODE_NAME[ty]);
             hud_text(fb, 64 - hud_textw(d) / 2, 121, ty == N_ELITE || ty == N_BOSS ? 2 : 3, d);
-        } else if (can && blink) g_api->draw_rect(fb, x - hw - 1, y - hh - 1, hw * 2 + 3, hh * 2 + 3, scale565(RGB(255, 200, 60), 16), 0, 0, 128);
+        } else if (can && blink) g_api->draw_rect(fb, x - hw - 1, y - hh - 1, hw * 2 + 3, hh * 2 + 3, scale565(RGB(255, 200, 60), 16), 0, MAPTOP, MAPBOT);
     }
     if (r->pending) hud_text(fb, 3, 121, 1, "");
 }
