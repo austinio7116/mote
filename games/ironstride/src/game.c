@@ -81,11 +81,14 @@ static void g_init(void) {
     if (getenv("IRON_CR")) g_co.cr = atoi(getenv("IRON_CR"));
     if (getenv("IRON_REP")) { g_co.rep = (uint8_t)atoi(getenv("IRON_REP")); merc_init(); if (getenv("IRON_CR")) g_co.cr = atoi(getenv("IRON_CR")); g_co.rep = (uint8_t)atoi(getenv("IRON_REP")); }
     if (getenv("IRON_HQ")) { extern void merc_goto_hq(void); merc_goto_hq(); }      /* past the title, keeping what the hooks set */
+    if (getenv("IRON_SCREEN")) { extern void merc_goto_hq(void); extern void merc_debug_screen(const char *); merc_goto_hq(); merc_debug_screen(getenv("IRON_SCREEN")); }
     if (getenv("IRON_MISSION")) {                      /* straight into a contract: type, and IRON_DIFF, IRON_BIOME, IRON_SEED, IRON_CHASSIS */
         g_contract.type = (uint8_t)(atoi(getenv("IRON_MISSION")) % M_NTYPE);
         g_contract.diff = (uint8_t)(getenv("IRON_DIFF") ? atoi(getenv("IRON_DIFF")) : 2);
         g_contract.biome = (uint8_t)(getenv("IRON_BIOME") ? atoi(getenv("IRON_BIOME")) % NBIOME : 0);
         g_contract.seed = getenv("IRON_SEED") ? (uint32_t)atoi(getenv("IRON_SEED")) : 7; g_contract.pay = 20000; g_contract.salvage = 6;
+        if (getenv("IRON_BOSS")) { g_contract.type = M_BOSS; g_contract.boss = (uint8_t)(atoi(getenv("IRON_BOSS")) & 3); g_contract.diff = (uint8_t)(3 + g_contract.boss * 2); }
+        if (getenv("IRON_SPECIAL")) g_contract.special = (uint8_t)atoi(getenv("IRON_SPECIAL"));
         if (getenv("IRON_CHASSIS")) { g_co.bay[0].chassis = (uint8_t)(atoi(getenv("IRON_CHASSIS")) % NMECHCH); const ChassisDef *c = &CHASSIS[g_co.bay[0].chassis]; static Mech t; memset(&t, 0, sizeof t); t.chassis = g_co.bay[0].chassis; mech_stock(&t, 0);
             for (int s = 0; s < NSEC; s++) { g_co.bay[0].armor[s] = c->armor[s]; g_co.bay[0].inner[s] = c->inner[s]; }
             for (int i = 0; i < MAXWP; i++) { g_co.bay[0].wp[i] = i < t.nwp ? t.wp[i].type : WP_NONE; g_co.bay[0].grp[i] = i < t.nwp ? t.wp[i].group : 1; } }
@@ -200,6 +203,20 @@ static void g_update(float dt) {
     if (dt > 0.05f) dt = 0.05f;
     s_t += dt; g_dt = dt;
     const MoteInput *in = g_api->input();
+#ifdef MOTE_HOST
+    /* IRON_AUTO: a stand-in player for the menus (with IRON_BOT flying): A, A, then down, then back, until the screen changes */
+    if (getenv("IRON_AUTO") && s_state == GS_BASE) {
+        extern int merc_screen(void);
+        static MoteInput fake; static int last = -1, stay, fr;
+        memset(&fake, 0, sizeof fake);
+        if (++fr % 6 == 0) {
+            int sc = merc_screen(); if (sc != last) { last = sc; stay = 0; }
+            static const MoteBtnId SEQ[6] = { MOTE_BTN_A, MOTE_BTN_A, MOTE_BTN_DOWN, MOTE_BTN_A, MOTE_BTN_DOWN, MOTE_BTN_B };
+            MoteBtnId b = SEQ[stay++ % 6]; fake.just_pressed[b] = 1; fake.held[b] = 1;
+        }
+        in = &fake;
+    }
+#endif
     if (s_state == GS_BASE) {
 #ifdef MOTE_HOST
         if (getenv("IRON_SHOW")) {                      /* "chassis side yaw phase back high camyaw" */
@@ -221,6 +238,7 @@ static void g_update(float dt) {
     combat_update(dt);
     if (s_state == GS_MISSION && mission_update(dt)) {
 #ifdef MOTE_HOST
+        if (getenv("IRON_BOT")) fprintf(stderr, "  %s: ", g_contract.type == M_BOSS ? BOSS[g_contract.boss & 3].name : MISSION_NAME[g_contract.type]);
         if (getenv("IRON_BOT")) fprintf(stderr, "MISSION %s after %.0f s: kills %d, salvage %d, bonus %d, player health %d%%\n", g_result.won ? "WON" : "LOST", g_mission_t, g_result.kills, g_result.nsalv, g_result.bonus_done, (int)(mech_health(PLAYER) * 100));
 #endif
         merc_debrief(); enter_base(0); return;
@@ -241,6 +259,16 @@ static void g_update(float dt) {
         Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw));
         cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw; fov = 50;
     }
+    if (getenv("IRON_BOSSCAM")) {                       /* "distance height turn": look at the boss */
+        float c[3] = { 40, 6, 0 }; sscanf(getenv("IRON_BOSSCAM"), "%f %f %f", &c[0], &c[1], &c[2]);
+        for (int i = 4; i < MAXMECH; i++) if (g_mech[i].boss) {
+            Mech *b = &g_mech[i]; Mat3 f = yaw_frame(b->yaw + c[2]);
+            Vec3 tgt = v3_add(b->pos, v3(0, mech_height(b) * 0.5f, 0));
+            eye = v3_add(b->pos, v3_add(v3_scale(f.r[2], c[0]), v3(0, c[1], 0))); eye.y = fmaxf(eye.y, world_h(eye.x, eye.z) + 2);
+            Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw));
+            cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw; fov = 55; s_ext = 1; break;
+        }
+    }
     if (getenv("IRON_CAM")) {                           /* "x y z  tx ty tz": a camera anywhere, heights above the ground there */
         float c[6] = { 0 }; sscanf(getenv("IRON_CAM"), "%f %f %f %f %f %f", &c[0], &c[1], &c[2], &c[3], &c[4], &c[5]);
         eye = v3(c[0], world_h(c[0], c[2]) + c[1], c[2]); Vec3 tgt = v3(c[3], world_h(c[3], c[5]) + c[4], c[5]);
@@ -258,6 +286,7 @@ static void g_update(float dt) {
 #endif
     for (int i = s_ext && p->alive ? 0 : 1; i < MAXMECH; i++) if (g_mech[i].alive || g_mech[i].dying > 0) mech_draw(&g_mech[i]);
     combat_draw();
+    if (s_state == GS_MISSION) mission_draw();
 #ifdef MOTE_HOST
     { static int fr, mx, mw; if (g_ntri > mx) mx = g_ntri; if (nw > mw) mw = nw;
       if (getenv("IRON_PROF") && ++fr % 30 == 0) { fprintf(stderr, "tris %d (world %d) max %d (world %d) arena free %u\n", g_ntri, nw, mx, mw, (unsigned)g_api->arena_free()); } }

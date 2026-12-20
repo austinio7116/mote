@@ -152,7 +152,7 @@ NOINL void hud_draw(uint16_t *fb, float swx, float swy) {
         doll(fb, 96 + ox, 39 + oy, t);
     }
     mission_hud(fb);
-    if (s_msg_t > 0 && s_msg) textc(fb, 64, 25 + oy, 3, s_msg);
+    if (s_msg_t > 0 && s_msg) textc(fb, 64, 45 + oy, 3, s_msg);
     if (p->shut > 0) textc(fb, 64, 50, 2, "SHUTDOWN");
     else if (p->heat > 0.8f && (g_api->micros() / 200000) & 1) textc(fb, 64, 50, 2, "HEAT CRITICAL");
 }

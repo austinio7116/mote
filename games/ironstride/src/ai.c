@@ -55,7 +55,8 @@ static NOINL void pilot(Mech *m, float dt) {
         if (dist > pref * 1.2f) { head = bearing; want_thr = 1; }
         else if (dist < pref * 0.55f) { head = bearing + m->strafe * 1.9f; want_thr = 0.7f; }      /* too close: peel away */
         else { head = bearing + m->strafe * 1.35f; want_thr = 0.65f; }                             /* circle */
-        if (n == 0) { head = bearing + PI; want_thr = 1; }       /* nothing left to shoot with: run */
+        if (n == 0) { head = bearing + PI; want_thr = 1;          /* nothing left to shoot with: run, and once well clear, it is gone */
+            if (m->side == 1 && v3_len(v3_sub(m->pos, PLAYER->pos)) > 600) { m->alive = 0; m->dying = 0; hud_msg("A HOSTILE HAS FLED", 2.5f); return; } }
         float dy = wrap_pi(head - m->yaw);
         turn = clampf(dy * 3, -1, 1);
         /* the torso follows the target; lead it a little, with the pilot's own error */
@@ -99,6 +100,10 @@ static NOINL void pilot(Mech *m, float dt) {
         }
         Mat3 f = yaw_frame(m->yaw + m->twist); m->aim = at(mech_centre(m), &f, v3(0, 0, 300));
     }
+    /* walking into a wall or a slope and getting nowhere: turn off to one side for a while, then try again */
+    if (m->unstick > 0) { m->unstick -= dt; turn = m->strafe ? m->strafe : 1; want_thr = 0.8f; }
+    else if (m->thr > 0.3f && fabsf(m->speed) < 1.5f) { m->stuck += dt; if (m->stuck > 1.5f) { m->stuck = 0; m->unstick = 1.8f; if (m->strafe == 0) m->strafe = 1; } }
+    else m->stuck = fmaxf(0, m->stuck - dt);
     m->thr = approach(m->thr, want_thr, 1.5f * dt);
     mech_move(m, turn, dt);
 }

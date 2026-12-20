@@ -149,6 +149,8 @@ typedef struct {
     uint8_t ai, order; float ai_t, strafe; Vec3 goal; float skill;
     int8_t raid;                            /* AI_RAID: the structure it is out to destroy */
     uint8_t bay, boss;                      /* the company's mech this is (255 none); a mission's marked target */
+    float scale;                            /* bosses stand larger (0 or 1: as built) */
+    float stuck, unstick;                   /* pressing on and getting nowhere; backing round it */
     Vec3 aim;                               /* the point its guns are laid on */
     uint8_t step_l;                         /* which foot came down last (for the sound) */
 } Mech;
@@ -204,16 +206,29 @@ int  hud_textw(const char *s);
 #define WP_NONE 255
 typedef struct { uint8_t used, chassis, pilot; uint8_t armor[NSEC], inner[NSEC]; uint8_t wp[MAXWP], grp[MAXWP]; } BayMech;
 typedef struct { uint8_t used, name, skill, kills, hurt; } Pilot;        /* skill 0..100; hurt: missions to sit out */
+/* the campaign: four worlds, each a map of places to go, a boss at the top (run.c) */
+#define MAP_ROWS 6
+enum { N_CONTRACT, N_ELITE, N_EVENT, N_MARKET, N_REPAIR, N_BOSS, N_NTYPE };
+typedef struct { uint8_t type, links; } MapNode;          /* links: bit j joins it to node j of the row above */
+typedef struct {
+    uint8_t active, world, row, col, pending;              /* row 255: at the foot of the map; pending: the place chosen is not done with yet */
+    uint8_t order[4];                                      /* each world's ground */
+    uint8_t n[MAP_ROWS], path[MAP_ROWS]; MapNode node[MAP_ROWS][3];
+    uint16_t kills, battles; uint32_t seed;
+} Run;
 typedef struct {
     uint32_t magic; int32_t cr; uint16_t day; uint8_t rep, missions, cockpit, look_normal;     /* look_normal 0: up on the d-pad looks down (the default) */
     BayMech bay[NBAY]; Pilot pilot[NPILOT];
     uint8_t stock[NWEAPON];                 /* weapons in the stores */
     uint8_t lance[4];                       /* which bay mechs go out: [0] is yours (255: empty) */
     uint32_t seed;
+    Run run; uint8_t best, wins;            /* the furthest any campaign has got (worlds cleared); campaigns won */
 } Company;
 extern Company g_co;
-enum { M_STRIKE, M_RAZE, M_DEFEND, M_KILL, M_ESCORT, M_RECON, M_NTYPE };
-typedef struct { uint8_t type, biome, diff, terms, employer, world; uint32_t seed; int32_t pay; uint8_t salvage; } Contract;
+enum { M_STRIKE, M_RAZE, M_DEFEND, M_KILL, M_ESCORT, M_RECON, M_BOSS, M_NTYPE };
+#define M_NREG 6                            /* the kinds a contract can be; a boss fight is its own */
+enum { SP_NONE, SP_AMBUSH, SP_DUEL, SP_ELITE };
+typedef struct { uint8_t type, biome, diff, terms, employer, world; uint32_t seed; int32_t pay; uint8_t salvage, special, boss; } Contract;
 #define NSALV 10
 typedef struct {
     uint8_t won, kills, bonus_done, lost_mechs; int32_t pay, bonus;
@@ -235,12 +250,28 @@ int   bay_health(const BayMech *b);                    /* percent */
 int   bay_repair_cost(const BayMech *b);
 float bay_tons(const BayMech *b);
 void  company_save(void);
+int   bay_free(void);
+int   bay_ready(const BayMech *b);
+void  bay_stock(BayMech *b, int chassis, int variant);
+
+/* ------------------------------------------------------------ the campaign (run.c) */
+void  run_new(int start);
+void  run_world(int w);
+int   run_next(int *cols);                             /* the places you can go next: their columns; returns how many */
+void  run_contract(int row, int col, Contract *c);
+extern const char *const NODE_NAME[N_NTYPE];
+typedef struct { const char *name; uint8_t chassis; float scale, armour; uint8_t site; float escort; } BossDef;
+extern const BossDef BOSS[4];
+int   event_pick(int row, int col);
+int   event_lines(int ev, const char **title, const char *text[4], const char *opt[3]);   /* returns how many choices */
+int   event_choose(int ev, int opt, char res[4][26]);  /* 1: it starts a fight (g_contract is set up) */
 
 /* ------------------------------------------------------------ a mission (mission.c) */
 void  mission_start(const Contract *c);
 int   mission_update(float dt);                        /* 0 going on, 1 won, 2 lost */
 void  mission_hud(uint16_t *fb);
 void  mission_brief(const Contract *c, char lines[5][26]);
+void  mission_draw(void);
 extern Vec3 g_nav; extern int g_nav_on; extern const char *g_nav_name;
 extern const char *const MISSION_NAME[M_NTYPE];
 extern float g_mission_t;

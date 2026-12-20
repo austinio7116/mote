@@ -54,7 +54,17 @@ uint16_t side_col(int side) {
     static const uint16_t C[4] = { RGB(214, 178, 84), RGB(190, 56, 48), RGB(70, 130, 200), RGB(150, 150, 150) };
     return C[side & 3];
 }
-static const ChassisMesh *CM(const Mech *m) { return &CHASSIS_MESH[CHASSIS[m->chassis].mesh]; }
+/* a chassis's measurements; for a mech built larger (a boss), the same scaled, kept per mech */
+static ChassisMesh s_scaled[MAXMECH];
+static float s_model_k = 1;
+static const ChassisMesh *CM(const Mech *m) {
+    const ChassisMesh *c = &CHASSIS_MESH[CHASSIS[m->chassis].mesh];
+    if (m->scale <= 0 || m->scale == 1.0f) return c;
+    ChassisMesh *s = &s_scaled[m->id % MAXMECH]; float k = m->scale;
+    *s = *c; s->hipx *= k; s->lt *= k; s->ls *= k; s->footh *= k; s->waist *= k; s->radius *= k;
+    s->sh = v3_scale(c->sh, k); s->eye = v3_scale(c->eye, k); s->muz_arm = v3_scale(c->muz_arm, k); s->muz_torso = v3_scale(c->muz_torso, k);
+    return s;
+}
 float mech_radius(const Mech *m) { return CM(m)->radius; }
 float mech_height(const Mech *m) { const ChassisMesh *c = CM(m); return c->lt + c->ls + c->footh + c->waist + c->eye.y + 1.0f; }
 Vec3 mech_centre(const Mech *m) { const ChassisMesh *c = CM(m); return v3(m->pos.x, m->pos.y + m->hip + c->waist + c->sh.y * 0.7f, m->pos.z); }
@@ -223,7 +233,7 @@ static Vec3 s_wv[256];
 static NOINL void model(const MoteModel *md, Vec3 pos, const Mat3 *b, uint16_t hull, uint16_t all, float dist) {
     for (int i = 0; i < md->count; i++) {
         const Mesh *me = &md->chunks[i];
-        float sc = me->scale * (1.0f / 127.0f);
+        float sc = me->scale * (1.0f / 127.0f) * s_model_k;
         for (int v = 0; v < me->nverts; v++) s_wv[v] = at(pos, b, v3(me->verts[v].x * sc, me->verts[v].y * sc, me->verts[v].z * sc));
         uint16_t base = all ? all : me->color == HULL_KEY ? hull : me->color;
         int glow = !all && me->color == GLOW_KEY;
@@ -243,9 +253,10 @@ NOINL void mech_draw(const Mech *m) {
     const ChassisMesh *c = CM(m); Vec3 hip, to; Mat3 L, T, A;
     float dist = v3_len(v3_sub(m->pos, V.pos));
     if (dist > V.fog1 + 20) return;
-    { Vec3 d = v3_sub(mech_centre(m), V.pos); float z = v3_dot(d, V.b.r[2]); if (z < -12 || fabsf(v3_dot(d, V.b.r[0])) > z * V.tanh + 14) return; }
+    { Vec3 d = v3_sub(mech_centre(m), V.pos); float z = v3_dot(d, V.b.r[2]); if (z < -12 * (m->scale > 1 ? m->scale : 1) || fabsf(v3_dot(d, V.b.r[0])) > z * V.tanh + 14 * (m->scale > 1 ? m->scale : 1)) return; }
     mech_frames(m, &hip, &L, &to, &T, &A);
-    uint16_t hull = side_col(m->side), all = 0;
+    s_model_k = m->scale > 0 ? m->scale : 1;
+    uint16_t hull = m->boss && m->side == 1 ? RGB(128, 64, 170) : side_col(m->side), all = 0;      /* a boss or a marked target wears purple */
     if (m->flash > 0) hull = mix565(hull, 0xFFFF, (int)(clampf(m->flash, 0, 1) * 26));
     if (!m->alive && m->dying >= 1) all = RGB(44, 40, 40);                          /* a burnt-out wreck */
     model(c->pelvis, hip, &L, hull, all, dist);
