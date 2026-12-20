@@ -69,7 +69,7 @@ static NOINL void pilot(Mech *m, float dt) {
         Vec3 tc = mech_centre(t), eye = mech_centre(m);
         Vec3 tv = v3_scale(v3(sinf(t->yaw), 0, cosf(t->yaw)), t->speed);
         Vec3 aim = v3_add(tc, v3_scale(tv, dist / 300.0f));
-        float err = (1 - m->skill) * dist * 0.035f;
+        float err = (1 - m->skill) * dist * 0.05f;
         aim = v3_add(aim, v3(sinf(g_mech[0].phase * 0.7f + m->id * 2.1f) * err, cosf(m->phase * 0.9f + m->id) * err * 0.4f, cosf(g_mech[0].phase * 0.5f + m->id * 1.3f) * err));
         Vec3 ad = v3_sub(aim, eye);
         float ab = atan2f(ad.x, ad.z), tw = wrap_pi(ab - m->yaw);

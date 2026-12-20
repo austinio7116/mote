@@ -341,6 +341,7 @@ void mech_hit(Mech *m, Vec3 p, float dmg, int from) {
     Vec3 d = v3_sub(p, m->pos);
     float lx = v3_dot(d, T.r[0]) / c->sh.x + srnd() * 0.45f, h = d.y;      /* a walking target: hits wander across the plate */
     dmg *= 0.6f;                                                             /* armour shrugs off more than the raw figures */
+    if (m->side != 1 && from >= 0 && from < MAXMECH && g_mech[from].side == 1 && g_co.run.active) dmg *= g_co.run.world == 0 ? 0.75f : g_co.run.world == 1 ? 0.9f : 1.0f;   /* the first worlds go easier on you */
     int sec;
     if (c->bird == 2) sec = S_CT;
     else if (h < m->hip * 0.92f) sec = v3_dot(d, L.r[0]) < 0 ? S_LL : S_RL;

@@ -6,7 +6,7 @@
 const char *const NODE_NAME[N_NTYPE] = { "CONTRACT", "ELITE CONTRACT", "EVENT", "MARKET", "WORKSHOP", "BOSS" };
 const BossDef BOSS[4] = {
     /* name           chassis       size  armour site escort */
-    { "THE HOUND",    CH_RAVAGER,   1.3f, 2.2f, 0, 0.45f },     /* a fast ace and two hunters */
+    { "THE HOUND",    CH_RAVAGER,   1.2f, 1.7f, 0, 0.3f },     /* a fast ace and two hunters */
     { "THE BULWARK",  CH_BEHEMOTH,  1.6f, 3.0f, 2, 0.35f },     /* a walking fortress in a walled base with its guns */
     { "STORMCALLER",  CH_VAGRANT,   1.5f, 3.2f, 3, 0.45f },     /* missiles, and it calls shellfire down on you */
     { "THE TITAN",    CH_COLOSSUS,  2.2f, 4.5f, 1, 0.5f },      /* the biggest thing on any world; it calls for help as it weakens */
