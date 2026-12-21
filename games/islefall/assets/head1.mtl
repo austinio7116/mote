@@ -1,0 +1,9 @@
+newmtl hat
+Kd 1.000 1.000 0.000
+
+newmtl glass
+Kd 0.471 0.863 0.980
+
+newmtl white
+Kd 0.980 0.980 0.980
+

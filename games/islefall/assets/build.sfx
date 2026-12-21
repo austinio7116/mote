@@ -1,0 +1,6 @@
+# a piece going up
+wave 0
+freq 0.24 0 0.18 0
+duty 0.4 0
+env 0.0 0.05 0.3 0.09
+lpf 0.6 0 0

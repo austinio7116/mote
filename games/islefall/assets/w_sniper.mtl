@@ -1,0 +1,12 @@
+newmtl green
+Kd 0.376 0.745 0.353
+
+newmtl dark
+Kd 0.173 0.180 0.227
+
+newmtl glass
+Kd 0.471 0.863 0.980
+
+newmtl grip
+Kd 0.431 0.290 0.204
+

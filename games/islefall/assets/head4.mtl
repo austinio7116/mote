@@ -1,0 +1,12 @@
+newmtl skin
+Kd 0.000 1.000 0.000
+
+newmtl eye
+Kd 0.118 0.118 0.173
+
+newmtl hat
+Kd 1.000 1.000 0.000
+
+newmtl orange
+Kd 1.000 0.549 0.157
+

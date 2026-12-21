@@ -1,0 +1,15 @@
+newmtl dark
+Kd 0.173 0.180 0.227
+
+newmtl hat
+Kd 1.000 1.000 0.000
+
+newmtl glass
+Kd 0.471 0.863 0.980
+
+newmtl steel
+Kd 0.588 0.627 0.690
+
+newmtl red
+Kd 0.902 0.259 0.235
+
