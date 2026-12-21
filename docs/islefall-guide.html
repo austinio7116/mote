@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Islefall — Player's Guide</title>
+<style>
+  :root{
+    --bg:#080b14; --panel:#101627; --panel2:#161e33; --ink:#e4e9f4;
+    --dim:#94a0b8; --blue:#3f86ff; --bluel:#8fc0ff; --orange:#ff8a24; --gold:#ffcf4a;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#24304d; --grid:#151c30;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #4a2408 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #0f2a66 0%, transparent 60%),
+      linear-gradient(180deg,#0e1426,#080b14);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #5a2a08;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(8,11,20,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+</style>
+</head><body>
+<header class="hero"><div class="wrap"><div class="hrow"><img class="hicon" src="img/gallery/islefall-icon.png" alt="Islefall icon"><div class="htext"><h1>ISLEFALL</h1><div class="sub">Drop in, loot, build, and be the last one standing.</div><div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine</div>
+<div class="badges"><span class="badge">0.1 BETA</span><span class="badge">24 PLAYERS: YOU AND 23 BOTS</span><span class="badge">OFFLINE</span><span class="badge">6 GUNS, 5 GRADES</span><span class="badge">8 OUTFITS</span></div></div></div></div></header>
+<nav class="toc"><div class="wrap"><a href="#game">The game</a><a href="#controls">Controls</a><a href="#aim">Aiming</a><a href="#build">Building</a><a href="#loot">Loot</a><a href="#haze">The haze</a><a href="#progress">Progress</a><a href="#beta">About this beta</a><a href="#tips">Tips</a></div></nav>
+<main class="wrap">
+<section id="game"><h2>The game</h2><p class="lede">Twenty-four players jump from a plane onto an island. A haze closes in, and the last one left wins. Everyone else is a bot, so no connection is needed.</p>
+<div class="grid g3"><div><img class="shot" src="img/gallery/islefall-2.png" alt="Gliding in"><div class="shotcap">Gliding in</div></div><div><img class="shot" src="img/gallery/islefall-1.png" alt="Locked on"><div class="shotcap">Locked on</div></div><div><img class="shot" src="img/gallery/islefall-3.png" alt="Building up"><div class="shotcap">Building up</div></div></div>
+<ul><li>In the plane, ◀ ▶ look round and <b>A</b> jumps. The name at the top is the place you are looking towards. Steer with the D-pad as you fall; the glider opens by itself.</li><li>You land with a pickaxe and a few materials. Find a weapon first: look inside the houses.</li></ul></section>
+<section id="controls"><h2>Controls</h2><div class="keys">
+<span class="kb">▲ ▼ ◀ ▶</span><span><b>Run and turn.</b> The camera follows behind you.</span><span class="kb">LB (hold)</span><span><b>Lock on</b> to an enemy. ◀ ▶ step sideways while you hold it.</span><span class="kb">B</span><span><b>Fire</b>, swing the pickaxe, or (held) use a healing item. Beside a tree or rock, with nobody about, it chops.</span><span class="kb">A</span><span><b>Jump</b>, or take the weapon named on the screen in exchange for the one in your hands.</span><span class="kb">RB (tap)</span><span>The next weapon or item.</span><span class="kb">RB (hold)</span><span><b>Build</b>: add B, A, ▼ or LB (see below).</span><span class="kb">MENU</span><span>The island map. B there leaves the match.</span></div>
+<p>You reload, open chests and pick up ammunition, materials and healing by yourself, just by walking up to things. A better version of a gun you already carry is swapped in for you.</p></section>
+<section id="aim"><h2>Aiming</h2><ul><li>Hold <b>LB</b> facing an enemy and the view stays on them. The crosshair closes in the longer you hold: marks round them turn from yellow to red when your aim is good.</li><li>Fast-moving targets are harder to hold, and losing sight of them for a moment breaks the lock.</li><li>You can fire without locking on. If you are facing someone the shot still leans towards them, but less truly.</li><li>With a sniper rifle, LB also looks through the scope.</li></ul></section>
+<section id="build"><h2>Building</h2><div class="side"><div><p>Hold <b>RB</b> and add a button. Every piece costs 10 materials.</p>
+<div class="tw"><table><thead><tr><th>Buttons</th><th>Piece</th></tr></thead><tbody><tr><td class=nm>RB + B</td><td>A wall in front of you</td></tr>
+<tr><td class=nm>RB + A</td><td>A ramp. Keep holding it as you run, and ramps go in under you as you climb</td></tr>
+<tr><td class=nm>RB + ▼</td><td>A floor in front of you, or under you in the air</td></tr>
+<tr><td class=nm>RB + LB</td><td>Four walls round you at once</td></tr>
+</tbody></table></div>
+<p>Chop trees and rocks for materials. Houses are made of the same pieces, so any wall can be shot or chopped away.</p></div><div><img class="shot" src="img/gallery/islefall-3.png" alt="A ramp going up"><div class="shotcap">A ramp going up</div></div></div></section>
+<section id="loot"><h2>Loot</h2><div class="tw"><table><thead><tr><th>Weapon</th><th>Good for</th></tr></thead><tbody><tr><td class=nm>Pistol</td><td>A steady start</td></tr>
+<tr><td class=nm>SMG</td><td>Close in, very fast</td></tr>
+<tr><td class=nm>Rifle</td><td>Most ranges</td></tr>
+<tr><td class=nm>Shotgun</td><td>Very close</td></tr>
+<tr><td class=nm>Sniper</td><td>Far away: lock on before you fire</td></tr>
+<tr><td class=nm>Launcher</td><td>Walls, and whoever is behind them</td></tr>
+</tbody></table></div>
+<p>The colour under a gun is its grade: grey, green, blue, purple, gold. Each hits harder than the last.</p><ul><li><b>Medkit</b>: hold B for three seconds to heal fully.</li><li><b>Shield</b>: hold B for about two seconds for 40 shield. Shield is lost before health.</li><li>Knocking someone out gives you 25 shield, and they drop what they carried.</li><li>Glowing chests always hold a gun.</li></ul></section>
+<section id="haze"><h2>The haze</h2><div class="side"><div><p>The clock at the top counts down to the haze moving, then to it stopping. On the maps, the white ring is where it will stop. Outside it you lose health, shield or not, and faster each time it closes.</p></div><div><img class="shot" src="img/gallery/islefall-haze.png" alt="The haze"><div class="shotcap">The haze</div></div></div><div><img class="shot" src="img/gallery/islefall-map.png" alt="The island"><div class="shotcap">The island</div></div></section>
+<section id="progress"><h2>Progress</h2><p>Every match earns experience for your place and your knock-outs, with a big bonus for a win. Levels unlock outfits, which only change how you look. On the title screen ◀ ▶ change your outfit and how good the bots are: easy, normal or hard.</p></section>
+<section id="beta"><h2>About this beta</h2><ul><li>Bots do not climb stairs to look for loot.</li><li>What you build does not fall down when the bottom is shot out.</li><li>Balance, sounds and speed are still being worked on.</li></ul></section>
+<section id="tips"><h2>Tips</h2><ul><li>Land at the edge of a town, not in the middle.</li><li>Shot at in the open? RB + LB first, then heal.</li><li>Red dots on the small map are gunfire.</li><li>Being higher up helps: build a ramp before a fight, not during it.</li></ul></section>
+</main><footer><div class="wrap">Islefall 0.1.0 beta · by austinio7116 · a Mote engine game for the Thumby Color</div></footer></body></html>

@@ -1,8 +1,49 @@
 {
  "schema": 1,
- "generated": "2026-12-20T13:59:49+00:00",
+ "generated": "2026-12-21T21:23:43+00:00",
  "min_firmware": "1.34.0",
  "games": [
+  {
+   "id": "islefall",
+   "name": "Islefall",
+   "author": "austinio7116",
+   "version": "0.1.0",
+   "abi": 47,
+   "size": 135388,
+   "sha256": "28935da48d0f8e40002100afeb248ff5c70a93228450dac416280c86979f0698",
+   "file": "games/Islefall.mote",
+   "icon": "img/gallery/islefall-icon.png",
+   "thumb": "img/gallery/islefall-1.png",
+   "screenshots": [
+    "img/gallery/islefall-1.png",
+    "img/gallery/islefall-2.png",
+    "img/gallery/islefall-3.png",
+    "img/gallery/islefall-4.png"
+   ],
+   "tag": "Beta: offline battle royale",
+   "desc": "BETA 0.1. Jump from a plane onto an island with 23 bots, and be the last one standing. Glide down to one of nine places, search the houses and chests for six kinds of gun in five grades, and keep ahead of the closing haze. Hold one button to lock on to an enemy, step sideways and let your aim draw in. Chop trees and rocks for materials and build walls, floors and ramps, or put four walls round yourself in one press. Houses are made of the same pieces, so anything can be shot or chopped down. Easy, normal or hard bots, and eight outfits to unlock. No connection needed.<br><br><b>Controls:</b> D-pad run and turn · LB lock on · B fire, chop or heal · A jump or take · RB tap next item · RB hold + B / A / down / LB build · MENU map.",
+   "guide": "islefall-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_islefall.so",
+     "size": 225464,
+     "sha256": "b42910486d6d35d59239658793e16cc019e2c96189b781e877af4b9cccb43c9e"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_islefall.so",
+     "size": 223248,
+     "sha256": "9f2e21c6553960b171299dd433c17c3f3ba475e66e76097ffbf9fef2c996f84f"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_islefall.so",
+     "size": 252816,
+     "sha256": "b5e01a31b4c1c66e163a7f1215ff39876de0c81a5130d3d23e64aa1ecfd4d24b"
+    }
+   }
+  },
   {
    "id": "ironstride",
    "name": "Ironstride",

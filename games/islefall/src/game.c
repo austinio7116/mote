@@ -222,7 +222,7 @@ static NOINL void g_overlay(uint16_t *fb) {
         if (getenv("ISLE_LOGO")) k = atoi(getenv("ISLE_LOGO")) % 3;
 #endif
         g_api->blit(fb, LG[k], 2, 3, 0, 0, 124, 34, 0, 0, 128); static const char *const D[3] = { "EASY", "NORMAL", "HARD" }; line2(fb, 84, "PLAY", "", s_sel == 0); int lk = UNLOCK[s_sv.outfit] > level(); strcpy(b, s_sel == 1 ? "< " : ""); strcat(b, OUTFIT[s_sv.outfit].name); strcat(b, s_sel == 1 ? " >" : ""); line2(fb, 97, "", b, s_sel == 1); strcpy(b, s_sel == 2 ? "< BOTS: " : "BOTS: "); strcat(b, D[s_sv.diff]); strcat(b, s_sel == 2 ? " >" : ""); line2(fb, 110, "", b, s_sel == 2);
-        if (lk) { strcpy(b, "UNLOCKS AT LEVEL "); strcat(b, fmt_num(n, UNLOCK[s_sv.outfit])); hud_textc(fb, 64, 76, 2, b); } strcpy(b, "LV "); strcat(b, fmt_num(n, level())); hud_textc(fb, 14, 40, 1, b); strcpy(b, "WINS "); strcat(b, fmt_num(n, s_sv.wins)); hud_textc(fb, 111, 40, 1, b); return; }
+        if (lk) { strcpy(b, "UNLOCKS AT LEVEL "); strcat(b, fmt_num(n, UNLOCK[s_sv.outfit])); hud_textc(fb, 64, 76, 2, b); } strcpy(b, "LV "); strcat(b, fmt_num(n, level())); hud_textc(fb, 14, 40, 1, b); strcpy(b, "WINS "); strcat(b, fmt_num(n, s_sv.wins)); hud_textc(fb, 111, 40, 1, b); hud_textc(fb, 64, 40, 3, "0.1 BETA"); return; }
 #ifdef MOTE_HOST
     if (getenv("ISLE_CAM")) return;
 #endif
