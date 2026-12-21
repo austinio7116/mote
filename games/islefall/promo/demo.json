@@ -1,0 +1,146 @@
+{
+ "title": "islefall_demo_thumby_color",
+ "dt_ms": 33,
+ "stills": [],
+ "clips": [
+  {
+   "name": "title",
+   "frames": 84,
+   "env": {},
+   "keys": "down:24-25 right:36-37 right:50-51"
+  },
+  {
+   "name": "drop",
+   "frames": 640,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_SEED": "4"
+   }
+  },
+  {
+   "name": "rifle",
+   "frames": 240,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_AT": "-60 -60 0.5",
+    "ISLE_FOE": "16"
+   }
+  },
+  {
+   "name": "chop",
+   "frames": 100,
+   "env": {
+    "ISLE_AT": "-46 40 1.2 0"
+   },
+   "keys": "up:10-40 b:45-100"
+  },
+  {
+   "name": "build",
+   "frames": 190,
+   "env": {
+    "ISLE_AT": "-60 -60 0.5"
+   },
+   "keys": "rb:10-170 up:20-120 a:20-120 b:128-132 lb:150-152"
+  },
+  {
+   "name": "shotgun",
+   "frames": 200,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_AT": "-150 -5 -0.6 4",
+    "ISLE_FOE": "7"
+   }
+  },
+  {
+   "name": "sniper",
+   "frames": 200,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_AT": "-20 70 2.8 5",
+    "ISLE_FOE": "34"
+   }
+  },
+  {
+   "name": "rocket",
+   "frames": 200,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_AT": "60 165 0 6",
+    "ISLE_FOE": "16"
+   }
+  },
+  {
+   "name": "haze",
+   "frames": 100,
+   "env": {
+    "ISLE_AT": "-60 -60 0.5",
+    "ISLE_ZR": "30"
+   },
+   "keys": "up:5-100"
+  },
+  {
+   "name": "won",
+   "frames": 130,
+   "env": {
+    "ISLE_END": "1"
+   }
+  }
+ ],
+ "cut": [
+  [
+   "title",
+   0,
+   84
+  ],
+  [
+   "drop",
+   70,
+   140
+  ],
+  [
+   "drop",
+   268,
+   520
+  ],
+  [
+   "rifle",
+   0,
+   235
+  ],
+  [
+   "chop",
+   42,
+   100
+  ],
+  [
+   "build",
+   10,
+   186
+  ],
+  [
+   "shotgun",
+   8,
+   195
+  ],
+  [
+   "sniper",
+   0,
+   130
+  ],
+  [
+   "rocket",
+   20,
+   200
+  ],
+  [
+   "haze",
+   0,
+   70
+  ],
+  [
+   "won",
+   0,
+   130
+  ]
+ ]
+}

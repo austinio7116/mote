@@ -220,7 +220,7 @@ void land_draw(void) {
     for (int j = dj - 17; j <= dj + 17; j++) for (int i = di - 17; i <= di + 17; i++) {
         Vec3 q = v3((i + 0.5f) * HC - WORLD - V.pos.x, 0, (j + 0.5f) * HC - WORLD - V.pos.z); float z = v3_dot(q, V.b.r[2]); if (z < -10 || q.x * q.x + q.z * q.z > 132 * 132) continue; if (fabsf(v3_dot(q, V.b.r[0])) > z * V.tanh + 14) continue;
         Deco d; if (!deco_at(i, j, &d)) continue;
-        { float ex = d.x - V.pos.x, ez = d.z - V.pos.z, zz = ex * V.b.r[2].x + ez * V.b.r[2].z, xx = ex * V.b.r[0].x + ez * V.b.r[0].z, me = dist2d(ME->pos, V.pos); if (me < 9 && zz > -2 && zz < me - 0.3f && fabsf(xx) < 1.6f) continue; }      /* not between you and the camera */
+        { float ex = d.x - V.pos.x, ez = d.z - V.pos.z, zz = ex * V.b.r[2].x + ez * V.b.r[2].z, xx = ex * V.b.r[0].x + ez * V.b.r[0].z, me = dist2d(ME->pos, V.pos); if (me < 9 && ((zz > -2 && zz < me - 0.3f && fabsf(xx) < 2.4f) || ex * ex + ez * ez < 3.6f * 3.6f)) continue; }      /* not between you and the camera */
         deco_draw(&d, j * 80 + i, sqrtf(q.x * q.x + q.z * q.z));
     }
 }

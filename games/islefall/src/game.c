@@ -141,9 +141,9 @@ static void g_init(void) {
     g_api = mote; g_api->scene_set_near(0.22f); if (!g_api->load || g_api->load(0, &s_sv, sizeof s_sv) < (int)sizeof s_sv || s_sv.magic != MAGIC) { memset(&s_sv, 0, sizeof s_sv); s_sv.diff = 1; }
     V.fog = RGB(178, 222, 250); V.fog0 = 105; V.fog1 = 330; land_init(); g_api->scene_set_sun(V.sun); land_match(); build_match(); g_zone.phase = -1; actor_spawn(0, s_sv.outfit);
 #ifdef MOTE_HOST
-    if (getenv("ISLE_SEED")) s_rng = hash32((uint32_t)atoi(getenv("ISLE_SEED"))) | 1; if (getenv("ISLE_AUTO")) g_auto = 1;
+    if (getenv("ISLE_SEED")) s_rng = hash32((uint32_t)atoi(getenv("ISLE_SEED"))) | 1; if (getenv("ISLE_AUTO")) g_auto = 1; if (getenv("ISLE_DEMO")) g_auto = 2;        /* 2: the stand-in presses the real buttons (for videos) */
     if (getenv("ISLE_END")) { match_start(); ME->st = A_GROUND; ME->pos = v3(-40, land_h(-40, 62), 62); ME->kills = 7; ME->place = 5; match_end(atoi(getenv("ISLE_END"))); }
-    if (getenv("ISLE_AT")) { float x = 0, z = 0, y = 0; int gun = 3; sscanf(getenv("ISLE_AT"), "%f %f %f %d", &x, &z, &y, &gun); match_start(); g_plane.y = 900; s_st = G_PLAY; ME->st = A_GROUND; ME->pos = v3(x, land_h(x, z) + 0.1f, z); s_yaw = ME->yaw = y; s_pit = -0.1f; ME->inv[0].type = (uint8_t)gun; ME->inv[0].rare = 3; ME->inv[0].n = IS_GUN(gun) ? GUN[gun].mag : 3; ME->inv[1].type = IT_SHOTGUN; ME->inv[1].rare = 1; ME->inv[1].n = 5; ME->inv[2].type = IT_SHIELD; ME->inv[2].n = 3; ME->ammo = 120; ME->mats = 300; ME->sh = 60; g_zone.phase = 0; g_zone.r = 400; zone_next(); if (getenv("ISLE_ZR")) { g_zone.x = x; g_zone.z = z; g_zone.r = (float)atof(getenv("ISLE_ZR")); }
+    if (getenv("ISLE_AT")) { float x = 0, z = 0, y = 0; int gun = 3; sscanf(getenv("ISLE_AT"), "%f %f %f %d", &x, &z, &y, &gun); match_start(); g_plane.y = 900; s_st = G_PLAY; ME->st = A_GROUND; ME->pos = v3(x, land_h(x, z) + 0.1f, z); s_yaw = ME->yaw = y; s_pit = -0.1f; ME->inv[0].type = (uint8_t)gun; ME->inv[0].rare = 3; ME->inv[0].n = IS_GUN(gun) ? GUN[gun].mag : 3; ME->inv[1].type = IT_SHOTGUN; ME->inv[1].rare = 1; ME->inv[1].n = 5; ME->inv[2].type = IT_SHIELD; ME->inv[2].n = 3; ME->ammo = 120; ME->mats = 300; ME->sh = 60; hud_msg(0, 0); g_zone.phase = 0; g_zone.r = 400; zone_next(); if (getenv("ISLE_ZR")) { g_zone.x = x; g_zone.z = z; g_zone.r = (float)atof(getenv("ISLE_ZR")); }
         for (int i = 1; i < NACT; i++) { g_a[i].st = A_GROUND; g_a[i].pos = g_a[i].goal; g_a[i].pos.y = land_h(g_a[i].pos.x, g_a[i].pos.z); g_a[i].grounded = 1; } if (getenv("ISLE_FOE")) { float d = (float)atof(getenv("ISLE_FOE")); for (int i = 1; i < 4; i++) { g_a[i].pos = at(ME->pos, &(Mat3){ { yaw_frame(y).r[0], v3(0, 1, 0), yaw_frame(y).r[2] } }, v3((i - 2) * 4.0f, 0, d + i)); g_a[i].pos.y = land_h(g_a[i].pos.x, g_a[i].pos.z); g_a[i].goal = g_a[i].pos; g_a[i].yaw = y + PI; g_a[i].inv[0] = (Item){ (uint8_t)(1 + i), 1, 20 }; g_a[i].ammo = 90; g_a[i].skill = 0; } } }
 #endif
 }
@@ -175,7 +175,7 @@ static void g_update(float dt) {
         if (a->st == A_GROUND) { s_st = G_PLAY; g_zone.phase = 0; g_zone.x = g_zone.z = 0; g_zone.r = 330; zone_next(); hud_msg("FIND A WEAPON", 2.5f); } }
     gun_tick(a, dt); if (a->st == A_PLANE) { float lr = (float)(mote_pressed(in, MOTE_BTN_RIGHT) - mote_pressed(in, MOTE_BTN_LEFT)); s_yaw += lr * 1.6f * dt; a->yaw = s_yaw; } else if (a->st != A_OUT && s_st != G_END) {
 #ifdef MOTE_HOST
-        if (g_auto && a->st == A_GROUND) { extern void bot_play(int, float); a->skill = 0.7f; bot_play(0, dt); s_yaw = a->yaw; } else
+        if (g_auto == 1 && a->st == A_GROUND) { extern void bot_play(int, float); a->skill = 0.7f; bot_play(0, dt); s_yaw = a->yaw; } else
 #endif
         control(in, dt); }
 #ifdef MOTE_HOST
