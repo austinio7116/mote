@@ -1,0 +1,381 @@
+# Sepia: every level. Ground on the left (. sand, w weed, c coral, r slate, # rock, ~ trench, D den), things on the right:
+# @ you  * pearl  o boulder  ^>v< eel  urdl barracuda  NESW parrotfish  nesw lanternfish. Bake with design/check (see design/README.md).
+
+name FIRST COAT
+skin .
+noflash
+text EELS WATCH IN A STRAIGHT LINE. PRESS A TO WEAR THE GROUND YOU ARE ON.
+#########  #########
+###...###  ###--*###
+###.#.###  ###-#-###
+##..ww..D  ##@-----D
+#####w###  #####-###
+#####w###  #####^###
+#########  #########
+#########  #########
+
+name CHANGING ROOM
+skin w
+noflash
+text ONE COAT AT A TIME. LB TAKES A TURN BACK, AS OFTEN AS YOU LIKE.
+#########  #########
+##..#####  ##-*#####
+##ww##D##  ##--##D##
+###wwww##  ###----##
+##ww#####  ##--#####
+##...ww##  ##----@##
+###..####  ###^-####
+#########  #########
+
+name COAT FOR COAT
+skin c
+noflash
+text CHANGE WHERE NOBODY IS LOOKING.
+##ccc####  ##---####
+##c#www##  ##@#---##
+#####..##  #####--##
+####..###  ####--###
+###wwcc##  ###--*-##
+###ww..##  ###>---##
+####cc.##  ####---##
+#####cD##  #####^D##
+
+name THE GALLERY
+skin .
+noflash
+#########  #########
+#########  #########
+cw#cccccD  --#--->-D
+cw..cccc#  *-----<-#
+#w.#cccw#  #--#>---#
+##.###cw#  ##-###--#
+#..######  #@-######
+#########  #########
+
+name FOUR COATS
+skin w
+noflash
+####D####  ####D####
+####rrr##  ####-v-##
+####rrww#  ####----#
+###crrww#  ###*---<#
+###c.ww##  ###----##
+####..cc#  ####---<#
+#www.rcc#  #--@----#
+#ww#rr###  #--#--###
+
+name GOOD TIMING
+skin .
+noflash
+need wait
+text BARRACUDA SWIM TO AND FRO. HOLD RB TO SEE WHERE THEY LOOK NEXT. PRESS A TO WAIT.
+#########  #########
+###Dww###  ###D-d###
+#####.###  #####-###
+#####..##  #####--##
+####ww.##  ####--@##
+##wwww###  ##----###
+##wwww###  ##-*--###
+#########  #########
+
+name BE THE WALL
+skin c
+noflash
+need body
+text A BARRACUDA THAT BUMPS INTO YOU, UNSEEING, TURNS BACK.
+##cc#####  ##--#####
+##ccc#w##  ##---#*##
+####ccw##  ####---##
+#####ww##  #####--##
+######c##  ######@##
+######c##  ######u##
+######c##  ######-##
+######D##  ######D##
+
+name BEHIND ITS BACK
+skin w
+noflash
+need fishshade
+text NOBODY SEES THROUGH A FISH.
+###ww####  ###-@####
+##www####  ##*--####
+###ww####  ###--####
+###cwcccc  ###u-----
+###c###cc  ###-###--
+ww#c..###  --#---###
+wwww..###  >-----###
+###D#ww##  ###D#--##
+
+name TWO IN A LANE
+skin w
+noflash
+need body
+##Dw#####  ##D-#####
+###w#####  ###-#####
+##ww#####  ##--#####
+##w###ww#  ##-###--#
+##wc#www#  ##--#@--#
+###ccc###  ###-l-###
+#ccccc###  #*-d--###
+#########  #########
+
+name RUSH HOUR
+skin r
+noflash
+need body fishshade
+##rww.cc#  ##----*<#
+##r#r.cc#  ##-#----#
+#rr#rr###  #@-#--###
+###ww####  ###-u####
+###c#####  ###-#####
+###c#####  ###-#####
+##cc#####  ##-d#####
+#Dcc#####  #D--#####
+
+name OVER HERE
+skin .
+need flasheel
+text YOU HAVE LEARNT TO FLASH! PRESS B: WHOEVER IS IN LINE WITH YOU TURNS TO LOOK.
+#########  #########
+##..#####  ##*-#####
+##..#####  ##--#####
+##ww..###  ##>---###
+##ww#..##  ##--#--##
+###w##.##  ###-##-##
+###..#D##  ###-@#D##
+#########  #########
+
+name BACK TO BACK
+skin c
+need flasheel
+text BE DRESSED FOR IT BEFORE YOU FLASH.
+#########  #########
+###.#####  ###*#####
+###.#####  ###-#####
+###w#####  ###-#####
+c..wc##D#  -----##D#
+cwwwcc..#  @-<^----#
+#########  #########
+#########  #########
+
+name WHISTLE
+skin c
+need flashfish
+text A BARRACUDA THAT TURNS TO LOOK KEEPS SWIMMING THAT WAY.
+#########  #########
+#cww##w##  #@--##*##
+#c#..ww##  #-#----##
+#c##www##  #-##---##
+#c####w##  #r####-##
+#D####ww#  #D####--#
+######ww#  ######--#
+#########  #########
+
+name HAND OVER
+skin c
+need flashfish fishshade
+###Dw####  ###D-####
+####w####  ####-####
+####.####  ####-####
+####.####  ####-####
+####..ww#  ####---<#
+#####cw##  #####--##
+#www#cw##  #*--#--##
+##wwccc##  ##--l@-##
+
+name THE LONG WATCH
+skin r
+need flashfish flasheel
+text AN EEL NEVER MOVES. WEAR THE GROUND IT WATCHES AND YOU CAN SWIM RIGHT PAST ITS NOSE.
+#D#######  #D#######
+#r#######  #-#######
+#rr######  #--######
+##r######  ##-######
+#rr#####c  #--#####*
+#rr###ccc  #-^###---
+#rr##..rr  #--##----
+##rrr..rr  ##--l-<-@
+
+name DINNER BELL
+skin c
+need eat flashfish
+text PARROTFISH NEVER LOOK FOR YOU. THEY EAT CORAL, LEAVE SAND, AND COME TO A FLASH.
+#########  #########
+#########  #########
+##D##..##  ##D##--##
+##c.....#  ##Ev----#
+##c.....#  ##@--*--#
+#ww######  #--######
+#########  #########
+#########  #########
+
+name A SANDY TRAIL
+skin w
+need eat
+text CORAL THAT IS EATEN IS GONE FOR GOOD.
+##..#####  ##--#####
+##..#c#.D  ##S-#-#-D
+#ww#cc...  #@-#----<
+#ww#cc###  #--#--###
+##wwccc##  ##-----##
+#####cc##  #####--##
+####cc###  ####*-###
+#########  #########
+
+name PLEASE TURN ROUND
+skin .
+need eat
+#....####  #W--@####
+#..######  #*-######
+##w####.D  ##-####-D
+##wwcc...  ##------<
+##wwcc###  ##----###
+#####cc##  #####--##
+######cc#  ######--#
+######cc#  ######--#
+
+name EATEN BARE
+skin w
+need eat flashfish
+#########  #########
+##D######  ##D######
+##c.#cc##  ##-v#*-##
+w#c.ww.##  @#Wu---##
+wcc###..#  ---###--#
+######..#  ######--#
+######..#  ######--#
+#########  #########
+
+name LAST OF THE CORAL
+skin w
+need eat
+#########  #########
+##cc#.D##  ##--#-D##
+##cc...##  ##*---<##
+rr..#..w#  -N--#---#
+rr#w###w#  --#-###<#
+rr#wwwww#  --#----@#
+###ww####  ###--####
+#########  #########
+
+name ROLLING STONE
+skin r
+need push stoneshade
+text SWIM AT A BOULDER TO PUSH IT. NOBODY SEES THROUGH STONE.
+#D####r##  #D####@##
+....rrrrr  >-----o--
+....#rrrr  ----#----
+#####rr##  #####--##
+######w##  ######-##
+######w##  ######-##
+#####ww##  #####--##
+#####ww##  #####*-##
+
+name MIND THE GAP
+skin r
+need fill
+text A BOULDER FILLS A TRENCH, AND BECOMES SLATE.
+#########  #########
+###..#ww#  ###--#--#
+rr...~wD#  @------D#
+#r....###  #---<-###
+#r....###  #-o---###
+#..#.####  #--#*####
+#....####  #----####
+#########  #########
+
+name ROAD BLOCK
+skin w
+need push
+#########  #########
+#########  #########
+###rrD#w#  ###--D#@#
+###r##ww#  ###-##--#
+###r#.ww#  ###-#---#
+rrrr..###  *--od-###
+rrr######  ---######
+#########  #########
+
+name ONE STONE, TWO USES
+skin w
+need fill
+..##..###  *-##--###
+#......##  #------##
+#..###..#  #--###--#
+#.####..#  #l####--#
+#~####.##  #-####-##
+#....#..#  #o-<-#--#
+#ww..##D#  #-@--##D#
+#########  #########
+
+name LANDSLIDE
+skin w
+need fill eat
+#########  #########
+####c#.D#  ####*#-D#
+w##cc...#  @##----<#
+w#ccc####  -#---####
+rr~cccc##  -o---N-##
+rrr#ccc##  ---#---##
+rr##cc###  --##--###
+#########  #########
+
+name THE LANTERN
+skin .
+text A LANTERNFISH TURNS A QUARTER EVERY TURN. HOLD RB TO SEE WHERE IT LOOKS NEXT.
+Dw#######  D-#######
+#w#######  #-#######
+#w#######  #-#######
+#.#######  #-#######
+#.#######  #-#######
+cc#######  --#######
+cccc..www  -s------*
+ccc#.####  ---#@####
+
+name CROSSED LIGHTS
+skin .
+need flasheel
+#########  #########
+#########  #########
+#ww####cD  #*-####-D
+##w##rrcc  ##-##---<
+..wwwrr#c  ------n#-
+.####rrcc  @####----
+#########  #########
+#########  #########
+
+name SUPPER BY LAMPLIGHT
+skin .
+need flashfish
+#########  #########
+##D######  ##D######
+##cc#####  ##Nw#####
+##cc#####  ##--#####
+###c#####  ###-#####
+#.wwwwww#  #------*#
+#.#wwww##  #@#----##
+#########  #########
+
+name THE HEAVY WAY
+skin w
+need push
+###rr##w#  ###--##*#
+###rr##w#  ###--##-#
+ww#rrr#w#  @-#---#-#
+wwrrrrww#  ---on---#
+##..##w##  ##-d##-##
+######w##  ######-##
+######w##  ######-##
+#####Dw##  #####D-##
+
+name SEPIA
+skin .
+need flash push fill
+##r######  ##*######
+##r######  ##-######
+#~c######  #--######
+..cww..##  @-----<##
+..#ww#.##  --#s-#-##
+ww~ww#.##  ----o#-##
+##.www~D#  ##-----D#
+##.w#####  ##-N#####

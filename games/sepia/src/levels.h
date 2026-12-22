@@ -1,0 +1,278 @@
+/* GENERATED from levels/levels.txt by design/check.c: every level solved with the game's rules. */
+#ifndef LEVELS_H
+#define LEVELS_H
+typedef struct { const char *name, *text, *way, *pearlway; uint8_t skin, noflash; const char *map; } LevelDef;
+static const LevelDef LEVELS[] = {
+    { "FIRST COAT", "EELS WATCH IN A STRAIGHT LINE. PRESS A TO WEAR THE GROUND YOU ARE ON.", "rrArrrr", "ruurrllddrArrrr", 0, 1,
+      "#########  #########"
+      "###...###  ###--*###"
+      "###.#.###  ###-#-###"
+      "##..ww..D  ##@-----D"
+      "#####w###  #####-###"
+      "#####w###  #####^###"
+      "#########  #########"
+      "#########  #########" },
+    { "CHANGING ROOM", "ONE COAT AT A TIME. LB TAKES A TURN BACK, AS OFTEN AS YOU LIKE.", "llAlluArurrru", "llAlluAruuluArldArdrrru", 1, 1,
+      "#########  #########"
+      "##..#####  ##-*#####"
+      "##ww##D##  ##--##D##"
+      "###wwww##  ###----##"
+      "##ww#####  ##--#####"
+      "##...ww##  ##----@##"
+      "###..####  ###^-####"
+      "#########  #########" },
+    { "COAT FOR COAT", "CHANGE WHERE NOBODY IS LOOKING.", "urrdArrdAldldAddArrd", "urrdArrdAldldAddArrAuuAllAddArrd", 2, 1,
+      "##ccc####  ##---####"
+      "##c#www##  ##@#---##"
+      "#####..##  #####--##"
+      "####..###  ####--###"
+      "###wwcc##  ###--*-##"
+      "###ww..##  ###>---##"
+      "####cc.##  ####---##"
+      "#####cD##  #####^D##" },
+    { "THE GALLERY", "", "ruuuruArrddrdrAuuAur", "ruulAuulAdurAddrAuruArrddrdrAuuAur", 0, 1,
+      "#########  #########"
+      "#########  #########"
+      "cw#cccccD  --#--->-D"
+      "cw..cccc#  *-----<-#"
+      "#w.#cccw#  #--#>---#"
+      "##.###cw#  ##-###--#"
+      "#..######  #@-######"
+      "#########  #########" },
+    { "FOUR COATS", "", "rdAurrAuuAuuuAdlluu", "rAuulAudrAdddAurrAuuAuuuAdlluu", 1, 1,
+      "####D####  ####D####"
+      "####rrr##  ####-v-##"
+      "####rrww#  ####----#"
+      "###crrww#  ###*---<#"
+      "###c.ww##  ###----##"
+      "####..cc#  ####---<#"
+      "#www.rcc#  #--@----#"
+      "#ww#rr###  #--#--###" },
+    { "GOOD TIMING", "BARRACUDA SWIM TO AND FRO. HOLD RB TO SEE WHERE THEY LOOK NEXT. PRESS A TO WAIT.", "uldAAruluull", "uldAddllururArAuluull", 0, 1,
+      "#########  #########"
+      "###Dww###  ###D-d###"
+      "#####.###  #####-###"
+      "#####..##  #####--##"
+      "####ww.##  ####--@##"
+      "##wwww###  ##----###"
+      "##wwww###  ##-*--###"
+      "#########  #########" },
+    { "BE THE WALL", "A BARRACUDA THAT BUMPS INTO YOU, UNSEEING, TURNS BACK.", "AuAulAdrdddd", "AuAuudlAdArdAddd", 2, 1,
+      "##cc#####  ##--#####"
+      "##ccc#w##  ##---#*##"
+      "####ccw##  ####---##"
+      "#####ww##  #####--##"
+      "######c##  ######@##"
+      "######c##  ######u##"
+      "######c##  ######-##"
+      "######D##  ######D##" },
+    { "BEHIND ITS BACK", "NOBODY SEES THROUGH A FISH.", "dddrAllAddrArddAuulldd", "dlAlrrddrAllddrArddAuulldd", 1, 1,
+      "###ww####  ###-@####"
+      "##www####  ##*--####"
+      "###ww####  ###--####"
+      "###cwcccc  ###u-----"
+      "###c###cc  ###-###--"
+      "ww#c..###  --#---###"
+      "wwww..###  >-----###"
+      "###D#ww##  ###D#--##" },
+    { "TWO IN A LANE", "", "dAAAAdlululuuruul", "dAdllllrrrululuuruul", 1, 1,
+      "##Dw#####  ##D-#####"
+      "###w#####  ###-#####"
+      "##ww#####  ##--#####"
+      "##w###ww#  ##-###--#"
+      "##wc#www#  ##--#@--#"
+      "###ccc###  ###-l-###"
+      "#ccccc###  #*-d--###"
+      "#########  #########" },
+    { "RUSH HOUR", "", "ruurArdAArAdAldAAAldAddldl", "ruurArdAArAAAArAudldAldAAlAdAddldl", 3, 1,
+      "##rww.cc#  ##----*<#"
+      "##r#r.cc#  ##-#----#"
+      "#rr#rr###  #@-#--###"
+      "###ww####  ###-u####"
+      "###c#####  ###-#####"
+      "###c#####  ###-#####"
+      "##cc#####  ##-d#####"
+      "#Dcc#####  #D--#####" },
+    { "OVER HERE", "YOU HAVE LEARNT TO FLASH! PRESS B: WHOEVER IS IN LINE WITH YOU TURNS TO LOOK.", "luAulBrurrdrdd", "luAuuuAuldBrdrrdrdd", 0, 0,
+      "#########  #########"
+      "##..#####  ##*-#####"
+      "##..#####  ##--#####"
+      "##ww..###  ##>---###"
+      "##ww#..##  ##--#--##"
+      "###w##.##  ###-##-##"
+      "###..#D##  ###-@#D##"
+      "#########  #########" },
+    { "BACK TO BACK", "BE DRESSED FOR IT BEFORE YOU FLASH.", "urArBldABurrrdrrru", "urArBldABurrrAdBulAuuudddBrdrrru", 2, 0,
+      "#########  #########"
+      "###.#####  ###*#####"
+      "###.#####  ###-#####"
+      "###w#####  ###-#####"
+      "c..wc##D#  -----##D#"
+      "cwwwcc..#  @-<^----#"
+      "#########  #########"
+      "#########  #########" },
+    { "WHISTLE", "A BARRACUDA THAT TURNS TO LOOK KEEPS SWIMMING THAT WAY.", "BrArBdABrBdAuAlulldddd", "BrArBdABrrArudBdlBlululldddd", 2, 0,
+      "#########  #########"
+      "#cww##w##  #@--##*##"
+      "#c#..ww##  #-#----##"
+      "#c##www##  #-##---##"
+      "#c####w##  #r####-##"
+      "#D####ww#  #D####--#"
+      "######ww#  ######--#"
+      "#########  #########" },
+    { "HAND OVER", "", "BurABulAuAluuuul", "BuBArABdABlllullrrdrruuuAluuuul", 2, 0,
+      "###Dw####  ###D-####"
+      "####w####  ####-####"
+      "####.####  ####-####"
+      "####.####  ####-####"
+      "####..ww#  ####---<#"
+      "#####cw##  #####--##"
+      "#www#cw##  #*--#--##"
+      "##wwccc##  ##--l@-##" },
+    { "THE LONG WATCH", "AN EEL NEVER MOVES. WEAR THE GROUND IT WATCHES AND YOU CAN SWIM RIGHT PAST ITS NOSE.", "lBulAlBArrABuldAldlAlluluuruuluu", "lBulAlBArrABuAruBdldAlldllluluuruuluu", 3, 0,
+      "#D#######  #D#######"
+      "#r#######  #-#######"
+      "#rr######  #--######"
+      "##r######  ##-######"
+      "#rr#####c  #--#####*"
+      "#rr###ccc  #-^###---"
+      "#rr##..rr  #--##----"
+      "##rrr..rr  ##--l-<-@" },
+    { "DINNER BELL", "PARROTFISH NEVER LOOK FOR YOU. THEY EAT CORAL, LEAVE SAND, AND COME TO A FLASH.", "BdAAAuArAluu", "BdAAuArrBruldlluu", 2, 0,
+      "#########  #########"
+      "#########  #########"
+      "##D##..##  ##D##--##"
+      "##c.....#  ##Ev----#"
+      "##c.....#  ##@--*--#"
+      "#ww######  #--######"
+      "#########  #########"
+      "#########  #########" },
+    { "A SANDY TRAIL", "CORAL THAT IS EATEN IS GONE FOR GOOD.", "rBddrBrurBlArAurrur", "rBddrrBrddBlrAuAuuurrur", 1, 0,
+      "##..#####  ##--#####"
+      "##..#c#.D  ##S-#-#-D"
+      "#ww#cc...  #@-#----<"
+      "#ww#cc###  #--#--###"
+      "##wwccc##  ##-----##"
+      "#####cc##  #####--##"
+      "####cc###  ####*-###"
+      "#########  #########" },
+    { "PLEASE TURN ROUND", "", "llddBAdrBdAurBAdrurrur", "llAdBAlrdAdrBdAurBAdrurrur", 0, 0,
+      "#....####  #W--@####"
+      "#..######  #*-######"
+      "##w####.D  ##-####-D"
+      "##wwcc...  ##------<"
+      "##wwcc###  ##----###"
+      "#####cc##  #####--##"
+      "######cc#  ######--#"
+      "######cc#  ######--#" },
+    { "EATEN BARE", "", "drrBlAArAuBAArAluu", "drrBlAArAuBAArrAruABrBdAlllluu", 1, 0,
+      "#########  #########"
+      "##D######  ##D######"
+      "##c.#cc##  ##-v#*-##"
+      "w#c.ww.##  @#Wu---##"
+      "wcc###..#  ---###--#"
+      "######..#  ######--#"
+      "######..#  ######--#"
+      "#########  #########" },
+    { "LAST OF THE CORAL", "", "lllluuBAdBAAuAurrur", "lllluuBAdBAAuAuArBAAluBldrrrur", 1, 0,
+      "#########  #########"
+      "##cc#.D##  ##--#-D##"
+      "##cc...##  ##*---<##"
+      "rr..#..w#  -N--#---#"
+      "rr#w###w#  --#-###<#"
+      "rr#wwwww#  --#----@#"
+      "###ww####  ###--####"
+      "#########  #########" },
+    { "ROLLING STONE", "SWIM AT A BOULDER TO PUSH IT. NOBODY SEES THROUGH STONE.", "drdldlurulllAdlluu", "drdldddddluruuulurulllAdlluu", 3, 0,
+      "#D####r##  #D####@##"
+      "....rrrrr  >-----o--"
+      "....#rrrr  ----#----"
+      "#####rr##  #####--##"
+      "######w##  ######-##"
+      "######w##  ######-##"
+      "#####ww##  #####--##"
+      "#####ww##  #####*-##" },
+    { "MIND THE GAP", "A BOULDER FILLS A TRENCH, AND BECOMES SLATE.", "rdddAruudlAuurrrrrr", "rrArddrddBlluuulurrrrrr", 3, 0,
+      "#########  #########"
+      "###..#ww#  ###--#--#"
+      "rr...~wD#  @------D#"
+      "#r....###  #---<-###"
+      "#r....###  #-o---###"
+      "#..#.####  #--#*####"
+      "#....####  #----####"
+      "#########  #########" },
+    { "ROAD BLOCK", "", "ddllAdBuBrABurBldldlluuurr", "ddllAdBuBrABurBldldllldllurrruuurr", 1, 0,
+      "#########  #########"
+      "#########  #########"
+      "###rrD#w#  ###--D#@#"
+      "###r##ww#  ###-##--#"
+      "###r#.ww#  ###-#---#"
+      "rrrr..###  *--od-###"
+      "rrr######  ---######"
+      "#########  #########" },
+    { "ONE STONE, TWO USES", "", "rAlluuABAAuururrrrddddrd", "rAlluuABAAuAurululrdrrrrrddddrd", 1, 0,
+      "..##..###  *-##--###"
+      "#......##  #------##"
+      "#..###..#  #--###--#"
+      "#.####..#  #l####--#"
+      "#~####.##  #-####-##"
+      "#....#..#  #o-<-#--#"
+      "#ww..##D#  #-@--##D#"
+      "#########  #########" },
+    { "LANDSLIDE", "", "ddrrrrBuBlArAurrur", "ddrrrABruuudBldrAurrur", 1, 0,
+      "#########  #########"
+      "####c#.D#  ####*#-D#"
+      "w##cc...#  @##----<#"
+      "w#ccc####  -#---####"
+      "rr~cccc##  -o---N-##"
+      "rrr#ccc##  ---#---##"
+      "rr##cc###  --##--###"
+      "#########  #########" },
+    { "THE LANTERN", "A LANTERNFISH TURNS A QUARTER EVERY TURN. HOLD RB TO SEE WHERE IT LOOKS NEXT.", "ulAldlBluuruAuuAuul", "uBrrArrBlllAllAldlBluuruAuuAuul", 0, 0,
+      "Dw#######  D-#######"
+      "#w#######  #-#######"
+      "#w#######  #-#######"
+      "#.#######  #-#######"
+      "#.#######  #-#######"
+      "cc#######  --#######"
+      "cccc..www  -s------*"
+      "ccc#.####  ---#@####" },
+    { "CROSSED LIGHTS", "", "uBrrArrrAdrBrArBllAluurrur", "uBrrAuulrddrBrrAdrBrArBllAluurrur", 0, 0,
+      "#########  #########"
+      "#########  #########"
+      "#ww####cD  #*-####-D"
+      "##w##rrcc  ##-##---<"
+      "..wwwrr#c  ------n#-"
+      ".####rrcc  @####----"
+      "#########  #########"
+      "#########  #########" },
+    { "SUPPER BY LAMPLIGHT", "", "urAruAuBdBdrAluAuluu", "urAruAuBddBrrBrrlAllluAuluu", 0, 0,
+      "#########  #########"
+      "##D######  ##D######"
+      "##cc#####  ##Nw#####"
+      "##cc#####  ##--#####"
+      "###c#####  ###-#####"
+      "#.wwwwww#  #------*#"
+      "#.#wwww##  #@#----##"
+      "#########  #########" },
+    { "THE HEAVY WAY", "", "rdrdABuABlABulBrdrAdruurrdrddddl", "rdrdABuABlABulBrdrAdruurrdrAruuudddlddddl", 1, 0,
+      "###rr##w#  ###--##*#"
+      "###rr##w#  ###--##-#"
+      "ww#rrr#w#  @-#---#-#"
+      "wwrrrrww#  ---on---#"
+      "##..##w##  ##-d##-##"
+      "######w##  ######-##"
+      "######w##  ######-##"
+      "#####Dw##  #####D-##" },
+    { "SEPIA", "", "AddBAuABurBdAurrArddldrrrr", "AddBAuABurBdAuBruuudddArArddldrrrr", 0, 0,
+      "##r######  ##*######"
+      "##r######  ##-######"
+      "#~c######  #--######"
+      "..cww..##  @-----<##"
+      "..#ww#.##  --#s-#-##"
+      "ww~ww#.##  ----o#-##"
+      "##.www~D#  ##-----D#"
+      "##.w#####  ##-N#####" },
+};
+#define NLEVEL 30
+#endif

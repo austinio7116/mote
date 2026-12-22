@@ -1,0 +1,76 @@
+{
+ "title": "sepia_demo",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "title",
+   "frames": 409,
+   "keys": "a:75-76 a:130-131 a:190-191 right:275-277 right:287-289 a:299-301 right:311-313 right:323-325 right:335-337 right:347-349"
+  },
+  {
+   "name": "l7",
+   "frames": 225,
+   "env": {
+    "SEPIA_LEVEL": "7"
+   },
+   "keys": "rb:20-62 a:75-77 up:84-86 a:93-95 up:102-104 left:111-113 a:120-122 down:129-131 right:138-140 down:147-149 down:156-158 down:165-167 down:174-176"
+  },
+  {
+   "name": "l11",
+   "frames": 205,
+   "env": {
+    "SEPIA_LEVEL": "11"
+   },
+   "keys": "left:32-34 up:41-43 a:50-52 up:59-61 left:68-70 b:77-79 right:91-93 up:100-102 right:109-111 right:118-120 down:127-129 right:136-138 down:145-147 down:154-156"
+  },
+  {
+   "name": "l16",
+   "frames": 187,
+   "env": {
+    "SEPIA_LEVEL": "16"
+   },
+   "keys": "b:32-34 down:46-48 a:55-57 a:64-66 a:73-75 up:82-84 a:91-93 right:100-102 a:109-111 left:118-120 up:127-129 up:136-138"
+  },
+  {
+   "name": "l21",
+   "frames": 236,
+   "env": {
+    "SEPIA_LEVEL": "21"
+   },
+   "keys": "down:32-34 right:41-43 down:50-52 left:59-61 down:68-70 left:77-79 up:86-88 right:95-97 up:104-106 left:113-115 left:122-124 left:131-133 a:140-142 down:149-151 left:158-160 left:167-169 up:176-178 up:185-187"
+  },
+  {
+   "name": "map",
+   "frames": 130,
+   "env": {
+    "SEPIA_OPEN": "1",
+    "SEPIA_MAP": "19"
+   },
+   "keys": "right:15-16 right:25-26 right:35-36 right:45-46 right:55-56 right:65-66 right:75-76 right:85-86 right:95-96 right:105-106 right:115-116"
+  },
+  {
+   "name": "l26",
+   "frames": 250,
+   "env": {
+    "SEPIA_LEVEL": "26"
+   },
+   "keys": "up:32-34 left:41-43 a:50-52 left:59-61 down:68-70 left:77-79 b:86-88 left:100-102 up:109-111 up:118-120 right:127-129 up:136-138 a:145-147 up:154-156 up:163-165 a:172-174 up:181-183 up:190-192 left:199-201"
+  },
+  {
+   "name": "l30",
+   "frames": 297,
+   "env": {
+    "SEPIA_LEVEL": "30"
+   },
+   "keys": "a:32-34 down:40-42 down:48-50 b:56-58 a:69-71 up:77-79 a:85-87 b:93-95 up:106-108 right:114-116 b:122-124 down:135-137 a:143-145 up:151-153 right:159-161 right:167-169 a:175-177 right:183-185 down:191-193 down:199-201 left:207-209 down:215-217 right:223-225 right:231-233 right:239-241 right:247-249"
+  },
+  {
+   "name": "end",
+   "frames": 110,
+   "env": {
+    "SEPIA_END": "1",
+    "SEPIA_OPEN": "1"
+   }
+  }
+ ]
+}

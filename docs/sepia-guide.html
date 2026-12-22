@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sepia — Player's Guide</title>
+<style>
+  :root{
+    --bg:#070b22; --panel:#0f1638; --panel2:#17204a; --ink:#e8ecfa;
+    --dim:#9aa6cc; --blue:#34c4cc; --bluel:#86e4e0; --orange:#ff7a70; --gold:#f6d48c;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#24304d; --grid:#151c30;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #5a2440 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #0f5a66 0%, transparent 60%),
+      linear-gradient(180deg,#101a48,#070b22);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #5a1a30;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(7,11,34,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+  .crit{width:48px;height:auto;display:block;margin:2px auto}
+  .grounds{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+  .grounds div{text-align:center;color:var(--dim);font-size:.82rem}
+  .grounds img{display:block;width:56px;height:56px;border-radius:8px;border:1px solid var(--line);margin-bottom:4px}
+</style>
+</head><body>
+<header class="hero"><div class="wrap"><div class="hrow"><img class="hicon" src="img/gallery/sepia-icon.png" alt="Sepia icon"><div class="htext"><h1>SEPIA</h1><div class="sub">Wear the sea bed. Get home unseen.</div><div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine</div>
+<div class="badges"><span class="badge">PUZZLE</span><span class="badge">30 LEVELS IN 6 WATERS</span><span class="badge">30 PEARLS</span><span class="badge">TAKE BACK ANY TURN</span></div></div></div></div></header>
+<nav class="toc"><div class="wrap"><a href="#idea">The idea</a><a href="#controls">Controls</a><a href="#seen">Being seen</a><a href="#creatures">Who is out there</a><a href="#flash">The flash</a><a href="#stones">Boulders and trenches</a><a href="#waters">The six waters</a><a href="#pearls">Pearls</a><a href="#stuck">If you are stuck</a></div></nav>
+<main class="wrap">
+<section id="idea"><h2>The idea</h2><p class="lede">You are a cuttlefish, and the way home is watched. Wear the ground you are lying on and nothing can see you.</p>
+<div class="grid g4"><div><img class="shot" src="img/gallery/sepia-1.png" alt="Three eels, four grounds"><div class="shotcap">Three eels, four grounds</div></div><div><img class="shot" src="img/gallery/sepia-3.png" alt="A flash turns heads"><div class="shotcap">A flash turns heads</div></div><div><img class="shot" src="img/gallery/sepia-2.png" alt="Coral, eaten to sand"><div class="shotcap">Coral, eaten to sand</div></div><div><img class="shot" src="img/gallery/sepia-4.png" alt="The dark water"><div class="shotcap">The dark water</div></div></div>
+<p>Each level is one small stretch of sea bed. Reach the glowing den and you are home. Nothing moves until you do, so take as long as you like. You start each level so well hidden that you flash from colour to colour for a few seconds, to show you where you are.</p>
+<div class="grounds"><div><img src="img/gallery/sepia-sand.png" alt="sand">Sand</div><div><img src="img/gallery/sepia-weed.png" alt="weed">Weed</div><div><img src="img/gallery/sepia-coral.png" alt="coral">Coral</div><div><img src="img/gallery/sepia-slate.png" alt="slate">Slate</div></div>
+<p>You can wear only one of these grounds at a time, and you can only take on the one you are lying on.</p></section>
+<section id="controls"><h2>Controls</h2><div class="keys"><span class="kb">▲ ▼ ◀ ▶</span><span><b>Swim</b> one space. Hold to keep going; you stop by yourself before swimming into sight.</span><span class="kb">A</span><span><b>Wear the ground</b> you are on. If you already match it, you <b>wait</b> a turn.</span><span class="kb">B</span><span><b>Flash</b>, once you have learnt to (from the third water on).</span><span class="kb">LB</span><span><b>Take a turn back.</b> Hold it to go back further. There is no limit and no penalty.</span><span class="kb">RB (hold)</span><span><b>Look ahead</b>: where everyone will be, and look, if you wait a turn.</span><span class="kb">MENU</span><span>Start again, be shown a way home, or go to the map.</span></div></section>
+<section id="seen"><h2>Being seen</h2><div class="side"><div><ul><li>Creatures look in a straight line, as far as the first thing in the way. The pale beam shows what they can see.</li><li>You are seen if you are in a beam and your skin does not match the ground under you. If it matches, you can lie right in front of them.</li><li>It is checked twice a turn: after you act, and again after they move.</li><li>Rock, boulders, dens and other creatures all block the view.</li><li>If you are seen, the last turn is taken back and you carry on from there.</li></ul></div><div><img class="shot" src="img/gallery/sepia-seen.png" alt="Caught: sand on weed"><div class="shotcap">Caught: sand on weed</div></div></div></section>
+<section id="creatures"><h2>Who is out there</h2><div class="tw"><table><thead><tr><th></th><th>Creature</th><th>What it does</th></tr></thead><tbody><tr><td><img class="crit" src="img/gallery/sepia-eel.png" alt=""></td><td class=nm>Eel</td><td>Stays in its hole and stares one way.</td></tr>
+<tr><td><img class="crit" src="img/gallery/sepia-pike.png" alt=""></td><td class=nm>Barracuda</td><td>Swims in a straight line and turns back at anything solid. That includes you, if you are hidden in its way.</td></tr>
+<tr><td><img class="crit" src="img/gallery/sepia-parrot.png" alt=""></td><td class=nm>Parrotfish</td><td>Never looks for you. It eats the coral it swims over and leaves bare sand.</td></tr>
+<tr><td><img class="crit" src="img/gallery/sepia-lantern.png" alt=""></td><td class=nm>Lanternfish</td><td>Stays put and turns a quarter to the right every turn.</td></tr></tbody></table></div></section>
+<section id="flash"><h2>The flash</h2><div class="side"><div><p>A flash goes out in all four directions. The first creature it reaches each way turns to look at you, and keeps still for that turn.</p><ul><li>They will be looking straight at you, so match the ground first.</li><li>An eel goes on looking the new way until you flash it again.</li><li>Barracuda and parrotfish set off in the new direction, which is towards you.</li><li>Rock, boulders and dens stop a flash.</li></ul></div><div><img class="shot" src="img/gallery/sepia-flash.png" alt="A flash going out"><div class="shotcap">A flash going out</div></div></div></section>
+<section id="stones"><h2>Boulders and trenches</h2><ul><li>Swim at a boulder to push it one space. You cannot pull it back, but you can take the turn back.</li><li>Nobody sees past a boulder, and barracuda turn round at one.</li><li>You cannot cross a trench, but fish can. Push a boulder in and it fills, and becomes slate you can swim over and wear.</li></ul></section>
+<section id="waters"><h2>The six waters</h2><div class="side"><div><div class="tw"><table><thead><tr><th>Water</th><th>What is new</th></tr></thead><tbody><tr><td class=nm>The Tide Pool</td><td>Eels, and changing skin where nobody is looking</td></tr>
+<tr><td class=nm>The Kelp Forest</td><td>Barracuda: timing, and getting in their way</td></tr>
+<tr><td class=nm>The Signal</td><td>The flash</td></tr>
+<tr><td class=nm>The Hungry Reef</td><td>Parrotfish, and coral that does not last</td></tr>
+<tr><td class=nm>The Fallen Stones</td><td>Boulders and trenches</td></tr>
+<tr><td class=nm>The Dark Water</td><td>Lanternfish, and everything together</td></tr></tbody></table></div>
+<p>There are five levels in each. Finish any three to open the next water, so one hard level never stops you. The game saves by itself.</p></div><div><img class="shot" src="img/gallery/sepia-map.png" alt="The map"><div class="shotcap">The map</div></div></div></section>
+<section id="pearls"><h2>Pearls</h2><div class="side"><div><p>Every level has a pearl. You can go home without it, but fetching it takes a longer and trickier way round.</p><ul><li>On the map, a white pearl marks each level you finished with its pearl.</li><li>A <b>gold ring</b> means you did it in the fewest turns possible. The card at the end of a level tells you what that number is.</li></ul></div><div><img class="shot" src="img/gallery/sepia-home.png" alt="Home, with the pearl"><div class="shotcap">Home, with the pearl</div></div></div></section>
+<section id="stuck"><h2>If you are stuck</h2><div class="side"><div><ul><li>Hold <b>RB</b> before you move. Most mistakes are about the next turn, not this one.</li><li>Work backwards from the den: which skin do you need for the last beam, and where can you get it?</li><li>Waiting is a move. So is being in the way.</li><li>Before you leave a ground behind, ask whether you will need to wear it again.</li><li>MENU, then <b>SHOW ME</b>, plays a whole answer from the start. It does not count as finishing the level: you still have to do it yourself.</li></ul></div><div><img class="shot" src="img/gallery/sepia-ahead.png" alt="Holding RB to look ahead"><div class="shotcap">Holding RB to look ahead</div></div></div></section>
+</main><footer><div class="wrap">Sepia 0.1.2 · by austinio7116 · a Mote engine game for the Thumby Color</div></footer></body></html>
