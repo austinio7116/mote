@@ -14,5 +14,18 @@ After changing levels.txt or rules.c run the check again: the ways home and the 
 On the host, `SEPIA_CHECK=1` replays every answer inside the game. Other hooks: `SEPIA_LEVEL=n`, `SEPIA_SHOW=1`,
 `SEPIA_CARD=1`, `SEPIA_MAP=n`, `SEPIA_OPEN=1`, `SEPIA_END=1`.
 
+## The second chapter
+Same board, but 45 cells or more of it are open water. `ideas2.txt` has one line per level: what is in it and which rules it must
+not be possible to do without. `sketch2` works a layout out from that line, `polish2` tidies the ground, and
+`assemble2.py` puts the chosen ones and their names (`names2.txt`) after the first thirty in levels.txt.
+
+    gcc -O3 -march=native -DDESIGN -w -o /tmp/sketch2 design/sketch2.c src/rules.c -lm
+    /tmp/sketch2 1 75 e=4 i=1 g=.wc need=ink w=2 lo=14 hi=26 F=40 > h1.txt
+
+`hard levels/levels.txt` counts the thinking in every level. Swimming is free; a new coat, a creature turned, a push, a patch
+dyed, a sac burst and a wait each count as one (one long push counts once). `d=` in ideas2.txt asks sketch2 for at least so many.
+
+`design/guide2.py` writes the second chapter's part of docs/sepia-guide.html.
+
 ## Sounds
 `src/sounds.inc` says which `.sfx` recipes make up each sound, how loud and when. `design/sound_check.c` plays every one through the engine's mixer and prints its length, level and clipping.

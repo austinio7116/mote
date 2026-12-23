@@ -379,3 +379,374 @@ need flash push fill
 ww~ww#.##  ----o#-##
 ##.www~D#  ##-----D#
 ##.w#####  ##-N#####
+
+# ---- chapter two: also _ pale sand, ^>v< on the left a current, b garden shut, B garden open; / ` mirror shells, i ink sac, m mimic
+
+name BLANK PAGE
+skin .
+need pale
+text PALE SAND TAKES THE COLOUR OF THE FIRST COAT TO TOUCH IT, AND KEEPS IT.
+##.D####w  ##vD####-
+#....###w  #----###-
+#..##c_..  #--##---@
+..w__c_#.  >----*-#-
+ccw__#.#_  -----#-#-
+###..#.#_  ###>-#-#-
+###..__##  ###----##
+#####__##  #####--##
+
+name SECOND COAT
+skin .
+need pale
+wwww._rrr  ----@--l-
+wwwwrcc#r  -*d---^#-
+#_ccc###r  #----###-
+D_cccc###  D--^--###
+####cc###  ####--###
+###cccccc  ###------
+####ccccc  ####^----
+######ccc  ######---
+
+name PAINTED SUPPER
+skin c
+need pale eat
+wwww_____  v--------
+ww###_##c  >-###-##E
+r__##_#_c  ---##-#--
+r#..#w##c  -#-<#-##@
+##.##ww##  ##-##--##
+##.__www#  ##----*-#
+##.#wwww#  ##-#----#
+####Dwwww  ####D^---
+
+name ROOM TO PUSH
+skin c
+need pale push
+#.#..##cc  #-#v-##-@
+D....#rr_  D----#---
+###.#ww#_  ###-#--#-
+##..##._w  ##--##v--
+#_....._w  #---<----
+__cc.....  -----o---
+##cc##...  ##--##--^
+###c#rr.#  ###-#-*-#
+
+name FRESH PAINT
+skin r
+need pale
+._#c###c#  --#-###*#
+._ccc##c#  >----##-#
+##_#__#c#  ##-#--#-#
+rr_##rrcw  @--##---<
+__.###rww  ---###---
+#w.###r#w  #-<###-#-
+ww#..#.##  --#--#-##
+#cc....D#  #--->--D#
+
+name INK
+skin w
+need ink
+text AN INK SAC BURSTS WHEN YOU TOUCH IT. NOBODY SEES INTO THE CLOUD, OR THROUGH IT. THE DOTS COUNT ITS TURNS.
+####.##ww  ####-##-*
+Dwww.##ww  Dv---##--
+..#wwwwww  --#>-----
+#c#cwwwww  #-#-----v
+cccc#www.  ----#----
+cc#c#w##.  --#-#-##-
+###c#ww#.  ###-#^-#i
+#####wwcc  #####-@--
+
+name TWO BLOTS
+skin r
+need ink
+cc#rww###  --#@--###
+cc#rrcc##  --#i---##
+cccrr#w##  >*---#v##
+cc##wwwc#  --##i---#
+cc#ccc#c#  --#---#l#
+ccc#c##cc  ---#^##--
+ccc#####c  ---#####-
+cccccc#Dc  ------#D-
+
+name WET INK
+skin w
+need ink pale
+##r###www  ##-###i-@
+D#rrr.www  D#-------
+wwrrr.#w_  d----^#i-
+#__#r##w_  #--#-##^-
+##c#rr...  ##-#^----
+##cc##...  ##*-##---
+cccc###ww  ----###-^
+cccc###ww  ----###--
+
+name LIGHTS OUT
+skin r
+need ink
+#rrrrcccc  #@----i--
+ww###rccc  --###----
+w##rrr##c  -##-i-##-
+c##r#cc#w  -##-#--#-
+c##r#cc#w  w##-#--#-
+##ww#..#w  ##>-#^-#-
+###cccccc  ###---w--
+###D##ccc  ###D##*--
+
+name A STONE'S THROW
+skin r
+need ink push
+text A BOULDER BURSTS A SAC TOO.
+##cD#####  ##-D#####
+##c###.##  ##-###v##
+#ccc##.#c  #---##-#-
+##cccc.cc  ##-------
+ccc#.##cc  ---#^##--
+ccc#.#ccc  ---#-#vo<
+ccc#.rrww  ---#-----
+ccc##rr#w  --*##@i#-
+
+name DOWNSTREAM
+skin w
+need 
+text A CURRENT CARRIES YOU ONE SPACE EVERY TURN. THERE IS NOTHING TO WEAR IN IT.
+Dc####..w  D-####---
+ccww#..ww  v---#--*<
+cc<<...##  -^----<##
+cc<^...##  -------##
+.##^##.##  -##-##-##
+.......##  -------##
+###w#.###  ###-#-###
+###w#####  ###@#####
+
+name RAPIDS
+skin .
+need flashfish
+####rrrrr  ####----v
+####rr##r  ####--##-
+###rrrrrr  ###------
+###r###rr  ###-###--
+#.#r###^.  #-#-###--
+D.#r.cc^.  Dl#v-----
+#ccr.cc..  #->---*-@
+wwcr<<<^<  --u------
+
+name BLACK WATER
+skin w
+need ink
+w##wwwww#  -##-----#
+wccc.ww##  @---i--##
+#ccc.vw..  #--------
+##rrr<w#.  ##>---^#-
+####r>>v.  ####^---<
+#w###r.<.  #-###>--*
+Dww<#r.##  D---#--##
+###<rr###  ###---###
+
+name SPECIAL DELIVERY
+skin c
+need carry push
+text A CURRENT CARRIES BOULDERS TOO.
+..#######  -v#######
+rr###c###  --###-###
+rrw##cc##  ---##--##
+rrwvccc##  ----v*v##
+#r<<#cwww  #---#----
+wwc<^c>>w  --o--<---
+##cc^c..#  ##------#
+#ccc^##D#  #-@--##D#
+
+name THE MILL
+skin .
+need carry fill
+v.....###  -@---v###
+v#.....<<  -#-------
+v#.......  -#-----*-
+v##.#.###  -##-#-###
+vc#.#~#.#  --#-#-#-#
+ccwww~...  -o--<----
+www#...#D  --v#--^#D
+wwww.^^##  -------##
+
+name IN AND OUT
+skin .
+need breath
+text THE GARDEN CHANGES EVERY THIRD TURN. BUDS ARE WEED, OPEN FLOWERS ARE CORAL.
+##.......  ##-------
+c#.......  -#-------
+cc.....##  -------##
+cc......#  ---*<---#
+#..#....D  #-<#----D
+#..#.####  #--#<####
+wwwb...##  --<----##
+wccb#....  >---#@---
+
+name OPENING HOURS
+skin w
+need breath
+Dbbb#####  D---#####
+wbbb###r#  d---###v#
+ww##rr#rr  *-##--#--
+#w#rrr#bb  #-#---#--
+BBrrrrccb  ---------
+#B##r##ww  #-##v##--
+#B##bc#w#  #-##--#-#
+#ww....w#  #^@-l---#
+
+name NIGHT BLOOM
+skin .
+need breath
+##cccD###  ##--vD###
+#ccccccc#  #-------#
+##cc.##cc  ##-e*##--
+#..w.cc#r  #-----<#v
+b##w#cc#r  -##-#--#-
+bbwwwwcrr  -------<-
+#cc###crr  #--###---
+..#####r#  @-#####-#
+
+name HOLD YOUR BREATH
+skin c
+need breath push
+#bb##ccD#  #--##v-D#
+bbbrrrcc#  -----*-<#
+bb##rrccc  --##-----
+bb###r###  --###-###
+#^.w#rrrr  #--<#----
+^^.w<<rr#  -------<#
+##...w#BB  ##-o--#--
+##...wccc  ##------@
+
+name PRESSED FLOWERS
+skin .
+need breath pale
+..Br###..  @--<###-*
+r#rr..#..  -#----#--
+r_rrr...#  -----<--#
+#_#rr##__  #-#-^##--
+##.brr#r#  ##>---#-#
+...b#rrrD  ----#---D
+#..##rrr#  #--##---#
+#..####r#  #--####-#
+
+name ROUND THE CORNER
+skin .
+need flashbend
+text A MIRROR SHELL BENDS A LOOK, AND A FLASH. PUSH IT LIKE A BOULDER.
+####...##  ####---##
+####..#.#  ####--#v#
+####.##.#  ####-##-#
+#....##.#  #----##-#
+...###..D  @--###--D
+...###.ww  ---###--*
+.##wcc..#  -##>----#
+..wwwc..#  -`----^-#
+
+name SMOKE AND MIRRORS
+skin w
+need flashbend ink
+#rr###cc#  #--###--#
+##cc##c##  ##--##-##
+#ccc##c##  #---##-##
+ccc#ccccD  --e#`---D
+c#.#crccc  -#-#---vv
+c#.#crrrc  -#-#/<--*
+w#...r#w#  -#----#-#
+w...#rrww  ---i#---@
+
+name BOTH WAYS
+skin w
+need flashbend push
+ccccccwwr  v--------
+cc#c##..r  -`#-##-/-
+..#r#....  --#-#-->-
+rrrrr..#D  -----<-#D
+rrr##..##  ---##--##
+rrr#....#  ---#-*--#
+rrr##....  ---##----
+r#ww#...#  -#@-#-^-#
+
+name SLEIGHT OF HAND
+skin c
+need flashbend flashfish
+wwwwww###  ------###
+wwwww#ww#  -----#--#
+##www#www  ##---#---
+ccc##wwww  ---##*-<-
+c####r#wD  @####-#-D
+c####rrr#  -####---#
+c##...###  -##l--###
+rrr...###  -`---^###
+
+name LOOKING GLASS
+skin c
+need flashbend pale
+..#rrc__.  --#--@---
+....rccc.  -/------<
+ww###ccc#  >-###--^#
+w_##__w##  --##--*##
+#_####ww#  #-####--#
+ccccwwww#  >-----/-#
+#ccc##www  #---##---
+##ccD####  ##--D####
+
+name DO AS I DO
+skin .
+need mimic mimicshade
+text THE MIMIC SWIMS WHICHEVER WAY YOU DO. NOBODY SEES THROUGH IT.
+#ww######  #--######
+#w####c#c  #-####-#-
+Dw#..#ccc  D-#--#---
+wwc...ccc  >-*m-----
+#cc...#cc  #---<-#--
+##w..###.  ##--<###@
+##ww..##.  ##^---##-
+####ww###  ####--###
+
+name KEEP BETWEEN US
+skin r
+need mimic mimicshade
+####wwww#  ####----#
+#c##wwww#  #-##----#
+ccc#wwww#  ---#----#
+ccccwwwwD  ------v-D
+ccccrrww#  >------*#
+#ccc#..#w  #---#--#<
+#####..ww  #####^---
+###ww..rr  ###--m-r@
+
+name A CROWD OF THREE
+skin .
+need mimic mimicshade
+###...###  ###@--###
+##cw#####  ##--#####
+rccw#####  ---<#####
+rr#rr####  m-#--####
+..rrrrr#r  -----*<#-
+..rrrrrrr  -^-----^-
+##rrrrrrr  ##-------
+##D#rr#rr  ##D#--#-m
+
+name DANCE LESSON
+skin c
+need mimicshade breath
+######ww#  ######--#
+bwwwwww##  ----v--##
+..##wwwwD  -v##----D
+..##w##r#  --##-##-#
+bbbbbbrrr  -------*<
+cbb###rrr  @--###---
+crr###rr#  ^--###--#
+rrrr###rr  m---###--
+
+name MASTERPIECE
+skin r
+need mimicshade pale ink
+#########  #########
+##___ww#r  ##-----#-
+r#r##_##r  `#-##-##-
+rrr_#__rr  m>--#---*
+__r_##.rr  -->-##---
+rr_ccc...  @i------<
+__c##c#.D  --<##-#-D
+#cccc####  #----####
+

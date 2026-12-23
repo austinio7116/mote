@@ -1,0 +1,10 @@
+# sepia: burst, an ink sac giving way
+wave 3
+freq 0.42 0 -0.22 0.05
+duty 0 0
+vib 0 0
+env 0.01 0.14 0.7 0.5
+lpf 0.32 -0.12 0.35
+hpf 0.12 0
+pha -0.2 0.1
+arp 0 0

@@ -174,4 +174,40 @@ def icon():                                       # half in the weed, half on th
             r, g_, b = c[y, x, :3].astype(int); edge = any(not (0 <= y + j < 60 and 0 <= x + i < 60) or not m[y + j, x + i] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             im[y, x] = (r, g_, b) if abs(r - g_) > 3 or abs(g_ - b) > 3 else w(1, x, y) * (150 + (r - 176)) // 150; im[y, x] = im[y, x] if not edge else (im[y, x] * 2 + 255 * 1) // 3 if x < 30 else im[y, x] // 4
     Image.fromarray(im.clip(0, 255).astype(np.uint8), 'RGB').save(os.path.join(HERE, '..', 'icon.png'))
-if __name__ == '__main__': grounds(); cuttle(); fish(); things(); big(); logo(); icon()
+def chapter_two():                                # the second chapter: its grounds and the things in it
+    R = random.Random(21); y, x = np.mgrid[0:N, 0:N]
+    w = np.sin((x + y * 2 + 4 * np.sin(x * 2 * math.pi / N * 2 + 1)) * 2 * math.pi / N * 3) * .5 + .5                  # pale sand: nearly white, waiting for a colour
+    a = quant(ramp(w * .5 + wrapnoise(N, 14, 11) * .5, [(204, 200, 226), (226, 222, 240), (242, 238, 248), (255, 254, 255)]), [(206, 202, 228), (226, 222, 241), (241, 238, 248), (254, 253, 255)])
+    for _ in range(22): a[R.randrange(N), R.randrange(N)] = R.choice([(255, 226, 240), (186, 180, 216), (206, 240, 246)])
+    save(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGB'), 'pale'); fr = []
+    for f in range(6):                                                                                                  # the garden: a bud filling for three turns, then a flower tiring for three
+        p = Pad(14, 14); c = 7
+        if f < 3:
+            r = 2.3 + f * .75; p.ell(c, c + 1.2, r + 1.1, r + 1.0, (18, 74, 66, 255)); p.ell(c, c, r + .5, r + 1.0, (64, 172, 104, 255)); p.ell(c - .5, c - .6, r - .5, r - .1, (150, 226, 124, 255))
+            p.poly([(c - .5 - f * .55, c - r - .6), (c + .5 + f * .55, c - r - .6), (c + .3, c + .2 + f * .7), (c - .3, c + .2 + f * .7)], (255, 128, 170, 255))
+        else:
+            q = f - 3; L = 5.9 - q * .7
+            for k in range(8): an = k * math.pi / 4 + .39; p.ell(c + math.cos(an) * L * .62, c + math.sin(an) * L * .62, 2.1 - q * .2, 2.1 - q * .2, (255, 236, 244, 255) if k & 1 else (255, 168, 200, 255))
+            p.ell(c, c, 2.7 - q * .2, 2.7 - q * .2, (214, 70, 120, 255)); p.ell(c - .3, c - .3, 1.6 - q * .1, 1.6 - q * .1, (255, 226, 110, 255))
+        fr.append(p.out(INK))
+    strip(fr, 'bud'); fr = []
+    for f in range(2):                                                                                                  # an ink sac, held down by two threads of weed
+        p = Pad(14, 14); q = .35 * f; p.ell(7, 11.6, 4.6, 1.6, (30, 26, 60, 255)); p.ell(7, 7.4 - q, 5.0 + q * .5, 5.0, (44, 36, 92, 255)); p.ell(6.6, 6.9 - q, 4.0, 4.0, (74, 58, 140, 255)); p.ell(7.4, 8.4 - q, 2.6, 2.3, (28, 20, 60, 255)); p.ell(5.1, 5.0 - q, 1.3, 1.0, (214, 206, 255, 255)); p.line([(3.2, 12.6), (4.4, 9.8)], .8, (70, 168, 110, 255)); p.line([(10.8, 12.6), (9.6, 9.8)], .8, (70, 168, 110, 255)); fr.append(p.out((236, 226, 255)))
+    strip(fr, 'sac'); fr = []
+    for side in (0, 1):                                                                                                 # a mirror shell: a slab of mother-of-pearl standing across the corner
+        p = Pad(18, 18); m = lambda q: [(18 - u, v) if side else (u, v) for u, v in q]
+        p.ell(9, 10.4, 6.9, 5.9, (58, 50, 92, 255)); p.ell(9, 9.8, 6.0, 5.0, (92, 82, 134, 255))
+        p.poly(m([(1.6, 13.6), (13.6, 1.6), (16.4, 4.4), (4.4, 16.4)]), (120, 92, 150, 255)); p.poly(m([(2.6, 13.4), (13.4, 2.6), (15.4, 4.6), (4.6, 15.4)]), (236, 214, 244, 255))
+        p.poly(m([(4.4, 11.6), (7.4, 8.6), (9.4, 10.6), (6.4, 13.6)]), (160, 240, 236, 255)); p.poly(m([(8.4, 7.6), (10.6, 5.4), (12.6, 7.4), (10.4, 9.6)]), (255, 190, 226, 255)); p.line(m([(3.6, 13.0), (13.0, 3.6)]), .9, (255, 255, 255, 255)); fr.append(p.out(INK))
+    strip(fr, 'mirror'); fr = []
+    for f in range(4):                                                                                                  # the mimic: an octopus, round head first, arms streaming behind, striped so nobody mistakes it for a hunter
+        p = Pad(20, 20); t = f * math.pi / 2
+        for k in range(6):
+            u = (k - 2.5) / 2.5; bx = 10 + u * 3.6; q = [(bx + u * 3.0 * v + .9 * math.sin(v * 4.2 - t + k), 10.5 + v * (8.4 - 1.6 * abs(u))) for v in [i / 10 for i in range(11)]]
+            for i, (ax, ay) in enumerate(q): r = 1.35 - .07 * i; p.ell(ax, ay, r, r, (255, 244, 224, 255) if i % 4 in (2, 3) else (232, 112, 52, 255))
+        p.ell(10, 7.6, 5.0, 5.9, (206, 82, 40, 255)); p.ell(9.5, 7.0, 4.1, 5.0, (250, 146, 70, 255)); p.ell(8.8, 5.4, 2.0, 2.4, (255, 196, 120, 255))
+        for sy in (4.2, 7.0): p.line([(6.2, sy + .9), (10, sy), (13.8, sy + .9)], .9, (255, 244, 224, 255))
+        for q in (-1, 1): p.ell(10 + q * 3.4, 10.2, 1.5, 1.4, (255, 252, 236, 255)); p.ell(10 + q * 3.5, 10.0, .75, .8, (30, 22, 50, 255))
+        fr.append(p.out(INK))
+    strip(fr, 'mimic')
+if __name__ == '__main__': grounds(); cuttle(); fish(); things(); big(); logo(); icon(); chapter_two()

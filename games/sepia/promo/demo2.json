@@ -1,0 +1,215 @@
+{
+ "title": "sepia_chapter_two_demo",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "gate",
+   "frames": 230,
+   "env": {
+    "SEPIA_OPEN": "30",
+    "SEPIA_MAP": "30"
+   },
+   "keys": "down:75-76"
+  },
+  {
+   "name": "end2",
+   "frames": 150,
+   "env": {
+    "SEPIA_END": "2",
+    "SEPIA_OPEN": "1"
+   }
+  },
+  {
+   "name": "l31",
+   "frames": 680,
+   "env": {
+    "SEPIA_LEVEL": "31",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1",
+    "SEPIA_CARD": "1"
+   },
+   "keys": "a:120-121"
+  },
+  {
+   "name": "l36",
+   "frames": 680,
+   "env": {
+    "SEPIA_LEVEL": "36",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1",
+    "SEPIA_CARD": "1"
+   },
+   "keys": "a:120-121"
+  },
+  {
+   "name": "l41",
+   "frames": 680,
+   "env": {
+    "SEPIA_LEVEL": "41",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1",
+    "SEPIA_CARD": "1"
+   },
+   "keys": "a:120-121"
+  },
+  {
+   "name": "l46",
+   "frames": 680,
+   "env": {
+    "SEPIA_LEVEL": "46",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1",
+    "SEPIA_CARD": "1"
+   },
+   "keys": "a:120-121"
+  },
+  {
+   "name": "l51",
+   "frames": 680,
+   "env": {
+    "SEPIA_LEVEL": "51",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1",
+    "SEPIA_CARD": "1"
+   },
+   "keys": "a:120-121"
+  },
+  {
+   "name": "l56",
+   "frames": 680,
+   "env": {
+    "SEPIA_LEVEL": "56",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1",
+    "SEPIA_CARD": "1"
+   },
+   "keys": "a:120-121"
+  },
+  {
+   "name": "l35",
+   "frames": 860,
+   "env": {
+    "SEPIA_LEVEL": "35",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1"
+   }
+  },
+  {
+   "name": "l40",
+   "frames": 860,
+   "env": {
+    "SEPIA_LEVEL": "40",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1"
+   }
+  },
+  {
+   "name": "l45",
+   "frames": 860,
+   "env": {
+    "SEPIA_LEVEL": "45",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1"
+   }
+  },
+  {
+   "name": "l49",
+   "frames": 860,
+   "env": {
+    "SEPIA_LEVEL": "49",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1"
+   }
+  },
+  {
+   "name": "l52",
+   "frames": 860,
+   "env": {
+    "SEPIA_LEVEL": "52",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1"
+   }
+  },
+  {
+   "name": "l60",
+   "frames": 860,
+   "env": {
+    "SEPIA_LEVEL": "60",
+    "SEPIA_SHOW": "1",
+    "SEPIA_FILM": "1"
+   }
+  }
+ ],
+ "cut": [
+  [
+   "gate",
+   14,
+   190
+  ],
+  [
+   "l31",
+   8,
+   490
+  ],
+  [
+   "l35",
+   291,
+   558
+  ],
+  [
+   "l36",
+   8,
+   501
+  ],
+  [
+   "l40",
+   181,
+   448
+  ],
+  [
+   "l41",
+   8,
+   468
+  ],
+  [
+   "l45",
+   324,
+   591
+  ],
+  [
+   "l46",
+   8,
+   501
+  ],
+  [
+   "l49",
+   236,
+   503
+  ],
+  [
+   "l51",
+   8,
+   424
+  ],
+  [
+   "l52",
+   192,
+   459
+  ],
+  [
+   "l56",
+   8,
+   479
+  ],
+  [
+   "l60",
+   2,
+   448
+  ],
+  [
+   "end2",
+   0,
+   150
+  ]
+ ]
+}

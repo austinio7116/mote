@@ -1,8 +1,11 @@
 /* What each thing sounds like: a few recipes (assets/<name>.sfx, open them in the Studio's Audio tab) laid over each other, some a moment later.
  * The standalone Mote OS plays two recipes at once, so the first two rows of a sound carry it. */
+#include "breath.sfx.h"
 #include "bump.sfx.h"
+#include "burst.sfx.h"
 #include "drop.sfx.h"
 #include "flash.sfx.h"
+#include "gush.sfx.h"
 #include "munch.sfx.h"
 #include "n1.sfx.h"
 #include "n2.sfx.h"
@@ -16,7 +19,7 @@
 #include "swim.sfx.h"
 #include "undo.sfx.h"
 typedef struct { const MoteSfx *s; float v, at; } Layer;
-enum { S_SWIM, S_BUMP, S_PUSH, S_DROP, S_FLASH, S_MUNCH, S_PEARL, S_SEEN, S_SKIN, S_PICK, S_UNDO, S_HOME, NSND };
+enum { S_SWIM, S_BUMP, S_PUSH, S_DROP, S_FLASH, S_MUNCH, S_PEARL, S_SEEN, S_SKIN, S_PICK, S_UNDO, S_HOME, S_BURST, S_GUSH, S_BREATH, S_DYE, NSND };
 static const Layer SND[NSND][5] = {
     [S_SWIM] = {{ &swim_sfx, 1.98f, 0 }},
     [S_BUMP] = {{ &bump_sfx, 2.63f, 0 }},
@@ -30,6 +33,10 @@ static const Layer SND[NSND][5] = {
     [S_PICK] = {{ &pick_sfx, 1.47f, 0 }},
     [S_UNDO] = {{ &undo_sfx, 1.31f, 0 }},
     [S_HOME] = {{ &n1_sfx, 0.59f, 0 }, { &n2_sfx, 0.60f, 0.13f }, { &n3_sfx, 0.59f, 0.26f }, { &n4_sfx, 0.63f, 0.39f }, { &n5_sfx, 0.32f, 0.6f }},
+    [S_BURST] = {{ &burst_sfx, 0.52f, 0 }, { &drop_sfx, 1.2f, 0.03f }},
+    [S_GUSH] = {{ &gush_sfx, 0.75f, 0 }},
+    [S_BREATH] = {{ &breath_sfx, 0.36f, 0 }},
+    [S_DYE] = {{ &skin_sfx, 0.9f, 0 }, { &gush_sfx, 0.9f, 0.06f }},
 };
 static struct { const MoteSfx *s; float v, t; } s_wait[16];                                     /* layers whose moment has not come */
 static void sfx(int id, float v) {
