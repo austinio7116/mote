@@ -1,0 +1,10 @@
+# hanabi: yowl: the cry of a small spirit
+wave 1
+freq 0.34 0 0.20 -0.30
+duty 0.55 -0.1
+vib 0.12 0.4
+env 0.12 0.20 0.2 0.35
+lpf 0.42 0.06 0.55
+hpf 0.15 0
+pha 0 0
+arp 0 0

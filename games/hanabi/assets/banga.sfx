@@ -1,0 +1,10 @@
+# hanabi: banga: a burst nearby: the crack, then the roll
+wave 3
+freq 0.8751 0 -0.2062 0
+duty 0.5 0
+vib 0 0
+env 0 0.04824 0.8 0.1
+lpf 0.9972 -0.3534 0.03171
+hpf 0.1838 -0.2141
+pha 0.0455 0
+arp 0 0

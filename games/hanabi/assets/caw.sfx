@@ -1,0 +1,10 @@
+# hanabi: caw: the cry of a small spirit
+wave 1
+freq 0.33 0 -0.10 -0.05
+duty 0.35 0.1
+vib 0.35 0.75
+env 0.05 0.12 0.35 0.28
+lpf 0.62 -0.05 0.35
+hpf 0.18 0
+pha 0 0
+arp 0 0

@@ -1,0 +1,10 @@
+# hanabi: snaps: crackling stars: about 40 uneven snaps a second
+wave 3
+freq 0.06 0 0 0
+duty 0.5 0
+vib 0.6 0.35
+env 0.1 0.3 0.1 0.62
+lpf 0.75 0 0
+hpf 0.85 0
+pha 0.0455 0
+arp 0 0

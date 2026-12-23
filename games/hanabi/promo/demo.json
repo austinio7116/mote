@@ -1,0 +1,388 @@
+{
+ "title": "hanabi_demo",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "start",
+   "frames": 1000,
+   "keys": "a:110-111 a:200-201 a:300-301 a:400-401 a:415-416 a:430-431 a:445-446 a:460-461 a:475-476 right:520-521 right:545-546 a:590-591 a:660-661 right:675-676 a:690-691 a:715-716 a:735-736 a:760-761 a:780-781 rb:820-821"
+  },
+  {
+   "name": "heron",
+   "frames": 340,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "33",
+    "HANABI_DECK": "86,87,82,64,83,80,57",
+    "HANABI_AUTO": "3",
+    "HANABI_STOP": "6",
+    "HANABI_LEVEL": "1"
+   }
+  },
+  {
+   "name": "pick",
+   "frames": 230,
+   "env": {
+    "HANABI_FIGHT": "3",
+    "HANABI_SHOW": "6"
+   },
+   "keys": "right:35-36 right:60-61 a:90-91 right:180-181"
+  },
+  {
+   "name": "frogs",
+   "frames": 180,
+   "env": {
+    "HANABI_FIGHT": "6",
+    "HANABI_SHOW": "11",
+    "HANABI_MEET": "2",
+    "HANABI_COINS": "120"
+   },
+   "keys": "down:60-61 up:80-81 a:110-111"
+  },
+  {
+   "name": "dragon",
+   "frames": 330,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "34",
+    "HANABI_DECK": "0,1,6,14,21,1,10,0,6,14",
+    "HANABI_LEVEL": "1"
+   },
+   "keys": "a:35-36 right:46-47 a:58-59 a:78-79 a:92-93 a:110-111 a:124-125 rb:150-151"
+  },
+  {
+   "name": "fox",
+   "frames": 170,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "35",
+    "HANABI_DECK": "81,84,83,88,87,13",
+    "HANABI_AUTO": "5",
+    "HANABI_STOP": "5",
+    "HANABI_LEVEL": "2"
+   }
+  },
+  {
+   "name": "shop",
+   "frames": 200,
+   "env": {
+    "HANABI_FIGHT": "4",
+    "HANABI_SHOW": "12",
+    "HANABI_COINS": "160"
+   },
+   "keys": "right:40-41 right:60-61 a:85-86 down:110-111 left:125-126 a:145-146"
+  },
+  {
+   "name": "moths",
+   "frames": 190,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "40",
+    "HANABI_DECK": "89,82,84,87,81,57",
+    "HANABI_CHARMS": "3",
+    "HANABI_AUTO": "6",
+    "HANABI_STOP": "5",
+    "HANABI_LEVEL": "2"
+   }
+  },
+  {
+   "name": "chest",
+   "frames": 220,
+   "env": {
+    "HANABI_FIGHT": "6",
+    "HANABI_SHOW": "14"
+   },
+   "keys": "a:80-81 right:160-161"
+  },
+  {
+   "name": "mountain",
+   "frames": 170,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "37",
+    "HANABI_DECK": "88,57,85,86,83,64",
+    "HANABI_AUTO": "6",
+    "HANABI_STOP": "5",
+    "HANABI_LEVEL": "3"
+   }
+  },
+  {
+   "name": "pool",
+   "frames": 170,
+   "env": {
+    "HANABI_FIGHT": "4",
+    "HANABI_SHOW": "11",
+    "HANABI_MEET": "7"
+   },
+   "keys": "down:55-56 up:75-76 a:100-101 right:125-126 right:140-141"
+  },
+  {
+   "name": "ahead",
+   "frames": 200,
+   "env": {
+    "HANABI_FIGHT": "7",
+    "HANABI_ROAD": "1"
+   },
+   "keys": "right:40-41 down:70-125 up:135-190"
+  },
+  {
+   "name": "drums",
+   "frames": 170,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "36",
+    "HANABI_DECK": "57,85,82,80,84,63",
+    "HANABI_AUTO": "4",
+    "HANABI_STOP": "5",
+    "HANABI_LEVEL": "2"
+   }
+  },
+  {
+   "name": "turtle",
+   "frames": 190,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "39",
+    "HANABI_DECK": "27,31,32,30,160,27",
+    "HANABI_CHARMS": "66",
+    "HANABI_AUTO": "4",
+    "HANABI_STOP": "5",
+    "HANABI_LEVEL": "2"
+   }
+  },
+  {
+   "name": "bank",
+   "frames": 330,
+   "env": {
+    "HANABI_FIGHT": "9",
+    "HANABI_ROAD": "1"
+   },
+   "keys": "a:60-61 a:140-141 a:205-206"
+  },
+  {
+   "name": "moon",
+   "frames": 1330,
+   "env": {
+    "HANABI_FIGHT": "11",
+    "HANABI_DECK": "150,150,159,212,209,184,193,151,145,130",
+    "HANABI_CHARMS": "4095",
+    "HANABI_AUTO": "1",
+    "HANABI_STOP": "10",
+    "HANABI_LEVEL": "3",
+    "HANABI_KIND": "38",
+    "HANABI_WORN": "60"
+   }
+  },
+  {
+   "name": "crow",
+   "frames": 200,
+   "env": {
+    "HANABI_LEVEL": "1",
+    "HANABI_FIGHT": "4",
+    "HANABI_KIND": "1",
+    "HANABI_DECK": "80,89,86,87,57,83",
+    "HANABI_AUTO": "3",
+    "HANABI_STOP": "6"
+   }
+  },
+  {
+   "name": "cat",
+   "frames": 210,
+   "env": {
+    "HANABI_LEVEL": "1",
+    "HANABI_FIGHT": "5",
+    "HANABI_KIND": "26",
+    "HANABI_DECK": "41,42,45,40,50,57",
+    "HANABI_AUTO": "5",
+    "HANABI_STOP": "6"
+   }
+  },
+  {
+   "name": "rare",
+   "frames": 210,
+   "env": {
+    "HANABI_LEVEL": "1",
+    "HANABI_FIGHT": "11",
+    "HANABI_KIND": "33",
+    "HANABI_SHOW": "6"
+   },
+   "keys": "right:35-36 left:70-71 left:100-101 right:135-136"
+  },
+  {
+   "name": "wheel",
+   "frames": 200,
+   "env": {
+    "HANABI_LEVEL": "2",
+    "HANABI_FIGHT": "4",
+    "HANABI_KIND": "14",
+    "HANABI_DECK": "53,46,59,41,42,2",
+    "HANABI_AUTO": "7",
+    "HANABI_STOP": "6"
+   }
+  },
+  {
+   "name": "bell",
+   "frames": 210,
+   "env": {
+    "HANABI_LEVEL": "2",
+    "HANABI_FIGHT": "5",
+    "HANABI_KIND": "28",
+    "HANABI_DECK": "69,70,71,68,57,2",
+    "HANABI_AUTO": "4",
+    "HANABI_STOP": "6"
+   }
+  },
+  {
+   "name": "thunder",
+   "frames": 200,
+   "env": {
+    "HANABI_LEVEL": "3",
+    "HANABI_FIGHT": "4",
+    "HANABI_KIND": "20",
+    "HANABI_DECK": "60,45,50,47,79,2",
+    "HANABI_AUTO": "6",
+    "HANABI_STOP": "6"
+   }
+  },
+  {
+   "name": "general",
+   "frames": 220,
+   "env": {
+    "HANABI_LEVEL": "3",
+    "HANABI_FIGHT": "6",
+    "HANABI_KIND": "30",
+    "HANABI_DECK": "78,61,60,43,2,10",
+    "HANABI_AUTO": "8",
+    "HANABI_STOP": "6"
+   }
+  },
+  {
+   "name": "serpent",
+   "frames": 220,
+   "env": {
+    "HANABI_LEVEL": "3",
+    "HANABI_FIGHT": "7",
+    "HANABI_KIND": "32",
+    "HANABI_DECK": "78,88,84,81,57,71",
+    "HANABI_AUTO": "9",
+    "HANABI_STOP": "6"
+   }
+  }
+ ],
+ "stills": [
+  {
+   "name": "hanabi_device",
+   "clip": "moon",
+   "frame": 680,
+   "device": true
+  },
+  {
+   "name": "hanabi_map",
+   "clip": "ahead",
+   "frame": 30,
+   "device": true
+  }
+ ],
+ "cut": [
+  [
+   "start",
+   0,
+   414
+  ],
+  [
+   "start",
+   477,
+   985
+  ],
+  [
+   "crow",
+   20,
+   190
+  ],
+  [
+   "pick",
+   0,
+   215
+  ],
+  [
+   "cat",
+   15,
+   205
+  ],
+  [
+   "frogs",
+   0,
+   175
+  ],
+  [
+   "dragon",
+   20,
+   330
+  ],
+  [
+   "rare",
+   0,
+   200
+  ],
+  [
+   "wheel",
+   20,
+   195
+  ],
+  [
+   "shop",
+   0,
+   190
+  ],
+  [
+   "bell",
+   15,
+   205
+  ],
+  [
+   "fox",
+   20,
+   170
+  ],
+  [
+   "chest",
+   0,
+   215
+  ],
+  [
+   "thunder",
+   20,
+   195
+  ],
+  [
+   "pool",
+   0,
+   165
+  ],
+  [
+   "general",
+   15,
+   215
+  ],
+  [
+   "ahead",
+   10,
+   195
+  ],
+  [
+   "serpent",
+   15,
+   215
+  ],
+  [
+   "bank",
+   0,
+   320
+  ],
+  [
+   "moon",
+   0,
+   790
+  ]
+ ]
+}

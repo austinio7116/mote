@@ -1,0 +1,10 @@
+# hanabi: greata: a great shell
+wave 3
+freq 0.8564 0 0.1277 0
+duty 0.5 0
+vib 0 0
+env 0 0.17 0.54 0.52
+lpf 0.9473 -0.3844 0.1107
+hpf 0.09274 -0.1613
+pha 0.0455 0
+arp 0 0

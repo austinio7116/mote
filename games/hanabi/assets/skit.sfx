@@ -1,0 +1,10 @@
+# hanabi: skit: the cry of a small spirit
+wave 3
+freq 0.55 0 0.1 0
+duty 0 0
+vib 0 0
+env 0.01 0.04 0.3 0.12
+lpf 0.8 0 0.1
+hpf 0.3 0
+pha 0 0
+arp 0 0
