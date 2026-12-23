@@ -27,7 +27,7 @@ def call(f,*r,s0=None):
     except UcError as e:
         pc=u.reg_read(UC_ARM_REG_PC); lr=u.reg_read(UC_ARM_REG_LR); w=lambda a:F[bisect.bisect_right(FA,a)-1][1]; print(f,e,'pc',hex(pc),w(pc),'lr',hex(lr),w(lr),[hex(u.reg_read(UC_ARM_REG_R0+i)) for i in range(8)]); sys.exit()
 import json
-g,clip,nm=sys.argv[5],sys.argv[6],sys.argv[7]; d=json.load(open('/home/maustin/thumby-color/mote/games/%s/promo/demo.json'%g)); c=[q for q in d.get('clips',d.get('scenes')) if q['name']==clip][0]
+g,clip,nm=sys.argv[5],sys.argv[6],sys.argv[7]; d=json.load(open(__import__('os').path.expanduser('~/thumby-color/mote/games/%s/promo/demo.json')%g)); c=[q for q in d.get('clips',d.get('scenes')) if q['name']==clip][0]
 K=['up','down','left','right','a','b','lb','rb','menu']; P=[]
 for w in c.get('keys','').split(): k,t=w.split(':'); a,_,b=t.partition('-'); P.append((K.index(k),int(a),int(b or a)))
 p=0x30000000
