@@ -19,4 +19,4 @@ Desk-only switches: `HANABI_AUTO=<seed>`, `HANABI_STOP=<state>` (5 show, 6 pick,
 More desk-only switches: `HANABI_SHOW=11 HANABI_MEET=0..9` (meeting), `12` market, `13` rest, `14` charm found, `7` polish; `HANABI_GREAT=1`, `HANABI_CHARMS=<bits>`, `HANABI_COINS=<n>`; add 64 to a card number in `HANABI_DECK` for a polished one. (State numbers: 5 show, 6 pick, 7 choose a card.)
 
 ## Sounds
-`src/sounds.inc` says which `.sfx` recipes make up each sound, how loud and when. `design/sound_check.c` plays every one through the engine's mixer and prints its length, level and clipping.
+`src/sounds.inc` says which `.sfx` recipes make up each sound, how loud and when. `design/sound_check.c` plays every one through the game's sound generator (`src/synth.inc`: the same recipes as the engine's `audio_play_sfx` for a third of the work or less; the speed is counted with `games/caldera/design/cost`) and prints its length, level and clipping.

@@ -1,0 +1,190 @@
+{
+ "title": "gemroad_demo",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "title",
+   "frames": 130
+  },
+  {
+   "name": "story",
+   "frames": 70,
+   "env": {
+    "GEM_GO": "story",
+    "GEM_N": "0"
+   }
+  },
+  {
+   "name": "stop",
+   "frames": 70,
+   "env": {
+    "GEM_GO": "stop",
+    "GEM_N": "0",
+    "GEM_NEXT": "6"
+   },
+   "keys": "right:20-21 right:34-35 right:48-49"
+  },
+  {
+   "name": "amber",
+   "frames": 330,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "1",
+    "GEM_NEXT": "2",
+    "GEM_AUTO": "2",
+    "GEM_SEED": "5"
+   }
+  },
+  {
+   "name": "peridot",
+   "frames": 125,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "20",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:1:2,28:1:1",
+    "GEM_SEED": "3"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "travel",
+   "frames": 190,
+   "env": {
+    "GEM_GO": "map",
+    "GEM_N": "1",
+    "GEM_NEXT": "30"
+   }
+  },
+  {
+   "name": "sapphire",
+   "frames": 120,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "55",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:1:1,28:1:1",
+    "GEM_SEED": "2"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "ruby",
+   "frames": 120,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "70",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:1:1,28:1:1",
+    "GEM_SEED": "2"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "jade",
+   "frames": 120,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "80",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:1:1,28:1:1",
+    "GEM_SEED": "4"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "opal",
+   "frames": 130,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "103",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:7:0",
+    "GEM_SEED": "2"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "road",
+   "frames": 90,
+   "env": {
+    "GEM_GO": "map",
+    "GEM_N": "0",
+    "GEM_NEXT": "135"
+   },
+   "keys": "right:20-21 right:44-45 left:66-67"
+  },
+  {
+   "name": "diamond",
+   "frames": 120,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "140",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:1:1,28:1:1",
+    "GEM_SEED": "2"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "tide",
+   "frames": 120,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "150",
+    "GEM_NEXT": "209",
+    "GEM_PUT": "27:1:1,28:1:1",
+    "GEM_SEED": "6"
+   },
+   "keys": "a:40-41 right:46-47"
+  },
+  {
+   "name": "labrador",
+   "frames": 110,
+   "env": {
+    "GEM_GO": "stop",
+    "GEM_N": "20",
+    "GEM_NEXT": "206"
+   }
+  },
+  {
+   "name": "greatstone",
+   "frames": 300,
+   "env": {
+    "GEM_GO": "play",
+    "GEM_N": "189",
+    "GEM_NEXT": "190",
+    "GEM_AUTO": "2",
+    "GEM_GHP": "2",
+    "GEM_SEED": "4"
+   }
+  },
+  {
+   "name": "reveal",
+   "frames": 130,
+   "env": {
+    "GEM_GO": "reveal",
+    "GEM_N": "18",
+    "GEM_NEXT": "190"
+   }
+  },
+  {
+   "name": "cabinet",
+   "frames": 110,
+   "env": {
+    "GEM_GO": "cab",
+    "GEM_N": "3",
+    "GEM_NEXT": "170"
+   },
+   "keys": "right:20-21 right:30-31 down:44-45 right:56-57 right:68-69 down:80-81"
+  },
+  {
+   "name": "end",
+   "frames": 120,
+   "env": {
+    "GEM_GO": "end",
+    "GEM_NEXT": "210"
+   }
+  }
+ ]
+}

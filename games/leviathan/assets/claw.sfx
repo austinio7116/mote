@@ -1,0 +1,10 @@
+# leviathan: claw
+wave 3
+freq 1.2136 0 0 0
+duty 0 0
+vib 0 0
+env 0.051439 0.093914 0 0.18783
+lpf 0.441 -0.39291 0
+hpf 0.44261 0
+pha 0.045374 0
+arp 0 0

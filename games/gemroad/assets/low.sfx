@@ -1,0 +1,10 @@
+# gemroad low: a warm low note
+wave 2
+freq 0.2336 0 0 0
+duty 0.5 0
+vib 0 0
+env 0.02 0.12 0.2 0.5
+lpf 1 0 0
+hpf 0 0
+pha 0.8762 0
+arp 0 0

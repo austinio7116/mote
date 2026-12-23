@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated": "2026-12-23T08:32:33+00:00",
+ "generated": "2026-12-23T15:30:26+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
    "id": "hanabi",
    "name": "Hanabi",
    "author": "austinio7116",
-   "version": "0.4.0",
+   "version": "0.4.2",
    "abi": 47,
-   "size": 1033268,
-   "sha256": "6fce771cf6d36ba57639d020e89a4b578815495789b4b871eb037a9131d6f566",
+   "size": 1037804,
+   "sha256": "a66b38939f875f7255c72720f73ea40e54ba7fb3e8d2b435b579821b1c5fd4ed",
    "file": "games/Hanabi.mote",
    "icon": "img/gallery/hanabi-icon.png",
    "thumb": "img/gallery/hanabi-1.png",
@@ -29,20 +29,149 @@
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_hanabi.so",
-     "size": 1117280,
-     "sha256": "33f6873b2e5b6c1c944f667debfe9949a08d37d3f554769637f6446183620604"
+     "size": 1122544,
+     "sha256": "d35f34d58d084aa5a1d3546c813c72ef405768eaa1ad8174d20775fb3cb4d2f6"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_hanabi.so",
-     "size": 1108776,
-     "sha256": "7f61ceb1b1a47d9ce57e1287374d0ae9f181ebde8f0b019fdcc28832606383a4"
+     "size": 1114940,
+     "sha256": "3574ad4694ab480f1068ff903bef2aba664e5eaaea676a029d60bb4a75549304"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_hanabi.so",
-     "size": 1097328,
-     "sha256": "e1219332e215caa07c2dcbed9105d058ef8ec0985c42f686d82981bbb05d9e29"
+     "size": 1101424,
+     "sha256": "610e04745730c59fa5e2d210628e6032d07b6efa326d70e739c93b33a4731707"
+    }
+   }
+  },
+  {
+   "id": "leviathan",
+   "name": "Leviathan",
+   "author": "austinio7116",
+   "version": "0.7.1",
+   "abi": 47,
+   "size": 796324,
+   "sha256": "8a09820486f2185498c9a59893bffd698ed127f9a043d4c0d2d9f8cff3425659",
+   "file": "games/Leviathan.mote",
+   "icon": "img/gallery/leviathan-icon.png",
+   "thumb": "img/gallery/leviathan-1.png",
+   "screenshots": [
+    "img/gallery/leviathan-1.png",
+    "img/gallery/leviathan-2.png",
+    "img/gallery/leviathan-3.png",
+    "img/gallery/leviathan-4.png",
+    "img/gallery/leviathan-5.png",
+    "img/gallery/leviathan-6.png"
+   ],
+   "tag": "Tactics on the backs of living giants",
+   "desc": "The drowned have put hooks in the giants and are pulling them under. Three of you have a boat. Climb onto a whale, a stag, a crab, a tortoise or a manta and pull out every hook before it sinks, while the giant tilts, shakes and rolls under everybody. Nothing is hidden: you see where every enemy will strike and what the giant will do next, you can look ahead to exactly how the round will end, and take back any move. Throw them at each other, slide them into the sea, and mind the giant's temper. Eight crew with two abilities each, 32 ways to improve them, 40 relics, elites, people to save, storms, boarders on your own deck, and three acts that each end with one of the leaders of the drowned. Controls: D-pad move the pointer, A choose, B take back, LB tell me more, RB look ahead, MENU call a giant you have freed.",
+   "guide": "leviathan-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_leviathan.so",
+     "size": 928272,
+     "sha256": "57f5b8056afd23f9dbdcb1a460c3963f362cd8f54ee566e38b6a3df792884d51"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_leviathan.so",
+     "size": 934388,
+     "sha256": "6978323093a10772bbd623644965e3bd40f3000937af07f96e173965f9a7b65f"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_leviathan.so",
+     "size": 875016,
+     "sha256": "84f015d9ef784a7e880ca7456a86909d39188944d2de968ef84d9615f382bb5d"
+    }
+   }
+  },
+  {
+   "id": "caldera",
+   "name": "Caldera",
+   "author": "austinio7116",
+   "version": "0.3.5",
+   "abi": 47,
+   "size": 796088,
+   "sha256": "b9eaeda9989211d8f7880288409da777b290eb9fda1834199b78608b23fedc32",
+   "file": "games/Caldera.mote",
+   "icon": "img/gallery/caldera-icon.png",
+   "thumb": "img/gallery/caldera-1.png",
+   "screenshots": [
+    "img/gallery/caldera-1.png",
+    "img/gallery/caldera-2.png",
+    "img/gallery/caldera-3.png",
+    "img/gallery/caldera-4.png",
+    "img/gallery/caldera-5.png",
+    "img/gallery/caldera-6.png"
+   ],
+   "tag": "A pinball climb up a waking volcano",
+   "desc": "You are a small sea pearl at the bottom of a waking volcano, and the lava is rising. Climb with flippers, room by room, through five realms of rock, brass, glass and ash. Every room is a trial: put out the fires, run the loop, light the lanes, catch the thief, raise the weights. Aim well to fill the tide, then let the sea in to push the lava back. Between rooms you choose one of two doors, take the cursed one if you dare, and collect from 36 blessings that work together, with markets and odd meetings on the way. A guardian waits at the top of each realm. 45 rooms, five pearls to find and five levels of heat. It saves at every room. Controls: LEFT or LB left flipper, A or RB right flipper, B push the table, DOWN let the tide in, MENU pause and your blessings.",
+   "guide": "caldera-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_caldera.so",
+     "size": 865568,
+     "sha256": "2e32f48206ca2822b68c2ae1bf3cda88c34e22b111e70064da632b46de6af120"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_caldera.so",
+     "size": 874340,
+     "sha256": "97b885cfe2381a6f364e41a531cdb430309939e0972a80a9b35002126b2e3ad9"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_caldera.so",
+     "size": 874824,
+     "sha256": "91cf57103f06e063a3e3d9785c85c7de28eb185a3573c421e3035f96e94664ca"
+    }
+   }
+  },
+  {
+   "id": "gemroad",
+   "name": "The Gem Road",
+   "author": "austinio7116",
+   "version": "0.1.2",
+   "abi": 47,
+   "size": 548020,
+   "sha256": "98f4bc7c9d50b1f1b57ead15105ce37325baac8ef31cb52f8df68bd7d6921b1d",
+   "file": "games/TheGemRoad.mote",
+   "icon": "img/gallery/gemroad-icon.png",
+   "thumb": "img/gallery/gemroad-1.png",
+   "screenshots": [
+    "img/gallery/gemroad-1.png",
+    "img/gallery/gemroad-2.png",
+    "img/gallery/gemroad-3.png",
+    "img/gallery/gemroad-4.png",
+    "img/gallery/gemroad-5.png",
+    "img/gallery/gemroad-6.png"
+   ],
+   "tag": "A match-three journey round the world",
+   "desc": "Your grandmother walked the Gem Road once, and came home with a map, a notebook and a cabinet with 24 empty places. Now the map is yours. Follow it through 21 real places, from the amber beaches of the Baltic to Labrador, and match real gemstones on 210 levels. Every stone has a power of its own: sapphires shine out in six rays, jade drops through anything, pearls grow while they wait, fire opals leap from stone to stone. Swap two set stones to set off both. Dig through rock, clay, ice, sand and geodes, free the Great Stone of each place and put it in your cabinet, where you can read about it. Controls: D-pad move, A and a direction to swap two stones, B put down or go back, RB tools, MENU pause and music.",
+   "guide": "gemroad-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_gemroad.so",
+     "size": 618456,
+     "sha256": "abdeee8cb70f4dca6ac3a974c436b9016a611079745f8c027e862841a4bd45d5"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_gemroad.so",
+     "size": 617424,
+     "sha256": "d1879737f04e498183e556733fabff7da91af2c49bb3c75e016593489302b28e"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_gemroad.so",
+     "size": 606312,
+     "sha256": "d560d57898e552fed053b3a552a0b3f71289a57571b38bb2936670de12102cb9"
     }
    }
   },

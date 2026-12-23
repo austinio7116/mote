@@ -1,0 +1,10 @@
+# leviathan: knock
+wave 2
+freq 0.38261 0.2589 -0.24184 0
+duty 0 0
+vib 0 0
+env 0 0.059397 0 0.15574
+lpf 1 0 0
+hpf 0 0
+pha 0.53791 0
+arp 0 0

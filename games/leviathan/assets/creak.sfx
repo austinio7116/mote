@@ -1,0 +1,10 @@
+# leviathan: creak
+wave 1
+freq 0.10972 0 0.13599 0
+duty 0 0
+vib 0 0
+env 0.093914 0.29698 0 0.18783
+lpf 0.17049 0 0.75
+hpf 0.2735 0
+pha 0.045374 0
+arp 0 0

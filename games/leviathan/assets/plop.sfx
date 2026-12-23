@@ -1,0 +1,10 @@
+# leviathan: plop
+wave 2
+freq 0.3042 0 0.24184 0
+duty 0 0
+vib 0 0
+env 0.029698 0.093914 0 0.21
+lpf 1 0 0
+hpf 0.16344 0
+pha 0.67523 0
+arp 0 0

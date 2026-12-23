@@ -1,5 +1,6 @@
 /* What each thing sounds like: a few recipes (assets/<name>.sfx, open them in the Studio's Audio tab) laid over each other, some a moment later.
  * The standalone Mote OS plays two recipes at once, so the first two rows of a sound carry it. */
+#include "synth.inc"
 #include "banga.sfx.h"
 #include "bangb.sfx.h"
 #include "card.sfx.h"
@@ -80,8 +81,8 @@ static const Layer SND[NSND][6] = {
 };
 static struct { const MoteSfx *s; float v, t; } s_wait[16];                                     /* layers whose moment has not come */
 static void play(const MoteSfx *s, float v) {                                                   /* noises come out a touch higher or lower each time, so no two bursts are the same */
-    static MoteSfx var[16]; static uint32_t n, r = 77; if (s->wave != 3) { mote->audio_play_sfx(s, v); return; }
-    MoteSfx *q = &var[n++ & 15]; r = r * 1664525u + 1013904223u; *q = *s; q->base_freq *= .93f + (float)(r >> 24) * (.14f / 255); mote->audio_play_sfx(q, v);
+    static MoteSfx var[16]; static uint32_t n, r = 77; if (s->wave != 3) { syn_play(s, v); return; }
+    MoteSfx *q = &var[n++ & 15]; r = r * 1664525u + 1013904223u; *q = *s; q->base_freq *= .93f + (float)(r >> 24) * (.14f / 255); syn_play(q, v);
 }
 static void sfx(int id, float v) {
     for (int i = 0; i < 6 && SND[id][i].s; i++) { const Layer *l = &SND[id][i]; if (l->at <= 0) { play(l->s, l->v * v); continue; } for (int j = 0; j < 16; j++) if (!s_wait[j].s) { s_wait[j].s = l->s; s_wait[j].v = l->v * v; s_wait[j].t = l->at; break; } }

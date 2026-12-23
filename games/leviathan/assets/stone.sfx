@@ -1,0 +1,10 @@
+# leviathan: stone
+wave 1
+freq 0.12426 0 -0.073243 0
+duty 0 0
+vib 0 0
+env 0.16266 0.46957 0 0.46957
+lpf 0.12662 0 0.6
+hpf 0.23115 0
+pha 0.045374 0
+arp 0 0

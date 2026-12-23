@@ -1,0 +1,10 @@
+# leviathan: blast
+wave 3
+freq 0.65128 0 -0.13309 0
+duty 0 0
+vib 0 0
+env 0 0.1757 0.6 0.46957
+lpf 0.30562 -0.17681 0
+hpf 0.1266 0
+pha 0.045374 0
+arp 0 0

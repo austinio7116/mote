@@ -1,0 +1,10 @@
+# gemroad h3: the ring above it
+wave 2
+freq 0.8285 0 0 0
+duty 0.5 0
+vib 0 0
+env 0.02 0.02 0.1 0.27
+lpf 1 0 0
+hpf 0 0
+pha 0.2491 0
+arp 0 0

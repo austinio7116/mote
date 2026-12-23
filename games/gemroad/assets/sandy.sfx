@@ -1,0 +1,10 @@
+# gemroad sandy: sand running
+wave 3
+freq 0.4200 0 0 0
+duty 0.5 0
+vib 0 0
+env 0.12 0.1 0 0.3
+lpf 0.55 -0.03 0
+hpf 0.3 0
+pha 0.0455 0
+arp 0 0

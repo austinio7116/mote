@@ -1,0 +1,10 @@
+# leviathan: surf
+wave 3
+freq 1.357 0 0 0
+duty 0 0
+vib 0 0
+env 0.39287 0.33204 0 0.61225
+lpf 0.14693 0.051079 0.2
+hpf 0.21518 0
+pha 0.045374 0
+arp 0 0

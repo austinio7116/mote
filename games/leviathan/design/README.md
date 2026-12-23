@@ -1,0 +1,38 @@
+# Leviathan (working title)
+
+Tactics on the backs of living giants. Three of you, one boat; the drowned have put hooks in the giants and are pulling them under.
+
+- `src/rules.c` / `rules.h`: the whole battle and the chart, with no drawing. A look ahead (RB) is these rules played on a copy, so it is always exact.
+- `src/game.c`: the journey, controls, playing a round back from the log of what happened. `src/paint.inc`: all the drawing.
+- `assets/ink.py`: the brushes (the same as Hanabi's: strokes of light, fur, feathers) and `Form`, which swells a shape into a lit body with a hide. `assets/giants.py`: the six giants (128 x 104) and the one on the title. `assets/cast.py`: the crew, the drowned and the people you meet, painted at 40 x 42 for the cards. `assets/people.py`: the same crew and drowned as pixel art for the board (20 x 21, letter grids, then a rule for light, shade and a tinted outline). `assets/pixels.py`: hooks and everything standing on the backs, also letter grids. `assets/village.py`: the building kit (upturned boats, bones, shells).
+- `assets/gen_board.py`: the backs, walls, moss, hooks. `assets/gen_scene.py`: skies, giants from the water, places, figures, signs, title, icon. Both use `paint.py`. Run, then `mote bake games/leviathan`.
+- `assets/bits.py`: the title letters, the boat, the launcher icon and the chart's pictures, which are the giant paintings made small. Run it after giants.py and cast.py.
+- `src/sounds.inc`: which recipes make up each sound, how loud and when. All sounds are `.sfx` recipes. `design/sound_check.c` plays every one through the game's sound generator (`src/synth.inc`: the same recipes as the engine's `audio_play_sfx` for a third of the work or less; the speed is counted with `games/caldera/design/cost`) and prints its length, level and clipping.
+- `design/sim.c`: three computer players over whole journeys. Run it after changing any number in the rules.
+
+Rules in short: 8 x 6 squares. Each of the three moves, then acts. Enemies strike the squares shown, then the giant makes the move shown, then new ones climb out of the swirls. Pull every hook before the giant sinks. A pull is +1 temper; a round without one is -1; at 6 it dives. A blow that hits nobody hits the giant (+1), unless moss is there. Over the edge: enemies are gone, crew lose a heart and come back next round. Anything that slides into something hurts both.
+
+Desk switches: `LEVI_GO=screen,column,giant or meeting,seed,tide` (screens are the ST_ list in game.c; 6 is a battle), `LEVI_CREW=1,2,3`, `LEVI_HERD=bits`, `LEVI_KNOWN=bits`, `LEVI_AUTO=seed` plays by itself, `LEVI_FAST=1` with it runs 40 times faster.
+
+Reading a battle (0.3.0): the ground is dark and quiet with the squares laid into it (`calm()` in gen_board.py); moss and walls are drawn under everybody. Edges say whose side: pale crew, red drowned, amber hooks, gold for the one you are moving. Red stripes: an enemy strikes there; orange: the claw or a falling wall; blue: a wave; arrows at the edge: which way things slide. A look ahead (`things()` with `s_ghost`) shows whoever is affected solid where they end up. While a round plays, `moment()` picks who is lit and what the line at the foot says; holding A hurries it.
+
+Two actions each (0.4.0): every crew member has a second one, coded as `target | T_TWO` in `targets()`/`crew_act()` (done by `second()` in rules.c), so the look-ahead, the desk player and sim.c all pick it up. `ACT[][]` in card.inc holds the names and words. A on a crew member: walk, choose from the panel (`F_PICK`, `deed_draw`), aim. LB opens the card (`card_open`) about whatever is under the cursor, also on the crew, gift, village and join screens; the small board on it plays the real rules (`demo_make`). `LEVI_CARD=kind,page` opens a card in a battle; `0,move` the giant's. LB no longer means "next crew member".
+Sim, 300 journeys, first tide: careful, any three 97% (0.3.0: 92% over 200); hasty 44% (42%).
+
+0.5.0: `assets/sculpt.py` shapes the things you meet, the hooks, everything solid on the backs (corals, trees, crystals, stones, barnacles) and the big words (`words.png`), worked four times too large and brought down; edges are a dark tone of the thing, never black (`soften()` in paint.py does the same for figures drawn square by square). `save()` keeps pictures to 250 colours, because more than 255 doubles their size in the file. `calm()` keeps the painting of each back and lays the squares on it as light and shade. Text goes through `block()`, which makes lines of about the same length.
+`assets/make_sounds.py` writes every `.sfx` from plain numbers (Hz, seconds); `src/sounds.inc` layers them, at most 6 together, all in D minor pentatonic. `syn_play` takes a pitch (2 is an octave up).
+`design/make_guide.py` records the guide's moving pictures from the game's cards, takes its screenshots and writes docs/leviathan-guide.html. Run it after any change to the look (`text` only rewrites the page).
+
+0.6.0: everything in the old style redrawn with the brushes: title, giants, skies, crew, drowned, people you meet, boat, village and beach, chart, launcher icon. The hooks on the arrival screens moved off the giants' eyes.
+
+0.6.1: on the board everything small is pixel art again (the painted versions were too small to read). No coloured outlines: the square under them is blue for the crew, red for the drowned. Everyone has a health bar over their head in the same colour, drawn over everything. The harpooner is redrawn (fur-hooded parka; the others that were drawn are in design/options).
+
+0.6.2: harpooner C (parka) and launcher icon C (the Land's face), both the user's choice. `design/options/designs.txt` holds four more designs for everybody else as letter grids; `design/options/sheets.py` draws them side by side.
+
+0.6.3: the user's picks from the options: anchor B, singer A, kite A, drowned C, lurer D, warden C, each with an acting pose and a large portrait. Drowned also come as A (skeleton) and D (captain), spitters as A (pufferfish): looks only, chosen by `LOOKS()` in `src/paint.inc`; columns 6, 7, 8 of `foes.png`. The enemy cards show the large portraits.
+
+0.7.0: the roguelike part. Three acts of five days, each with its chart and a boss at the end; six kinds of battle (`GOAL_`), elites with traits (`T_`), a deck for ambushes (`BOAT`), 40 relics (`R_`, one bit each in `State.rel`), two paths for each of the 16 abilities (`U_1A` .. `U_2B`, one of each two), seven new enemies counting the pile of bones, five bosses. Every name and text is in `src/words.inc`; the guide reads it too. `design/judge.h` is how both computer players weigh a battle. `assets/bosses.py` (bosses, later enemies, people), `assets/relics.py` (relics and goal signs); the deck is in gen_board.py, the ghost ship in giants.py.
+`design/sim.c` plays the real charts: `sim <journeys> <tide> [skill] [relic held from the start | -1 | -2 none] [first seed]`. Hasty, first tide: 57% of 200 journeys; careful 98% of 40, 85% at the fourth tide. Hasty, second tide, holding one relic from the start: 54 to 58% with none, 51 to 78% with one; Warm Milk, Whale Tooth and Whalebone Drum were on top and have been weakened or made rarer (now 65 to 71%).
+More desk switches: `LEVI_ACT=0..2`, `LEVI_GOAL=0..5`, `LEVI_ELITE=1`, `LEVI_BOSS=1..4`, `LEVI_REL=bits in hex`, `LEVI_UP=gift bits in hex`. A save from before 0.7.0 keeps whom you have met, wins and tides, but not a journey under way.
+
+0.7.1: the user does not like the painted portraits of the crew and enemies, so cards, gifts, joining, bosses on arrival and the people you meet all show the pixel art at twice its size (`twice()`, `folk2()`). `crewbig.png` and `foesbig.png` (cast.py) are no longer in the game.

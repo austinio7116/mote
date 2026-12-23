@@ -1,0 +1,161 @@
+{
+ "title": "caldera_demo",
+ "dt_ms": 33,
+ "clips": [
+  {
+   "name": "title",
+   "frames": 80,
+   "env": {},
+   "from": 0
+  },
+  {
+   "name": "loop",
+   "frames": 300,
+   "env": {
+    "CALDERA_AUTO": "4",
+    "CALDERA_REALM": "0",
+    "CALDERA_ROOM": "4"
+   },
+   "from": 24
+  },
+  {
+   "name": "thief",
+   "frames": 260,
+   "env": {
+    "CALDERA_AUTO": "3",
+    "CALDERA_REALM": "0",
+    "CALDERA_ROOM": "6"
+   },
+   "from": 60
+  },
+  {
+   "name": "breath",
+   "frames": 330,
+   "env": {
+    "CALDERA_AUTO": "1",
+    "CALDERA_LAPSE": "0",
+    "CALDERA_REALM": "0",
+    "CALDERA_ROOM": "8",
+    "CALDERA_HP": "12"
+   },
+   "from": 110
+  },
+  {
+   "name": "doors",
+   "frames": 80,
+   "env": {
+    "CALDERA_REALM": "2",
+    "CALDERA_SHOW": "7"
+   },
+   "from": 0
+  },
+  {
+   "name": "weights",
+   "frames": 260,
+   "env": {
+    "CALDERA_AUTO": "5",
+    "CALDERA_REALM": "1",
+    "CALDERA_ROOM": "4"
+   },
+   "from": 60
+  },
+  {
+   "name": "hammer",
+   "frames": 420,
+   "env": {
+    "CALDERA_AUTO": "4",
+    "CALDERA_LAPSE": "0",
+    "CALDERA_REALM": "1",
+    "CALDERA_ROOM": "8"
+   },
+   "from": 120
+  },
+  {
+   "name": "meet",
+   "frames": 80,
+   "env": {
+    "CALDERA_REALM": "1",
+    "CALDERA_SHOW": "9",
+    "CALDERA_MEET": "0",
+    "CALDERA_SHARDS": "40"
+   },
+   "from": 0
+  },
+  {
+   "name": "lanes",
+   "frames": 260,
+   "env": {
+    "CALDERA_AUTO": "3",
+    "CALDERA_REALM": "2",
+    "CALDERA_ROOM": "4"
+   },
+   "from": 60
+  },
+  {
+   "name": "queen",
+   "frames": 330,
+   "env": {
+    "CALDERA_AUTO": "1",
+    "CALDERA_LAPSE": "0",
+    "CALDERA_REALM": "2",
+    "CALDERA_ROOM": "8",
+    "CALDERA_HP": "12"
+   },
+   "from": 110
+  },
+  {
+   "name": "market",
+   "frames": 80,
+   "env": {
+    "CALDERA_REALM": "1",
+    "CALDERA_SHOW": "8",
+    "CALDERA_SHARDS": "70"
+   },
+   "from": 0
+  },
+  {
+   "name": "water",
+   "frames": 260,
+   "env": {
+    "CALDERA_AUTO": "2",
+    "CALDERA_REALM": "3",
+    "CALDERA_ROOM": "4"
+   },
+   "from": 60
+  },
+  {
+   "name": "moth",
+   "frames": 300,
+   "env": {
+    "CALDERA_AUTO": "1",
+    "CALDERA_LAPSE": "0",
+    "CALDERA_REALM": "3",
+    "CALDERA_ROOM": "8",
+    "CALDERA_HP": "12"
+   },
+   "from": 110
+  },
+  {
+   "name": "vault",
+   "frames": 300,
+   "env": {
+    "CALDERA_AUTO": "8",
+    "CALDERA_REALM": "4",
+    "CALDERA_ROOM": "4"
+   },
+   "from": 70
+  },
+  {
+   "name": "heart",
+   "frames": 440,
+   "env": {
+    "CALDERA_AUTO": "1",
+    "CALDERA_LAPSE": "0",
+    "CALDERA_REALM": "4",
+    "CALDERA_ROOM": "8",
+    "CALDERA_HP": "9"
+   },
+   "from": 200
+  }
+ ]
+}

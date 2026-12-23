@@ -1,0 +1,10 @@
+# leviathan: tick
+wave 3
+freq 0.85788 0 0 0
+duty 0 0
+vib 0 0
+env 0 0.029698 0 0.084
+lpf 0.38247 0 0
+hpf 0.40036 0
+pha 0.045374 0
+arp 0 0

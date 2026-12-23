@@ -1,0 +1,10 @@
+# leviathan: boom
+wave 2
+freq 0.24192 0.12652 -0.16768 0
+duty 0 0
+vib 0 0
+env 0 0.16266 0 0.42
+lpf 1 0 0
+hpf 0.14619 0
+pha 0.045374 0
+arp 0 0

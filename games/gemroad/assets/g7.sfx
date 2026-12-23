@@ -1,0 +1,10 @@
+# gemroad g7: a struck glass, 1568 Hz
+wave 2
+freq 0.6659 0 0 0
+duty 0.5 0
+vib 0 0
+env 0.02 0.05 0.1 0.46
+lpf 1 0 0
+hpf 0 0
+pha 0.3098 0
+arp 0 0

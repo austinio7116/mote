@@ -1,0 +1,10 @@
+# leviathan: crack
+wave 3
+freq 0.9216 0 0 0
+duty 0 0
+vib 0 0
+env 0 0.072746 0.5 0.22025
+lpf 0.33222 -0.35362 0
+hpf 0.29841 0
+pha 0.045374 0
+arp 0 0

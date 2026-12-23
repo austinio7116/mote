@@ -1,0 +1,10 @@
+# leviathan: iron
+wave 2
+freq 0.484 0 0 0
+duty 0 0
+vib 0 0
+env 0.021 0.066407 0 0.38722
+lpf 1 0 0
+hpf 0 0
+pha 0.42576 0
+arp 0 0

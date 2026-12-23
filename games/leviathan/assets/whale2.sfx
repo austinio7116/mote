@@ -1,0 +1,10 @@
+# leviathan: whale2
+wave 2
+freq 0.36206 0 0.089096 0
+duty 0 0
+vib 0.024 0.23873
+env 0.29698 0.42 0 0.59397
+lpf 1 0 0
+hpf 0.23115 0
+pha 0.56822 0
+arp 0 0

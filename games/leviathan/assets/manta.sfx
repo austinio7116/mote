@@ -1,0 +1,10 @@
+# leviathan: manta
+wave 2
+freq 0.49843 0 -0.11225 0
+duty 0 0
+vib 0.04 0.31581
+env 0.23004 0.36373 0 0.51439
+lpf 1 0 0
+hpf 0.23115 0
+pha 0.41349 0
+arp 0 0

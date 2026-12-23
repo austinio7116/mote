@@ -349,7 +349,7 @@ static void auto_play(void) {      /* only for checking on the desk: each card w
     if (s_st != ST_PLAN) return; for (int pass = 0; pass < 5; pass++) for (int i = 0; i < s_n; i++) { int best = s_it[i].at, w = s_it[i].at; float bv = -1e9f; for (int q = -1; q <= ONRACK; q++) { if (q == -1 && s_it[i].from) continue; if (q >= 0 && q < BEATS && at_beat(q) >= 0 && at_beat(q) != i) continue; if (q == -1) { s_it[i].at = UNUSED; preview(); } else if (!put(i, q)) { s_it[i].at = (int8_t)w; continue; } float v = s_res.dealt - (s_hp < 30 ? 3.2f : 2) * s_res.lost + s_res.heal + (s_res.killbeat >= 0 ? 500 : 0); for (int k = 0; k < s_n; k++) if (s_it[k].at == SETUP) v += 40; else if (s_it[k].at == ONRACK) v += .5f * CARDS[s_it[k].card].bright + 1.1f * rack_gain(s_it[k].card, CARDS[s_it[k].card].bright + s_it[k].bonus, s_lasting); if (v > bv) { bv = v; best = s_it[i].at; } s_it[i].at = (int8_t)w; } s_it[i].at = (int8_t)best; preview(); }
     if (spent() > s_powder || racked() > racksize()) mote->log("BAD PLAN"); if (s_stop == 99) return; light();
 }
-static void g_init(void) {
+static void g_init(void) { syn_start();
     letters(); fades();
     if (!mote->load || mote->load(0, &s_sv, sizeof s_sv) < (int)sizeof s_sv || s_sv.magic != MAGIC) memset(&s_sv, 0, sizeof s_sv); go(ST_TITLE); s_msel = s_sv.on ? 0 : 1; s_hp = s_hpshow = s_hpmax;
 #ifdef MOTE_HOST
@@ -540,4 +540,4 @@ static void g_overlay(uint16_t *fb) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Hanabi", "austinio7116");
-MOTE_GAME_VERSION("0.4.0");
+MOTE_GAME_VERSION("0.4.2");

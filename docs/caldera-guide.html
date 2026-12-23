@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Caldera — Player's Guide</title>
+<style>
+  :root{
+    --bg:#120a12; --panel:#21131c; --panel2:#331b26; --ink:#fbeee6;
+    --dim:#c0a4a0; --blue:#ff8a30; --bluel:#86e4e0; --orange:#ff7a70; --gold:#f6d48c;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#4a2a30; --grid:#2c1a20;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #8a2c10 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #4a1a30 0%, transparent 60%),
+      linear-gradient(180deg,#2c1018,#120a12);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #5a1a30;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(18,10,18,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+  .crit{width:48px;height:auto;display:block;margin:2px auto}
+  .grounds{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+  .grounds div{text-align:center;color:var(--dim);font-size:.82rem}
+  .grounds img{display:block;width:56px;height:56px;border-radius:8px;border:1px solid var(--line);margin-bottom:4px}
+</style>
+</head><body>
+<header class="hero"><div class="wrap"><div class="hrow"><img class="hicon" src="img/gallery/caldera-icon.png" alt="Caldera icon"><div class="htext"><h1>CALDERA</h1><div class="sub">A pinball climb up a waking volcano.</div><div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine</div>
+<div class="badges"><span class="badge">PINBALL</span><span class="badge">5 REALMS, 45 ROOMS</span><span class="badge">9 TRIALS</span><span class="badge">5 GUARDIANS</span><span class="badge">36 BLESSINGS</span></div></div></div></div></header>
+<nav class="toc"><div class="wrap"><a href="#idea">The idea</a><a href="#controls">Controls</a><a href="#climb">A room</a><a href="#tide">The tide</a><a href="#lava">The lava and your hearts</a><a href="#ways">Choosing your way</a><a href="#bless">Blessings</a><a href="#meet">Meetings</a><a href="#guard">Realms and guardians</a><a href="#pearls">Pearls and heat</a><a href="#tips">Tips</a></div></nav>
+<main class="wrap">
+<section id="idea"><h2>The idea</h2><p class="lede">You are a small sea pearl at the bottom of a waking volcano. Climb it with flippers, room by room, before the lava does.</p><div class="grid g4"><div><img class="shot" src="img/gallery/caldera-title.png" alt="Caldera"><div class="shotcap">Caldera</div></div><div><img class="shot" src="img/gallery/caldera-trial1.png" alt="Running the loop"><div class="shotcap">Running the loop</div></div><div><img class="shot" src="img/gallery/caldera-doors.png" alt="Two ways up"><div class="shotcap">Two ways up</div></div><div><img class="shot" src="img/gallery/caldera-salamander.png" alt="A guardian"><div class="shotcap">A guardian</div></div></div><p>There are five realms. Each has four rooms and then a guardian. Every room is a trial of a different kind, and between rooms you choose your way up, collect blessings, spend shards and meet people. No two climbs are the same: there are 45 rooms, and mostly you get the ones you did not see last time.</p></section>
+<section id="controls"><h2>Controls</h2><div class="keys"><span class="kb">◀ or LB</span><span><b>Left flipper.</b></span><span class="kb">▶, A or RB</span><span><b>Right flipper.</b></span><span class="kb">B</span><span><b>Push the table</b>: a small shove for a pearl that is stuck or falling badly. It needs a moment before you can do it again.</span><span class="kb">▼</span><span><b>Let the tide in</b>, when it is full.</span><span class="kb">▲</span><span>Only with the Bubble blessing: hold the pearl still in the air.</span><span class="kb">MENU</span><span>Pause: look through your blessings with ◀ ▶, read how to play, or leave.</span></div></section>
+<section id="climb"><h2>A room</h2><ul><li>In a new room an arrow swings. <b>Flip to let go.</b> Hit the star for a <b>skill shot</b>: it pays shards and fills much of the tide.</li><li>Do what the trial asks. Whatever burns <b class="orange">orange</b> is what it wants.</li><li>Then <b>the way up opens</b>. Get the pearl into it.</li><li>Miss with the flippers and you drop back a room. It costs a heart only if there is lava waiting there.</li><li>Finish without falling and the room is <b>clean</b>: 8 more shards, and more points.</li><li>Hits in quick succession make a chain, which multiplies your points.</li></ul><h3>The nine trials</h3><div class="grid g3"><div><img class="shot" src="img/gallery/caldera-trial0.png" alt="Cool the fires"><div class="shotcap"><b>Cool the fires</b><br>Touch whatever burns.</div></div><div><img class="shot" src="img/gallery/caldera-trial1.png" alt="Run the loop"><div class="shotcap"><b>Run the loop</b><br>Up one side, down the other.</div></div><div><img class="shot" src="img/gallery/caldera-trial2.png" alt="Follow the light"><div class="shotcap"><b>Follow the light</b><br>Hit the one that burns.</div></div><div><img class="shot" src="img/gallery/caldera-trial3.png" alt="Light the lanes"><div class="shotcap"><b>Light the lanes</b><br>Flippers shift the lights.</div></div><div><img class="shot" src="img/gallery/caldera-trial4.png" alt="Break the door"><div class="shotcap"><b>Break the door</b><br>Fill the clams to wake it.</div></div><div><img class="shot" src="img/gallery/caldera-trial5.png" alt="Carry water"><div class="shotcap"><b>Carry water</b><br>The spring, then a fire.</div></div><div><img class="shot" src="img/gallery/caldera-trial6.png" alt="Catch the thief"><div class="shotcap"><b>Catch the thief</b><br>It moves when you hit it.</div></div><div><img class="shot" src="img/gallery/caldera-trial7.png" alt="Drop the plates"><div class="shotcap"><b>Drop the plates</b><br>All of them, before they rise.</div></div><div><img class="shot" src="img/gallery/caldera-trial8.png" alt="Raise the weights"><div class="shotcap"><b>Raise the weights</b><br>Keep hitting. They sink.</div></div></div></section>
+<section id="tide"><h2>The tide</h2><p class="lede">Your one great weapon. The better you aim, the more often you have it.</p><ul><li>It fills when you hit something <b>straight off a flipper</b>, and from loops, skill shots and doing what the trial asks.</li><li>When it is full, press <b>▼</b>. The lava is pushed back and stands still for five seconds, fire in the air goes out, jammed flippers come free, and you hit guardians harder.</li><li>The higher the realm, the slower it fills.</li></ul></section>
+<section id="lava"><h2>The lava and your hearts</h2><ul><li>The lava never stops rising. It is slowest in the first room of each realm, and faster in every realm.</li><li>Falling into it costs a heart and throws you back up. Lose the last one and the climb is over.</li><li>A new room starts with a ring of light round the pearl: <b>the sea saves you once</b>. In The Roots it waits as long as you need. After that it only lasts a while: 25 seconds in The Forge, 14, 6 and then 3 in The Crown.</li><li>A heart comes back when you beat a guardian, when your score passes 100,000, 200,000, 400,000 and so on, and from doors, markets and some of the people you meet.</li></ul></section>
+<section id="ways"><h2>Choosing your way</h2><p class="lede">After each room there are two doors. Each shows the trial behind it, and what it pays when you finish it.</p><div class="grid g4"><div><img class="shot" src="img/gallery/caldera-doors.png" alt="Doors"><div class="shotcap">Doors</div></div><div><img class="shot" src="img/gallery/caldera-blessing.png" alt="A blessing"><div class="shotcap">A blessing</div></div><div><img class="shot" src="img/gallery/caldera-market.png" alt="A market"><div class="shotcap">A market</div></div><div><img class="shot" src="img/gallery/caldera-meeting.png" alt="A meeting"><div class="shotcap">A meeting</div></div></div><ul><li>It can pay <b>a blessing</b>, <b>a rare blessing</b>, <b>a heart</b>, <b>30 shards</b>, <b>a market</b> or <b>a meeting</b>.</li><li>Often one door is <b>cursed</b>. That room is harder, but pays better, mostly with a rare blessing.</li><li>At a <b>market</b> three blessings cost about 45 to 50 shards, or 80 for a rare one. A heart costs 30.</li><li>You find <b>shards</b> in every room: for finishing it, for a clean room, for skill shots, and now and then for putting out fires.</li></ul><h3>Curses</h3><div class="tw"><table><thead><tr><th>Curse</th><th>What it does</th></tr></thead><tbody><tr><td class=nm>Hungry lava</td><td>The lava rises much faster.</td></tr>
+<tr><td class=nm>Short arms</td><td>Your flippers are shorter.</td></tr>
+<tr><td class=nm>Darkness</td><td>You only see what glows.</td></tr>
+<tr><td class=nm>Heavy air</td><td>The pearl falls faster.</td></tr>
+<tr><td class=nm>Ember rain</td><td>Embers fall and jam flippers.</td></tr>
+<tr><td class=nm>Restless fire</td><td>Fall, and the lava jumps up.</td></tr></tbody></table></div><p>A curse is gone as soon as you leave the room.</p></section>
+<section id="bless"><h2>Blessings</h2><p class="lede">They last for the whole climb, and they work together. There are 36; the gold ones are rare.</p><div class="tw"><table><thead><tr><th></th><th>Blessing</th><th>Kind</th><th>When</th><th>What it does</th></tr></thead><tbody><tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -0.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Small pearls</span></td><td>Power</td><td>Every room</td><td>Two extra pearls help you. Losing them costs nothing.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -54.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Heavy pearl</td><td>Power</td><td>Always</td><td>You hit guardians, bells and doors one point harder.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -108.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Frost</td><td>Power</td><td>After every flip</td><td>The first thing you hit after a flip is hit twice.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -162.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Ebb</td><td>Safety</td><td>Every flame</td><td>Each flame you cool pushes the lava back down.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -216.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Safety net</td><td>Safety</td><td>Once a room</td><td>If you miss, a net throws the pearl back up.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -270.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Spark</span></td><td>Power</td><td>One time in 4</td><td>Cooling one flame also cools a second one.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -324.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Anchor</td><td>Safety</td><td>Always</td><td>The lava rises a fifth slower.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -378.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Long reach</td><td>Control</td><td>Always</td><td>Longer flippers, so the gap between them is smaller.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -432.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Echo</td><td>Power</td><td>Every 6th bump</td><td>Hitting bumpers cools a flame or hurts a guardian.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -486.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Shell</span></td><td>Safety</td><td>Once a realm</td><td>The first time you burn, you lose no heart.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -540.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Steam</td><td>Control</td><td>Press B</td><td>Your push is twice as strong and ready twice as soon.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -594.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Pull</span></td><td>Control</td><td>Always</td><td>The pearl curves a little towards what it has to hit.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -648.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Wide mouth</td><td>Control</td><td>Always</td><td>The way up pulls you in from further away.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -702.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Cool hands</td><td>Control</td><td>Always</td><td>A jammed flipper frees itself twice as fast.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -756.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Long chain</td><td>Riches</td><td>Always</td><td>Your score chain lasts twice as long.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -810.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Sea’s heart</span></td><td>Safety</td><td>Right now</td><td>One more heart, and all your hearts are filled.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -864.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Bubble</td><td>Control</td><td>Press UP, once a room</td><td>The pearl stops in the air for a moment.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -918.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Greed</td><td>Riches</td><td>Always</td><td>Twice the shards, but the lava rises faster.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -972.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Spring tide</td><td>Power</td><td>Always</td><td>The tide fills half as fast again.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1026.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Undertow</span></td><td>Power</td><td>Every surge</td><td>A surge cools a flame, or hurts the guardian.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1080.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Long tide</td><td>Safety</td><td>Every surge</td><td>A surge lasts twice as long.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1134.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>True aim</td><td>Safety</td><td>Every direct hit</td><td>A hit straight off a flipper holds the lava a second.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1188.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Salt</td><td>Power</td><td>Against guardians</td><td>Putting out their shots fills the tide.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1242.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Sea glass</span></td><td>Control</td><td>While you hold the pearl</td><td>Dots show where a flip would send it.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1296.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Cradle</td><td>Safety</td><td>While you hold the pearl</td><td>The lava stands still for a while.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1350.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Storm</span></td><td>Power</td><td>Every 12 hits in a chain</td><td>Lightning cools a flame or hurts a guardian.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1404.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Diver</td><td>Riches</td><td>Every room</td><td>Ten shards for every room you finish.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1458.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Haggler</td><td>Riches</td><td>At markets</td><td>Everything costs half.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1512.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Lucky shell</span></td><td>Riches</td><td>Every blessing</td><td>You are shown two more to choose from.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1566.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Phoenix</span></td><td>Safety</td><td>Once a climb</td><td>When the last heart goes, two come back.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1620.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Coral</td><td>Safety</td><td>Every 2nd clean room</td><td>Finish a room without falling, and a heart mends.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1674.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Ice skin</td><td>Safety</td><td>During a surge</td><td>The lava cannot hurt you.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1728.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Twin</td><td>Power</td><td>After every launch</td><td>A second pearl flies with you for a while.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1782.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Golden hour</td><td>Riches</td><td>First 20 seconds</td><td>Everything in a new room pays double.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1836.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm><span style="color:var(--gold)">Hunter</span></td><td>Power</td><td>Every cursed room</td><td>Each one you finish hurts the next guardian by 3.</td></tr>
+<tr><td><div style="width:54.0px;height:54.0px;background:url(img/guide/caldera-cards.png) -0.0px -1890.0px/54.0px 1944.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Counter</td><td>Power</td><td>After its attack</td><td>A tired guardian takes two more.</td></tr></tbody></table></div></section>
+<section id="meet"><h2>Meetings</h2><div class="tw"><table><thead><tr><th></th><th>Who</th><th>What they offer</th></tr></thead><tbody><tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -0.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>The old diver</td><td>Give a heart, take a rare one<br>Take 15 shards</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -70.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>The salt witch</td><td>Swap a blessing for a rare one<br>Take 15 shards</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -140.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>A sleeping turtle</td><td>Rest: two hearts mend<br>40 shards: one more heart</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -210.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>The drowned smithy</td><td>25 shards: a blessing<br>40 shards now, a curse next</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -280.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>Gambling crabs</td><td>Bet 20 to win 50<br>Take 10 shards and run</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -350.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>A warm current</td><td>Ride it: skip a room, -1 heart<br>Fill the tide</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -420.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>The still pool</td><td>Drink: the tide is full<br>Look deeper: a blessing</td></tr>
+<tr><td><div style="width:70.0px;height:70.0px;background:url(img/guide/caldera-people.png) -490.0px -0.0px/560.0px 70.0px;image-rendering:pixelated;border-radius:4px"></div></td><td class=nm>A message in a bottle</td><td>Open it: a blessing, unseen<br>Sell it: 15 shards</td></tr></tbody></table></div><p>You can always swim on.</p></section>
+<section id="guard"><h2>Realms and guardians</h2><p class="lede">A guardian waits at the top of each realm. Hit it until it turns to stone.</p><div class="grid g3"><div><img class="shot" src="img/gallery/caldera-salamander.png" alt="The Roots: Salamander"><div class="shotcap">The Roots: Salamander</div></div><div><img class="shot" src="img/gallery/caldera-smith.png" alt="The Forge: The Smith"><div class="shotcap">The Forge: The Smith</div></div><div><img class="shot" src="img/gallery/caldera-queen.png" alt="The Glass City: Queen of Glass"><div class="shotcap">The Glass City: Queen of Glass</div></div><div><img class="shot" src="img/gallery/caldera-moth.png" alt="The Ash Garden: Ash Moth"><div class="shotcap">The Ash Garden: Ash Moth</div></div><div><img class="shot" src="img/gallery/caldera-heart.png" alt="The Crown: The Heart"><div class="shotcap">The Crown: The Heart</div></div></div><div class="tw"><table><thead><tr><th>Realm</th><th>What to expect</th><th>Guardian</th><th>Its attack</th></tr></thead><tbody><tr><td class=nm>The Roots</td><td>An easy start, and time to learn the tide</td><td>Salamander</td><td>Breathes a stream of fire that sweeps across the room. Keep the pearl out from under it.</td></tr>
+<tr><td class=nm>The Forge</td><td>Wheels throw you the way they turn</td><td>The Smith</td><td>Lifts his hammer and follows the pearl with it. Under it, the pearl is thrown and you lose some tide.</td></tr>
+<tr><td class=nm>The Glass City</td><td>Glass breaks. Lanterns only need a pass</td><td>Queen of Glass</td><td>Drops three glass spears. Later there are three of her, and only one is real.</td></tr>
+<tr><td class=nm>The Ash Garden</td><td>The wind blows. Let it carry you</td><td>Ash Moth</td><td>Beats up a wind that carries the pearl to one side. Later it fills the air with ash, and you see only what glows.</td></tr>
+<tr><td class=nm>The Crown</td><td>Everything at once</td><td>The Heart</td><td>Its beat throws the pearl away and costs you some tide. Later it makes the mountain rise.</td></tr></tbody></table></div><ul><li>They all throw fire too. Hit it with the pearl to put it out. If it reaches a flipper, that flipper jams for a moment.</li><li>Each shows what it is about to do, does it, and is then <b>tired</b>. That is when to hit: it takes more.</li><li>At half its strength it gets angry, and faster.</li><li>Beating one gives you a heart, 25 shards and a rare blessing.</li></ul></section>
+<section id="pearls"><h2>Pearls and heat</h2><div class="tw"><table><thead><tr><th>Pearl</th><th>What is different</th><th>How to get it</th></tr></thead><tbody><tr><td class=nm>Sea pearl</td><td>Four hearts. Every realm starts with the tide half full.</td><td>From the start</td></tr>
+<tr><td class=nm>Iron pearl</td><td>Hits guardians, bells and doors harder. Falls faster, and its tide fills slowly.</td><td>Reach The Forge</td></tr>
+<tr><td class=nm>Moon pearl</td><td>Floats more than it falls, and its tide fills fast. Only three hearts.</td><td>Reach The Glass City</td></tr>
+<tr><td class=nm>Coral pearl</td><td>Six hearts, but guardians never give one back.</td><td>Reach The Ash Garden</td></tr>
+<tr><td class=nm>Ember pearl</td><td>Once a room the lava does not hurt it. But the lava rises faster.</td><td>Reach The Crown</td></tr></tbody></table></div><ul><li>The climb is saved whenever you enter a room. Leave when you like and choose CONTINUE.</li><li>Reach the top and the next <b>heat</b> opens, up to five: the lava is faster, guardians are tougher and the sea’s ring lasts less long. Choose it with ◀ ▶ on the title screen.</li></ul></section>
+<section id="tips"><h2>Tips</h2><div class="tip"><b>Hold the pearl.</b> Keep a flipper up and let the pearl roll to a stop, then let go and aim. Shots straight off a flipper fill the tide.</div><div class="tip"><b>Keep the tide for the guardian</b>, and let it in when the guardian is tired: both make you hit harder.</div><div class="tip"><b>Count your hearts before a cursed door.</b> With three or more it is usually worth it.</div><div class="tip"><b>Look at what you have</b> before you choose a blessing. Undertow needs a tide that fills often: Spring tide and Moon pearl help. Coral wants clean rooms, Hunter wants cursed ones.</div></section>
+<footer>Caldera 0.3.5 · by austinio7116 · a <a href="index.html">Mote engine</a> game for the Thumby Color</footer></main></body></html>

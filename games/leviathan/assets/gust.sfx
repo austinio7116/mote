@@ -1,0 +1,10 @@
+# leviathan: gust
+wave 3
+freq 1.4082 0 0 0
+duty 0 0
+vib 0 0
+env 0.24847 0.21 0 0.42
+lpf 0.15657 0.062866 0.6
+hpf 0.24967 0
+pha 0.045374 0
+arp 0 0
