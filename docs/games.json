@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-23T15:30:26+00:00",
+ "generated": "2026-12-24T11:33:09+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -179,10 +179,10 @@
    "id": "sepia",
    "name": "Sepia",
    "author": "austinio7116",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "abi": 47,
-   "size": 117980,
-   "sha256": "574d022706a1e732db6f338f62a567663b76d102cdd2ebda3ef390be5dd21e30",
+   "size": 710836,
+   "sha256": "db34c83b766cc845ec6ad6e6fc468586b3d10823abe66f3db528258a45898702",
    "file": "games/Sepia.mote",
    "icon": "img/gallery/sepia-icon.png",
    "thumb": "img/gallery/sepia-1.png",
@@ -195,26 +195,26 @@
     "img/gallery/sepia-6.png"
    ],
    "tag": "A puzzle game about camouflage",
-   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.2: finish the first thirty and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU start again, show me, map.",
+   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.3: the whole sea has been drawn again, with moving water and light, a mixed coral reef, new creatures, shoals of little fish and a new title. Finish the first thirty levels and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU start again, show me, map.",
    "guide": "sepia-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_sepia.so",
-     "size": 157512,
-     "sha256": "1b64acf5598e7187808648dbb61fc47946431562ef8f35115166861a68cd550d"
+     "size": 758696,
+     "sha256": "f3588fa8d7065056b4cb81fdbb85711a18e873858aa51a7650af4c47171bde66"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_sepia.so",
-     "size": 149940,
-     "sha256": "fd84c4875471aa5eff93a87d30bb8aa79856ae6cb3f6a0ae7f66eb884fdb73fe"
+     "size": 762808,
+     "sha256": "f89271a56501c5548d920fe4d894dab990299bfa9f1f40b2538c2742bbfa1cb0"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_sepia.so",
-     "size": 153976,
-     "sha256": "405f9274a59a4d7458a243a7308654a6a413e385d4f58bf0f88d0971197e6607"
+     "size": 764288,
+     "sha256": "a905fc168326cbfcd7358e805015d38089fcc95f7890d77f2e21c435130c1d03"
     }
    }
   },

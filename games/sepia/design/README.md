@@ -29,3 +29,15 @@ dyed, a sac burst and a wait each count as one (one long push counts once). `d=`
 
 ## Sounds
 `src/sounds.inc` says which `.sfx` recipes make up each sound, how loud and when. `design/sound_check.c` plays every one through the engine's mixer and prints its length, level and clipping.
+
+## Pictures
+Everything you see is drawn by the scripts in `design/look`, as little solid models lit from the top left and turned into pixels:
+`creat.py` the creatures, `scene.py` the grounds and the light through the water, `things.py` boulders, flowers, growths and the
+title, `opts.py` the eel, the pearl, the home and the coral (it keeps the versions that were not chosen), `dive.py` the dive into
+the hole. `bash design/look/make.sh` draws them all and `pack.py` writes `src/look.h`. `design/first-look` has the pictures of 0.1 and 0.2.
+
+Rules the author set: everything is seen from straight above; the home is a hole you can enter from any side, and the dive ends
+in the middle of it; nothing glows like fire; the cuttlefish keeps one steady look, hidden or not (`GLASS_IN`, `GLASS_RIM`);
+its eyes are a black ring round fire; where an eel looks is shown without colouring the ground (`SEPIA_BEAM=1..4` on a PC shows the four ways tried);
+the pearl lies loose, with the ground showing round it; the coral is many kinds growing together and the stone is warm grey crags, so that fish show on both (`floors.py`, `rocks.py`);
+things are animated with drawn frames, never faded or shrunk; the small fish are muted and stay over rock.
