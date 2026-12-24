@@ -1,0 +1,7 @@
+static const uint8_t C6_BODY[4] = { 0, 0, 68, 60 };
+static const uint8_t C6_SAW[4] = { 68, 0, 30, 30 };
+static const uint8_t C6_GUN[4] = { 0, 60, 32, 22 };
+static const uint8_t C6_RAM[4] = { 68, 30, 30, 27 };
+static const uint8_t C6_EYE[4] = { 98, 0, 16, 16 };
+static const uint8_t C6_HOOK[4] = { 114, 0, 10, 14 };
+static const uint8_t C6_LINK[4] = { 98, 16, 9, 9 };

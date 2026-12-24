@@ -1,0 +1,3 @@
+static const uint8_t C9_BACK[4] = { 0, 100, 168, 58 };
+static const uint8_t C9_FRONT[4] = { 0, 0, 168, 100 };
+static const uint8_t C9_CLAW[4] = { 168, 0, 27, 90 };

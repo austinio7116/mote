@@ -1,0 +1,10 @@
+# boing
+wave 2
+freq 0.2256 0 0.3 0
+duty 0.5 0
+vib 0 0
+env 0 0.1 0.3 0.24
+lpf 1 0 0
+hpf 0 0
+pha 0 0
+arp 0 0

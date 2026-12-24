@@ -1,0 +1,10 @@
+# rope
+wave 3
+freq 0.7000 0 0.1 0
+duty 0.5 0
+vib 0 0
+env 0.05 0.07 0 0.2
+lpf 0.5 0 0
+hpf 0.4 0
+pha 0 0
+arp 0 0

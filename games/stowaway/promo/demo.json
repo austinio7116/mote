@@ -1,0 +1,292 @@
+{
+ "dt_ms": 16.667,
+ "clips": [
+  {
+   "name": "run",
+   "frames": 420,
+   "keys": "",
+   "env": {
+    "BW_AUTO": "1",
+    "BW_WORLD": "0",
+    "BW_COURSE": "1"
+   }
+  },
+  {
+   "name": "rope",
+   "frames": 330,
+   "keys": "lb:20-22 up:55-215 rb:217-238 left:221-330",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_POS": "52,19",
+    "BW_WORLD": "0",
+    "BW_COURSE": "1",
+    "BW_LAYOUT": "0"
+   }
+  },
+  {
+   "name": "hall",
+   "frames": 400,
+   "keys": "",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_AUTO": "1",
+    "BW_POS": "37,19",
+    "BW_WORLD": "1",
+    "BW_COURSE": "1"
+   }
+  },
+  {
+   "name": "bomb",
+   "frames": 330,
+   "keys": "left:5-70 down:72-84 b:78-80 right:88-150 left:215-300 rb:285-300",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_POS": "20,19",
+    "BW_WORLD": "2",
+    "BW_COURSE": "1",
+    "BW_LAYOUT": "0"
+   }
+  },
+  {
+   "name": "ladder",
+   "frames": 300,
+   "keys": "up:10-90 right:86-112 rb:88-108 rb:140-160 left:142-170 up:172-280",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_POS": "31,19",
+    "BW_WORLD": "3",
+    "BW_COURSE": "1",
+    "BW_LAYOUT": "0"
+   }
+  },
+  {
+   "name": "crawl",
+   "frames": 260,
+   "keys": "left:10-170 down:10-120 a:176-180 left:196-240 a:215-219",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_POS": "30,19",
+    "BW_WORLD": "1",
+    "BW_COURSE": "1",
+    "BW_LAYOUT": "0"
+   }
+  },
+  {
+   "name": "dig",
+   "frames": 420,
+   "keys": "down:20-30 b:24-26 left:32-70 right:170-196 down:210-222 b:216-218 left:226-262 right:360-390",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_POS": "50,19",
+    "BW_WORLD": "3",
+    "BW_COURSE": "1",
+    "BW_LAYOUT": "0"
+   }
+  },
+  {
+   "name": "run2",
+   "frames": 420,
+   "keys": "",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_AUTO": "1",
+    "BW_WORLD": "2",
+    "BW_COURSE": "1"
+   }
+  },
+  {
+   "name": "shaft",
+   "frames": 330,
+   "keys": "right:5-40 rb:22-34 left:60-90 right:112-140 a:150-153 down:200-215 rb:208-212 right:230-290",
+   "env": {
+    "BW_QUIET": "1",
+    "BW_POS": "30,7",
+    "BW_WORLD": "3",
+    "BW_COURSE": "1",
+    "BW_LAYOUT": "0"
+   }
+  },
+  {
+   "name": "decks1",
+   "frames": 1500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "21",
+    "BW_DECK": "0",
+    "BW_AUTO": "2",
+    "BW_TOUR": "1"
+   }
+  },
+  {
+   "name": "decks2",
+   "frames": 1500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "22",
+    "BW_DECK": "2",
+    "BW_AUTO": "2",
+    "BW_TOUR": "1"
+   }
+  },
+  {
+   "name": "decks3",
+   "frames": 1800,
+   "keys": "",
+   "env": {
+    "BW_SEED": "4",
+    "BW_DECK": "0",
+    "BW_AUTO": "2",
+    "BW_TOUR": "1"
+   }
+  },
+  {
+   "name": "decks4",
+   "frames": 1500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "9",
+    "BW_DECK": "3",
+    "BW_AUTO": "2",
+    "BW_TOUR": "1"
+   }
+  },
+  {
+   "name": "horn",
+   "frames": 1500,
+   "keys": "right:100-900 a:120-125 a:200-210 b:300-304 b:330-334",
+   "env": {
+    "BW_DECK": "3",
+    "BW_SEED": "4",
+    "BW_QUIET": "1"
+   }
+  },
+  {
+   "name": "lantern",
+   "frames": 1500,
+   "keys": "b:300-304 rb:350-352 right:400-430",
+   "env": {
+    "BW_DECK": "7",
+    "BW_SEED": "4",
+    "BW_QUIET": "1"
+   }
+  },
+  {
+   "name": "loader",
+   "frames": 1500,
+   "keys": "right:100-140 b:300-304",
+   "env": {
+    "BW_DECK": "7",
+    "BW_BRANCH": "1",
+    "BW_SEED": "4",
+    "BW_QUIET": "1"
+   }
+  },
+  {
+   "name": "worm",
+   "frames": 1500,
+   "keys": "right:100-140 b:300-304",
+   "env": {
+    "BW_DECK": "11",
+    "BW_SEED": "4",
+    "BW_QUIET": "1"
+   }
+  },
+  {
+   "name": "queen",
+   "frames": 1500,
+   "keys": "right:100-200 b:300-304 b:340-344 b:380-384",
+   "env": {
+    "BW_DECK": "15",
+    "BW_GEAR": "aefghijk",
+    "BW_SEED": "4",
+    "BW_QUIET": "1"
+   }
+  },
+  {
+   "name": "derelict",
+   "frames": 500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "5",
+    "BW_DECK": "5",
+    "BW_SIDE": "1",
+    "BW_AUTO": "2"
+   }
+  },
+  {
+   "name": "comet",
+   "frames": 500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "6",
+    "BW_DECK": "5",
+    "BW_SIDE": "1",
+    "BW_BRANCH": "1",
+    "BW_AUTO": "2"
+   }
+  },
+  {
+   "name": "hole",
+   "frames": 500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "7",
+    "BW_DECK": "17",
+    "BW_DEEP": "1",
+    "BW_AUTO": "2"
+   }
+  },
+  {
+   "name": "swallower",
+   "frames": 500,
+   "keys": "",
+   "env": {
+    "BW_SEED": "7",
+    "BW_DECK": "19",
+    "BW_DEEP": "1",
+    "BW_AUTO": "2",
+    "BW_GEAR": "p"
+   }
+  },
+  {
+   "name": "way1",
+   "frames": 900,
+   "keys": "",
+   "env": {
+    "BW_SEED": "1",
+    "BW_SKIP": "1",
+    "BW_HIDDEN": "1"
+   }
+  },
+  {
+   "name": "way2",
+   "frames": 900,
+   "keys": "",
+   "env": {
+    "BW_SEED": "2",
+    "BW_SKIP": "1",
+    "BW_HIDDEN": "1"
+   }
+  },
+  {
+   "name": "way3",
+   "frames": 900,
+   "keys": "",
+   "env": {
+    "BW_SEED": "3",
+    "BW_SKIP": "1",
+    "BW_HIDDEN": "1"
+   }
+  },
+  {
+   "name": "way4",
+   "frames": 900,
+   "keys": "",
+   "env": {
+    "BW_SEED": "4",
+    "BW_SKIP": "1",
+    "BW_HIDDEN": "1"
+   }
+  }
+ ]
+}

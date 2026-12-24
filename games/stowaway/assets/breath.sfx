@@ -1,0 +1,10 @@
+# breath
+wave 3
+freq 0.1700 0 -0.08 0
+duty 0.5 0
+vib 0 0
+env 0.14 0.4 0.2 0.66
+lpf 0.4 -0.03 0
+hpf 0 0
+pha 0 0
+arp 0 0

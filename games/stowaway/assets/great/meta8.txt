@@ -1,0 +1,4 @@
+static const uint8_t C8_CORE[4] = { 0, 0, 24, 24 };
+static const uint8_t C8_CORE2[4] = { 24, 0, 24, 24 };
+static const uint8_t C8_BUG[4] = { 48, 0, 8, 7 };
+static const uint8_t C8_BUG2[4] = { 48, 7, 8, 7 };

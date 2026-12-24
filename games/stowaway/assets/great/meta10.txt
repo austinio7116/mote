@@ -1,0 +1,4 @@
+static const uint8_t C10_CORE[4] = { 0, 0, 100, 96 };
+static const uint8_t C10_EYE[4] = { 100, 0, 34, 34 };
+static const uint8_t C10_PLUG[4] = { 100, 34, 27, 26 };
+static const uint8_t C10_CABLE[4] = { 100, 60, 9, 9 };

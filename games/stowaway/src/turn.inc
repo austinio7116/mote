@@ -1,0 +1,19 @@
+/* Three worlds with a rule of their kind: ice that slides, a hulk where everything falls slowly, and the black hole, where a ring turns the whole place over.
+ * To turn over is just that: the deck, all that is in it and the hero are mirrored top to bottom, and everything falls again. No other rule has to know. */
+static int slick(void) { if (s_theme != COMET || s_lay || !h.ground || have(G_SPIKE) || have(G_GRIP)) return 0; int ty = cellof(h.y + 1); return at(cellof(h.x), ty) == '#' || (at(cellof(h.x), ty) != '=' && (at(cellof(h.x - 3), ty) == '#' || at(cellof(h.x + 3), ty) == '#')); }
+static void row_swap(void *a, void *b, int n) { uint8_t *p = a, *q = b; while (n--) { uint8_t t = *p; *p++ = *q; *q++ = t; } }
+static void darken(void);
+static int tall_of(int k) { switch (k) { case TURRET: case SHOT: case BOLT: case FROST: case SAW: case SWAPB: case HOOK: return 0; case GLOB: return 2; case COIN: case BIG: case MOREB: case MORER: case BOMB: case BLOB: return 6; case WALKER: case HANGER: case FLYER: return 7; case KEG: case EGG: case SPLIT: case SHADE: return 10; case BLOCK: case FROZEN: return 12; case CASE: case ALARM: case GEAR: case MEDKIT: case PET: case CREEPER: case THIEF: case RELIC: return 9; case GUARD: case SPITTER: return 11; case TRADER: return 13; default: return 8; } }
+static NOINL void turn_over(int show) {
+    float H = s_lh * T; if (s_dug) darken(); s_flip ^= 1; for (int y = 0; y < s_lh / 2; y++) row_swap(s_maps[0][y], s_maps[0][s_lh - 1 - y], MW); for (int y = 0; y < s_lh; y++) for (int x = 0; x < s_lw; x++) { char *c = &s_maps[0][y][x]; if (*c == '^') *c = 'V'; else if (*c == 'V') *c = '^'; }
+    for (int y = 0; y < s_lh * 3 / 2; y++) row_swap(s_liq[y], s_liq[s_lh * 3 - 1 - y], LW); for (int y = 0; y < s_lh; y++) row_swap(s_dark[y], s_dark[s_lh * 2 - 1 - y], MW * 2);
+    for (int i = 0; i < s_nring; i++) s_ring[i][1] = (uint8_t)(s_lh - 1 - s_ring[i][1]);
+    for (int i = 0; i < 48; i++) if (s_ev[i].k) s_ev[i].y = s_ev[i].k == E_BOOM ? H - s_ev[i].y : s_lh - 1 - s_ev[i].y;
+    for (int i = 0; i < NITEM; i++) { Item *m = &s_item[i]; int k = m->kind; if (!k || k == BOSS) continue; if (k == HOOK) { m->kind = NONE; continue; } m->y = H - m->y + tall_of(k); m->vy = -m->vy; if (k == BIG || k == MOREB || k == MORER) m->state = 1; if (k == HANGER && m->state < 2) { m->state = 2; m->t = .5f; } if (k == FLYER && !m->state) { m->state = 1; m->t = .5f; } if (k == CREEPER) { if (m->state < 4) { if (!(m->state & 1)) m->state ^= 2; m->dir = (int8_t)-m->dir; } } }
+    for (int i = 0; i < NROPE; i++) { Rope *r = &s_rope[i]; if (!r->on) continue; if (r->flying) { r->on = 0; s_ropes++; continue; } r->top = H - r->top - r->len; r->full = r->len; }
+    h.y = h.py = H - h.y + h.h; h.px = h.x; h.vy = -h.vy; if (h.state != OUT) h.state = FREE; h.ground = 0; h.coyote = 0; h.want = 0; h.rising = 0; h.rope = -1; h.drop = 0; h.cool = fmaxf(h.cool, .1f); for (int i = 0; i < NBIT; i++) { s_bit[i].y = H - s_bit[i].y; s_bit[i].vy = -s_bit[i].vy; } for (int i = 0; i < NSC; i++) { s_sc[i].y = H - s_sc[i].y; s_sc[i].oy = H - s_sc[i].oy; } s_camy = H - s_camy; s_looky = -s_looky;
+    s_calm = .8f; if (!show) return; s_turnt = .36f; s_freeze = .24f; sfx(S_BOING, .8f); sfx(S_HISS, .7f);
+}
+static void ring_step(void) {      /* a touch is enough, and not again until you are out of it */
+    if (s_calm > 0) s_calm -= STEP; if (s_theme != HOLE) return; int in_it = 0; for (int y = cellof(h.y - h.h - 5); y <= cellof(h.y + 5); y++) for (int x = cellof(h.x - 9); x <= cellof(h.x + 9); x++) if (at(x, y) == 'O') { float cx = x * T + 6, cy = y * T + 6, dx = cx - clampf(cx, h.x - HALF, h.x + HALF), dy = cy - clampf(cy, h.y - h.h, h.y); if (dx * dx + dy * dy < 36) in_it = 1; } if (!in_it) s_ringoff = 0; else if (!s_ringoff && h.state != OUT) { s_ringoff = 1; turn_over(1); }
+}

@@ -1,0 +1,10 @@
+# growl
+wave 1
+freq 0.1550 0 0.08 0
+duty 0.5 0
+vib 0 0
+env 0.05 0.2 0.2 0.2
+lpf 0.22 0 0
+hpf 0 0
+pha 0 0
+arp 0 0

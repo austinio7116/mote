@@ -1,0 +1,10 @@
+# swing
+wave 3
+freq 0.6200 0 0.18 -0.05
+duty 0.5 0
+vib 0 0
+env 0.1 0.05 0 0.16
+lpf 0.42 0 0
+hpf 0.3 0
+pha 0 0
+arp 0 0

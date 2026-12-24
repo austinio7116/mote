@@ -1,0 +1,6 @@
+static const uint8_t C0_HEAD[4] = { 0, 0, 64, 48 };
+static const uint8_t C0_GAPE[4] = { 64, 0, 64, 48 };
+static const uint8_t C0_STUCK[4] = { 0, 48, 64, 48 };
+static const uint8_t C0_BODY[4] = { 64, 48, 48, 40 };
+static const uint8_t C0_THIN[4] = { 0, 96, 48, 40 };
+static const uint8_t C0_TAIL[4] = { 48, 96, 48, 40 };

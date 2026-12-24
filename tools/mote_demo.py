@@ -55,7 +55,8 @@ def record(so, clip, work, dt_ms):
     env.update({k: str(v) for k, v in clip.get('env', {}).items()})
     if clip.get('keys'):
         env['MOTE_KEYS'] = clip['keys']
-    subprocess.run([os.path.join(ROOT, 'build_host', 'mote_host'), so], env=env, cwd=ROOT,
+    clean = tempfile.mkdtemp(prefix='mote_demo_save_')       # an empty folder, so no clip finds another's save (or yours)
+    subprocess.run([os.path.join(ROOT, 'build_host', 'mote_host'), os.path.abspath(so)], env=env, cwd=clean,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
     n = len(glob.glob(os.path.join(d, '*.ppm')))
     if n < clip['frames']:

@@ -1,0 +1,3 @@
+# fight.sh <which 1..5> <luck> <secs> [VAR=..]: one of the great fights with the hands that look ahead
+W=$1 L=$2 S=$3; shift 3; D=(0 3 7 7 11 15); B=0; [ $W = 3 ] && B=1; O=${OUT:-/tmp}/fight${W}_$L.log; d=$(mktemp -d ${TMPDIR:-/tmp}/fi.XXXX); cd $d
+env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy MOTE_AUTORUN=1 MOTE_DT_MS=33.333 BW_AUTO=3 BW_FIGHT=1 BW_SEED=1 BW_LUCK=$L BW_DECK=${D[$W]} BW_BRANCH=$B BW_HEARTS=${H:-6} "$@" timeout $S ~/thumby-color/mote/build_host/mote_host ${SO:-~/thumby-color/mote/games/stowaway/build/Stowaway.so} 2>$O >/dev/null; echo "$W luck $L: $(grep -ac HURT $O) hurt; $(tail -n1 $O)"

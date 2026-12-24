@@ -1,0 +1,25 @@
+/* made by assets/great/make.py: where each part is on its sheet */
+static const uint8_t C6_BODY[4] = { 0, 0, 68, 60 };
+static const uint8_t C6_SAW[4] = { 68, 0, 30, 30 };
+static const uint8_t C6_GUN[4] = { 0, 60, 32, 22 };
+static const uint8_t C6_RAM[4] = { 68, 30, 30, 27 };
+static const uint8_t C6_EYE[4] = { 98, 0, 16, 16 };
+static const uint8_t C6_HOOK[4] = { 114, 0, 10, 14 };
+static const uint8_t C6_LINK[4] = { 98, 16, 9, 9 };
+static const uint8_t C8_CORE[4] = { 0, 0, 24, 24 };
+static const uint8_t C8_CORE2[4] = { 24, 0, 24, 24 };
+static const uint8_t C8_BUG[4] = { 48, 0, 8, 7 };
+static const uint8_t C8_BUG2[4] = { 48, 7, 8, 7 };
+static const uint8_t C9_BACK[4] = { 0, 100, 168, 58 };
+static const uint8_t C9_FRONT[4] = { 0, 0, 168, 100 };
+static const uint8_t C9_CLAW[4] = { 168, 0, 27, 90 };
+static const uint8_t C10_CORE[4] = { 0, 0, 100, 96 };
+static const uint8_t C10_EYE[4] = { 100, 0, 34, 34 };
+static const uint8_t C10_PLUG[4] = { 100, 34, 27, 26 };
+static const uint8_t C10_CABLE[4] = { 100, 60, 9, 9 };
+static const uint8_t C0_HEAD[4] = { 0, 0, 64, 48 };
+static const uint8_t C0_GAPE[4] = { 64, 0, 64, 48 };
+static const uint8_t C0_STUCK[4] = { 0, 48, 64, 48 };
+static const uint8_t C0_BODY[4] = { 64, 48, 48, 40 };
+static const uint8_t C0_THIN[4] = { 0, 96, 48, 40 };
+static const uint8_t C0_TAIL[4] = { 48, 96, 48, 40 };
