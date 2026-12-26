@@ -41,7 +41,6 @@ static const struct { const char *name, *brief; uint8_t first, n, par; } COURSE[
 static int course_of(int hole) { return hole >= NHOLE ? 2 : hole < 12 ? 0 : hole < 30 ? 1 : 3 + (hole - 30) / 18; }
 static int course_at(int turn) { static const uint8_t C[NFIXED] = { 1, 3, 4, 6, 7, 8, 9 }; return C[turn]; }
 static int turn_of(int c) { for (int i = 0; i < NFIXED; i++) if (course_at(i) == c) return i; return 0; }
-#define NMADE 9999
 #define CRS (&COURSE[s_sv.course])
 static int16_t *best_at(int h) { static int16_t none; if (h >= NHOLE) { none = 0; return &none; } if (h >= 84) return &s_sv.hole4[(h - 84) / 18][s_golfer][(h - 84) % 18]; if (h >= 66) return &s_sv.hole3[(h - 66) / 18][s_golfer][(h - 66) % 18]; if (h >= 30) return &s_sv.hole2[(h - 30) / 18][s_golfer][(h - 30) % 18]; if (s_golfer) return &s_sv.more[s_golfer - 1][h]; return h < 9 ? &s_sv.bestat[h] : h < 12 ? &s_sv.best2[h - 9] : &s_sv.best18[h - 12]; }
 static int8_t *card_at(int h) { return h < 9 ? &s_sv.card[h] : &s_sv.card18[(h - 12) % 18]; }
@@ -166,7 +165,7 @@ static void next_shot(void) {      /* the ball lies: choose a place to aim at, a
 static int s_nexth, s_psel; static void start_on(void) { film_none(); s_sv.hole = s_nexth; s_sv.st = 0; s_tee = 1; s_x = H->tee[0]; s_y = H->tee[1]; if (s_sv.fwd) { s_x = H->fwd[0]; s_y = H->fwd[1]; } s_state = ST_INTRO; s_t = 0; view_whole(1); save(); }
 static void start_hole(int n) { s_nexth = n; load_begin(n); s_then = start_on; s_state = ST_LOAD; }
 static void new_round(void) { s_prac = 0; s_sv.golfer = s_golfer = s_sv.pick; s_sv.on = 1; memset(s_sv.card, 0, sizeof s_sv.card); memset(s_sv.card18, 0, sizeof s_sv.card18); s_sv.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)); start_hole(CRS->first); }
-static void made(int seed, const uint8_t *knob) { if (seed < 1 || seed > NMADE) seed = 1; for (int i = 0; i < NKNOB; i++) s_knob[i] = knob[i] > (i ? 5 : NLAND) ? 0 : knob[i]; if (GC.seed != (uint32_t)seed || memcmp(GC.knob, s_knob, NKNOB)) { gen_course((uint32_t)seed); s_made = -1; } }
+static void made(int seed, const uint8_t *knob) { if (seed < 1 || seed > 2 * NMADE) seed = 1; for (int i = 0; i < NKNOB; i++) s_knob[i] = knob[i] > (i ? 5 : NLAND) ? 0 : knob[i]; if (GC.seed != (uint32_t)seed || memcmp(GC.knob, s_knob, NKNOB)) { gen_course((uint32_t)seed); s_made = -1; } }
 static void resume_on(void) { film_none(); s_tee = s_sv.tee; if (*card_at(s_sv.hole)) { s_state = ST_CARD; s_t = 0; s_cardlast = 0; view_whole(0); return; } if (!s_sv.st) { s_nexth = s_sv.hole; start_on(); return; } s_x = s_sv.x; s_y = s_sv.y; next_shot(); view_snap(); }
 static void resume(void) { s_prac = 0; if (s_sv.course == 2) made(s_sv.made, s_sv.knob); s_golfer = s_sv.golfer; load_begin(s_nexth = s_sv.hole); s_then = resume_on; s_state = ST_LOAD; }
 static int total(int *par) { int t = 0, p = 0; for (int i = CRS->first; i < CRS->first + CRS->n; i++) if (*card_at(i)) { t += *card_at(i); p += hole_par(i); } if (par) *par = p; return t; }
@@ -293,4 +292,4 @@ static void g_band(uint16_t *fb, int y0, int y1) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .render_band = g_band, .overlay = g_overlay };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Fairway", "austinio7116");
-MOTE_GAME_VERSION("0.26.2");
+MOTE_GAME_VERSION("0.26.4");

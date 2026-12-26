@@ -6,7 +6,7 @@ enum { L_CAREER, L_SINGLE, L_CUP, L_GAME };      /* four events can be on at the
 #define FIELD 32      /* number 31 is the player */
 #define ME 31
 typedef struct { uint32_t seed; float x, y; int16_t before, res[2]; uint16_t made; uint8_t on, type, level, course, holes, golfer, name, major, round, rounds, hole, st, tee, off, foe, mhole, team; int8_t up, card[18]; uint8_t knob[NKNOB]; } Event;      /* holes: 0 the front nine, 1 the back nine, 2 all; in matches how many threes; off: a play-off is on; res: not used any more; card: in a cup the results of the player's five matches, then how many holes were left in each */
-static struct { uint32_t magic, seed, money; Event e[3]; uint16_t pts[FIELD]; uint8_t on, tour, season, stop, golfer, full, picked, team, lastpos, wins, majors, titles, cups, set[6], look; Event g; uint8_t game[5], vers, courses; } C;      /* the career; set: how the page of single events and of the cup was left; g: the friendly game; game: its rules, holes, level (0 nobody) and golfer, and the tees for the next round (a round that is on keeps the ones it began with) */
+static struct { uint32_t magic, seed, money; Event e[3]; uint16_t pts[FIELD]; uint8_t on, tour, season, stop, golfer, full, picked, team, lastpos, wins, majors, titles, cups, set[6], look; Event g; uint8_t game[5], vers, courses, wide; } C;      /* the career; wide: begun when there were 16 lands to choose from; set: how the page of single events and of the cup was left; g: the friendly game; game: its rules, holes, level (0 nobody) and golfer, and the tees for the next round (a round that is on keeps the ones it began with) */
 #define TEES C.game[4]
 static Event *ev_at(int li) { return li == L_GAME ? &C.g : &C.e[li]; }
 static int friendly(int rule) { return s_cm && C.g.type == EV_GAME && s_gamenow && C.g.name == rule; }
@@ -117,7 +117,7 @@ static void cm_over(int won) {      /* a match is over: 1, 0 or -1. A game of sk
 static void ev_go(int li) { s_li = li; L_ = ev_at(li); if (L_->type == EV_CUP && !L_->mhole) { cup_page(0); return; } if (L_->off || L_->type != EV_STROKE) cm_play(); else ev_play(); }
 static int cm_cup(void);
 static void ev_new(int li, int type, int level, int course, int holes) {
-    s_li = li; L_ = ev_at(li); memset(L_, 0, sizeof *L_); L_->seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000) ^ C.seed) | 1; L_->on = 1; L_->type = (uint8_t)type; L_->level = (uint8_t)level; L_->course = (uint8_t)(course ? course : 2); L_->holes = (uint8_t)holes; L_->golfer = s_sv.pick; L_->rounds = type == EV_CUP ? SESSIONS : 1; L_->tee = 1; if (L_->course == 2) L_->made = (uint16_t)(L_->seed % NMADE + 1);
+    s_li = li; L_ = ev_at(li); memset(L_, 0, sizeof *L_); L_->seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000) ^ C.seed) | 1; L_->on = 1; L_->type = (uint8_t)type; L_->level = (uint8_t)level; L_->course = (uint8_t)(course ? course : 2); L_->holes = (uint8_t)holes; L_->golfer = s_sv.pick; L_->rounds = type == EV_CUP ? SESSIONS : 1; L_->tee = 1; if (L_->course == 2) L_->made = (uint16_t)(L_->seed % NMADE + 1 + NMADE);
 #ifdef MOTE_HOST
     if (getenv("FW_SEED")) L_->seed = (uint32_t)atoi(getenv("FW_SEED")) * 7919u;
 #endif
@@ -126,13 +126,13 @@ static uint8_t s_newset[2];      /* a new career: 18 holes, made-up courses */
 static int stop_made(int at, uint8_t *knob) {      /* the made-up course of an event of the season: its number, and its land in knob */
     memset(knob, 0, NKNOB); if (C.courses != CO_MADE) { const int k = STOPS[C.tour][at]; knob[K_LAND] = (uint8_t)(STOP[k].land + 1); return (int)(mixup(C.seed + C.season * 64 + k) % NMADE + 1); }
     const uint32_t s = mixup(C.seed + C.tour * 97u); const int q = (at + (C.season - 1) * nstop()) % 7;      /* seasons go on through the seven, so that all of them are played; no two are in the same kind of land */
-    knob[K_LAND] = (uint8_t)((s % NLAND + q * 5) % NLAND + 1); return (int)((mixup(s + 5) % NMADE + q * 137u) % NMADE + 1); }
+    const uint32_t nl = C.wide ? NLAND : OLDLAND; knob[K_LAND] = (uint8_t)((s % nl + q * 5) % nl + 1); return (int)((mixup(s + 5) % NMADE + q * 137u) % NMADE + 1); }
 static int stop_now(void) { return STOPS[C.tour][C.stop]; }
 static void career_next(void) {      /* the next event of the season */
     if (C.e[L_CAREER].on) { ev_go(L_CAREER); return; } if (C.stop >= nstop()) { if (C.picked) { ev_new(L_CAREER, EV_CUP, 2, C.courses == CO_MADE ? 0 : course_at((int)(mixup(C.seed + C.season) % NFIXED)), C.full ? 2 : 1); if (L_->course == 2) L_->made = (uint16_t)stop_made(C.season & 7, L_->knob); L_->team = C.team; csave(); cup_page(0); return; }
         const int p = C.lastpos; if (C.tour == 2 && p == 1) C.titles++; if (C.tour < 2 && p <= 5) C.tour++; else if (C.tour && p > 26) C.tour--; C.season++; st_newseason(); C.stop = 0; memset(C.pts, 0, sizeof C.pts); csave(); s_t = 0; sfx(S_SET, 1); return; }
     const int k = stop_now(); ev_new(L_CAREER, EV_STROKE, C.tour, stop_course(k), C.full ? 2 : C.season & 1); L_->golfer = C.golfer; L_->name = (uint8_t)k; L_->major = STOP[k].major; if (STOP[k].major && C.tour) L_->rounds = 2; if (L_->course == 2) L_->made = (uint16_t)stop_made(C.stop, L_->knob); csave(); ev_go(L_CAREER); }
-static void career_new(int full, int courses) { const uint32_t s = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 977)); const uint8_t look = C.look; uint8_t set[6]; Event a = C.e[1], b = C.e[2], g = C.g; uint8_t gs[6]; memcpy(gs, C.game, 5); gs[5] = C.vers; memcpy(set, C.set, 6); memset(&C, 0, sizeof C); C.e[1] = a; C.e[2] = b; C.g = g; memcpy(C.game, gs, 5); C.vers = gs[5]; memcpy(C.set, set, 6); C.look = look; C.seed = s; C.on = 1; C.full = (uint8_t)full; C.courses = (uint8_t)courses; st_newcareer(); C.golfer = s_sv.pick; C.season = 1; csave(); }
+static void career_new(int full, int courses) { const uint32_t s = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 977)); const uint8_t look = C.look; uint8_t set[6]; Event a = C.e[1], b = C.e[2], g = C.g; uint8_t gs[6]; memcpy(gs, C.game, 5); gs[5] = C.vers; memcpy(set, C.set, 6); memset(&C, 0, sizeof C); C.e[1] = a; C.e[2] = b; C.g = g; memcpy(C.game, gs, 5); C.vers = gs[5]; memcpy(C.set, set, 6); C.look = look; C.seed = s; C.on = 1; C.full = (uint8_t)full; C.courses = (uint8_t)courses; C.wide = 1; st_newcareer(); C.golfer = s_sv.pick; C.season = 1; csave(); }
 /* ---- the pages' buttons */
 static int set_max(int i) { static const uint8_t M[6] = { NSINGLE, NFIXED + 1, 3, 4, 2, 0 }; return M[i]; }
 static int s_cupset[4];      /* team, course, holes, level */

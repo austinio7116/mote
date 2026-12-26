@@ -17,7 +17,7 @@
 enum { N_NONE, N_MATCH, N_RIVAL, N_SKILL, N_EVENT, N_SHOP, N_FAMOUS, N_REST, N_BOSS, N_SKINS };
 enum { G_MATCH, G_PIN, G_LONG, G_PUTTS, G_BOARDS, G_FAMOUS };      /* what is being played */
 enum { READY = 1, USED = 2, LENT = 4, TWICE = 8 };
-static struct { uint32_t magic, seed; uint8_t on, world, row, col, stage, type, game, hole, nholes, set, level, xp, lv[3], snow, hot, glass, early, fly, best, runs, wins, cost, went[8]; int8_t up; int16_t money; uint8_t have[NITEM]; uint16_t foe; } R;      /* row: the next one to choose in; stage: 0 on the map, 1 in the middle of a stop */
+static struct { uint32_t magic, seed; uint8_t on, world, row, col, stage, type, game, hole, nholes, set, level, xp, lv[3], snow, hot, glass, early, fly, best, runs, wins, cost, went[8]; int8_t up; uint8_t wide; int16_t money; uint8_t have[NITEM]; uint16_t foe; } R;      /* row: the next one to choose in; stage: 0 on the map, 1 in the middle of a stop */
 #define RMAGIC 0x52554e32u
 typedef struct { float x, y; int st, tee, done; } Side;
 static Side s_sd[2]; static int s_first, s_msel, s_list[NITEM], s_nlist, s_all, s_pick3[3], s_npick, s_pickfor, s_shot, s_gscore, s_gbest, s_bet, s_dog, s_rabbit, s_penal, s_flagged, s_result, s_stolen, s_nboards, s_event, s_evdone, s_trickon; static uint32_t s_arm; static uint8_t s_fly[8], s_nfly; static int s_from_col; static int s_steer;
@@ -34,7 +34,7 @@ static const struct { const char *name, *says1, *says2; uint16_t face; uint8_t w
     { "THE CONJURER", "PICK A FLAG. ANY FLAG.", "MY BALL KNOWS THE WAY.", 45, 2, 9, TR_HOME }, { "THE DUCHESS OF SAND", "TREES? WHAT TREES?", "", 34, 2, 9, TR_FIRE },
     { "THE OLD CHAMPION", "EIGHTEEN HOLES.", "SHOW ME ALL YOU HAVE.", 25, 3, 18, TR_ALL } };
 static const char *const WORLDN[NWORLD] = { "THE HOME COURSES", "THE COAST", "THE FAR SOUTH", "THE MOUNTAINS" };
-static int land_of(int w) { static const uint8_t L[NWORLD][4] = { { 0, 2, 7, 11 }, { 1, 5, 8, 1 }, { 4, 10, 5, 4 }, { 6, 9, 3, 6 } }; return L[w][hashr(1, 1) % 4]; }
+static int land_of(int w) { static const uint8_t L[NWORLD][4] = { { 0, 2, 7, 11 }, { 1, 5, 8, 1 }, { 4, 10, 5, 4 }, { 6, 9, 3, 6 } }; static const uint8_t M[NWORLD][5] = { { 0, 2, 7, 11, 12 }, { 1, 5, 8, 13, 15 }, { 4, 10, 5, 4, 15 }, { 6, 9, 3, 6, 14 } }; return R.wide ? M[w][hashr(1, 1) % 5] : L[w][hashr(1, 1) % 4]; }
 static int boss_of(void) { return R.world == 3 ? 6 : R.world * 2 + (int)(hashr(2, 2) & 1); }
 static void portrait(uint32_t n) { if (s_faceof != n) { face(s_face, n); s_faceof = n; } }
 static int s_stripof; static void strip_of(const uint8_t *who, int mark) { s_stripof = mark; for (int k = 0; k < 4; k++) { portrait(who[k]); for (int j = 0; j < 20; j++) for (int i = 0; i < 20; i++) { const uint16_t *q = &s_face[j * 2 * FACE + i * 2]; s_strip[k * 400 + j * 20 + i] = half(half(q[0], q[1]), half(q[FACE], q[FACE + 1])); } } }
@@ -126,7 +126,7 @@ static void enter_stop(int type) {
     if (type == N_SHOP) { s_awbuys = 0; for (int i = 0; i < 3; i++) s_buy[i] = draw_item(1, i ? -1 : (int)(rf() * 2.99f), s_buy, i); s_state = ST_TSHOP; rsave(); return; } s_event = type == N_REST ? 0 : event_at(R.row, R.col); s_state = ST_TEVENT; rsave(); }
 static void tour_end(void) { s_inhole = 0; s_grav0 = GRAV; s_onmap = 0; magic_off(); for (int i = 0; i < NCLUB; i++) s_ck[i] = 1; set_bag(my_bag()); s_mark = s_calm = 1; s_gfly = GRAV; s_tour = 0; s_nmore = 0; s_sayt = 0; s_trick = 0; leave(); }
 static void tour_on(void) { s_tour = 1; s_prac = 1; s_keep = s_sv; s_golfer = 0; s_sv.golfer = 0; s_sv.light = 0; }
-static void tour_new(void) { const uint8_t b = R.best, w = R.wins; const uint8_t n = R.runs; memset(&R, 0, sizeof R); R.best = b; R.wins = w; R.runs = (uint8_t)(n + 1); R.on = 1; R.money = 30; R.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)) | 1;
+static void tour_new(void) { const uint8_t b = R.best, w = R.wins; const uint8_t n = R.runs; memset(&R, 0, sizeof R); R.best = b; R.wins = w; R.runs = (uint8_t)(n + 1); R.on = 1; R.wide = 1; R.money = 30; R.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)) | 1;
 #ifdef MOTE_HOST
     if (getenv("FW_TOUR")) { R.seed = (uint32_t)atoi(getenv("FW_TOUR")) * 7919u + 1; s_rnd = R.seed; if (getenv("FW_WORLD")) R.world = (uint8_t)atoi(getenv("FW_WORLD")); if (getenv("FW_OVER")) { s_won = atoi(getenv("FW_OVER")); foe_make(); R.on = 0; if (s_won) { R.world = NWORLD; R.wins = 1; } s_state = ST_TOVER; s_t = 0; return; } if (getenv("FW_ROW")) R.row = (uint8_t)atoi(getenv("FW_ROW")); if (R.row) { map_make(); while (R.col < COLS - 1 && !s_node[R.row - 1][R.col]) R.col++; for (int i = 0; i < 8; i++) R.went[i] = R.col; } if (getenv("FW_MONEY")) R.money = (int16_t)atoi(getenv("FW_MONEY")); if (getenv("FW_HAVE")) { const char *q = getenv("FW_HAVE"); if (*q == 'a') memset(R.have, READY, sizeof R.have); else while (*q) { const int i = atoi(q); if (i > 0 && i <= NITEM) R.have[i - 1] = READY; while (*q && *q != ',') q++; if (*q) q++; } } }
 #endif

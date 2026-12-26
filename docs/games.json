@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-26T08:08:13+00:00",
+ "generated": "2026-12-26T08:46:00+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -93,10 +93,10 @@
    "id": "fairway",
    "name": "Fairway",
    "author": "austinio7116",
-   "version": "0.26.2",
+   "version": "0.26.4",
    "abi": 47,
-   "size": 1045256,
-   "sha256": "17a54307f4315659dd9ee9876f303372158d81679968cfd5ed00e5af4d420c08",
+   "size": 1044724,
+   "sha256": "c819edc138f133c69e07432895ea231a713517e5c1630d43e76dc664a8e6ba36",
    "file": "games/Fairway.mote",
    "icon": "img/gallery/fairway-icon.png",
    "thumb": "img/gallery/fairway-1.png",
@@ -115,20 +115,20 @@
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_fairway.so",
-     "size": 1441552,
-     "sha256": "820e384d97884d84096baecc8202b111bdfd4fadd118d7844627ec20d0e64744"
+     "size": 1442192,
+     "sha256": "16c342bfd6693a02073662fbdbdd84e719b97f63d514cf04da9ae8657b9b8471"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_fairway.so",
-     "size": 1452032,
-     "sha256": "a3933c5e4d7f76582a034035f809a89ea6b4566871eaccaf7e648687a29c7300"
+     "size": 1452656,
+     "sha256": "ee4b3c9ef964ab0f8b2e383925a912b0b79c3f3be91058350d8b47a2faaf1f14"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_fairway.so",
-     "size": 1272808,
-     "sha256": "90a6d082447109460b56814601dd43f543a5953a4f2e1eba79025459abc58a41"
+     "size": 1276904,
+     "sha256": "a3a0650b9415bcff03ae392092726637eb92966c78b7ff3519059e70248bb6db"
     }
    }
   },

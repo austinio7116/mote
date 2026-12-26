@@ -26,7 +26,7 @@ static NOINL void aw(int i) {
 static void aw_save(void) { A.magic = AWMAGIC; mote->kv_save("awards", &A, sizeof A); s_awdirty = 0; }
 /* how far along the ones that are counted are */
 static int aw_prog(int i, int *of) {
-    static const struct { uint8_t i; uint16_t of; } N[] = { { 5, 5 }, { 13, 10 }, { 35, 5 }, { 37, 50 }, { 39, 50 }, { 55, NFIXED }, { 57, NFIXED }, { 58, 10 }, { 70, NLAND }, { 89, 4 }, { 106, 32 }, { 107, 64 }, { 120, 100 }, { 121, 500 }, { 122, 2000 }, { 123, 100 }, { 124, 100 }, { 125, NGOLFER }, { 126, NAWARD / 2 }, { 127, NAWARD - 1 } };
+    static const struct { uint8_t i; uint16_t of; } N[] = { { 5, 5 }, { 13, 10 }, { 35, 5 }, { 37, 50 }, { 39, 50 }, { 55, NFIXED }, { 57, NFIXED }, { 58, 10 }, { 70, OLDLAND }, { 89, 4 }, { 106, 32 }, { 107, 64 }, { 120, 100 }, { 121, 500 }, { 122, 2000 }, { 123, 100 }, { 124, 100 }, { 125, NGOLFER }, { 126, NAWARD / 2 }, { 127, NAWARD - 1 } };
     for (unsigned k = 0; k < sizeof N / sizeof *N; k++) if (N[k].i == i) { int most = 0; for (int c = 0; c < NCOURSE; c++) if (A.rounds[c] > most) most = A.rounds[c]; const int v[] = { A.aces, A.pure, A.saves, A.wet, A.branch, bits_in(A.done), bits_in(A.beat), most, bits_in(A.lands), bits_in(A.majors), aw_cards(), aw_cards(), A.holes, A.holes, A.holes, A.birdies, (int)(A.yards / 1760), bits_in(A.faces), aw_count(), aw_count() }; *of = N[k].of; return v[k] > N[k].of ? N[k].of : v[k]; } return -1; }
 /* ---- what is played */
 static int aw_on(void) { return s_tour ? !s_who && !s_mate : !s_prac; }
@@ -69,7 +69,7 @@ static void aw_done(int st) {      /* a hole is over: my strokes, or 0 when nobo
     if (bird && eagle && even) aw(10); const int full = s_tour ? s_gamenow && n >= far_from() : s_ev ? ev_last() : s_sv.hole == CRS->first + CRS->n - 1; if (!full) return; st_round(n, to);
     if (st < par) aw(11); A.faces |= (uint8_t)(1 << s_golfer); if (A.faces == (1 << NGOLFER) - 1) aw(125); if (s_light == 4) aw(59);
     if (n == 18) { if (to < 0) aw(8); if (to <= -10) aw(9); if (r->holes >= 18 && !r->three) aw(31); if (A.rounds[c] < 200 && ++A.rounds[c] >= 10 && c != 2) aw(58);
-        if (c == 2) { aw(69); int l = 0; while (l < NLAND && LAND[l].name != GC.land->name) l++; if (l < NLAND) A.lands |= (uint16_t)(1u << l); if (bits_in(A.lands) >= NLAND) aw(70); int asked = 0; for (int q = 0; q < NKNOB; q++) asked |= s_knob[q]; if (asked && !s_ev) aw(71); }
+        if (c == 2) { aw(69); int l = 0; while (l < NLAND && LAND[l].name != GC.land->name) l++; if (l < NLAND) A.lands |= (uint16_t)(1u << l); if (bits_in(A.lands) >= OLDLAND) aw(70); int asked = 0; for (int q = 0; q < NKNOB; q++) asked |= s_knob[q]; if (asked && !s_ev) aw(71); }
         else { const int t = turn_of(c); aw(48 + t); A.done |= (uint8_t)(1 << t); if (A.done == (1 << NFIXED) - 1) aw(55); if (to < 0) { aw(56); A.beat |= (uint8_t)(1 << t); if (A.beat == (1 << NFIXED) - 1) aw(57); } } }
     const uint32_t k = r->seed; memset(r, 0, sizeof *r); r->seed = k; }
 /* ---- matches */
