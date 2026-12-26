@@ -1,0 +1,52 @@
+/* The cards of the roguelike: every thing has its picture (things.h), and its frame says how rare it is. */
+#include "things.h"
+static const struct { uint16_t light, mid, dark, top, low; } CARD_[5] = {      /* common: plain steel; uncommon: blue with lozenges; rare: gold with turning rays; cursed: red embers; and the shop's */
+    { RGB(214, 224, 230), RGB(142, 158, 174), RGB(76, 90, 108), RGB(70, 94, 108), RGB(34, 50, 64) }, { RGB(160, 228, 255), RGB(62, 152, 230), RGB(28, 78, 150), RGB(44, 104, 166), RGB(18, 40, 88) }, { RGB(255, 244, 172), RGB(242, 186, 60), RGB(156, 96, 30), RGB(140, 62, 150), RGB(52, 22, 84) },
+    { RGB(255, 156, 132), RGB(206, 50, 50), RGB(96, 18, 32), RGB(100, 24, 42), RGB(32, 8, 22) }, { RGB(206, 242, 196), RGB(96, 172, 112), RGB(40, 92, 64), RGB(46, 102, 90), RGB(20, 52, 54) } };
+static uint16_t blend(uint16_t a, uint16_t b, int t) { const int r = a >> 11, g = a >> 5 & 63, l = a & 31; return (uint16_t)((r + ((b >> 11) - r) * t / 32) << 11 | (g + ((b >> 5 & 63) - g) * t / 32) << 5 | (l + ((b & 31) - l) * t / 32)); }
+static int card_kind(int i) { return i >= NITEM ? 4 : ITEM[i].type == TB_CURSE ? 3 : ITEM[i].rare; }
+/* the last few things drawn, unpacked: place and size, fifteen colours, four bits a dot */
+#define NTHC 7
+static uint8_t s_thc[NTHC][34 + THW * THH / 2], s_thof[NTHC]; static uint32_t s_thwhen[NTHC], s_thnow; static uint8_t s_kon;      /* s_kon: the pictures of the golf bag are here instead (bag.inc) */
+static const uint8_t *thing_px(int i) { int k = 0; for (int c = 0; c < NTHC; c++) { if (s_thof[c] == i + 1) { s_thwhen[c] = ++s_thnow; return s_thc[c]; } if (s_thwhen[c] < s_thwhen[k]) k = c; }
+    s_kon = 0; const uint8_t *q = THING + THINGAT[i]; uint8_t *o = s_thc[k]; const int n = q[2] * q[3]; memcpy(o, q, 34); unpack_tight(q + 34, s_tmp, q[2], q[3], 4); if (n & 1 && n < THW * THH) s_tmp[n] = 0; for (int j = 0; j < n; j += 2) o[34 + (j >> 1)] = (uint8_t)(s_tmp[j] | s_tmp[j + 1] << 4); s_thof[k] = (uint8_t)(i + 1); s_thwhen[k] = ++s_thnow; return o; }
+#define TPAL(q, v) ((uint16_t)((q)[2 + (v) * 2] | (q)[3 + (v) * 2] << 8))
+static int tdot(const uint8_t *q, int u, int v) { u -= q[0]; v -= q[1]; if (u < 0 || v < 0 || u >= q[2] || v >= q[3]) return 0; const int n = v * q[2] + u; return q[34 + (n >> 1)] >> (n & 1 ? 4 : 0) & 15; }
+static void thing_at(uint16_t *fb, int i, int x, int y, int dim, int sweep) {      /* its picture and the shadow it throws; dim: used up; sweep: where the light is that runs over it, or -99 */
+    const uint8_t *q = thing_px(i);
+    for (int j = 0; j < THH; j++) for (int k = 0; k < THW; k++) if (tdot(q, k, j) && !tdot(q, k + 2, j + 2)) { const int X = x + k + 2, Y = y + j + 2; if ((unsigned)X < 128 && (unsigned)Y < 128) fb[Y * 128 + X] = blend(fb[Y * 128 + X], 0, 15); }
+    for (int j = 0; j < THH; j++) for (int k = 0; k < THW; k++) { const int v = tdot(q, k, j); if (!v) continue; uint16_t c = TPAL(q, v); if (dim) c = blend(c, RGB(40, 52, 64), 22); else { const int d = abs(k + j - sweep); if (d < 5) c = blend(c, WHITE, d < 2 ? 15 : 7); } PUT(fb, x + k, y + j, c); } }
+static void thing_small(uint16_t *fb, int i, int x, int y) {      /* half the size, over the course */
+    const uint8_t *q = thing_px(i);
+    for (int j = 0; j < THH / 2; j++) for (int k = 0; k < THW / 2; k++) { int r = 0, g = 0, b = 0, m = 0; for (int s = 0; s < 4; s++) { const int o = tdot(q, k * 2 + (s & 1), j * 2 + (s >> 1)); if (!o) continue; const uint16_t c = TPAL(q, o); r += c >> 11; g += c >> 5 & 63; b += c & 31; m++; } if (m > 1) PUT(fb, x + k, y + j, (uint16_t)(r / m << 11 | g / m << 5 | b / m)); } }
+/* what drifts about a thing: 1 embers, 2 sparks, 3 snow, 4 leaves, 5 drops, 6 stars */
+static int aura_of(int i) { switch (i) { case I_FIRE: case I_BOMB: case I_ROCKET: case I_DROUGHT: case I_STREAK: case I_DEVIL: return 1; case I_LIGHTNING: case I_THUNDER: case I_MAGNET: case I_HOMING: case I_BOUNCE: return 2; case I_ICE: case I_SNOWBALL: case I_GLASS: case I_CHUTE: case I_FEATHER: return 3; case I_VINE: case I_LUMBER: case I_GRASS: case I_BARK: case I_GARDENER: case I_FUNNEL: case I_MOLE: return 4; case I_SKIP: case I_STICKY: case I_GUST: case I_TOWEL: return 5; case I_CALM: case I_BRAKE: case I_THIEF: case I_BLIND: case I_HOCKEY: case I_CUE: case TH_SET: case TH_LEAVE: return 0; } return 6; }
+static void aura(uint16_t *fb, int i, int x, int y, int w, int h, int front) {
+    static const uint16_t A[7][3] = { { 0 }, { RGB(255, 236, 130), RGB(255, 150, 40), RGB(200, 40, 30) }, { WHITE, RGB(255, 240, 140), RGB(120, 220, 255) }, { WHITE, RGB(214, 240, 255), RGB(140, 200, 240) }, { RGB(200, 240, 110), RGB(110, 190, 70), RGB(230, 170, 80) }, { WHITE, RGB(150, 230, 255), RGB(70, 170, 230) }, { WHITE, RGB(255, 236, 150), RGB(200, 160, 255) } };
+    const int a = aura_of(i); if (!a) return;
+    for (int k = front; k < 12; k += 2) { const uint32_t r = mixup((uint32_t)(k * 977 + i * 131 + 7)); const float sp = .35f + (r & 7) * .05f, f = fmodf(s_time * sp + (r >> 8 & 255) / 256.0f, 1); float X = x + 2 + (r >> 16 & 255) / 256.0f * (w - 4), Y; uint16_t c = A[a][f < .35f ? 0 : f < .7f ? 1 : 2]; int big = 0;
+        if (a == 1) { Y = y + h - 3 - f * (h - 5); X += sinf(f * 9 + k) * 2; big = f < .3f; } else if (a == 2) { const int st = (int)(s_time * 9) + k * 5; const uint32_t q = mixup((uint32_t)st * 31 + (uint32_t)k); if (q & 3) continue; X = x + 3 + (q >> 8) % (unsigned)(w - 6); Y = y + 3 + (q >> 16) % (unsigned)(h - 6); big = q >> 4 & 1; c = A[2][q >> 5 & 1 ? 0 : k % 3]; }
+        else if (a == 3 || a == 4) { Y = y + 3 + f * (h - 6); X += sinf(f * 7 + k) * 3; c = A[a][k % 3]; big = a == 4 || k % 3 == 0; } else if (a == 5) { const float g = f * 2 - 1; Y = y + h * .3f + g * g * h * .6f; c = A[5][k % 3]; } else { Y = y + 3 + (r >> 4 & 255) / 256.0f * (h - 6); const float g = 1 - fabsf(f * 2 - 1); if (g < .45f) continue; c = A[6][k % 3]; big = g > .8f ? 2 : 0; }
+        const int u = (int)X, v = (int)Y; for (int d = 0; d < 5; d++) { static const int8_t D[5][2] = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } }; if (d && (!big || (big == 1 && d > 1))) break; const int P = u + D[d][0], Q = v + D[d][1]; if (P < x + 2 || P >= x + w - 2 || Q < y + 2 || Q >= y + h - 2 || (unsigned)P > 127 || (unsigned)Q > 127) continue; fb[Q * 128 + P] = blend(fb[Q * 128 + P], c, d ? 16 : 28); } } }
+static void card_back(uint16_t *fb, int kd, int x, int y, int w, int h, int dim) {      /* the frame and what lies behind the picture */
+    const uint16_t light = CARD_[kd].light, mid_ = CARD_[kd].mid, dark_ = CARD_[kd].dark; const int b = w > 35 ? 2 : 1; const float t = s_time; const int sheen = (int)(fmodf(t * .45f, 1) * (w + h) * 2.6f);
+    for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
+        const int ex = i < w - 1 - i ? i : w - 1 - i, ey = j < h - 1 - j ? j : h - 1 - j, e = ex < ey ? ex : ey; if (ex + ey < 2) continue; uint16_t c;
+        if (e < b || (b > 1 && ex + ey < 5 && e < 3)) { c = i + j < (w + h) / 2 ? (e == 0 ? light : mid_) : (e == 0 ? mid_ : dark_); if (kd == 2 && abs(i + j - sheen) < 3) c = WHITE; }
+        else { c = blend(CARD_[kd].top, CARD_[kd].low, j * 32 / h); const int u = i - w / 2, v = j - (b > 1 ? 17 : h / 2);
+            if (kd == 0) { if ((i + j) % 6 == 0) c = blend(c, light, 2); }
+            else if (kd == 1 || kd == 4) { if (((u + v) & 7) == 0 || ((u - v) & 7) == 0) c = blend(c, mid_, 8); }
+            else if (kd == 2) { const float a = atan2f((float)v, u + .5f) * 1.2732f + t * .35f; const int r2 = u * u + v * v; if ((int)floorf(a) & 1) c = blend(c, RGB(255, 190, 110), r2 < 90 ? 15 : r2 < 230 ? 11 : 7); if (abs(i + j - sheen) < 4) c = blend(c, WHITE, 9); }
+            else { const int s = (int)((unsigned)(i * 7919 + (j + (int)(t * 9)) * 104729) >> 3) % 71; if (s == 0) c = blend(c, RGB(255, 130, 60), 26); else if (((u * u) >> 4) + v > 9 + (int)(sinf(t * 2 + i * .7f) * 2)) c = blend(c, mid_, 6); }
+            if (e == b) c = blend(c, dark_, 16); }
+        if (dim) c = blend(c, RGB(24, 34, 44), 18); PUT(fb, x + i, y + j, c); }
+    if (kd == 2 && b > 1) for (int q = 0; q < 4; q++) { const int X = q & 1 ? x + w - 4 : x + 3, Y = q & 2 ? y + h - 4 : y + 3; PUT(fb, X, Y, light); PUT(fb, X + 1, Y, mid_); PUT(fb, X - 1, Y, mid_); PUT(fb, X, Y + 1, mid_); PUT(fb, X, Y - 1, mid_); } }
+static void tcard(uint16_t *fb, int i, int x, int y, int w, int h, int on, int dim, const char *foot) {      /* foot: words along the bottom, or 0 for the jewels that say how rare it is */
+    const int kd = card_kind(i); if (on) { const int p = 20 + (int)(sinf(s_time * 6) * 10); for (int j = -2; j < h + 2; j++) for (int k = -2; k < w + 2; k++) { const int ex = k < w - 1 - k ? k : w - 1 - k, ey = j < h - 1 - j ? j : h - 1 - j, e = ex < ey ? ex : ey; if (e >= 1 || ex + ey < -2 || (unsigned)(x + k) > 127 || (unsigned)(y + j) > 127) continue; uint16_t *d = &fb[(y + j) * 128 + x + k]; *d = blend(*d, WHITE, e == -1 ? p : e == -2 ? p / 3 : 32); } }
+    else for (int j = 2; j < h + 2; j++) for (int k = 2; k < w + 2; k++) if (j >= h || k >= w) soft(fb, x + k, y + j, 0);
+    card_back(fb, kd, x, y, w, h, dim); const int live = on && !dim, top = foot ? 1 : h > 44 ? 3 : (h - THH) / 2;
+    if (live) { aura(fb, i, x, y, w, h, 0); for (int j = 2; j < h - 2; j++) for (int k = 2; k < w - 2; k++) { const int u = k - w / 2, v = j - top - THH / 2, d = u * u + v * v; if (d < 260 && (unsigned)(x + k) < 128 && (unsigned)(y + j) < 128) { uint16_t *f = &fb[(y + j) * 128 + x + k]; *f = blend(*f, CARD_[kd].light, (260 - d) * 9 / 260); } } }      /* a glow behind the chosen one */
+    thing_at(fb, i, x + (w - THW) / 2, y + top + (live ? (int)floorf(sinf(s_time * 3) + .5f) : 0), dim, live ? (int)(fmodf(s_time, 2.2f) * 110) - 12 : -99); if (live) aura(fb, i, x, y, w, h, 1);
+    if (h < 40) return; if (foot) { box(fb, x + 2, y + h - 9, w - 4, 7, CARD_[kd].dark); small(fb, foot, x + (w - small_w(foot)) / 2, y + h - 8, dim ? PALE : WHITE); return; }
+    const int n = kd == 3 ? 1 : kd == 4 ? 0 : kd + 1; for (int k = 0; k < n; k++) { const int X = x + w / 2 - (n - 1) * 4 + k * 8, Y = y + h - 7; for (int j = -2; j <= 2; j++) for (int q = -2; q <= 2; q++) if (abs(j) + abs(q) < 3) PUT(fb, X + q, Y + j, abs(j) + abs(q) == 2 ? CARD_[kd].dark : q + j < 0 ? CARD_[kd].light : CARD_[kd].mid); } }
+static int rise(int k) { const float t = s_t - k * .08f; return t > .3f ? 0 : (int)((.3f - (t < 0 ? 0 : t)) * (.3f - (t < 0 ? 0 : t)) * 1400); }      /* cards come up from below, one after another */

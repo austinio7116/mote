@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-24T21:47:13+00:00",
+ "generated": "2026-12-26T08:08:13+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -86,6 +86,49 @@
      "file": "games/linux/x86_64/libmg_hanabi.so",
      "size": 1101424,
      "sha256": "610e04745730c59fa5e2d210628e6032d07b6efa326d70e739c93b33a4731707"
+    }
+   }
+  },
+  {
+   "id": "fairway",
+   "name": "Fairway",
+   "author": "austinio7116",
+   "version": "0.26.2",
+   "abi": 47,
+   "size": 1045256,
+   "sha256": "17a54307f4315659dd9ee9876f303372158d81679968cfd5ed00e5af4d420c08",
+   "file": "games/Fairway.mote",
+   "icon": "img/gallery/fairway-icon.png",
+   "thumb": "img/gallery/fairway-1.png",
+   "screenshots": [
+    "img/gallery/fairway-1.png",
+    "img/gallery/fairway-2.png",
+    "img/gallery/fairway-3.png",
+    "img/gallery/fairway-4.png",
+    "img/gallery/fairway-5.png",
+    "img/gallery/fairway-6.png"
+   ],
+   "tag": "Golf seen from above: seven big courses, random ones, a career and a roguelike tour",
+   "desc": "A golf game seen from above, with seven courses of 18 holes and as many random ones as you like. The ground has real hills, so the slope changes how far the ball flies and which way it rolls, and trees, wind and water all matter. Play a round alone or against 31 golfers at four levels, by stroke play, match play or skins. Work through a career on three tours, enter single events, or play for America or Europe in the Atlantic Cup. In Rogue Links you cross four worlds collecting cards that do impossible things to a golf ball, with bosses on the way. Choose 14 clubs from 20, pick one of sixteen golfers, watch replays, and follow your statistics, your handicap and 128 achievements.",
+   "guide": "fairway-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_fairway.so",
+     "size": 1441552,
+     "sha256": "820e384d97884d84096baecc8202b111bdfd4fadd118d7844627ec20d0e64744"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_fairway.so",
+     "size": 1452032,
+     "sha256": "a3933c5e4d7f76582a034035f809a89ea6b4566871eaccaf7e648687a29c7300"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_fairway.so",
+     "size": 1272808,
+     "sha256": "90a6d082447109460b56814601dd43f543a5953a4f2e1eba79025459abc58a41"
     }
    }
   },
