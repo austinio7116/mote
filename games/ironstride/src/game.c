@@ -162,7 +162,7 @@ static NOINL void player_aim(float dt) {
 }
 
 static NOINL void pause_menu(void) {
-    const char *IT[] = { "RESUME", "SQUAD: ATTACK MY TARGET", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT", g_co.look_normal ? "LOOK UP/DOWN: NORMAL" : "LOOK UP/DOWN: INVERTED", MUSIC_[s_music] };
+    const char *IT[] = { "RESUME", "SQUAD: ATTACK", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT", g_co.look_normal ? "LOOK: NORMAL" : "LOOK: INVERTED", MUSIC_[s_music] };
     int r = g_api->menu("PAUSED", IT, 7); if (r == 6) { music_turn(1); hud_msg(MUSIC_[s_music], 2); }
     if (r == 5) { g_co.look_normal ^= 1; company_save(); hud_msg(g_co.look_normal ? "LOOK: NORMAL" : "LOOK: INVERTED", 2); }
     if (r == 1) { g_order = 1; hud_msg("SQUAD: ATTACKING", 2); }
@@ -281,4 +281,4 @@ static const MoteGameVtbl k_vtbl = {
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Ironstride", "austinio7116");
-MOTE_GAME_VERSION("1.3.0");
+MOTE_GAME_VERSION("1.3.1");
