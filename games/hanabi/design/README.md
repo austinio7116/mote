@@ -20,3 +20,10 @@ More desk-only switches: `HANABI_SHOW=11 HANABI_MEET=0..9` (meeting), `12` marke
 
 ## Sounds
 `src/sounds.inc` says which `.sfx` recipes make up each sound, how loud and when. `design/sound_check.c` plays every one through the game's sound generator (`src/synth.inc`: the same recipes as the engine's `audio_play_sfx` for a third of the work or less; the speed is counted with `games/caldera/design/cost`) and prints its length, level and clipping.
+
+## Bonuses in the fire (0.5.0)
+`show_run` also tells the drawing how much each shell gained (`gain`), from which beats (`from`) and how long it hangs (`until`); nothing in the rules depends on them (3 million random shows came out the same as in 0.4.2). In game.c `boost_send` lights the shells a bonus comes from again and draws their sparks into the new one, `boost` adds thinned bursts of their kind around it, and `flare` keeps a hanging shell bright on each of its beats.
+`HANABI_FIGHT=4 HANABI_SKY=9,-1,18,-1,21,-1,81,-1` puts those shells on the eight beats and lights them at once. `design/deliver.sh VERSION` builds for the Thumby Color and the TrimUI. The module has about 8 KB left.
+
+## The film of the combos
+`promo/combos.py rec` records 17 scenes (one combo each, all within the powder of a real round), `promo/combos.py cuts` writes the captions and cut points, and `games/fairway/promo/film.py` puts them on the Thumby Color. `HANABI_SKY` can lay cards one by one (`HANABI_PACE`), take shells from the rack (`17r28`) and play several rounds (`;`).

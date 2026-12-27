@@ -1,0 +1,12 @@
+newmtl white
+Kd 0.980 0.980 0.980
+
+newmtl dark
+Kd 0.173 0.180 0.227
+
+newmtl grip
+Kd 0.431 0.290 0.204
+
+newmtl red
+Kd 0.902 0.259 0.235
+

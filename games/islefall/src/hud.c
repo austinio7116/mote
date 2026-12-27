@@ -2,7 +2,7 @@
 #include "isle.h"
 #include "hudfont.h"
 #include "icons.h"
-int g_building, g_offer = -1, g_lbheld; float g_hitmark;
+int g_building, g_offer = -1, g_lbheld, g_climb, g_crossy = 64; float g_hitmark;
 static const char *s_msg; static float s_mt; static struct { int8_t k, v; float t; } s_feed[3]; static struct { Vec3 p; int16_t n; uint8_t col; float t; } s_dm[8]; static int s_nd;
 static const char *const BN[24] = { "YOU", "PIP", "MOSS", "ZEPH", "RUSTY", "KIWI", "ODIN", "FERN", "JAX", "LUMA", "BISCUIT", "TANK", "SORA", "NIX", "WREN", "DUKE", "MANGO", "ECHO", "BRIAR", "VOLT", "POPPY", "GRIM", "INKY", "COMET" };
 const char *actor_name(int i) { return i >= 0 && i < 24 ? BN[i] : "THE HAZE"; }
@@ -29,6 +29,7 @@ NOINL void hud_map(uint16_t *fb, int x0, int y0, int size, int full) {
     { int p, q; MP(ME->pos.x, ME->pos.z, p, q); px(fb, p, q, RGB(255, 240, 60)); px(fb, p - 1, q + 1, RGB(255, 240, 60)); px(fb, p + 1, q + 1, RGB(255, 240, 60)); px(fb, p, q - 1, 0xFFFF); if (full) { rect(fb, p - 2, q - 2, 5, 5, 0xFFFF, 0); } }
     for (int i = 1; i < NACT && !full; i++) if (g_a[i].st != A_OUT && g_a[i].cd > 0 && g_a[i].kick > 0) { int p, q; MP(g_a[i].pos.x, g_a[i].pos.z, p, q); if (p > x0 && q > y0 && p < x0 + size && q < y0 + size) { px(fb, p, q, RGB(255, 40, 40)); px(fb, p + 1, q, RGB(255, 40, 40)); } }   /* gunfire shows */
     if (full && size > 90) for (int i = 0; i < NPLACE; i++) { int p, q; MP(PLACE[i].x, PLACE[i].z, p, q); int w = (int)strlen(PLACE[i].name) * 2; p = p - w < x0 ? x0 + w : p + w > x0 + size ? x0 + size - w : p; hud_text(fb, p - w + 1, q + 4, 5, PLACE[i].name); hud_text(fb, p - w, q + 3, 3, PLACE[i].name); }
+    for (int i = 0; i < 2; i++) if (g_drop[i].on && ((int)(g_time * 4) & 3)) { int p, q; MP(g_drop[i].p.x, g_drop[i].p.z, p, q); p = p < x0 + 2 ? x0 + 2 : p > x0 + size - 3 ? x0 + size - 3 : p; q = q < y0 + 2 ? y0 + 2 : q > y0 + size - 3 ? y0 + size - 3 : q; rect(fb, p - 1, q - 1, 3, 3, RGB(60, 200, 255), 1); rect(fb, p - 2, q - 2, 5, 5, 0xFFFF, 0); }      /* a supply drop, at the edge if it is further off */
     rect(fb, x0 - 1, y0 - 1, size + 2, size + 2, RGB(20, 34, 84), 0);
 }
 NOINL void hud_draw(uint16_t *fb) {
@@ -39,8 +40,8 @@ NOINL void hud_draw(uint16_t *fb) {
     if (a->target >= 0 && g_a[a->target].st != A_OUT) { const Actor *t = &g_a[a->target]; int x, y, u, v; if (view_project(v3_add(t->pos, v3(0, 0.9f, 0)), &x, &y) && view_project(v3_add(t->pos, v3(0, 2.0f, 0)), &u, &v)) { int h = clampf(y - v, 4, 40), k = 2 + h / 6, w = h * 2 / 3 + 2; uint16_t c = a->focus > 0.8f ? RGB(255, 70, 60) : RGB(255, 210, 70); for (int q = 0; q < 4; q++) { int cx = x + (q & 1 ? w : -w), cy = y + (q & 2 ? h : -h), dx = q & 1 ? -1 : 1, dy = q & 2 ? -1 : 1; line(fb, cx, cy, cx + dx * k, cy, c); line(fb, cx, cy, cx, cy + dy * k, c); }
             rect(fb, x - 8, y - h - 6, 17, 4, RGB(20, 24, 40), 1); if (t->sh > 0) line(fb, x - 7, y - h - 5, x - 7 + (int)(t->sh * 0.14f), y - h - 5, RGB(90, 200, 255)); line(fb, x - 7, y - h - 4, x - 7 + (int)(t->hp * 0.14f), y - h - 4, RGB(110, 240, 110)); } }
     /* the crosshair opens and closes with how true you shoot */
-    if (a->st == A_GROUND && !g_building) { int g = 3 + (int)((1 - a->focus) * 3) + (int)(a->kick * 3); uint16_t c = 0xFFFF; if (it->type == IT_SHOTGUN) g_api->draw_circle(fb, 64, 64, 9 + g / 2, c, 0, 0, 128); else { line(fb, 64 - g - 3, 64, 64 - g, 64, c); line(fb, 64 + g, 64, 64 + g + 3, 64, c); line(fb, 64, 64 - g - 3, 64, 64 - g, c); line(fb, 64, 64 + g, 64, 64 + g + 3, c); } px(fb, 64, 64, c);
-        if (g_hitmark > 0) { uint16_t k = g_hitmark > 0.19f ? RGB(255, 210, 50) : 0xFFFF; for (int q = 2; q < 6; q++) { px(fb, 64 - q, 64 - q, k); px(fb, 64 + q, 64 - q, k); px(fb, 64 - q, 64 + q, k); px(fb, 64 + q, 64 + q, k); } } }
+    if (a->st == A_GROUND && !g_building) { int Y = g_crossy, g = 3 + (int)((1 - a->focus) * 3) + (int)(a->kick * 3); uint16_t c = 0xFFFF; if (it->type == IT_SHOTGUN) g_api->draw_circle(fb, 64, Y, 9 + g / 2, c, 0, 0, 128); else { line(fb, 64 - g - 3, Y, 64 - g, Y, c); line(fb, 64 + g, Y, 64 + g + 3, Y, c); line(fb, 64, Y - g - 3, 64, Y - g, c); line(fb, 64, Y + g, 64, Y + g + 3, c); } px(fb, 64, Y, c);
+        if (g_hitmark > 0) { uint16_t k = g_hitmark > 0.19f ? RGB(255, 210, 50) : 0xFFFF; for (int q = 2; q < 6; q++) { px(fb, 64 - q, Y - q, k); px(fb, 64 + q, Y - q, k); px(fb, 64 - q, Y + q, k); px(fb, 64 + q, Y + q, k); } } }
     hud_map(fb, 2, 2, 27, 0);
     /* top right: how many are left, how many you put out; the haze's clock */
     shade(fb, 97, 1, 30, 15, 12); hud_text(fb, 99, 2, 3, "LEFT"); hud_num(fb, 118, 2, 1, g_alive); hud_text(fb, 99, 9, 3, "OUTS"); hud_num(fb, 118, 9, 2, a->kills);
@@ -54,6 +55,7 @@ NOINL void hud_draw(uint16_t *fb) {
     { fmt_num(b, a->mats); shade(fb, 1, 103, 8 + (int)strlen(b) * 4, 7, 14); rect(fb, 2, 104, 5, 5, RGB(214, 160, 96), 1); line(fb, 2, 106, 6, 106, RGB(150, 100, 56)); hud_text(fb, 9, 104, a->mats < 10 ? 2 : 1, b); }
     if (a->use > 0) { float m = it->type == IT_SHIELD ? 1.8f : 3.0f; rect(fb, 48, 78, 33, 5, RGB(20, 24, 40), 1); rect(fb, 49, 79, (int)(31 * clampf(a->use / m, 0, 1)), 3, it->type == IT_SHIELD ? RGB(90, 200, 255) : RGB(110, 240, 110), 1); }
     if (g_building) { shade(fb, 55, 99, 72, 28, 12); hud_text(fb, 57, 101, 1, "BUILD, 10 A PIECE"); hud_text(fb, 57, 108, 3, "B WALL    A RAMP"); hud_text(fb, 57, 115, 3, "DOWN FLOOR"); hud_text(fb, 57, 121, 4, "LB  FOUR WALLS"); }
-    if (g_offer >= 0) { const Item *q = &g_loot[g_offer].it; const char *n = IS_GUN(q->type) ? GUN[q->type].name : q->type == IT_MEDKIT ? "MEDKIT" : "SHIELD"; char m[24]; strcpy(m, "A: TAKE "); strcat(m, n); hud_textc(fb, 64, 94, 1, m); if (IS_GUN(q->type)) rect(fb, 64 - (int)strlen(m) * 2, 100, (int)strlen(m) * 4, 1, RARECOL[q->rare], 1); }
+    if (g_climb && g_offer < 0 && !g_building) hud_textc(fb, 64, 94, 4, g_climb == 1 ? "A: THROUGH THE WINDOW" : "A: CLIMB");
+    if (g_offer >= 0) { const Item *q = &g_loot[g_offer].it; const char *n = IS_GUN(q->type) ? GUN[q->type].name : q->type == IT_MEDKIT ? "MEDKIT" : q->type == IT_GRENADE ? "GRENADES" : q->type == IT_PAD ? "LAUNCH PAD" : "SHIELD"; char m[24]; strcpy(m, "A: TAKE "); strcat(m, n); hud_textc(fb, 64, 94, 1, m); if (IS_GUN(q->type)) rect(fb, 64 - (int)strlen(m) * 2, 100, (int)strlen(m) * 4, 1, RARECOL[q->rare], 1); }
     if (s_mt > 0 && s_msg) hud_textc(fb, 64, 40, 3, s_msg);
 }

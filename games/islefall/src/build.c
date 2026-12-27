@@ -18,11 +18,45 @@ int build_add(int kind, int cx, int cz, int y, int var, int look, int hp, int ho
     Piece *p = &g_pc[i]; p->cx = (uint8_t)cx; p->cz = (uint8_t)cz; p->y = (uint8_t)y; p->kind = (uint8_t)kind; p->var = (uint8_t)var; p->look = (uint8_t)look; p->hp = (uint8_t)(hp / 2); p->house = (uint8_t)house;
     int b = bk(cx, cz); p->next = s_head[b]; s_head[b] = (uint16_t)i; return 1;
 }
+/* what holds what up: two pieces hold together where they share an edge; anything that cannot be traced to the ground comes down */
+#define FALLING 0x80
+typedef struct { Vec3 p, v; float t, a, w; uint16_t col; } Slab; static Slab s_sl[14]; static int s_nsl;
+static Piece s_lost[24]; static uint8_t s_nlost; static uint16_t s_q[420]; static uint8_t s_vis[(MAXPIECE + 7) / 8]; static uint16_t s_fall[420]; static int s_nfall, s_ifall; static float s_fallt;
+static void corners(const Piece *p, int8_t c[4][3], const Piece *o) {      /* its four corners on the lattice, about o */
+    int x = p->cx - o->cx, z = p->cz - o->cz, y = p->y - o->y; static const uint8_t K[4][4][3] = { { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 } }, { { 0, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 }, { 0, 1, 1 } }, { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 0, 1 }, { 1, 0, 1 } }, { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 } } };
+    for (int k = 0; k < 4; k++) { const uint8_t *q = K[p->kind & 3][k]; int up = q[2]; if (p->kind == P_RAMP) up = p->var == 0 ? q[1] : p->var == 1 ? q[0] : p->var == 2 ? !q[1] : !q[0]; c[k][0] = (int8_t)(x + q[0]); c[k][1] = (int8_t)(z + q[1]); c[k][2] = (int8_t)(y + up * 8); }
+}
+static int touching(const Piece *a, const Piece *b) {
+    if (abs(a->cx - b->cx) > 1 || abs(a->cz - b->cz) > 1 || abs(a->y - b->y) > 9) return 0; int8_t p[4][3], q[4][3]; corners(a, p, a); corners(b, q, a); int n = 0;
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) if (p[i][0] == q[j][0] && p[i][1] == q[j][1] && abs(p[i][2] - q[j][2]) <= 1) { n++; break; } return n >= 2;
+}
+static int footed(const Piece *p) {
+    float y = ypos(p->y); if (p->house < NHOUSE) return y <= g_house[p->house].y + 0.1f;
+    float x = cellpos(p->cx), z = cellpos(p->cz), dx = p->kind == P_WX ? 0 : CELL, dz = p->kind == P_WZ ? 0 : CELL, h = land_h(x + dx * 0.5f, z + dz * 0.5f); h = fmaxf(h, fmaxf(land_h(x, z), land_h(x + dx, z + dz))); if (dx > 0 && dz > 0) h = fmaxf(h, fmaxf(land_h(x + dx, z), land_h(x, z + dz))); return h > y - 0.75f;
+}
+/* every standing piece touching p: the next one after `from`, walking the up to four buckets around it */
+#define TOUCH(p, body) { int b0 = ((p)->cx - 1) >> 2, b1 = ((p)->cx + 1) >> 2, d0 = ((p)->cz - 1) >> 2, d1 = ((p)->cz + 1) >> 2; for (int bz = d0; bz <= d1; bz++) for (int bx = b0; bx <= b1; bx++) { if (bx < 0 || bz < 0 || bx > 39 || bz > 39) continue; for (int i = s_head[bz * 40 + bx]; i != NIL; i = g_pc[i].next) if (g_pc[i].hp && !(g_pc[i].look & FALLING) && touching(p, &g_pc[i])) body } }
+static NOINL void trace(int start) {      /* follow what it holds on to; if none of it stands on the ground, all of it falls */
+    if (s_vis[start >> 3] & (1 << (start & 7))) return; int n = 0; s_q[n++] = (uint16_t)start; s_vis[start >> 3] |= (uint8_t)(1 << (start & 7));
+    for (int k = 0; k < n; k++) { Piece c = g_pc[s_q[k]]; if (footed(&c)) return; TOUCH(&c, { if (!(s_vis[i >> 3] & (1 << (i & 7)))) { if (n >= 420) return; s_vis[i >> 3] |= (uint8_t)(1 << (i & 7)); s_q[n++] = (uint16_t)i; } }) }
+    if (s_ifall >= s_nfall) s_ifall = s_nfall = 0; for (int k = 0; k < n && s_nfall < 420; k++) { g_pc[s_q[k]].look |= FALLING; s_fall[s_nfall++] = s_q[k]; }
+}
 static void drop(int i) { Piece *p = &g_pc[i]; int b = bk(p->cx, p->cz); uint16_t *l = &s_head[b]; while (*l != NIL && *l != i) l = &g_pc[*l].next; if (*l == NIL) return; *l = p->next; p->hp = 0; p->next = s_free; s_free = (uint16_t)i; }
 void build_damage(int i, float dmg) {
     Piece *p = &g_pc[i]; if (!p->hp) return; int d = (int)(dmg * 0.5f + 0.5f); if (d < p->hp) { p->hp -= (uint8_t)d; return; }
-    Vec3 c = v3(cellpos(p->cx) + (p->kind == P_WX ? 0 : 2), ypos(p->y) + 1.6f, cellpos(p->cz) + (p->kind == P_WZ ? 0 : 2)); fx_puff(c, 1.6f, PAINT[p->look & 7], 5); sfx_at(SX_CHOP, c, 1); drop(i);
+    Vec3 c = v3(cellpos(p->cx) + (p->kind == P_WX ? 0 : 2), ypos(p->y) + 1.6f, cellpos(p->cz) + (p->kind == P_WZ ? 0 : 2)); fx_puff(c, 1.6f, PAINT[p->look & 7], 5); sfx_at(SX_CHOP, c, 1); if (s_nlost < 24 && !(p->look & FALLING)) s_lost[s_nlost++] = *p; drop(i);
 }
+NOINL void build_update(float dt) {
+    for (int k = 0; k < 2 && s_nlost; k++) { Piece c = s_lost[--s_nlost]; static uint16_t nb[12]; int n = 0; TOUCH(&c, { if (n < 12) nb[n++] = (uint16_t)i; }) for (int j = 0; j < n; j++) { memset(s_vis, 0, sizeof s_vis); if (!(g_pc[nb[j]].look & FALLING)) trace(nb[j]); } }
+    s_fallt -= dt; while (s_ifall < s_nfall && s_fallt <= 0) { s_fallt = fmaxf(s_fallt, -0.1f) + 0.05f; int i = s_fall[s_ifall++]; Piece *p = &g_pc[i]; if (!p->hp || !(p->look & FALLING)) continue;
+        Vec3 c = v3(cellpos(p->cx) + (p->kind == P_WX ? 0 : 2), ypos(p->y) + (p->kind == P_FLOOR ? 0 : 1.6f), cellpos(p->cz) + (p->kind == P_WZ ? 0 : 2)); Slab *s = &s_sl[s_nsl]; s_nsl = (s_nsl + 1) % 14; s->p = c; s->v = v3(srnd() * 1.5f, -1, srnd() * 1.5f); s->t = 1.3f; s->a = frnd() * 6; s->w = srnd() * 4; s->col = PAINT[p->look & 7]; fx_puff(c, 2, s->col, 2); if (s_ifall == 1) sfx_at(SX_BOOM, c, 0.6f); else sfx_at(SX_CHOP, c, 0.8f); drop(i); }
+    for (int i = 0; i < 14; i++) { Slab *s = &s_sl[i]; if (s->t <= 0) continue; s->t -= dt; s->v.y -= 16 * dt; s->p = v3_add(s->p, v3_scale(s->v, dt)); s->a += s->w * dt; float g = land_h(s->p.x, s->p.z); if (s->p.y < g + 0.3f) { s->t = 0; fx_puff(v3(s->p.x, g + 0.3f, s->p.z), 2, s->col, 3); } }
+}
+#ifdef MOTE_HOST
+int build_loose(void) { int n = 0; for (int i = 0; i < g_npc; i++) if (g_pc[i].hp) { memset(s_vis, 0, sizeof s_vis); int q = s_nfall; trace(i); if (s_nfall > q || (g_pc[i].look & FALLING)) n++; } for (int i = 0; i < g_npc; i++) g_pc[i].look &= 0x7F; s_nfall = s_ifall = 0; return n; }      /* tests: how many pieces stand on nothing */
+int build_live(void) { int n = 0; for (int i = 0; i < g_npc; i++) n += g_pc[i].hp > 0; return n; }
+#endif
+void build_debris(void) { for (int i = 0; i < 14; i++) { const Slab *s = &s_sl[i]; if (s->t <= 0 || !in_view(s->p, 2.5f)) continue; Mat3 b = pitch_frame(yaw_frame(s->a), s->a * 1.7f); uint16_t c = lit(s->col, b.r[1], v3_len(v3_sub(s->p, V.pos))); add_quad(at(s->p, &b, v3(-1.7f, 0, -1.4f)), at(s->p, &b, v3(1.7f, 0, -1.4f)), at(s->p, &b, v3(1.7f, 0, 1.4f)), at(s->p, &b, v3(-1.7f, 0, 1.4f)), c); } }
 int build_snap(int cx, int cz, float feet) {       /* line up with anything already here; else the ground you stand on */
     int want = yof(feet), best = want, bd = 5;
     for (int z = cz - 1; z <= cz + 1; z++) for (int x = cx - 1; x <= cx + 1; x++) { if (x < 0 || z < 0 || x > 159 || z > 159) continue;
@@ -54,7 +88,7 @@ float build_ray(Vec3 o, Vec3 d, float maxd, int *hit) {
     for (float s = 0; s < best + 4; s += 4) { int cx = cellof(o.x + d.x * s), cz = cellof(o.z + d.z * s); if (cx < 0 || cz < 0 || cx > 159 || cz > 159) continue; int b = bk(cx, cz); if (b == last || b == prev) continue; prev = last; last = b;
         for (int i = s_head[b]; i != NIL; i = g_pc[i].next) { const Piece *p = &g_pc[i]; float x = cellpos(p->cx), y = ypos(p->y), z = cellpos(p->cz), t;
             if (p->kind == P_WX || p->kind == P_WZ) { float dn = p->kind == P_WX ? d.x : d.z; if (fabsf(dn) < 1e-5f) continue; t = p->kind == P_WX ? (x - o.x) / dn : (z - o.z) / dn; if (t < 0.02f || t >= best) continue; float h = o.y + d.y * t - y, u = p->kind == P_WX ? o.z + d.z * t - z : o.x + d.x * t - x;
-                if (h < 0 || h > STOREY || u < 0 || u > CELL) continue; if (p->var == W_DOOR && fabsf(u - 2) < 0.75f && h < 2.4f) continue; if (p->var == W_WINDOW && fabsf(u - 2) < 0.95f && h > 1.05f && h < 2.25f) continue; }
+                if (h < 0 || h > STOREY || u < 0 || u > CELL) continue; if (p->var == W_DOOR && fabsf(u - 2) < 0.75f && h < 2.4f) continue; if (p->var >= W_WINDOW && fabsf(u - 2) < 0.95f && h > 1.05f && h < 2.25f) continue; }
             else if (p->kind == P_FLOOR) { if (fabsf(d.y) < 1e-5f) continue; t = (y - o.y) / d.y; if (t < 0.02f || t >= best) continue; float u = o.x + d.x * t - x, w = o.z + d.z * t - z; if (u < 0 || w < 0 || u > CELL || w > CELL) continue; }
             else { static const int8_t N[4][2] = { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } }; float k = STOREY / CELL, gx = N[p->var][0] * k, gz = N[p->var][1] * k; float bx = gx < 0 ? CELL : 0, bz = gz < 0 ? CELL : 0;   /* the plane y = g . (p - foot) */
                 float den = d.y - gx * d.x - gz * d.z; if (fabsf(den) < 1e-5f) continue; t = -(o.y - y - gx * (o.x - x - bx) - gz * (o.z - z - bz)) / den; if (t < 0.02f || t >= best) continue; float u = o.x + d.x * t - x, w = o.z + d.z * t - z; if (u < 0 || w < 0 || u > CELL || w > CELL) continue; }
@@ -62,6 +96,25 @@ float build_ray(Vec3 o, Vec3 d, float maxd, int *hit) {
     if (hit) *hit = bi; return best;
 }
 extern int g_cray;
+void build_smash(int i) { Piece *p = &g_pc[i]; if (!p->hp || p->var != W_WINDOW || p->kind > P_WZ || p->kind == P_FLOOR) return; p->var = W_BROKEN; Vec3 c = v3(cellpos(p->cx) + (p->kind == P_WX ? 0 : 2), ypos(p->y) + 1.65f, cellpos(p->cz) + (p->kind == P_WZ ? 0 : 2)); fx_puff(c, 1.4f, RGB(190, 234, 255), 9); sfx_at(SX_GLASS, c, 0.9f); }
+void build_glass(Vec3 o, Vec3 d, float len) {
+    int last = -1; for (float s = 0; s < len + 4; s += 4) { float q = fminf(s, len); int cx = cellof(o.x + d.x * q), cz = cellof(o.z + d.z * q); if (cx < 0 || cz < 0 || cx > 159 || cz > 159) continue; int b = bk(cx, cz); if (b == last) continue; last = b;
+        for (int i = s_head[b]; i != NIL; i = g_pc[i].next) { const Piece *p = &g_pc[i]; if (p->var != W_WINDOW || (p->kind != P_WX && p->kind != P_WZ)) continue; float dn = p->kind == P_WX ? d.x : d.z; if (fabsf(dn) < 1e-5f) continue; float t = p->kind == P_WX ? (cellpos(p->cx) - o.x) / dn : (cellpos(p->cz) - o.z) / dn; if (t < 0 || t > len) continue; float h = o.y + d.y * t - ypos(p->y), u = p->kind == P_WX ? o.z + d.z * t - cellpos(p->cz) : o.x + d.x * t - cellpos(p->cx); if (fabsf(u - 2) < 0.95f && h > 1.05f && h < 2.25f) build_smash(i); } }
+}
+int build_vault(Vec3 q, Vec3 dir, float feet, Vec3 *to, float *over, int *piece) {
+    float best = 1.15f; int wi = -1, kind = 0; float top = 0;
+    EACH(q.x, q.z, 4.5f) { const Piece *p = &g_pc[i]; if (p->kind != P_WX && p->kind != P_WZ) continue; float nd = p->kind == P_WX ? dir.x : dir.z; if (fabsf(nd) < 0.55f) continue; float n = p->kind == P_WX ? cellpos(p->cx) - q.x : cellpos(p->cz) - q.z; if (n * nd < 0 || fabsf(n) > best) continue; float u = p->kind == P_WX ? q.z - cellpos(p->cz) : q.x - cellpos(p->cx); if (u < 0 || u > CELL) continue; float y = ypos(p->y);
+        if (p->var >= W_WINDOW && fabsf(u - 2) < 1.35f) { float sill = y + 1.05f - feet; if (sill > -0.5f && sill < 1.9f) { best = fabsf(n); wi = i; kind = 1; top = y + 1.05f; continue; } }
+        float t = y + STOREY - feet; if (t > 0.6f && t < 2.15f) { best = fabsf(n); wi = i; kind = 2; top = y + STOREY; } }
+    if (wi >= 0) { const Piece *p = &g_pc[wi]; int wx = p->kind == P_WX; float s = (wx ? dir.x : dir.z) > 0 ? 1 : -1; *to = q; if (wx) to->x = cellpos(p->cx) + s * 0.75f; else to->z = cellpos(p->cz) + s * 0.75f;
+        if (kind == 1) { if (wx) to->z = cellpos(p->cz) + clampf(q.z - cellpos(p->cz), 1.5f, 2.5f); else to->x = cellpos(p->cx) + clampf(q.x - cellpos(p->cx), 1.5f, 2.5f); }
+        else for (int k = 0; k < 2; k++) { Vec3 o = v3(q.x, top + 0.5f + k, q.z), d = v3_norm(v3_sub(v3(to->x, o.y, to->z), o)); if (build_ray(o, d, dist2d(q, *to), 0) < dist2d(q, *to) - 0.02f) return 0; }      /* something stands on the ledge */
+        if (kind == 1) { EACH(to->x, to->z, 0) { const Piece *r = &g_pc[i]; if (r->kind != P_RAMP) continue; float a = to->x - cellpos(r->cx), b = to->z - cellpos(r->cz); if (a < 0 || b < 0 || a >= CELL || b >= CELL) continue; float h = ramp_h(r, a, b); if (h > top + 0.5f && h < top + 2.4f) return 0; } }      /* the stairs are in the way */
+        float g = fmaxf(build_support(*to, kind == 1 ? top - 0.25f : top - 0.6f), land_h(to->x, to->z)); to->y = kind == 2 ? top + 0.02f : top - g < 1.7f ? g : top - 0.5f; if (kind == 2 && g > top - 0.7f) to->y = fmaxf(top, g); *over = fmaxf(top, to->y); *piece = wi; return kind; }
+    /* a floor's edge with no wall under it */
+    Vec3 e = v3_add(q, v3_scale(dir, 0.95f)); float h = build_support(e, feet + 1.35f); if (h > feet + 1.0f && build_ceiling(e, h) > h + 1.8f) { *to = v3(e.x, h, e.z); *over = h; *piece = -1; return 2; }
+    return 0;
+}
 float world_ray(Vec3 o, Vec3 d, float maxd, int *piece) { g_cray++; float t = land_ray(o, d, maxd); int p; float b = build_ray(o, d, t, &p); if (piece) *piece = b < t ? p : -1; return b < t ? b : t; }
 
 /* ------------------------------------------------------------ drawing */
@@ -76,8 +129,9 @@ static NOINL void piece_draw(const Piece *p, float dist) {
         uint16_t a = lit(c, n, dist), b = lit(scale565(c, 27), n, dist), t = lit(mix565(c, 0xFFFF, 14), n, dist);
         if (mine && dist < 45) { for (int k = 0; k < 4; k++) wallq(wx, x, y, z, 0, CELL, k * 0.8f, k * 0.8f + 0.72f, k & 1 ? b : a); wallq(wx, x, y, z, 0, CELL, 0.72f, 0.8f, scale565(b, 24)); wallq(wx, x, y, z, 0, CELL, 1.52f, 1.6f, scale565(b, 24)); wallq(wx, x, y, z, 0, CELL, 2.32f, 2.4f, scale565(b, 24)); wallq(wx, x, y, z, 0, CELL, 3.12f, 3.2f, scale565(b, 24)); }
         else if (p->var == W_DOOR) { if (s_glass) wallq(wx, x, y, z, 1.25f, 2.75f, 0, 2.4f, lit(RGB(120, 76, 56), n, dist)); wallq(wx, x, y, z, 0, 1.25f, 0, 2.4f, a); wallq(wx, x, y, z, 2.75f, CELL, 0, 2.4f, a); wallq(wx, x, y, z, 0, CELL, 2.4f, STOREY, dist < 50 ? t : a); }
-        else if (p->var == W_WINDOW) { wallq(wx, x, y, z, 0, CELL, 0, 1.05f, b); wallq(wx, x, y, z, 0, CELL, 2.25f, STOREY, a);
-            if (!s_glass) { wallq(wx, x, y, z, 0, 0.9f, 1.05f, 2.25f, a); wallq(wx, x, y, z, 3.1f, CELL, 1.05f, 2.25f, a); wallq(wx, x, y, z, 0.9f, 1.05f, 1.05f, 2.25f, t); wallq(wx, x, y, z, 2.95f, 3.1f, 1.05f, 2.25f, t); } else { uint16_t gl = lit(RGB(86, 130, 176), n, dist); if (dist > 42) wallq(wx, x, y, z, 0, CELL, 1.05f, 2.25f, gl); else { wallq(wx, x, y, z, 0, 1, 1.05f, 2.25f, a); wallq(wx, x, y, z, 1, 3, 1.05f, 2.25f, gl); wallq(wx, x, y, z, 3, CELL, 1.05f, 2.25f, a); } } }
+        else if (p->var >= W_WINDOW) { wallq(wx, x, y, z, 0, CELL, 0, 1.05f, b); wallq(wx, x, y, z, 0, CELL, 2.25f, STOREY, a);
+            if (!s_glass) { wallq(wx, x, y, z, 0, 0.9f, 1.05f, 2.25f, a); wallq(wx, x, y, z, 3.1f, CELL, 1.05f, 2.25f, a); wallq(wx, x, y, z, 0.9f, 1.05f, 1.05f, 2.25f, t); wallq(wx, x, y, z, 2.95f, 3.1f, 1.05f, 2.25f, t);
+                if (p->var == W_WINDOW) { Vec3 q[4]; for (int k = 0; k < 4; k++) { float u = k == 1 || k == 2 ? 2.95f : 1.05f, h = y + (k >= 2 ? 2.25f : 1.05f); q[k] = wx ? v3(x, h, z + u) : v3(x + u, h, z); } uint32_t f = MOTE_DRAW_BLEND(MOTE_BLEND_ALPHA) | MOTE_DRAW_NO_DEPTH_WRITE; uint16_t g = RGB(150, 214, 246); g_api->scene_add_tri(q[0], q[1], q[2], g, f); g_api->scene_add_tri(q[0], q[2], q[3], g, f); } } else { uint16_t gl = lit(RGB(86, 130, 176), n, dist); if (dist > 42) wallq(wx, x, y, z, 0, CELL, 1.05f, 2.25f, gl); else { wallq(wx, x, y, z, 0, 1, 1.05f, 2.25f, a); wallq(wx, x, y, z, 1, 3, 1.05f, 2.25f, gl); wallq(wx, x, y, z, 3, CELL, 1.05f, 2.25f, a); } } }
         else { wallq(wx, x, y, z, 0, CELL, 0, 0.5f, b); wallq(wx, x, y, z, 0, CELL, 0.5f, STOREY, a); }
         return;
     }
@@ -134,7 +188,7 @@ static void house(int cx, int cz, int w, int d, int fl, int paint, int roof, int
     if (g_nchest < NCHEST) { Chest *c = &g_chest[g_nchest++]; int top = fl - 1; c->p = v3(cellpos(cx + w - 1) + 2.4f, ypos(y + top * 8), cellpos(cz + d - 1) + 2.6f); c->yaw = (uint8_t)(nx() & 3); c->open = 0; if (top & 1 && w > 1) c->p.x = cellpos(cx) + 1.6f; }
 }
 void build_match(void) {
-    memset(s_head, 0xFF, sizeof s_head); s_free = NIL; g_npc = 0; g_nhouse = 0; g_nchest = 0; s_r = 4242;
+    memset(s_head, 0xFF, sizeof s_head); memset(s_sl, 0, sizeof s_sl); s_nlost = 0; s_nfall = s_ifall = 0; s_free = NIL; g_npc = 0; g_nhouse = 0; g_nchest = 0; s_r = 4242;
     for (int k = 0; k < NPLACE; k++) { const Place *P = &PLACE[k]; int cx = cellof(P->x), cz = cellof(P->z), y = yof(g_place_y[k]);
         switch (P->kind) {
         case 0: house(cx - 1, cz - 1, 2, 2, 5, 6, 5, y); house(cx - 9, cz - 7, 3, 3, 3, 1, 0, y); house(cx + 4, cz - 8, 3, 3, 3, 3, 0, y); house(cx - 9, cz + 3, 4, 2, 2, 2, 5, y); house(cx + 4, cz + 3, 3, 3, 3, 4, 0, y); house(cx - 3, cz + 6, 3, 2, 2, 7, 6, y); house(cx - 2, cz - 9, 3, 2, 2, 5, 2, y); house(cx + 8, cz - 2, 2, 3, 2, 1, 0, y); break;

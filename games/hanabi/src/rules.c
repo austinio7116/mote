@@ -88,15 +88,17 @@ uint32_t rnd(uint32_t *s) { uint32_t x = *s; x ^= x << 13; x ^= x >> 17; x ^= x 
 /* One show. First the light: every shell is placed, with all it gains, and leaves its smoke. Then the clash: beat by beat, yours against theirs. */
 void show_run(const Show *s, Result *r) {
     int hang[BEATS + 16], smoke[BEATS + 4], wall[BEATS], clear[BEATS + 16], thorn[BEATS], foefog[BEATS]; memset(hang, 0, sizeof hang); memset(smoke, 0, sizeof smoke); memset(wall, 0, sizeof wall); memset(clear, 0, sizeof clear); memset(thorn, 0, sizeof thorn); memset(foefog, 0, sizeof foefog); memset(r, 0, sizeof *r); r->killbeat = -1; r->copy = -1;
-    struct { int8_t to, col; int16_t v; int8_t up; } lit[BEATS]; int nl = 0;                      /* every shell so far: until when it hangs, and how bright it is at its end */
+    struct { int8_t to, col; int16_t v; int8_t up, at; } lit[BEATS]; int nl = 0; unsigned chain = 0, all = 0, prev = 0, topm = 0, knotm = 0, glitm = 0, snakem = 0, colm[4] = { 0 }, smk[BEATS + 4] = { 0 };                      /* every shell so far: until when it hangs, and how bright it is at its end */
     const unsigned L = s->lasting, M = s->charms; const FoeKind *F = &FOES[s->kind]; int run = (L & L_FUSE) ? s->link : 0, last = 0, lastlen = 1, nth = 0, knot = 0, longer = 0, glit = 0, top = 0, sum = 0, beats = 0, seen[4] = { 0 }, paint[3], soft = F->shield, fired = s->fired;
     for (int k = 0; k < 3; k++) paint[k] = s->paint[k]; for (int b = 0; b < BEATS; b++) hang[b] = s->over[b], smoke[b] = s->haze[b] + (b < F->fog);
     for (int b = 0; b < BEATS; b++) {
         const Foe *f = &s->foe[b]; const Shell *h = &s->sky[b];
         if (h->card >= 0) {
-            const Card *c = &CARDS[h->card]; const int x = c->x, col = c->col, n = c->n, sk = smoke[b], fox = (L & L_FOX) ? 8 : 0; int v = c->bright + h->bonus + s->grow + knot + glit, len = c->hang, up = x == X_TAIL ? n : 0, alight = 0; knot = x == X_KNOT ? n : 0; nth++; if ((L & L_HOARD) && h->rack > 0) v += h->rack;
+            const Card *c = &CARDS[h->card]; const int x = c->x, col = c->col, n = c->n, sk = smoke[b], fox = (L & L_FOX) ? 8 : 0; int v = c->bright + h->bonus + s->grow + knot + glit, len = c->hang, up = x == X_TAIL ? n : 0, alight = 0; const int bare = c->bright + h->bonus - h->rack; unsigned src = (knot ? knotm : 0) | (glit ? glitm : 0) | (longer ? snakem : 0), same = (L & L_DYE) ? all : colm[col]; knot = x == X_KNOT ? n : 0; nth++; if ((L & L_HOARD) && h->rack > 0) v += h->rack;
             for (int k = 0; k < nl; k++) alight += lit[k].to >= b; alight += s->over[b] > 0;
             const int reds = (L & L_DYE) ? seen[0] + seen[1] + seen[2] + seen[3] : seen[col];
+            if (run && (x == X_RUN || x == X_LAST || x == X_WHEEL || (L & L_CORD) || ((L & L_DANCE) && run % 3 == 2))) src |= chain; if (x == X_NIGHT || x == X_FOXFIRE || x == X_FOGLAMP) src |= smk[b]; if (x == X_EGGS) for (int k = 0; k < BEATS; k++) src |= smk[k];
+            if (x == X_NEST) for (int k = 0; k < nl; k++) if (lit[k].to >= b) src |= 1u << lit[k].at; if (x == X_ECHO || x == X_KALEI) src |= prev; if (x == X_MOCK) src |= topm; if (x == X_SUNS || x == X_FIRED || x == X_GRAND || x == X_RAINBOW) src |= all; if (x == X_SATURN) src |= colm[0] | colm[1] | colm[2]; if (x == X_SAME || x == X_SHOOT || x == X_HEART || ((L & L_PAINT) && col != PLAIN)) src |= same;
             switch (x) {
             case X_RUN: case X_LAST: v += n * run; break; case X_NIGHT: v += n * sk; break; case X_NEST: v += n * alight; break; case X_COUNT: v += n * s->round; break; case X_GRAND: v += n * beats; break; case X_THRIFT: v += n * s->spare; break;
             case X_ECHO: v += last + fox; len = lastlen; break; case X_KALEI: v += 2 * last + fox; break; case X_MOCK: v += (top > n ? n : top) + fox; break; case X_GLASS: v += f->bright; break; case X_SUNS: v += sum; break; case X_FIRED: v += fired / n; break;
@@ -110,13 +112,14 @@ void show_run(const Show *s, Result *r) {
             if (F->dim && col == F->dim - 1) v = (v + 1) / 2; if (F->brief && len > 1) len -= F->brief; if (F->dodge && nth == 1 && x != X_WALL) len = 0; if (F->thorn) thorn[b]++;
             if (x == X_STRETCH) for (int k = 0; k < nl; k++) if (lit[k].to >= b) for (int j = 0; j < n && lit[k].to < BEATS + 14; j++) { lit[k].to++; lit[k].v = (int16_t)(lit[k].v + lit[k].up); hang[lit[k].to] += lit[k].v; }
             const int hits = x == X_TWICE ? 2 : 1; if (x == X_WALL) wall[b] += v; else for (int k = 0; k < len; k++) { hang[b + k] += (v + up * k) * hits; if (x == X_PIERCE) clear[b + k] = 1; }
-            if (x != X_WALL && len > 0) { lit[nl].to = (int8_t)(b + len - 1); lit[nl].col = (int8_t)col; lit[nl].up = (int8_t)up; lit[nl++].v = (int16_t)((v + up * (len - 1)) * hits); }
+            if (x != X_WALL && len > 0) { lit[nl].to = (int8_t)(b + len - 1); lit[nl].col = (int8_t)col; lit[nl].up = (int8_t)up; lit[nl].at = (int8_t)b; lit[nl++].v = (int16_t)((v + up * (len - 1)) * hits); }
             if (x == X_FILL) for (int k = b + 1; k < BEATS; k++) if (s->sky[k].card < 0) hang[k] += v; if (x == X_SPLIT) hang[b + 1] += (v + 1) / 2; if (x == X_OPPOSE && b != BEATS - 1 - b) hang[BEATS - 1 - b] += v;
             if ((L & L_HALL) && nth == 1 && x != X_WALL && b < BEATS - 1) hang[BEATS - 1] += v; if (x == X_TWIN) hang[b + 2] += v;
             if (x == X_HEAL || x == X_PHOENIX) r->heal += n; if (x == X_FOGLAMP) r->heal += n * (sk > 3 ? 3 : sk); if (x == X_DRAW || (x == X_RELAY && run)) r->draw += n; if (x == X_POWDER) r->powder += n; if (x == X_GLITTER) glit += n;
             if (x != X_WALL) { last = v * hits; lastlen = c->x == X_ECHO ? len : c->hang; sum += v * hits; if (v * hits > top) top = v * hits; } if (run < 12) run++; fired++;
-            int sm = c->smoke - (CH(M, M_CHIME) ? 1 : 0); if (x == X_FALL) sm = BEATS; for (int k = 1; k <= sm && b + k < BEATS + 4; k++) smoke[b + k]++;
-        } else if (!hang[b] && !(L & L_FUSE)) run = 0;          /* a hanging shell keeps the link alight */
+            { int g = v - bare, m = 0; for (unsigned q = src; q; q &= q - 1) m += 2; if (g < m && x != X_NEST) g = g > 0 ? g : m; r->gain[b] = (uint8_t)(g < 0 ? 0 : g > 250 ? 250 : g); r->from[b] = (uint8_t)src; if (x == X_WALL) r->gain[b] = 0; if (v * hits >= top) topm = 1u << b; } chain |= 1u << b; all |= 1u << b; if (x != X_WALL) prev = 1u << b; colm[col] |= 1u << b; if (x == X_KNOT) knotm = 1u << b; if (x == X_GLITTER) glitm |= 1u << b; if (x == X_SNAKE) snakem = 1u << b; if (x == X_STRETCH) for (int k = 0; k < nl; k++) if (lit[k].at != b && lit[k].to >= b) r->from[b] |= (uint8_t)(1u << lit[k].at);
+            int sm = c->smoke - (CH(M, M_CHIME) ? 1 : 0); if (x == X_FALL) sm = BEATS; for (int k = 1; k <= sm && b + k < BEATS + 4; k++) smoke[b + k]++, smk[b + k] |= 1u << b;
+        } else if (!hang[b] && !(L & L_FUSE)) run = 0, chain = 0;          /* a hanging shell keeps the link alight */
         if (hang[b]) beats++; for (int k = 0; k < nl; k++) if (lit[k].to >= b) seen[lit[k].col]++;      /* a shell counts again on every beat it hangs */
         if (f->bright) for (int k = 1; k <= f->smoke; k++) smoke[b + k]++;
     }
@@ -130,6 +133,7 @@ void show_run(const Show *s, Result *r) {
         if (x == X_LEECH) r->heal += hit / 2; r->dealt += hit; r->hit[b] = (uint8_t)(hit > 250 ? 250 : hit); r->take[b] = (uint8_t)take;
         if (r->killbeat < 0) r->lost += take; if (r->killbeat < 0 && r->dealt >= s->foe_hp) r->killbeat = b;
     }
+    for (int k = 0; k < nl; k++) r->until[lit[k].at] = (uint8_t)lit[k].to;
     if (L & L_AFTER) for (int k = 0; k < BEATS; k++) { int v = hang[BEATS + k]; r->over[k] = (uint8_t)(v > 250 ? 250 : v); }
     if (L & L_WIND) for (int k = 0; k < BEATS; k++) r->haze[k] = (uint8_t)(smoke[k] > 5 ? 5 : smoke[k]);
     for (int k = 0; k < 3; k++) r->paint[k] = (uint8_t)(paint[k] > 99 ? 99 : paint[k]); r->link = (uint8_t)run; r->fired = (uint8_t)(fired > 250 ? 250 : fired);

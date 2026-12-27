@@ -23,19 +23,23 @@ static void think(Actor *a) {
     float bd = armed(a) ? 28 : 60; int got = 0; Vec3 g = a->goal;
     for (int i = 0; i < NLOOT; i++) { const Loot *l = &g_loot[i]; if (!l->on || l->age < 0) continue; if (IS_GUN(l->it.type)) { int skip = 0, room = 0; for (int k = 0; k < NSLOT; k++) { if (a->inv[k].type == l->it.type && a->inv[k].rare >= l->it.rare) skip = 1; if (!a->inv[k].type) room = 1; } if (skip || !room) continue; } if (fabsf(l->p.y - a->pos.y) > 1.7f) continue; float d = v3_len(v3_sub(l->p, a->pos)); if (d < bd) { bd = d; g = l->p; got = 1; } }
     for (int i = 0; i < g_nchest; i++) { const Chest *c = &g_chest[i]; if (c->open) continue; if (fabsf(c->p.y - a->pos.y) > 1.7f) continue; float d = v3_len(v3_sub(c->p, a->pos)) * 0.7f; if (d < bd) { bd = d; g = c->p; got = 1; } }
+    if (armed(a) && drop_wanted(a, 140, &g)) got = 1;
     if (got) { a->mode = 0; a->goal = g; return; }
     if (a->mode != 1 || dist2d(a->pos, a->goal) < 6) { a->mode = 1; if (rnd() & 1) { const Place *p = &PLACE[rnd() % NPLACE]; a->goal = v3(p->x, 0, p->z); } else { float an = frnd() * 6.28f, r = g_zone.nr * sqrtf(frnd()) * 0.8f; a->goal = v3(g_zone.nx + cosf(an) * r, 0, g_zone.nz + sinf(an) * r); }
         float dx = a->goal.x - g_zone.nx, dz = a->goal.z - g_zone.nz; if (dx * dx + dz * dz > g_zone.nr * g_zone.nr) a->goal = v3(g_zone.nx + dx * 0.4f, 0, g_zone.nz + dz * 0.4f); }
 }
 static NOINL void play(Actor *a, float dt) {
+    if (a->mt > 0) { actor_move(a, v3(0, 0, 0), 0, dt); return; }
     a->think -= dt; if (a->think <= 0) { a->think = 0.35f + frnd() * 0.3f; think(a); if (rnd() % 5 == 0) a->strafe = -a->strafe; if (a->mode != 2) loot_take(a, 0); }
     Vec3 want = v3(0, 0, 0); int jump = 0; a->focus = a->skill;
+    if (a->grounded && ((a->mode == 3 && dist2d(a->pos, a->goal) > 25) || (a->mode == 2 && a->hp < 40 && a->flash > 0.5f && zone_out(a->goal) == 0))) for (int k = 0; k < NSLOT; k++) if (a->inv[k].type == IT_PAD) { a->slot = (uint8_t)k; if (pad_place(a, 0) && a->mode == 2) { Vec3 q = v3_sub(a->pos, a->foe >= 0 ? g_a[a->foe].pos : a->goal); float l = fmaxf(1, sqrtf(q.x * q.x + q.z * q.z)); a->goal = v3(a->pos.x + q.x / l * 45, 0, a->pos.z + q.z / l * 45); } break; }        /* caught in the haze, or losing: up and away */
     if (a->mode == 2 && a->foe >= 0 && g_a[a->foe].st != A_OUT) {
         Actor *b = &g_a[a->foe]; Vec3 d = v3_sub(b->pos, a->pos); float l = dist2d(a->pos, b->pos), yaw = atan2f(d.x, d.z); int s = best_gun(a, l); if (s >= 0 && s != a->slot && a->reload <= 0 && a->cd <= 0) a->slot = (uint8_t)s; int t = a->inv[a->slot].type; float r = IS_GUN(t) && s >= 0 ? GUN[t].range : 1.5f;
         a->yaw = wrap_pi(a->yaw + clampf(wrap_pi(yaw - a->yaw), -6 * dt, 6 * dt)); a->pitch = atan2f(b->pos.y - a->pos.y, fmaxf(l, 1)); if (a->react > 0) a->react -= dt;
         float in = l > r * 0.62f ? 1 : l < r * 0.25f && s >= 0 ? -0.8f : 0.1f; Mat3 f = yaw_frame(yaw); want = v3_add(v3_scale(f.r[2], in * 5.4f), v3_scale(f.r[0], a->strafe * 3.4f * (0.5f + a->skill * 0.5f)));
         if (s < 0) { want = v3_scale(f.r[2], 6); if (l < 2) actor_swing(a); }
         else if (a->react <= 0 && fabsf(wrap_pi(yaw - a->yaw)) < 0.15f && l < r * 1.25f) { float e = (1.2f - a->skill) * (0.4f + l * 0.042f) * (1 + clampf(v3_len(b->vel) / 7, 0, 1) * 0.7f); Vec3 aim = v3_add(actor_chest(b), v3(srnd() * e, srnd() * e * 0.7f, srnd() * e)); if (gun_fire(a, aim) && !GUN[t].autof) a->cd += 0.25f * (1 - a->skill); else if (GUN[t].autof && rnd() % 60 == 0) a->react = 0.35f; }
+        if (l > 8 && l < 28 && a->react <= 0 && rnd() % 240 == 0) for (int k = 0; k < NSLOT; k++) if (a->inv[k].type == IT_GRENADE) { int o = a->slot; a->slot = (uint8_t)k; a->cd = 0; grenade_throw(a, b->pos, 1); a->slot = (uint8_t)o; break; }
         if (a->flash > 0.9f && rnd() % 100 < 14 + 26 * a->skill) wall_up(a, b->pos); if (a->flash > 0.8f && (rnd() & 7) == 0) jump = 1;
         if (a->hp < 45 && a->mats >= 10 && rnd() % 90 == 0) wall_up(a, b->pos);
     } else {
@@ -47,12 +51,13 @@ static NOINL void play(Actor *a, float dt) {
         Vec3 t; int c, k; if (a->mats < 60 && a->heard <= 0 && deco_near(a->pos, 1.2f, &t, &c, &k)) actor_swing(a);
     }
     Vec3 o = a->pos; actor_move(a, want, jump, dt);
-    if (a->mode != 2 && v3_len2(want) > 4 && dist2d(o, a->pos) < 1.2f * dt) { if (a->stuck <= -0.5f) { a->stuck = 0.9f; a->strafe = (rnd() & 1) ? 1 : -1; if (rnd() % 3 == 0) { int pc; Vec3 e = v3_add(a->pos, v3(0, 1, 0)); if (build_ray(e, yaw_frame(a->yaw).r[2], 1.6f, &pc) < 1.6f && pc >= 0) build_damage(pc, 400); } if (rnd() % 4 == 0) { a->goal = v3_add(a->pos, v3(srnd() * 25, 0, srnd() * 25)); a->mode = 1; a->think = 2.5f; } } else if (a->stuck <= 0) { a->stuck -= dt; if (a->grounded && rnd() % 30 == 0) a->vel.y = 7.5f; } } else if (a->stuck < 0) a->stuck = 0;
+    if (a->mode != 2 && v3_len2(want) > 4 && dist2d(o, a->pos) < 1.2f * dt) { if (a->stuck <= -0.3f && actor_vault(a)) a->stuck = 0; else if (a->stuck <= -0.5f) { a->stuck = 0.9f; a->strafe = (rnd() & 1) ? 1 : -1; if (rnd() % 3 == 0) { int pc; Vec3 e = v3_add(a->pos, v3(0, 1, 0)); if (build_ray(e, yaw_frame(a->yaw).r[2], 1.6f, &pc) < 1.6f && pc >= 0) build_damage(pc, 400); } if (rnd() % 4 == 0) { a->goal = v3_add(a->pos, v3(srnd() * 25, 0, srnd() * 25)); a->mode = 1; a->think = 2.5f; } } else if (a->stuck <= 0) { a->stuck -= dt; if (a->grounded && rnd() % 30 == 0) a->vel.y = 7.5f; } } else if (a->stuck < 0) a->stuck = 0;
 }
 static void rough(Actor *a, float dt) {                 /* far from you: walk straight, gather a little, now and then meet someone */
     a->think -= dt; if (zone_out(a->pos) && a->mode != 3) a->think = 0; if (dist2d(a->pos, a->goal) < 5) a->think = 0;
     if (a->think <= 0) { a->think = 6 + frnd() * 8; if (zone_out(a->pos)) { a->mode = 3; float an = frnd() * 6.28f; a->goal = v3(g_zone.nx + cosf(an) * g_zone.nr * 0.6f, 0, g_zone.nz + sinf(an) * g_zone.nr * 0.6f); } else { a->mode = 1; float an = frnd() * 6.28f, r = 25 + frnd() * 40; a->goal = v3_add(a->pos, v3(cosf(an) * r, 0, sinf(an) * r)); float dx = a->goal.x - g_zone.nx, dz = a->goal.z - g_zone.nz; if (dx * dx + dz * dz > g_zone.nr * g_zone.nr) a->goal = v3(g_zone.nx + dx * 0.5f, 0, g_zone.nz + dz * 0.5f); }
-        for (int k = 0; k < NSLOT - 1; k++) if (!a->inv[k].type) { a->inv[k] = loot_roll(g_zone.phase > 2); a->ammo += 50; break; } if (a->sh < 60) a->sh += 25; if (a->hp < 100) a->hp = fminf(100, a->hp + 30); a->mats += 20; }
+        if (a->mode == 1) drop_wanted(a, 170, &a->goal);
+        for (int k = 0; k < NSLOT - 1; k++) if (!a->inv[k].type) { a->inv[k] = loot_roll(g_zone.phase > 2); a->ammo += 50; break; } if (!a->inv[NSLOT - 1].type && rnd() % 8 == 0) a->inv[NSLOT - 1] = (Item){ IT_PAD, 0, 1 }; if (a->sh < 60) a->sh += 25; if (a->hp < 100) a->hp = fminf(100, a->hp + 30); a->mats += 20; }
     float yaw = atan2f(a->goal.x - a->pos.x, a->goal.z - a->pos.z); a->yaw = yaw; if (land_h(a->pos.x + sinf(yaw) * 4, a->pos.z + cosf(yaw) * 4) < -0.8f && a->mode != 3) a->think = 0; actor_move(a, v3_scale(yaw_frame(yaw).r[2], 4.6f), 0, dt);
 }
 #ifdef MOTE_HOST

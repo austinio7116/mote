@@ -39,7 +39,8 @@ extern const Card CARDS[NCARD]; extern const uint8_t RARITY[NCARD];
 typedef struct { int8_t bright; uint8_t col, smoke; } Foe;        /* one beat of the rival's show */
 typedef struct { int8_t card; int8_t bonus; int8_t rack; } Shell;              /* card -1: nothing here */
 typedef struct { Foe foe[BEATS]; Shell sky[BEATS]; unsigned lasting, charms; int foe_hp, grow, kind, round, spare; uint8_t over[BEATS], haze[BEATS], paint[3], link, wait, fired; } Show;      /* grow: what RISING SHOW has added; kind: whose show it is. What the last round left behind: light still hanging, smoke, what each colour has gained, the length of the chain */
-typedef struct { int dealt, lost, heal, draw, stolen, powder, killbeat; uint8_t mine[BEATS], smoke[BEATS], hit[BEATS], take[BEATS]; int8_t copy; uint8_t over[BEATS], haze[BEATS], paint[3], link, fired; } Result;
+typedef struct { int dealt, lost, heal, draw, stolen, powder, killbeat; uint8_t mine[BEATS], smoke[BEATS], hit[BEATS], take[BEATS]; int8_t copy; uint8_t over[BEATS], haze[BEATS], paint[3], link, fired;
+    uint8_t gain[BEATS], from[BEATS], until[BEATS]; } Result;      /* only for the eye: how much a shell has gained from what went before, from which beats (a bit each), and the last beat it hangs */
 void show_run(const Show *s, Result *r);                          /* exactly what will happen: used for the preview and for the real thing */
 void show_next(Show *s, const Result *r);                         /* carry over what this round leaves behind */
 int rack_gain(int card, int light, unsigned lasting);             /* what a round on the rack adds to a shell now this bright */

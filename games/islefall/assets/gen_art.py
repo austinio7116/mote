@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Islefall: the item icons for the pockets (icons.png, nine 14x9 cells) and the title lettering candidates."""
+"""Islefall: the item icons for the pockets (icons.png, fifteen 14x9 cells) and the title lettering candidates."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
@@ -12,11 +12,17 @@ ART = {   # W white body, G grey, B brown, R red, C cyan, O orange, N green
  4: ["..............", "..............", "BBGWWWWWWWWWWW", "BBBGWWWWWWWWWW", "BB.BB.BBBB....", "...B..........", "..............", "..............", ".............."],
  5: ["...GCCCCC.....", "....G..G......", "NNNNNNNNGGGGGG", "NNNNNNNN......", "N..BB.G.......", "...BB.........", "..............", "..............", ".............."],
  6: ["..............", "O.WWWWWWWW.OO.", "OOWWWWWWWWOOO.", "OOWWWWWWWWOOO.", "O.WWWWWWWW.OO.", "....BB..B.....", "....BB........", "..............", ".............."],
- 7: ["....GGGG......", "..WWWWWWWW....", "..WWWRRWWW....", "..WRRRRRRW....", "..WRRRRRRW....", "..WWWRRWWW....", "..WWWWWWWW....", "..............", ".............."],
- 8: ["......WW......", "......WW......", ".....CCCC.....", "....CCCCCC....", "....CWCCCC....", "....CWCCCC....", "....CCCCCC....", ".....CCCC.....", ".............."] }
+ 7: ["..............", "..GWWWWWWWWWW.", "..WGGWWWWWWWW.", "..WGGWG.......", "..BB.G........", ".BBB..........", ".BB...........", "..............", ".............."],
+ 8: ["......RR......", ".....RRRR.....", "WWWWWWWWWGGGGG", "WWWWWWWWWGG...", "WWGGWBB.......", "..GG.BB.......", "..GG..........", "..............", ".............."],
+ 9: ["..............", "NNNNNNNNN.....", "NNNNNNNNNGGGGG", "NN.NNNNNN...G.", "...BBOOO....G.", "...B.OOO......", ".....OOO......", "..............", ".............."],
+ 10: [".......GG.....", "........GG....", "...RRRRRRRRRR.", "BBBBBBBBBWG...", "BB.BBBBBBWG...", "....BB..GG....", ".......GG.....", "..............", ".............."],
+ 13: ["......OO......", ".....GGGO.....", "......G..O....", "....NNNNN.....", "...NNWNNNN....", "...NNNNNNN....", "...NNNNNNN....", "....NNNNN.....", ".............."],
+ 14: ["......OO......", ".....OOOO.....", "....OOOOOO....", "......OO......", "......OO......", "..CCCCCCCCCC..", ".CCCCCCCCCCCC.", ".GGGGGGGGGGGG.", ".............."],
+ 11: ["....GGGG......", "..WWWWWWWW....", "..WWWRRWWW....", "..WRRRRRRW....", "..WRRRRRRW....", "..WWWRRWWW....", "..WWWWWWWW....", "..............", ".............."],
+ 12: ["......WW......", "......WW......", ".....CCCC.....", "....CCCCCC....", "....CWCCCC....", "....CWCCCC....", "....CCCCCC....", ".....CCCC.....", ".............."] }
 K = {'W': (244, 246, 250), 'G': (140, 150, 170), 'B': (176, 112, 66), 'R': (240, 70, 64), 'C': (90, 200, 255), 'O': (255, 146, 40), 'N': (110, 200, 100)}
 def icons():
-    im = Image.new('RGBA', (14 * 9, 9), (0, 0, 0, 0))
+    im = Image.new('RGBA', (14 * 15, 9), (0, 0, 0, 0))
     for i, rows in ART.items():
         for y, r in enumerate(rows):
             for x, c in enumerate(r):

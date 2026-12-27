@@ -99,7 +99,7 @@ int   deco_blocks(Vec3 o, Vec3 d, float maxd);
 #define CELL 4.0f
 #define STOREY 3.2f
 enum { P_FLOOR, P_WX, P_WZ, P_RAMP };    /* a wall on the cell's low-x edge, its low-z edge; ramps climb towards var: 0 +z 1 +x 2 -z 3 -x */
-enum { W_SOLID, W_DOOR, W_WINDOW };
+enum { W_SOLID, W_DOOR, W_WINDOW, W_BROKEN };        /* a window, its glass whole or gone */
 typedef struct { uint8_t cx, cz, y, kind, var, look, hp, house; uint16_t next; } Piece;   /* y in 0.4 m steps up from -4 m */
 #define MAXPIECE 2100
 extern Piece g_pc[MAXPIECE]; extern int g_npc;
@@ -116,6 +116,11 @@ float build_ceiling(Vec3 p, float feet);
 void  build_push(Vec3 *p, float feet, float r);
 float build_ray(Vec3 o, Vec3 d, float maxd, int *piece);
 void  build_damage(int i, float dmg);
+int   build_vault(Vec3 p, Vec3 dir, float feet, Vec3 *to, float *over, int *piece);   /* a window (1) or a ledge (2) to climb, just ahead */
+void  build_glass(Vec3 o, Vec3 d, float len);   /* break the panes a shot goes through */
+void  build_smash(int piece);
+void  build_update(float dt);                  /* what has lost its footing comes down */
+void  build_debris(void);
 static inline int cellof(float v) { return (int)floorf((v + WORLD) / CELL); }
 static inline float cellpos(int c) { return c * CELL - WORLD; }
 static inline float ypos(int y) { return y * 0.4f - 4.0f; }
@@ -124,17 +129,18 @@ int   build_snap(int cx, int cz, float feet);   /* the level a new piece takes h
 float world_ray(Vec3 o, Vec3 d, float maxd, int *piece);
 
 /* ------------------------------------------------------------ things to carry */
-enum { IT_NONE, IT_PISTOL, IT_SMG, IT_RIFLE, IT_SHOTGUN, IT_SNIPER, IT_LAUNCHER, IT_MEDKIT, IT_SHIELD, IT_AMMO, IT_MATS, IT_N };
-#define IS_GUN(t) ((t) >= IT_PISTOL && (t) <= IT_LAUNCHER)
+enum { IT_NONE, IT_PISTOL, IT_SMG, IT_RIFLE, IT_SHOTGUN, IT_SNIPER, IT_LAUNCHER, IT_REVOLVER, IT_BURST, IT_LMG, IT_CROSSBOW, IT_MEDKIT, IT_SHIELD, IT_GRENADE, IT_PAD, IT_AMMO, IT_MATS, IT_N };
+#define IT_LASTGUN IT_CROSSBOW
+#define IS_GUN(t) ((t) >= IT_PISTOL && (t) <= IT_LASTGUN)
 typedef struct { const char *name; float dmg, rate, range, spread, reload; uint8_t mag, pellets, cost, autof; } GunDef;
-extern const GunDef GUN[IT_LAUNCHER + 1];
+extern const GunDef GUN[IT_LASTGUN + 1];
 extern const float RARE[5]; extern const uint16_t RARECOL[5];
 typedef struct { uint8_t type, rare, n; } Item;                  /* n: rounds in the magazine, or how many */
 #define NSLOT 4
 /* ------------------------------------------------------------ people */
 #define NACT 24
-#define NOUTFIT 8
-typedef struct { const char *name; uint8_t head; uint16_t top, pants, hat, skin; } Outfit;
+#define NOUTFIT 12
+typedef struct { const char *name; uint8_t head, fem; uint16_t top, pants, hat, skin; } Outfit;
 extern const Outfit OUTFIT[NOUTFIT];
 enum { A_PLANE, A_FALL, A_GLIDE, A_GROUND, A_OUT };
 typedef struct {
@@ -142,6 +148,9 @@ typedef struct {
     Vec3 pos, vel; float yaw, pitch;
     float hp, sh; Item inv[NSLOT]; int16_t ammo, mats;
     float cd, reload, use, swing, flash, kick, phase, run, land;   /* timers: next shot, reloading, healing, a swing, just hit, recoil; the run */
+    float mt, mdur; Vec3 m0, m1; float mover;                      /* climbing: time left, how long, from, to, over what height */
+    uint8_t lift;                                                  /* thrown up by a launch pad: the glider opens at the top */
+    uint8_t burst; Vec3 baim;                                      /* the rest of a burst */
     int8_t target; float focus;                                    /* who it is locked on to, and how well (0..1) */
     /* a bot */
     uint8_t mode, dropat; float think, skill, react, strafe, stuck, heard; Vec3 goal; int8_t foe;
@@ -150,6 +159,7 @@ extern Actor g_a[NACT];
 #define ME (&g_a[0])
 void actor_spawn(int i, int outfit);
 void actor_move(Actor *a, Vec3 want, int jump, float dt);          /* want: the ground velocity wished for */
+int  actor_vault(Actor *a);                                       /* climb whatever is ahead; 1 if it could */
 void actor_draw(const Actor *a);
 void actor_draw_at(int outfit, Vec3 pos, float yaw, float t, int item);
 void actor_hurt(Actor *a, float dmg, int from, int head);
@@ -174,6 +184,12 @@ void fight_draw(void);
 int  gun_fire(Actor *a, Vec3 aim);                                 /* 1 if a shot went off */
 void gun_tick(Actor *a, float dt);
 void actor_swing(Actor *a);
+void grenade_throw(Actor *a, Vec3 at_, int aimed);
+typedef struct { Vec3 p; float gy; uint8_t on; } Drop; extern Drop g_drop[2];        /* a supply crate: 1 coming down, 2 on the ground */
+typedef struct { Vec3 p; float t; uint8_t on; } Pad; extern Pad g_pad[10];
+void drop_send(Vec3 at_, float height);
+int  pad_place(Actor *a, float ahead);
+int  drop_wanted(const Actor *a, float reach, Vec3 *at_);         /* one this bot would run for */
 int  item_use(Actor *a, float dt);                                 /* healing: hold; 1 while busy */
 void loot_drop(Vec3 p, Item it);
 Item loot_roll(int good);
@@ -194,7 +210,7 @@ void bots_update(float dt);
 int  zone_out(Vec3 p);
 
 /* ------------------------------------------------------------ the glass */
-extern int g_building, g_offer; extern float g_hitmark; extern int g_lbheld;
+extern int g_building, g_offer, g_climb, g_crossy; extern float g_hitmark; extern int g_lbheld;
 void hud_draw(uint16_t *fb);
 void hud_text(uint16_t *fb, int x, int y, int col, const char *s);     /* 0 green 1 amber 2 red 3 white 4 cyan 5 dim */
 void hud_textc(uint16_t *fb, int cx, int y, int col, const char *s);
@@ -208,7 +224,7 @@ void hud_map(uint16_t *fb, int x0, int y0, int size, int full);
 void hud_bigtext(uint16_t *fb, int size, int y, uint16_t col, const char *s);
 const char *actor_name(int i);
 
-enum { SX_PISTOL, SX_SMG, SX_RIFLE, SX_SHOTGUN, SX_SNIPER, SX_LAUNCH, SX_BOOM, SX_HIT, SX_CHOP, SX_BUILD, SX_JUMP, SX_PICKUP, SX_CHEST, SX_HEAL, SX_DOWN, SX_WIN, SX_WIND, SX_CLICK, SX_OK, SX_LOCK, SX_STEP, SX_WARN, SX_N };
+enum { SX_PISTOL, SX_SMG, SX_RIFLE, SX_SHOTGUN, SX_SNIPER, SX_LAUNCH, SX_BOOM, SX_HIT, SX_CHOP, SX_BUILD, SX_JUMP, SX_PICKUP, SX_CHEST, SX_HEAL, SX_DOWN, SX_WIN, SX_WIND, SX_CLICK, SX_OK, SX_LOCK, SX_STEP, SX_WARN, SX_GLASS, SX_BOW, SX_N };
 void sfx(int id, float vol);
 void sfx_at(int id, Vec3 p, float vol);
 #endif

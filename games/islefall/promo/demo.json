@@ -1,13 +1,13 @@
 {
- "title": "islefall_demo_thumby_color",
+ "title": "islefall_demo",
  "dt_ms": 33,
  "stills": [],
  "clips": [
   {
    "name": "title",
-   "frames": 84,
+   "frames": 100,
    "env": {},
-   "keys": "down:24-25 right:36-37 right:50-51"
+   "keys": "down:24-25 right:34-35 right:46-47 right:58-59 right:70-71"
   },
   {
    "name": "drop",
@@ -27,38 +27,12 @@
    }
   },
   {
-   "name": "chop",
-   "frames": 100,
-   "env": {
-    "ISLE_AT": "-46 40 1.2 0"
-   },
-   "keys": "up:10-40 b:45-100"
-  },
-  {
    "name": "build",
    "frames": 190,
    "env": {
     "ISLE_AT": "-60 -60 0.5"
    },
    "keys": "rb:10-170 up:20-120 a:20-120 b:128-132 lb:150-152"
-  },
-  {
-   "name": "shotgun",
-   "frames": 200,
-   "env": {
-    "ISLE_DEMO": "1",
-    "ISLE_AT": "-150 -5 -0.6 4",
-    "ISLE_FOE": "7"
-   }
-  },
-  {
-   "name": "sniper",
-   "frames": 200,
-   "env": {
-    "ISLE_DEMO": "1",
-    "ISLE_AT": "-20 70 2.8 5",
-    "ISLE_FOE": "34"
-   }
   },
   {
    "name": "rocket",
@@ -84,13 +58,83 @@
    "env": {
     "ISLE_END": "1"
    }
+  },
+  {
+   "name": "window",
+   "frames": 75,
+   "env": {
+    "ISLE_AT": "-60 -60 0.5",
+    "ISLE_WIN": "2"
+   },
+   "keys": "up:15-70 a:20-22"
+  },
+  {
+   "name": "crate",
+   "frames": 205,
+   "env": {
+    "ISLE_AT": "60 165 0",
+    "ISLE_DROP": "22",
+    "ISLE_OUTFIT": "3"
+   },
+   "keys": "up:95-170"
+  },
+  {
+   "name": "pad",
+   "frames": 190,
+   "env": {
+    "ISLE_AT": "-150 -5 -0.6 14",
+    "ISLE_OUTFIT": "1"
+   },
+   "keys": "b:15-17 up:35-60 up:80-185"
+  },
+  {
+   "name": "collapse",
+   "frames": 85,
+   "env": {
+    "ISLE_AT": "60 165 0",
+    "ISLE_TOPPLE": "1",
+    "ISLE_OUTFIT": "7"
+   },
+   "keys": ""
+  },
+  {
+   "name": "grenade",
+   "frames": 168,
+   "env": {
+    "ISLE_AT": "-150 -5 -0.6 13",
+    "ISLE_FOE": "14",
+    "ISLE_OUTFIT": "4"
+   },
+   "keys": "lb:10-160 b:40-42 b:85-87 b:130-132"
+  },
+  {
+   "name": "machinegun",
+   "frames": 200,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_AT": "-150 -5 -0.6 9",
+    "ISLE_FOE": "16",
+    "ISLE_OUTFIT": "3"
+   },
+   "keys": ""
+  },
+  {
+   "name": "revolver",
+   "frames": 200,
+   "env": {
+    "ISLE_DEMO": "1",
+    "ISLE_AT": "60 165 0 7",
+    "ISLE_FOE": "14",
+    "ISLE_OUTFIT": "7"
+   },
+   "keys": ""
   }
  ],
  "cut": [
   [
    "title",
    0,
-   84
+   100
   ],
   [
    "drop",
@@ -100,17 +144,22 @@
   [
    "drop",
    268,
-   520
+   500
   ],
   [
-   "rifle",
+   "window",
    0,
-   235
+   75
   ],
   [
-   "chop",
-   42,
-   100
+   "crate",
+   35,
+   205
+  ],
+  [
+   "revolver",
+   0,
+   165
   ],
   [
    "build",
@@ -118,19 +167,34 @@
    186
   ],
   [
-   "shotgun",
-   8,
+   "collapse",
+   10,
+   80
+  ],
+  [
+   "pad",
+   5,
+   190
+  ],
+  [
+   "machinegun",
+   30,
    195
   ],
   [
-   "sniper",
+   "grenade",
+   25,
+   168
+  ],
+  [
+   "rifle",
    0,
-   130
+   160
   ],
   [
    "rocket",
    20,
-   200
+   190
   ],
   [
    "haze",

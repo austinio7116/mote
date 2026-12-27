@@ -63,4 +63,6 @@ static void syn_play(const MoteSfx *p, float gain) { uint8_t h = s_asked; if ((u
 static int syn_fill(int16_t *out, int n) { while (s_begun != s_asked) { __sync_synchronize(); int a = s_begun % ASK; syn_begin(s_ask[a].p, s_ask[a].gain); __sync_synchronize(); s_begun++; }
     int32_t m[64]; for (int o = 0; o < n; o += 64) { int c = n - o > 64 ? 64 : n - o; memset(m, 0, c * 4); for (int i = 0; i < SYN; i++) if (s_syn[i].on) { if (s_syn[i].plain) syn_plain(&s_syn[i], m, c); else syn_full(&s_syn[i], s_echo[i], m, c); } for (int i = 0; i < c; i++) out[o + i] = (int16_t)(m[i] > 32767 ? 32767 : m[i] < -32768 ? -32768 : m[i]); } return n;
 }
-static void syn_start(void) { for (int i = 0; i < 257; i++) s_syntab[i] = sinf(i * .024543693f); if (mote->audio_set_stream) mote->audio_set_stream(syn_fill); }
+#define MUSIC_LOUD .55f      /* against the game's sounds; 1 is as loud as they are */
+#include "music.inc"
+static void syn_start(void) { for (int i = 0; i < 257; i++) s_syntab[i] = sinf(i * .024543693f); music_start(syn_fill); music_want = 0; }
