@@ -1,0 +1,10 @@
+# volley: peg
+wave 2
+freq 0.42474 0 -0.14649 0
+duty 0 0
+vib 0 0
+env 0.021 0.046957 0 0.14087
+lpf 1 0 0
+hpf 0 0
+pha 0.48486 0
+arp 0 0

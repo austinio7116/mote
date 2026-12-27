@@ -1,0 +1,10 @@
+# volley: cricket
+wave 0
+freq 1.0097 0 0 0
+duty 0 0
+vib 0.5 0.7358
+env 0.066407 0.14849 0 0.11502
+lpf 0.441 0 0
+hpf 0.68047 0
+pha 0.045374 0
+arp 0 0

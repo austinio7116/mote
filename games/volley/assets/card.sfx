@@ -1,0 +1,10 @@
+# volley: card
+wave 3
+freq 1.2136 0 0 0
+duty 0 0
+vib 0 0
+env 0.042 0.066407 0 0.14087
+lpf 0.35779 0 0
+hpf 0.48117 0
+pha 0.045374 0
+arp 0 0

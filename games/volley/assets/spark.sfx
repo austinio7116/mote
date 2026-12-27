@@ -1,0 +1,10 @@
+# volley: spark
+wave 2
+freq 0.66629 0 0 0
+duty 0 0
+vib 0 0
+env 0.021 0.029698 0 0.19922
+lpf 1 0 0
+hpf 0 0
+pha 0.30959 0
+arp 0 0

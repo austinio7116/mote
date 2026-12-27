@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-27T20:51:08+00:00",
+ "generated": "2026-12-27T21:03:22+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -129,6 +129,47 @@
      "file": "games/linux/x86_64/libmg_fairway.so",
      "size": 1289448,
      "sha256": "76de2a913edbe6ce739f619e5530a713bcd4fcc25855d7805d3f710b572ddb70"
+    }
+   }
+  },
+  {
+   "id": "volley",
+   "name": "Volley",
+   "author": "austinio7116",
+   "version": "0.12.0",
+   "abi": 47,
+   "size": 871856,
+   "sha256": "9b1a46aea01b8294a0fbd25de1623c56eaaf8b9756b4d7d79cb48f3041ee7722",
+   "file": "games/Volley.mote",
+   "icon": "img/gallery/volley-icon.png",
+   "thumb": "img/gallery/volley-1.png",
+   "screenshots": [
+    "img/gallery/volley-1.png",
+    "img/gallery/volley-2.png",
+    "img/gallery/volley-3.png",
+    "img/gallery/volley-4.png"
+   ],
+   "tag": "Tennis and a roguelike with bosses that learn",
+   "desc": "Tennis with topspin, flat shots, slices, lobs, drop shots and smashes. A hoop shows where to meet the ball, and holding the button lets you slide the target to where you want to hit it. Play single matches on ten courts of grass, clay, hard and indoor against 63 opponents with styles and habits, win tournaments, or climb the ranking in a CAREER of ten events a season. In ROGUE RALLY, a roguelike run through four worlds, every point costs a heart. Collect 61 magic tricks, such as a kangaroo ball that jumps over their head and a seagull that carries your lob to the corner, train speed, power and spin, and beat four of the eight bosses. The bosses watch every match of your runs and learn with small neural networks how you play. Eight characters, 28 achievements, and sounds from real rackets, balls and crowds.",
+   "guide": "volley-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_volley.so",
+     "size": 1103208,
+     "sha256": "660e78d321a3f56b9b8fa19a73f5df98bd4de565dfb3d23677c39e5fcc5c36b3"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_volley.so",
+     "size": 1126244,
+     "sha256": "936319b91acf6cff91d7ee7b8ac346aa076658fd25747237e6bfc332485f50fa"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_volley.so",
+     "size": 993984,
+     "sha256": "f80859438c397cc20fbee47f9ed06061fea8544c418bcd38ff7913e3577978c7"
     }
    }
   },
@@ -472,10 +513,10 @@
    "id": "boostball",
    "name": "Boostball",
    "author": "austinio7116",
-   "version": "1.0.0",
+   "version": "1.1.1",
    "abi": 47,
-   "size": 164260,
-   "sha256": "0f298f3d21fd6f5d16f87a5dc398ca5a4c3fb53aff5f3411cb9df22cc06eab37",
+   "size": 595900,
+   "sha256": "a491c32dcbd5c1facab594bc862555c637eca29bf43ed0d66b9cfda07d84a4f2",
    "file": "games/Boostball.mote",
    "icon": "img/gallery/boostball-icon.png",
    "thumb": "img/gallery/boostball-1.png",
@@ -486,26 +527,26 @@
     "img/gallery/boostball-4.png"
    ],
    "tag": "Rocket-car football",
-   "desc": "Football with rocket-powered cars and one giant ball, in a floodlit stadium full of cheering fans. Drive, jump, double jump, flip into the ball for power shots, powerslide, and boost into the air for aerials with full pitch, turn and roll control. Collect boost from 18 pads, and go supersonic to destroy opposing cars. Play 1v1, 2v2 or 3v3 against named AI teams. In CAREER, climb from the Street League to the World League: every season is a five-match league, where the top two go up, and a knockout cup. QUICK MATCH sets the team size, four AI levels, match length, an ice puck instead of the ball, and variations: low gravity, giant ball, fast speed, unlimited boost, first goal wins. Five interactive LESSONS teach every move step by step, four star-rated CHALLENGES test them (striker, goalkeeper, aerials, a gate time trial), and FREE PLAY is an empty arena to practise in. Credits from every match unlock four car bodies, stripe colours, boost trail colours and goal explosion colours in the GARAGE.",
+   "desc": "Football with rocket-powered cars and one giant ball, in four arenas full of cheering fans. Drive, jump, double jump, flip into the ball for power shots, powerslide, and boost into the air for aerials with full pitch, turn and roll control. Collect boost from 18 pads, and go supersonic to destroy opposing cars. Play 1v1, 2v2 or 3v3 against named AI teams. In CAREER, climb from the Street League to the World League: every season is a five-match league, where the top two go up, and a knockout cup. QUICK MATCH sets the team size, four AI levels, match length, an ice puck instead of the ball, and variations: low gravity, giant ball, fast speed, unlimited boost, first goal wins. Five interactive LESSONS teach every move step by step, four star-rated CHALLENGES test them (striker, goalkeeper, aerials, a gate time trial), and FREE PLAY is an empty arena to practise in. Credits from every match unlock four car bodies, stripe colours, boost trail colours and goal explosion colours in the GARAGE. New in 1.1: every car, arena, goal and menu drawn again, and four arenas to play in.",
    "guide": "boostball-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_boostball.so",
-     "size": 161248,
-     "sha256": "ad3c3f43f78c075671810fff1ed2d1f763749241e17ce32462770c06ad2516ef"
+     "size": 601520,
+     "sha256": "29aeb4efdddcc2896ca906b8e3b2c2a63262a8ff60a88d0a5528abd7af064995"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_boostball.so",
-     "size": 172092,
-     "sha256": "f43175a7d2cb1aec277319b5a2bd65e86cc8e7a14404bcb960a890e45130ceda"
+     "size": 612416,
+     "sha256": "0389c88322ef504fc2ddf868ea4fd3004e7fd42c2f4e573a1f4e144331d955e4"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_boostball.so",
-     "size": 182712,
-     "sha256": "52e335c9acb138018b8b95ccbb20bd74eb0168b342bd14ef27781be0795f64e7"
+     "size": 629240,
+     "sha256": "51a4ea972173e04e220f3f477cbfd7d11a044480ec42f5cae5c02370ad8159da"
     }
    }
   },

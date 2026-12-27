@@ -1,4 +1,3 @@
-# Boostball car materials
 newmtl body
 Kd 0.850 0.850 0.880
 
@@ -6,29 +5,32 @@ newmtl decal
 Kd 0.960 0.960 0.980
 
 newmtl glass
-Kd 0.090 0.130 0.200
+Kd 0.100 0.140 0.220
 
 newmtl dark
-Kd 0.100 0.100 0.120
+Kd 0.130 0.140 0.170
 
-newmtl wing
-Kd 0.160 0.160 0.190
+newmtl black
+Kd 0.050 0.050 0.060
 
 newmtl metal
-Kd 0.450 0.470 0.520
-
-newmtl nozzle
-Kd 1.000 0.550 0.150
+Kd 0.600 0.630 0.700
 
 newmtl lamp
-Kd 1.000 0.970 0.750
+Kd 1.000 0.970 0.800
 
 newmtl tail
-Kd 1.000 0.180 0.140
+Kd 1.000 0.130 0.100
 
-newmtl tire
-Kd 0.070 0.070 0.080
+newmtl fire
+Kd 1.000 0.580 0.160
 
-newmtl hub
-Kd 0.750 0.770 0.820
+newmtl tyre
+Kd 0.090 0.090 0.100
+
+newmtl rim
+Kd 0.780 0.800 0.860
+
+newmtl rimd
+Kd 0.200 0.210 0.250
 

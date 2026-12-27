@@ -1,0 +1,10 @@
+# volley: whoosh
+wave 3
+freq 1.4082 0 0 0
+duty 0 0
+vib 0 0
+env 0.14849 0.081332 0 0.21
+lpf 0.19253 0.27504 0.4
+hpf 0.29841 0
+pha 0.045374 0
+arp 0 0

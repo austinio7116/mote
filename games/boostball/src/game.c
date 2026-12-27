@@ -32,18 +32,14 @@
 #include "car_bruiser.rig.h"
 #include "car_dart.rig.h"
 #include "car_hammer.rig.h"
+#include "car_lo.rig.h"            /* the same four, for when they are far away */
+#include "car_bruiser_lo.rig.h"
+#include "car_dart_lo.rig.h"
+#include "car_hammer_lo.rig.h"
 #include "puck.h"             /* ice puck model */
-#include "ball.h"        /* ball_img: equirect ball texture */
-#include "crowd_b.h"     /* stand crowds: blue end / orange end / sides */
-#include "crowd_o.h"
-#include "crowd_n.h"
-#include "ads.h"         /* kickboard + balcony adverts */
-#include "glass.h"       /* upper wall glass */
-#include "net.h"         /* goal net (colour-keyed holes) */
 #include "glows.h"       /* additive glows: warm / orange / blue / white-hot */
 #include "puff.h"        /* smoke */
 #include "marker.h"      /* team arrows over cars */
-#include "logo.h"        /* title logo */
 #include "beep.sfx.h"
 #include "go.sfx.h"
 #include "jump.sfx.h"
@@ -57,7 +53,7 @@
 
 MOTE_GAME_MODULE();
 MOTE_GAME_META("Boostball", "austinio7116");
-MOTE_GAME_VERSION("1.0.0");
+MOTE_GAME_VERSION("1.1.1");
 #ifdef MOTE_MODULE_BUILD
 #include "mote_module.h"
 MOTE_MODULE_HEADER();
@@ -178,6 +174,7 @@ typedef struct {
     int   secs;                    /* match length */
     int   puck;                    /* ice puck instead of the ball */
     int   lowgrav, bigball, fast, infboost, golden;
+    int   arena;                   /* 1 + which arena; 0 the city stadium */
 } MatchCfg;
 static MatchCfg mc = { MK_EXHIB, 3, 1, 1, 180, 0, 0, 0, 0, 0, 0 };
 static int   g_state = ST_TITLE;
@@ -190,9 +187,11 @@ static int   g_goal_team;
 static float g_time;              /* free-running time (anims) */
 static int   g_ballcam = 1;
 static int   g_showfps;           /* LB on the title screen: frame-rate readout */
+static float g_go;                 /* GO! is on the screen this much longer */
 static float g_toast_t; static const char *g_toast; static int g_toast_big;
 static void toast(const char *t, float secs, int big) { g_toast = t; g_toast_t = secs; g_toast_big = big; }
 static int   g_last_touch = -1;
+static int   g_venue = 1;          /* which arena (stadium.inc) */
 static float g_goal_speed; static int g_goal_scorer = -1;
 static float g_crowd_swell;
 static int   g_stat[4];            /* the player's goals, shots, saves, demolitions */
@@ -252,7 +251,6 @@ static const MoteFont *g_fmed = 0, *g_fbig = 0;
 
 /* ball texture: the baker may pack <=16 colours at 4bpp; the sphere impostor
  * reads one index per byte, so unpack once at init */
-static uint8_t       s_ball_idx[128 * 64];
 static MoteSphereTex s_ball_tex;
 
 /* ===================================================================== */
@@ -330,7 +328,7 @@ static float near_gain(Vec3 p) {
 enum { GL_WARM = 0, GL_ORANGE = 1, GL_BLUE = 2, GL_HOT = 3 };
 static int team_glow(int team) { return team == 0 ? GL_BLUE : GL_ORANGE; }
 
-enum { PK_SPARK, PK_SMOKE, PK_DEBRIS };
+enum { PK_SPARK, PK_SMOKE, PK_DEBRIS, PK_PAPER };
 static int part_next;
 static Part *part_new(void) {
     for (int k = 0; k < NPART; k++) {
@@ -382,6 +380,8 @@ static void parts_sim(float dt) {
         if (q->kind == PK_SMOKE) {
             q->v = v3_scale(q->v, expf(-2.5f * dt));
             q->v.y += 0.8f * dt;
+        } else if (q->kind == PK_PAPER) {
+            q->v = v3_scale(q->v, expf(-1.1f * dt)); q->v.y -= 3.2f * dt; if (q->p.y < .08f) { q->p.y = .06f; q->v = v3(0, 0, 0); continue; }
         } else {
             q->v.y -= GRAV * 0.55f * dt;
             q->v = v3_scale(q->v, expf(-1.2f * dt));
@@ -400,7 +400,11 @@ static void parts_draw(void) {
         Part *q = &part[i];
         if (q->life <= 0) continue;
         float k = q->life / q->max;
-        if (q->kind == PK_SMOKE)
+        if (q->kind == PK_PAPER) {
+            static const uint16_t C[2][3] = { { MOTE_RGB565(50, 130, 255), MOTE_RGB565(150, 220, 255), 0xFFFF }, { MOTE_RGB565(255, 120, 20), MOTE_RGB565(255, 214, 80), 0xFFFF } };
+            const float a = q->life * 7 + i, s = q->size; const Vec3 u = v3(cosf(a) * s, sinf(a * .7f) * s * .6f, sinf(a) * s), w = v3(-sinf(a) * s * .5f, cosf(a * 1.3f) * s * .5f, cosf(a) * s * .5f);
+            mote->scene_add_tri(v3_sub(q->p, u), v3_add(q->p, w), v3_add(q->p, u), shade(C[q->cell & 1][i % 3], .7f + .3f * sinf(a)), 0); mote->scene_add_tri(v3_sub(q->p, u), v3_add(q->p, u), v3_sub(q->p, w), shade(C[q->cell & 1][i % 3], .8f), 0);
+        } else if (q->kind == PK_SMOKE)
             mote->scene_add_billboard(q->p, &puff_img, 0, 0, 0, 0, q->size * (1.6f - 0.8f * k), MOTE_BLEND_ALPHA);
         else
             mote->scene_add_billboard(q->p, &glows_img, q->cell * 16, 0, 16, 16, q->size * (0.3f + 0.7f * k), MOTE_BLEND_ADD);
@@ -601,7 +605,7 @@ static void kickoff_reset(void) {
     }
 }
 
-static void mode_setup(void);
+static void mode_setup(void); static void floor_colours(void);
 static void match_start(void) {
     int per = mc.per;
     g_ncar = (mc.kind == MK_FREE || mc.kind == MK_LESSON || mc.kind == MK_CHAL) ? 1 : per * 2;
@@ -632,7 +636,11 @@ static void match_start(void) {
     if (getenv("BB_CLOCK")) g_clock = (float)atof(getenv("BB_CLOCK"));
 #endif
     g_overtime = 0;
-    pads_reset();
+    g_venue = mc.arena ? mc.arena - 1 : 1;
+#ifdef MOTE_HOST
+    if (getenv("BB_ARENA")) g_venue = atoi(getenv("BB_ARENA"));
+#endif
+    pads_reset(); floor_colours();
     kickoff_reset();
     for (int i = 0; i < NPART; i++) part[i].life = 0;
     g_state = ST_COUNT; g_timer = 0; g_count = 3;
@@ -1293,30 +1301,6 @@ static void camera_update(float dt, int snap) {
 static float g_cam_yaw, g_cam_pitch;
 static const float FOCAL = 64.0f / 0.7002f;      /* fov 70: 64 / tan(35 deg) */
 
-#define NSTAR 48
-static float star_az[NSTAR], star_el[NSTAR]; static uint8_t star_b[NSTAR];
-
-static void bg_sky(uint16_t *fb, int y0, int y1) {
-    float hz = 64.0f - FOCAL * tanf(clampf(g_cam_pitch, -1.2f, 1.2f));
-    for (int y = y0; y < y1; y++) {
-        float t = clampf((hz - y) / 110.0f, 0, 1);          /* 0 at the horizon, 1 high up */
-        int r = (int)(46 - 40 * t), g = (int)(44 - 36 * t), b = (int)(78 - 52 * t);
-        if (y > hz) { r = 16; g = 18; b = 30; }
-        uint16_t c = MOTE_RGB565(r, g, b);
-        uint16_t *row = fb + y * 128;
-        for (int x = 0; x < 128; x++) row[x] = c;
-    }
-    for (int i = 0; i < NSTAR; i++) {
-        float da = wrap_pi(star_az[i] - g_cam_yaw);
-        if (fabsf(da) > 0.75f) continue;
-        int x = 64 + (int)(FOCAL * tanf(da));
-        int y = (int)(hz - FOCAL * tanf(star_el[i]));
-        if (x < 0 || x > 127 || y < y0 || y >= y1) continue;
-        uint8_t v = star_b[i];
-        fb[y * 128 + x] = MOTE_RGB565(v, v, v + 20 > 255 ? 255 : v + 20);
-    }
-}
-
 static void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, uint16_t base, uint32_t fl) {
     Vec3 n = v3_norm(v3_cross(v3_sub(b, a), v3_sub(c, a)));
     uint16_t col = shade(base, shade_k(n));
@@ -1328,306 +1312,45 @@ static void quad_flat(Vec3 a, Vec3 b, Vec3 c, Vec3 d, uint16_t col, uint32_t fl)
     mote->scene_add_tri(a, c, d, col, fl);
 }
 
-/* ---- static stadium geometry: textured quads built once ---------------- */
-typedef struct {
-    Mesh m; MeshVert v[4]; MeshFace f[2];
-    uint8_t uv[12], uv2[12];      /* uv2: the crowd's cheering frame */
-    Vec3 c; uint8_t kind;
-} TQuad;
-enum { TQ_FIELD, TQ_BOARD, TQ_CROWD, TQ_BALCONY, TQ_NET, TQ_GLASS };
-#define MAXTQ 300
-static TQuad tq[MAXTQ];
-static int ntq;
-
-/* p0 bottom-left, p1 bottom-right, p2 top-right, p3 top-left (as seen from the
- * side the face is lit from); uv rect u0..u1 x v0(top)..v1(bottom), 0..255 */
-static TQuad *tquad(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, const MoteImage *img,
-                    int u0, int v0, int u1, int v1, Vec3 face_toward, int kind) {
-    if (ntq >= MAXTQ) return 0;
-    TQuad *q = &tq[ntq++];
-    /* keep the image the right way round for whoever looks at the lit side */
-    if (v3_dot(v3_cross(v3_sub(p1, p0), v3_sub(p3, p0)), face_toward) > 0) {
-        Vec3 t = p0; p0 = p1; p1 = t; t = p2; p2 = p3; p3 = t;
-    }
-    Vec3 P[4] = { p0, p1, p2, p3 };
-    Vec3 c = v3_scale(v3_add(v3_add(p0, p1), v3_add(p2, p3)), 0.25f);
-    /* opaque tiles overlap their neighbours by a few cm: shared edges between
-     * separate meshes are not watertight, and a gap shows the sky through the floor */
-    if (kind != TQ_GLASS && kind != TQ_NET)
-        for (int i = 0; i < 4; i++) {
-            Vec3 d = v3_sub(P[i], c);
-            float l = v3_len(d);
-            if (l > 0.01f) P[i] = v3_add(P[i], v3_scale(d, 0.05f / l));
-        }
-    float sc = 0.01f, br = 0;
-    for (int i = 0; i < 4; i++) {
-        Vec3 d = v3_sub(P[i], c);
-        if (fabsf(d.x) > sc) sc = fabsf(d.x);
-        if (fabsf(d.y) > sc) sc = fabsf(d.y);
-        if (fabsf(d.z) > sc) sc = fabsf(d.z);
-        if (v3_len(d) > br) br = v3_len(d);
-    }
-    for (int i = 0; i < 4; i++) {
-        Vec3 d = v3_scale(v3_sub(P[i], c), 127.0f / (sc * 1.01f));
-        q->v[i] = (MeshVert){ (int8_t)lrintf(d.x), (int8_t)lrintf(d.y), (int8_t)lrintf(d.z) };
-    }
-    Vec3 n = v3_scale(v3_norm(v3_cross(v3_sub(p1, p0), v3_sub(p3, p0))), -1);
-    int8_t nx = (int8_t)lrintf(n.x * 127), ny = (int8_t)lrintf(n.y * 127), nz = (int8_t)lrintf(n.z * 127);
-    q->f[0] = (MeshFace){ 0, 1, 2, nx, ny, nz };
-    q->f[1] = (MeshFace){ 0, 2, 3, nx, ny, nz };
-    uint8_t U0 = (uint8_t)u0, U1 = (uint8_t)u1, V0 = (uint8_t)v0, V1 = (uint8_t)v1;
-    uint8_t uv[12] = { U0, V1, U1, V1, U1, V0,   U0, V1, U1, V0, U0, V0 };
-    memcpy(q->uv, uv, 12); memcpy(q->uv2, uv, 12);
-    q->m = (Mesh){ .verts = q->v, .faces = q->f, .nverts = 4, .nfaces = 2, .color = 0xFFFF,
-                   .scale = sc * 1.01f, .bound_r = br + 0.05f, .texture = img, .face_uvs = q->uv };
-    q->c = c; q->kind = (uint8_t)kind;
-    return q;
-}
-
-/* the arena's outline in plan view: segments with outward normals */
-typedef struct { float x0, z0, x1, z1; Vec3 n0, n1; uint8_t goal, end; } Seg;
-#define MAXSEG 32
-static Seg seg[MAXSEG];
-static int nseg;
-static void seg_add(float x0, float z0, float x1, float z1, Vec3 n0, Vec3 n1, int goal, int end) {
-    seg[nseg++] = (Seg){ x0, z0, x1, z1, n0, n1, (uint8_t)goal, (uint8_t)end };
-}
-static void perim_build(void) {
-    nseg = 0;
-    float ex = AW - CR, ez = AL - CR;
-    for (int s = -1; s <= 1; s += 2) {
-        int end = s < 0 ? 1 : 2;
-        Vec3 n = v3(0, 0, (float)s);
-        seg_add(-ex, s * AL, -GW, s * AL, n, n, 0, end);
-        seg_add(-GW, s * AL, GW, s * AL, n, n, 1, end);
-        seg_add(GW, s * AL, ex, s * AL, n, n, 0, end);
-        Vec3 m = v3((float)s, 0, 0);
-        for (int i = 0; i < 5; i++)
-            seg_add(s * AW, -ez + 2 * ez * i / 5, s * AW, -ez + 2 * ez * (i + 1) / 5, m, m, 0, 0);
-    }
-    for (int sx = -1; sx <= 1; sx += 2)
-        for (int sz = -1; sz <= 1; sz += 2)
-            for (int i = 0; i < 3; i++) {
-                float a0 = i * 1.5707963f / 3, a1 = (i + 1) * 1.5707963f / 3;
-                Vec3 n0 = v3(sx * cosf(a0), 0, sz * sinf(a0)), n1 = v3(sx * cosf(a1), 0, sz * sinf(a1));
-                seg_add(sx * ex + n0.x * CR, sz * ez + n0.z * CR, sx * ex + n1.x * CR, sz * ez + n1.z * CR,
-                        n0, n1, 0, sz < 0 ? 1 : 2);
-            }
-}
-/* a point d metres out from a segment end at height y */
-/* the stands behind each goal sit further back (blending round the corners),
- * so the camera has room behind a car that is deep in its own goal */
-static Vec3 seg_pt(const Seg *s, int end, float d, float y) {
-    Vec3 n = end ? s->n1 : s->n0;
-    if (d > 0) d += END_PUSH * n.z * n.z;
-    return end ? v3(s->x1 + n.x * d, y, s->z1 + n.z * d)
-               : v3(s->x0 + n.x * d, y, s->z0 + n.z * d);
-}
-
-/* stand profile: (distance out, height) */
-#define KB_H   1.1f
-#define T1_D0  3.6f
-#define T1_Y0  0.6f
-#define T1_D1  9.0f
-#define T1_Y1  5.4f
-#define BAL_Y  6.5f
-#define T2_D0  9.2f
-#define T2_D1 14.5f
-#define T2_Y1 11.5f
-#define ROOF_Y 14.0f
-
-static void stadium_build(void) {
-    ntq = 0;
-    perim_build();
-    Vec3 up = v3(0, 1, 0);
-    for (int k = 0; k < nseg; k++) {
-        Seg *s = &seg[k];
-        Vec3 in = v3_scale(v3_add(s->n0, s->n1), -0.5f);
-        const MoteImage *crowd = s->end == 1 ? &crowd_b_img : s->end == 2 ? &crowd_o_img : &crowd_n_img;
-        int ad = k % 4;
-        if (!s->goal)                                          /* advert kickboard */
-            tquad(seg_pt(s, 1, 0, 0), seg_pt(s, 0, 0, 0), seg_pt(s, 0, 0, KB_H), seg_pt(s, 1, 0, KB_H),
-                  &ads_img, 0, ad * 64, 255, ad * 64 + 63, in, TQ_BOARD);
-        for (int r = 0; r < 2; r++) {                          /* lower tier: two bands of crowd */
-            float t0 = r / 2.0f, t1 = (r + 1) / 2.0f;
-            float d0 = T1_D0 + (T1_D1 - T1_D0) * t0, d1 = T1_D0 + (T1_D1 - T1_D0) * t1;
-            float y0 = T1_Y0 + (T1_Y1 - T1_Y0) * t0, y1 = T1_Y0 + (T1_Y1 - T1_Y0) * t1;
-            TQuad *q = tquad(seg_pt(s, 1, d0, y0), seg_pt(s, 0, d0, y0), seg_pt(s, 0, d1, y1), seg_pt(s, 1, d1, y1),
-                             crowd, 0, 0, 255, 127, v3_add(in, up), TQ_CROWD);
-            if (q) { uint8_t u2[12] = { 0,255, 255,255, 255,128,  0,255, 255,128, 0,128 }; memcpy(q->uv2, u2, 12); }
-        }
-        tquad(seg_pt(s, 1, T1_D1, T1_Y1), seg_pt(s, 0, T1_D1, T1_Y1), seg_pt(s, 0, T1_D1, BAL_Y), seg_pt(s, 1, T1_D1, BAL_Y),
-              &ads_img, 0, ((k + 2) % 4) * 64, 255, ((k + 2) % 4) * 64 + 63, in, TQ_BALCONY);
-        for (int r = 0; r < 2; r++) {                          /* upper tier */
-            float t0 = r / 2.0f, t1 = (r + 1) / 2.0f;
-            float d0 = T2_D0 + (T2_D1 - T2_D0) * t0, d1 = T2_D0 + (T2_D1 - T2_D0) * t1;
-            float y0 = BAL_Y + (T2_Y1 - BAL_Y) * t0, y1 = BAL_Y + (T2_Y1 - BAL_Y) * t1;
-            TQuad *q = tquad(seg_pt(s, 1, d0, y0), seg_pt(s, 0, d0, y0), seg_pt(s, 0, d1, y1), seg_pt(s, 1, d1, y1),
-                             crowd, 0, 0, 255, 127, v3_add(in, up), TQ_CROWD);
-            if (q) { uint8_t u2[12] = { 0,255, 255,255, 255,128,  0,255, 255,128, 0,128 }; memcpy(q->uv2, u2, 12); }
-        }
-    }
-    /* goal nets (see-through: the texture's holes are colour-keyed) */
-    for (int s = -1; s <= 1; s += 2) {
-        float z0 = s * AL, z1 = s * (AL + GD);
-        Vec3 back = v3(0, 0, -(float)s);
-        tquad(v3(GW, 0, z1), v3(-GW, 0, z1), v3(-GW, GH, z1), v3(GW, GH, z1), &net_img, 0, 0, 255, 255, back, TQ_NET);
-        tquad(v3(-GW, 0, z0), v3(-GW, 0, z1), v3(-GW, GH, z1), v3(-GW, GH, z0), &net_img, 0, 0, 255, 255, v3(1, 0, 0), TQ_NET);
-        tquad(v3(GW, 0, z1), v3(GW, 0, z0), v3(GW, GH, z0), v3(GW, GH, z1), &net_img, 0, 0, 255, 255, v3(-1, 0, 0), TQ_NET);
-        tquad(v3(-GW, GH, z0), v3(GW, GH, z0), v3(GW, GH, z1), v3(-GW, GH, z1), &net_img, 0, 0, 255, 255, v3(0, -1, 0), TQ_NET);
-    }
-    /* the glass upper walls go last: they blend over the crowd behind them */
-    for (int k = 0; k < nseg; k++) {
-        Seg *s = &seg[k];
-        Vec3 in = v3_scale(v3_add(s->n0, s->n1), -0.5f);
-        float yb = s->goal ? GH : KB_H;
-        tquad(seg_pt(s, 1, 0, yb), seg_pt(s, 0, 0, yb), seg_pt(s, 0, 0, AH), seg_pt(s, 1, 0, AH),
-              &glass_img, 0, 0, 255, 255, in, TQ_GLASS);
-    }
-    /* stars: fixed sky directions */
-    for (int i = 0; i < NSTAR; i++) {
-        star_az[i] = frand() * TPI - 3.14159265f;
-        star_el[i] = 0.25f + frand() * 0.9f;
-        star_b[i] = (uint8_t)(120 + (int)(frand() * 135));
-    }
-}
-
-static float g_cheer;     /* crowd on its feet (seconds left) */
+#include "arena.inc"
+#include "stadium.inc"
 static Car   g_show;      /* the garage showroom car */
 static int   g_gar_pick[4];   /* garage: body, stripe, trail, blast on show */
 static int   g_garage;    /* drawing the garage instead of the match */
 
-static void draw_stadium(void) {
-    int cheer_frame = g_cheer > 0 && ((int)(g_time * 7.0f) & 1);
-    for (int i = 0; i < ntq; i++) {
-        TQuad *q = &tq[i];
-        if (q->kind == TQ_CROWD) q->m.face_uvs = cheer_frame ? q->uv2 : q->uv;
-        MoteObject o = { .pos = q->c, .basis = m3_identity(), .mesh = &q->m };
-        if (q->kind == TQ_GLASS) mote->scene_add_object_ex(&o, MOTE_DRAW_BLEND(MOTE_BLEND_ALPHA) | MOTE_DRAW_NO_DEPTH_WRITE);
-        else mote->scene_add_object(&o);
-    }
-    /* flat structure: concourse floor, fascia + roof, light rails */
-    const uint16_t conc = MOTE_RGB565(30, 32, 44), fascia = MOTE_RGB565(24, 26, 38), roof = MOTE_RGB565(14, 16, 24);
-    const uint16_t rail = MOTE_RGB565(170, 190, 220);
-    for (int k = 0; k < nseg; k++) {
-        Seg *s = &seg[k];
-        /* concourse floor, starting behind the goal box so it never covers a car in the goal */
-        float cin = s->goal ? GD : 0, cy = 0.3f;
-        Vec3 i0 = v3(s->x0 + s->n0.x * cin, cy, s->z0 + s->n0.z * cin), i1 = v3(s->x1 + s->n1.x * cin, cy, s->z1 + s->n1.z * cin);
-        quad_flat(i0, i1, seg_pt(s, 1, T1_D0, cy), seg_pt(s, 0, T1_D0, cy), conc, 0);
-        quad_flat(seg_pt(s, 0, T1_D0, cy), seg_pt(s, 1, T1_D0, cy), seg_pt(s, 1, T1_D0, T1_Y0), seg_pt(s, 0, T1_D0, T1_Y0), shade(conc, 0.8f), 0);
-        quad_flat(seg_pt(s, 0, T2_D1, T2_Y1), seg_pt(s, 1, T2_D1, T2_Y1), seg_pt(s, 1, T2_D1, ROOF_Y), seg_pt(s, 0, T2_D1, ROOF_Y), fascia, 0);
-        quad_flat(seg_pt(s, 0, T2_D1, ROOF_Y), seg_pt(s, 1, T2_D1, ROOF_Y), seg_pt(s, 1, 8.0f, ROOF_Y + 1.4f), seg_pt(s, 0, 8.0f, ROOF_Y + 1.4f), roof, 0);
-        /* glass frame: posts at the joins + a top rail; team-colour LED strip on the boards */
-        mote->scene_add_line(seg_pt(s, 0, 0, KB_H), seg_pt(s, 0, 0, AH), MOTE_RGB565(90, 110, 150));
-        mote->scene_add_line(seg_pt(s, 0, 0, AH), seg_pt(s, 1, 0, AH), rail);
-        if (!s->goal) {
-            uint16_t led = s->end == 1 ? TEAM_COL[0][1] : s->end == 2 ? TEAM_COL[1][1]
-                         : (s->z0 + s->z1 < 0 ? TEAM_COL[0][0] : TEAM_COL[1][0]);
-            mote->scene_add_line(seg_pt(s, 0, -0.02f, KB_H), seg_pt(s, 1, -0.02f, KB_H), led);
-        }
-        /* floodlight on the roof lip */
-        Vec3 lp = v3_lerp(seg_pt(s, 0, 8.4f, ROOF_Y + 1.1f), seg_pt(s, 1, 8.4f, ROOF_Y + 1.1f), 0.5f);
-        mote->scene_add_billboard(lp, &glows_img, GL_WARM * 16, 0, 16, 16, 2.6f, MOTE_BLEND_ADD);
+/* a round, lit tube: the goal frames */
+static void tube(Vec3 a, Vec3 b, float r, uint16_t col) {
+    const Vec3 d = v3_norm(v3_sub(b, a)), u = fabsf(d.y) > .5f ? v3(1, 0, 0) : v3(0, 1, 0), w = v3_cross(d, u), m = v3_lerp(a, b, .5f); const int N = 8;
+    for (int i = 0; i < N; i++) {
+        const float t0 = i * TPI / N, t1 = (i + 1) * TPI / N, tm = (t0 + t1) * .5f; const Vec3 n = v3_add(v3_scale(u, cosf(tm)), v3_scale(w, sinf(tm))); if (v3_dot(n, v3_sub(cam_pos, m)) <= 0) continue;
+        const Vec3 p = v3_scale(v3_add(v3_scale(u, cosf(t0)), v3_scale(w, sinf(t0))), r), q = v3_scale(v3_add(v3_scale(u, cosf(t1)), v3_scale(w, sinf(t1))), r); const float face = v3_dot(n, v3_norm(v3_sub(cam_pos, m)));
+        quad_flat(v3_add(a, p), v3_add(a, q), v3_add(b, q), v3_add(b, p), lerp565(shade(col, .42f + .5f * face), 0xFFFF, face > .8f ? .55f : n.y > .6f ? .35f : 0), 0);
     }
 }
-
-/* ---- the pitch: flat-shaded stripes + crisp line markings ---------------- */
-static void floor_line(float x0, float z0, float x1, float z1, float w, uint16_t col) {
-    Vec3 d = v3_norm(v3(x1 - x0, 0, z1 - z0));
-    Vec3 n = v3(d.z * w, 0, -d.x * w);
-    float y = 0.015f;
-    Vec3 a = v3(x0 - n.x, y, z0 - n.z), b = v3(x0 + n.x, y, z0 + n.z);
-    Vec3 c = v3(x1 + n.x, y, z1 + n.z), e = v3(x1 - n.x, y, z1 - n.z);
-    quad_flat(a, b, c, e, col, MOTE_DRAW_NO_DEPTH_WRITE);
-}
-
-#define NXC 10
-#define NZC 12
-static void draw_floor(void) {
-    float cw = 2 * AW / NXC, cl = 2 * AL / NZC;
-    uint16_t g1 = MOTE_RGB565(46, 128, 72), g2 = MOTE_RGB565(40, 114, 64);
-    if (mc.puck) { g1 = MOTE_RGB565(200, 222, 240); g2 = MOTE_RGB565(186, 210, 232); }   /* ice */
-    float kf = shade_k(v3(0, 1, 0));
-    for (int j = 0; j < NZC; j++) {
-        float z0 = -AL + j * cl, z1 = z0 + cl;
-        float zm = (z0 + z1) * 0.5f;
-        uint16_t base = (j & 1) ? g1 : g2;
-        /* tint the ends toward the team defending them */
-        float t = clampf((fabsf(zm) - 8) / 14.0f, 0, 1) * (mc.puck ? 0.18f : 0.28f);
-        base = lerp565(base, zm < 0 ? TEAM_COL[0][0] : TEAM_COL[1][0], t);
-        uint16_t col = shade(base, kf);
-        for (int i = 0; i < NXC; i++) {
-            float x0 = -AW + i * cw, x1 = x0 + cw;
-            quad_flat(v3(x0, 0, z0), v3(x1, 0, z0), v3(x1, 0, z1), v3(x0, 0, z1), col, 0);
-        }
-    }
-    const uint16_t wl = mc.puck ? MOTE_RGB565(200, 40, 50) : MOTE_RGB565(225, 235, 240);
-    floor_line(-AW, 0, AW, 0, 0.12f, wl);
-    for (int i = 0; i < 20; i++) {
-        float a0 = i * TPI / 20, a1 = (i + 1) * TPI / 20;
-        floor_line(cosf(a0) * 4, sinf(a0) * 4, cosf(a1) * 4, sinf(a1) * 4, 0.1f, wl);
-    }
-    for (int s = -1; s <= 1; s += 2) {
-        float z0 = s * AL, z1 = s * (AL - 5);
-        floor_line(-6.5f, z1, 6.5f, z1, 0.1f, wl);
-        floor_line(-6.5f, z0, -6.5f, z1, 0.1f, wl);
-        floor_line(6.5f, z0, 6.5f, z1, 0.1f, wl);
-        floor_line(-GW, z0, GW, z0, 0.14f, TEAM_COL[s > 0 ? 1 : 0][1]);
-    }
-}
-
-static void post_box(Vec3 a, Vec3 b, float w, uint16_t col) {
-    /* an axis-aligned beam from a to b (vertical post or crossbar), lit flat */
-    float x0 = (a.x < b.x ? a.x : b.x) - w, x1 = (a.x > b.x ? a.x : b.x) + w;
-    float y0 = (a.y < b.y ? a.y : b.y) - (a.y == b.y ? w : 0), y1 = (a.y > b.y ? a.y : b.y) + w;
-    float z0 = a.z - w, z1 = a.z + w;
-    quad_flat(v3(x0, y0, z0), v3(x1, y0, z0), v3(x1, y1, z0), v3(x0, y1, z0), col, 0);
-    quad_flat(v3(x0, y0, z1), v3(x1, y0, z1), v3(x1, y1, z1), v3(x0, y1, z1), col, 0);
-    quad_flat(v3(x0, y0, z0), v3(x0, y0, z1), v3(x0, y1, z1), v3(x0, y1, z0), shade(col, 0.8f), 0);
-    quad_flat(v3(x1, y0, z0), v3(x1, y0, z1), v3(x1, y1, z1), v3(x1, y1, z0), shade(col, 0.8f), 0);
-    quad_flat(v3(x0, y1, z0), v3(x1, y1, z0), v3(x1, y1, z1), v3(x0, y1, z1), col, 0);
-}
-
 static void draw_goals(void) {
     for (int s = -1; s <= 1; s += 2) {
-        int team = s > 0 ? 1 : 0;
-        float z0 = s * AL, z1 = s * (AL + GD);
-        uint16_t fr = TEAM_COL[team][1];
-        /* goal floor glows faintly in the team colour */
-        quad_flat(v3(-GW, 0.005f, z0), v3(GW, 0.005f, z0), v3(GW, 0.005f, z1), v3(-GW, 0.005f, z1),
-                  shade(TEAM_DARK[team], 1.4f), 0);
-        post_box(v3(-GW, 0, z0), v3(-GW, GH, z0), 0.13f, fr);
-        post_box(v3(GW, 0, z0), v3(GW, GH, z0), 0.13f, fr);
-        post_box(v3(-GW, GH, z0), v3(GW, GH, z0), 0.13f, fr);
-        /* LED edge on the goal line + glows on the frame corners */
-        mote->scene_add_line(v3(-GW, 0.03f, z0), v3(GW, 0.03f, z0), fr);
-        int gl = team_glow(team);
-        mote->scene_add_billboard(v3(-GW, GH, z0), &glows_img, gl * 16, 0, 16, 16, 1.2f, MOTE_BLEND_ADD);
-        mote->scene_add_billboard(v3(GW, GH, z0), &glows_img, gl * 16, 0, 16, 16, 1.2f, MOTE_BLEND_ADD);
+        const int team = s > 0 ? 1 : 0, gl = team_glow(team); const float z0 = s * AL, r = .13f, y1 = GH + r; const uint16_t fr = TEAM_COL[team][1], dim = shade(TEAM_COL[team][0], .8f);
+        for (int e = -1; e <= 1; e += 2) {
+            const Vec3 a = v3(e * (GW + r), 0, z0), b = v3(e * (GW + r), y1, z0); const float cd = hypotf(cam_pos.x - a.x, cam_pos.z - a.z);
+            if (cd > 2.6f) { tube(a, b, r, fr); for (int k = 0; k < 4; k++) mote->scene_add_billboard(v3(a.x, (k + .5f) * GH / 4, z0), &glows_img, gl * 16, 0, 16, 16, .75f, MOTE_BLEND_ADD); }      /* never a post right across the picture */
+            tube(v3(a.x, y1, z0), v3(a.x, y1, z0 + s * GD), .06f, dim); mote->scene_add_billboard(b, &glows_img, gl * 16, 0, 16, 16, 1.5f, MOTE_BLEND_ADD);
+        }
+        if (hypotf(hypotf(cam_pos.x < -GW ? cam_pos.x + GW : cam_pos.x > GW ? cam_pos.x - GW : 0, cam_pos.z - z0), cam_pos.y - y1) > 1.6f) tube(v3(-GW - r, y1, z0), v3(GW + r, y1, z0), r, fr);
+        for (int k = 0; k < 7; k++) mote->scene_add_billboard(v3((k - 3) * GW / 3.2f, y1, z0), &glows_img, gl * 16, 0, 16, 16, .75f, MOTE_BLEND_ADD);
     }
 }
 
+/* boost pads: a lit ring set in the pitch; the big ones keep a ball of fuel turning over them */
+static void pad_disc(float x, float z, float r, float y, uint16_t col, int n) { for (int a = 0; a < n; a++) { const float a0 = a * TPI / n, a1 = (a + 1) * TPI / n; mote->scene_add_tri(v3(x, y, z), v3(x + r * cosf(a0), y, z + r * sinf(a0)), v3(x + r * cosf(a1), y, z + r * sinf(a1)), col, MOTE_DRAW_NO_DEPTH_WRITE); } }
 static void draw_pads(void) {
     for (int i = 0; i < NPAD; i++) {
-        Pad *p = &pad[i];
-        float r = p->big ? 0.9f : 0.5f;
-        uint16_t col = p->t > 0 ? MOTE_RGB565(70, 70, 60) : p->big ? MOTE_RGB565(255, 160, 30) : MOTE_RGB565(250, 220, 70);
-        for (int a = 0; a < 6; a++) {
-            float a0 = a * TPI / 6, a1 = (a + 1) * TPI / 6;
-            mote->scene_add_tri(v3(p->x, 0.02f, p->z), v3(p->x + r * cosf(a0), 0.02f, p->z + r * sinf(a0)),
-                                v3(p->x + r * cosf(a1), 0.02f, p->z + r * sinf(a1)), col, MOTE_DRAW_NO_DEPTH_WRITE);
-        }
-        if (p->t > 0) continue;
+        const Pad *p = &pad[i]; const float r = p->big ? 1.0f : .5f, d2 = v3_len2(v3_sub(cam_pos, v3(p->x, 0, p->z))); const int full = p->t <= 0, n = d2 < 150 ? 12 : 7; const float pulse = .5f + .5f * sinf(g_time * 5 + i);
+        pad_disc(p->x, p->z, r, .02f, full ? MOTE_RGB565(52, 40, 44) : MOTE_RGB565(44, 48, 60), n); if (d2 < 900) pad_disc(p->x, p->z, r * .80f, .024f, full ? lerp565(MOTE_RGB565(255, 150, 24), MOTE_RGB565(255, 206, 70), pulse) : MOTE_RGB565(70, 76, 92), n); pad_disc(p->x, p->z, r * .50f, .028f, full ? MOTE_RGB565(255, 240, 170) : MOTE_RGB565(48, 52, 66), n);
+        if (!full) { if (p->big) { const float f = clampf(1 - p->t / 10, 0, 1); pad_disc(p->x, p->z, r * .80f * f, .03f, MOTE_RGB565(150, 92, 30), n); } continue; }
         if (p->big) {
-            float bob = 0.75f + 0.12f * sinf(g_time * 3 + i);
-            mote->scene_add_sphere(v3(p->x, bob, p->z), 0.34f, MOTE_RGB565(255, 200, 80));
-            mote->scene_add_billboard(v3(p->x, bob, p->z), &glows_img, GL_ORANGE * 16, 0, 16, 16,
-                                      1.5f + 0.15f * sinf(g_time * 6 + i), MOTE_BLEND_ADD);
-        } else {
-            mote->scene_add_billboard(v3(p->x, 0.22f, p->z), &glows_img, GL_WARM * 16, 0, 16, 16,
-                                      0.6f + 0.08f * sinf(g_time * 5 + i), MOTE_BLEND_ADD);
-        }
+            const Vec3 c = v3(p->x, .85f + .10f * sinf(g_time * 2.6f + i), p->z); mote->scene_add_sphere(c, .36f, MOTE_RGB565(255, 190, 60)); mote->scene_add_billboard(c, &glows_img, GL_ORANGE * 16, 0, 16, 16, 1.9f + .2f * pulse, MOTE_BLEND_ADD); mote->scene_add_billboard(v3_add(c, v3_scale(v3_norm(v3_sub(cam_pos, c)), .4f)), &glows_img, GL_HOT * 16, 0, 16, 16, .5f, MOTE_BLEND_ADD);
+            if (d2 < 400) for (int k = 0; k < 2; k++) { const float a = g_time * 3.2f + k * 3.14159f; for (int q = 0; q < 6; q++) { const float b0 = a + q * .26f; mote->scene_add_billboard(v3_add(c, v3(cosf(b0) * .62f, .16f * sinf(b0 + g_time), sinf(b0) * .62f)), &glows_img, GL_WARM * 16, 0, 16, 16, .07f + .045f * q, MOTE_BLEND_ADD); } }
+        } else mote->scene_add_billboard(v3(p->x, .20f, p->z), &glows_img, GL_WARM * 16, 0, 16, 16, .7f + .1f * pulse, MOTE_BLEND_ADD);
     }
 }
 
@@ -1649,6 +1372,8 @@ static Vec3 car_nozzle(const Car *k) {
     return v3_add(k->pos, v3_add(v3_scale(k->rot.r[2], -0.80f), v3_scale(k->rot.r[1], 0.27f)));
 }
 
+#include "cars.inc"
+static uint8_t g_closer[6];         /* how many cars are nearer to the eye than this one: only three get the fine model */
 static void draw_car(Car *k, int idx) {
     if (k->dead_t > 0) return;
     Mat3 m = k->rot;
@@ -1660,17 +1385,8 @@ static void draw_car(Car *k, int idx) {
     int you = is_you(k) || k == &g_show;
     int body = k == &g_show ? g_gar_pick[0] : you ? sv.eq_body : k->body;
     int stripe = k == &g_show ? g_gar_pick[1] : sv.eq_stripe;
-    const MoteRig *rig = BODY_RIG[body % NBODY];
-    MoteRigLocal loc[7];
-    mote_rig_eval(rig, 0, loc);
-    MoteQuat roll  = mote_quat_axis(v3(1, 0, 0), k->wheel_spin);
-    MoteQuat steer = mote_quat_axis(v3(0, 1, 0), k->vis_steer);
-    loc[3].rot = mote_quat_mul(steer, roll);
-    loc[4].rot = mote_quat_mul(steer, roll);
-    loc[5].rot = roll;
-    loc[6].rot = roll;
-    uint16_t pal[7] = { TEAM_COL[k->team][k->slot % 3], 0, you ? STRIPE_COL[stripe % NSTRIPE] : TEAM_ACCENT[k->team], 0, 0, 0, 0 };
-    mote_rig_draw_locals_palette(mote, rig, loc, k->pos, m, 1.0f, pal);
+    const float far2 = v3_len2(v3_sub(k->pos, cam_pos));
+    car_model(body % NBODY, k->pos, &m, k->wheel_spin, k->vis_steer, TEAM_COL[k->team][k->slot % 3], you ? STRIPE_COL[stripe % NSTRIPE] : TEAM_ACCENT[k->team], k->c.throttle < 0 || k->c.slide, far2 < 8.5f * 8.5f && g_closer[idx] < 3);
 
     Vec3 nz = car_nozzle(k);
     int tg = car_trail_cell(k);
@@ -1737,6 +1453,8 @@ static void draw_ball(void) {
     float h = ball.pos.y - BR;
     mote->scene_add_shadow(v3(ball.pos.x, 0.03f, ball.pos.z), BR * clampf(1.0f - h * 0.05f, 0.5f, 1.0f),
                            clampf(0.6f - h * 0.05f, 0.12f, 0.6f));
+    s_bview = v3_norm(v3_sub(cam_pos, ball.pos)); s_bsoft = clampf(v3_len(v3_sub(cam_pos, ball.pos)) / (BR * FOCAL) * .42f, .006f, .10f);
+    s_bglow = g_last_touch >= 0 ? TEAM_COL[car[g_last_touch].team][1] : MOTE_RGB565(120, 255, 210);
     mote->scene_add_sphere_tex(ball.pos, BR, &ball.orient, &s_ball_tex);
 }
 
@@ -1749,11 +1467,12 @@ static void draw_world(void) {
     g_cam_yaw = atan2f(f.x, f.z);
     g_cam_pitch = asinf(clampf(f.y, -1, 1));
     mote->scene_camera(&basis, cp, 70.0f);
-    draw_floor();
+    arena_setup(&basis, cp, 70.0f);
+    draw_lights();
     draw_pads();
-    draw_stadium();
     draw_goals();
-    if (g_garage) { draw_car(&g_show, 0); parts_draw(); return; }
+    if (g_state == ST_TITLE) { g_closer[0] = 0; draw_car(&g_show, 0); parts_draw(); return; }
+    float cd[6]; for (int i = 0; i < g_ncar; i++) cd[i] = v3_len2(v3_sub(car[i].pos, cam_pos)); for (int i = 0; i < g_ncar; i++) { g_closer[i] = 0; for (int j = 0; j < g_ncar; j++) g_closer[i] += j != i && car[j].dead_t <= 0 && cd[j] < cd[i]; }
     for (int i = 0; i < g_ncar; i++) draw_car(&car[i], i);
     draw_ball();
     draw_mode_world();
@@ -1860,7 +1579,7 @@ static int career_opp_id(void) {
 static void career_start_match(void) {
     Career *c = &sv.cr;
     int opp = career_opp_id();
-    mc = (MatchCfg){ MK_CAREER, DIV_PER[c->div], DIV_SKILL[c->div], 0, 180, 0, 0, 0, 0, 0, 0 };
+    mc = (MatchCfg){ MK_CAREER, DIV_PER[c->div], DIV_SKILL[c->div], 0, 180, 0, 0, 0, 0, 0, 0, c->div + 1 };
     mc.skill_them = clampf(DIV_SKILL[c->div] + (team_str(opp) - 0.5f) * 0.9f + (c->round == 7 ? 0.25f : 0), 0, 3);
 #ifdef MOTE_HOST
     if (getenv("BB_CLOCK")) mc.secs = atoi(getenv("BB_CLOCK"));
@@ -2306,13 +2025,14 @@ enum { SCR_MAIN, SCR_QUICK, SCR_CAREER, SCR_CHAL, SCR_LESSONS, SCR_GARAGE, SCR_O
 static int g_screen = SCR_MAIN, g_sel, g_scroll;
 
 /* quick-match settings */
-static int q_mode = 0, q_puck = 0, q_diff = 1, q_len = 1, q_grav = 0, q_big = 0, q_fast = 0, q_inf = 0, q_gold = 0;
+static int q_mode = 0, q_puck = 0, q_diff = 1, q_len = 1, q_grav = 0, q_big = 0, q_fast = 0, q_inf = 0, q_gold = 0, q_arena = 1;
 static const char *DIFF4_NAME[4] = { "EASY", "MEDIUM", "HARD", "ELITE" };
 static const char *OFFON[2] = { "OFF", "ON" };
-#define NQROW 10
+#define NQROW 11
 
+static const char *const ARENA_SHORT[4] = { "THE YARD", "CITY", "NATIONAL", "WORLD" };
 static void quick_start(void) {
-    mc = (MatchCfg){ MK_QUICK, q_mode + 1, (float)q_diff, (float)q_diff, LEN_SEC[q_len], q_puck, q_grav, q_big, q_fast, q_inf, q_gold };
+    mc = (MatchCfg){ MK_QUICK, q_mode + 1, (float)q_diff, (float)q_diff, LEN_SEC[q_len], q_puck, q_grav, q_big, q_fast, q_inf, q_gold, q_arena + 1 };
 #ifdef MOTE_HOST
     if (getenv("BB_CLOCK")) mc.secs = atoi(getenv("BB_CLOCK"));
 #endif
@@ -2376,13 +2096,13 @@ static void front_update(const MoteInput *in, float dt) {
             case 2: q_diff = cyc(q_diff, d, 4); break;   case 3: q_len = cyc(q_len, d, 3); break;
             case 4: q_grav = !q_grav; break;             case 5: q_big = !q_big; break;
             case 6: q_fast = !q_fast; break;             case 7: q_inf = !q_inf; break;
-            case 8: q_gold = !q_gold; break;
+            case 8: q_gold = !q_gold; break;             case 9: q_arena = cyc(q_arena, d, 4); break;
             }
             sfx(&beep_sfx, 0.3f);
         }
         if (g_sel < g_scroll) g_scroll = g_sel;
         if (g_sel > g_scroll + 6) g_scroll = g_sel - 6;
-        if (a && g_sel == 9) { g_last_screen_sel = 0; quick_start(); camera_update(dt, 1); }
+        if (a && g_sel == NQROW - 1) { g_last_screen_sel = 0; quick_start(); camera_update(dt, 1); }
         if (b) go_screen(SCR_MAIN);
         break; }
     case SCR_CAREER:
@@ -2478,29 +2198,22 @@ static void pause_menu(void) {
 }
 
 static void g_init(void) {
-    g_sun = v3_norm(v3(0.3f, 0.85f, -0.4f));
-    mote->scene_set_sun(g_sun);
-    mote->set_background_cb(bg_sky);
+    mote->set_background_cb(arena_back);
     mote->scene_set_near(0.15f);
     mote->audio_set_stream(engine_fill);
     if (mote->abi_version >= 47 && mote->ui_font) {
         g_fmed = mote->ui_font(MOTE_FONT_MED);
         g_fbig = mote->ui_font(MOTE_FONT_LARGE);
     }
-    /* ball texture -> one palette index per byte */
-    const MoteImage *bi = &ball_img;
-    int n = bi->w * bi->h;
-    if (bi->format == 1) for (int i = 0; i < n; i++) s_ball_idx[i] = (bi->indices[i >> 1] >> ((i & 1) ? 0 : 4)) & 15;
-    else if (bi->format == 2) memcpy(s_ball_idx, bi->indices, n);
-    s_ball_tex = (MoteSphereTex){ .shade_mode = MOTE_SHADE_GLOSS, .tint = MOTE_RGB565(70, 76, 92),
-                                  .tex_w = bi->w, .tex_h = bi->h };
-    if (bi->format == 0) s_ball_tex.texels = bi->pixels;
-    else { s_ball_tex.indices = s_ball_idx; s_ball_tex.palette = bi->palette; }
+    s_ball_tex = (MoteSphereTex){ .shade_mode = MOTE_SHADE_CUSTOM, .shade = ball_dot };
     mote_rand_seed(0xB00571u);
 #ifdef MOTE_HOST
     if (getenv("BB_SEED")) mote_rand_seed((uint32_t)atoi(getenv("BB_SEED")) * 2654435761u + 12345u);
 #endif
-    stadium_build();
+    pads_reset(); stadium_build(); floor_colours();
+#ifdef MOTE_HOST
+    for (int i = 0; i < 144; i++) frand();      /* test matches run as they did in 1.0.0 */
+#endif
     save_load();
 #ifdef MOTE_HOST
     if (getenv("BB_CREDITS")) sv.credits = (uint32_t)atoi(getenv("BB_CREDITS"));
@@ -2550,6 +2263,7 @@ static void g_update(float dt) {
     const MoteInput *in = mote->input();
     g_time += dt;
     if (g_toast_t > 0) g_toast_t -= dt;
+    if (g_go > 0) g_go -= dt;
     if (g_cheer > 0) g_cheer -= dt;
     g_crowd_swell *= expf(-0.45f * dt);
     parts_sim(dt);
@@ -2571,16 +2285,12 @@ static void g_update(float dt) {
     switch (g_state) {
     case ST_TITLE:
     case ST_CONTROLS: {
-        if (!g_garage) {
-            play_step(dt, 0);                      /* AI exhibition in the background */
-            if (fabsf(ball.pos.z) > AL + BR) { ball_reset(); kickoff_reset(); }
-        }
         front_update(in, dt);
         if (g_state != ST_TITLE) break;            /* a session just started */
         if (g_garage) {
             /* showroom: the car sits in the top half, above the menu */
-            cam_pos = v3(0, 1.3f, -2.9f);
-            cam_tgt = v3(0, -0.5f, 0);
+            cam_pos = v3(0, 1.0f, -2.75f);
+            cam_tgt = v3(0, -0.20f, 0); g_show.pos = v3(0, 0, 0); g_show.vis_steer = 0;
             if (g_sel == 3 && fmodf(g_time, 1.6f) < dt) {      /* goal blast preview */
                 int cell = fx_cell(g_gar_pick[3], 0);
                 Vec3 p = v3(0, 1.6f, 1.5f);
@@ -2588,9 +2298,14 @@ static void g_update(float dt) {
                 g_boom_p = p; g_boom_t = 0.5f; g_boom_cell = cell;
             }
         } else {
-            float a = g_time * 0.12f;
-            cam_pos = v3(sinf(a) * 12.5f, 6.0f, cosf(a) * 18.0f);
-            cam_tgt = v3(sinf(a + 2.6f) * 4.0f, 1.0f, cosf(a + 2.6f) * 6.0f);
+            /* your car, flat out round the arena, from three sides in turn; each time round it is another arena */
+            static float th, shot_t; static int shot = 0, av = -1; shot_t += dt; if (shot_t > 5) { shot_t = 0; shot++; }
+            const int want = g_screen == SCR_QUICK ? q_arena : g_screen == SCR_CAREER ? sv.cr.div : (shot / 2 + 1) & 3; if (want != av || want != g_venue) { av = g_venue = want; mc.puck = 0; floor_colours(); }
+            const float sp = 13; const Vec3 p = v3(8.5f * sinf(th), 0, 13.5f * cosf(th)), q = v3(8.5f * cosf(th), 0, -13.5f * sinf(th)); const float l = v3_len(q); th += sp * dt / l;
+            g_gar_pick[0] = sv.eq_body; g_gar_pick[1] = sv.eq_stripe; g_gar_pick[2] = sv.eq_trail; g_show.pos = p; g_show.yaw = atan2f(q.x, q.z); g_show.rot = basis_from_yaw(g_show.yaw); g_show.wheel_spin += sp * dt / WHEEL_R; g_show.vis_steer = .12f; g_show.vel = v3_scale(q, sp / l); g_show.boosting = shot_t > 1.2f && shot_t < 4.2f; g_show.ground = 1;
+            static const float S[3][4] = { { 2.0f, .75f, 2.3f, 0 }, { -3.2f, 1.15f, .9f, 0 }, { .5f, .5f, 2.9f, 0 } }; const float *c = S[shot % 3], dr = shot_t * .12f; const Vec3 f = g_show.rot.r[2], r = g_show.rot.r[0];
+            cam_pos = v3_add(p, v3_add(v3_add(v3_scale(f, c[0] - dr), v3_scale(r, c[2])), v3(0, c[1], 0))); cam_tgt = v3_add(p, v3(0, .32f, 0));
+            if (g_show.boosting && ((int)(g_time * 30) & 1)) spark(v3_add(car_nozzle(&g_show), v3_scale(f, -.35f)), v3_add(v3_scale(g_show.vel, .25f), v3_scale(f, -3)), .42f, .5f, car_trail_cell(&g_show));
         }
         g_eng_a = 0;
         break;
@@ -2602,7 +2317,7 @@ static void g_update(float dt) {
         if (g_timer >= 1.0f) {
             g_timer -= 1.0f; g_count--;
             if (g_count > 0) sfx(&beep_sfx, 0.8f);
-            else { sfx(&go_sfx, 0.9f); g_state = ST_PLAY; toast("GO!", 0.8f, 1); }
+            else { sfx(&go_sfx, 0.9f); g_state = ST_PLAY; g_go = .8f; }
         }
         if (mc.kind == MK_CAREER && g_count == 3 && g_timer < 0.05f) {
             static char vs[24]; snprintf(vs, sizeof vs, "VS %s", tname(career_opp_id()));
@@ -2650,6 +2365,10 @@ static void g_update(float dt) {
         break;
     case ST_GOAL:
         g_timer += dt;
+        if (g_timer > .3f && g_timer < 2.6f) for (int i = 0; i < 4; i++) {      /* paper from the roof, falling through the picture */
+            const Vec3 f = v3_norm(v3_sub(cam_tgt, cam_pos)), r = v3_cross(v3(0, 1, 0), f); const float d = 3 + 9 * frand(); Part *q = part_new();
+            q->p = v3_add(cam_pos, v3_add(v3_add(v3_scale(f, d), v3_scale(r, (frand() - .5f) * d * 1.2f)), v3(0, d * .62f, 0))); q->v = v3((frand() - .5f) * 2, -.6f, (frand() - .5f) * 2); q->life = q->max = 2.6f; q->size = .10f + .08f * frand(); q->kind = PK_PAPER; q->cell = (uint8_t)g_goal_team;
+        }
         for (int i = 0; i < g_ncar; i++) { car[i].c.throttle *= 0.9f; car[i].c.boost = 0; car[i].c.jump_press = 0; }
         for (int i = 0; i < g_ncar; i++) car_sim(&car[i], sdt, 0);
         if (g_timer > 3.2f) {
@@ -2714,33 +2433,15 @@ static void fmt_clock(char *b, float t, int ot) {
     b[i++] = (char)('0' + m % 10); b[i++] = ':'; b[i++] = (char)('0' + s / 10); b[i++] = (char)('0' + s % 10); b[i] = 0;
 }
 
-static uint16_t mix565(uint16_t a, uint16_t b, int t256) {
-    int ar = (a >> 11) & 31, ag = (a >> 5) & 63, ab = a & 31;
-    int br = (b >> 11) & 31, bg = (b >> 5) & 63, bb = b & 31;
-    return (uint16_t)(((ar + (((br - ar) * t256) >> 8)) << 11) | ((ag + (((bg - ag) * t256) >> 8)) << 5) | (ab + (((bb - ab) * t256) >> 8)));
-}
-/* darken a screen rectangle (translucent panel) */
-static void shade_rect(uint16_t *fb, int x, int y, int w, int h, int keep256) {
-    for (int j = y; j < y + h; j++) {
-        if (j < 0 || j > 127) continue;
-        uint16_t *row = fb + j * 128;
-        for (int i = x; i < x + w; i++) {
-            if (i < 0 || i > 127) continue;
-            uint16_t c = row[i];
-            int r = ((c >> 11) & 31) * keep256 >> 8, g = ((c >> 5) & 63) * keep256 >> 8, b = (c & 31) * keep256 >> 8;
-            row[i] = (uint16_t)((r << 11) | (g << 5) | b);
-        }
-    }
-}
-
+#include "ui.inc"
 static void boost_gauge(uint16_t *fb, float boost, int on) {
     (void)on;
     int cx = 112, cy = 112, r = 13;
-    mote->draw_circle(fb, cx, cy, r + 1, MOTE_RGB565(10, 14, 30), 1, 0, 128);
+    for (int j = -15; j <= 15; j++) for (int i = -15; i <= 15; i++) { const float d = 14.6f - sqrtf((float)(i * i + j * j)); if (d <= 0) continue; uint16_t *o = fb + (cy + j) * 128 + cx + i; *o = mix565(*o, MOTE_RGB565(10, 14, 34), d > 1 ? 224 : (int)(d * 224)); }
     int n = (int)(boost * 0.28f + 0.5f);         /* 28 ticks round 270 degrees */
     for (int i = 0; i < 28; i++) {
         float a = 2.356f + i * (4.712f / 27);
-        uint16_t c = i < n ? (boost > 99 ? MOTE_RGB565(255, 230, 90) : MOTE_RGB565(255, 150, 40)) : MOTE_RGB565(50, 56, 80);
+        uint16_t c = i < n ? (boost > 99 ? MOTE_RGB565(255, 236, 110) : lerp565(MOTE_RGB565(255, 92, 24), MOTE_RGB565(255, 206, 70), i / 27.f)) : MOTE_RGB565(50, 56, 80);
         mote->draw_line(fb, cx + (int)(cosf(a) * (r - 4)), cy + (int)(sinf(a) * (r - 4)),
                         cx + (int)(cosf(a) * r), cy + (int)(sinf(a) * r), c, 0, 128);
     }
@@ -2750,13 +2451,10 @@ static void boost_gauge(uint16_t *fb, float boost, int on) {
 static void scoreboard(uint16_t *fb) {
     char tb[8];
     const int x0 = 33;
-    shade_rect(fb, x0 + 18, 0, 26, 14, 60);
-    mote->draw_rect(fb, x0, 0, 18, 14, TEAM_HUD[0], 1, 0, 128);
-    mote->draw_rect(fb, x0 + 44, 0, 18, 14, TEAM_HUD[1], 1, 0, 128);
-    mote->draw_line(fb, x0, 13, x0 + 17, 13, TEAM_COL[0][1], 0, 128);
-    mote->draw_line(fb, x0 + 44, 13, x0 + 61, 13, TEAM_COL[1][1], 0, 128);
-    mote_ftextfc(mote, fb, g_fmed, x0 + 9, 1, 0xFFFF, "%d", g_score[0]);
-    mote_ftextfc(mote, fb, g_fmed, x0 + 53, 1, 0xFFFF, "%d", g_score[1]);
+    plate(fb, 27, 0, 26, 14, -4, MOTE_RGB565(16, 60, 200), MOTE_RGB565(50, 130, 255), 256); plate(fb, 75, 0, 26, 14, 4, MOTE_RGB565(255, 128, 24), MOTE_RGB565(214, 76, 10), 256);
+    for (int j = 0; j < 14; j++) { const int e = 4 * (13 - j) / 13; for (int i = 46 + 4 - e + 3; i < 82 - 4 + e - 3; i++) fb[j * 128 + i] = mix565(fb[j * 128 + i], MOTE_RGB565(10, 14, 34), 226); }
+    mote_ftextfc(mote, fb, g_fmed, 38, 1, 0xFFFF, "%d", g_score[0]);
+    mote_ftextfc(mote, fb, g_fmed, 91, 1, 0xFFFF, "%d", g_score[1]);
     fmt_clock(tb, g_clock, g_overtime);
     uint16_t tc = g_overtime ? MOTE_RGB565(255, 200, 80) : (g_clock < 30 && ((int)(g_time * 2) & 1) && g_state == ST_PLAY)
                 ? MOTE_RGB565(255, 120, 90) : MOTE_RGB565(240, 244, 250);
@@ -2781,6 +2479,9 @@ static void ball_pointer(uint16_t *fb) {
 static const char *car_name(int i) { return i == 0 && !car[0].ai ? "YOU" : BOT_NAME[car[i].name]; }
 
 static void banner(uint16_t *fb, int y, int h, uint16_t col, float t) {
+    const int bw = (int)(140 * clampf(t * 5.0f, 0, 1)); if (bw > 2) plate(fb, -6, y, bw, h, 6, mix565(col, 0, 70), mix565(col, 0xFFFF, 50), 236);
+}
+static void __attribute__((unused)) banner_old(uint16_t *fb, int y, int h, uint16_t col, float t) {
     /* a team-colour band that sweeps in from the left */
     int w = (int)(128 * clampf(t * 5.0f, 0, 1));
     if (w <= 0) return;
@@ -2823,54 +2524,39 @@ static void tick_icon(uint16_t *fb, int x, int y, uint16_t col) {
     mote->draw_line(fb, x + 3, y + 8, x + 9, y + 1, col, 0, 128);
 }
 
-/* one menu list: label on the left, optional value centred at vx */
-static void menu_rows(uint16_t *fb, int y0, int step, int n, int scroll, int vis,
-                      const char *const *labels, const char *const *vals, int vx) {
-    const uint16_t white = MOTE_RGB565(240, 244, 250), amber = MOTE_RGB565(250, 210, 70), dim = MOTE_RGB565(150, 165, 200);
-    shade_rect(fb, 4, y0 - 2, 120, step * (n < vis ? n : vis) + 2, 70);
-    for (int r = scroll; r < n && r < scroll + vis; r++) {
-        int y = y0 + (r - scroll) * step;
-        int sel = r == g_sel;
-        if (sel) mote->draw_rect(fb, 4, y - 1, 120, step, MOTE_RGB565(40, 70, 150), 1, 0, 128);
-        if (vals && vals[r]) {
-            mote_ftext(mote, fb, g_fmed, labels[r], 8, y, sel ? white : dim);
-            mote_ftextc(mote, fb, g_fmed, vx, y, sel ? amber : white, vals[r]);
-            if (sel) { mote->text(fb, "<", vx - 36, y + 2, amber); mote->text(fb, ">", vx + 32, y + 2, amber); }
-        } else mote_ftextc(mote, fb, g_fmed, 64, y, sel ? amber : white, labels[r]);
-    }
-    if (scroll > 0) mote->draw_line(fb, 62, y0 - 4, 66, y0 - 4, dim, 0, 128);
-    if (scroll + vis < n) mote->draw_line(fb, 62, y0 + vis * step, 66, y0 + vis * step, dim, 0, 128);
-}
-
-static void screen_title(uint16_t *fb, const char *t) {
-    shade_rect(fb, 0, 0, 128, 19, 60);
-    mote_ftextc(mote, fb, g_fbig, 64, 2, MOTE_RGB565(255, 150, 50), t);
-}
-
 static void draw_front(uint16_t *fb) {
     const uint16_t white = MOTE_RGB565(240, 244, 250), amber = MOTE_RGB565(250, 210, 70), dim = MOTE_RGB565(150, 165, 200);
     switch (g_screen) {
     case SCR_MAIN: {
-        mote->blit(fb, &logo_img, 2, 4, 0, 0, logo_img.w, logo_img.h, 0, 0, 128);
-        static const char *const L[7] = { "CAREER", "QUICK MATCH", "CHALLENGES", "LESSONS", "FREE PLAY", "GARAGE", "OPTIONS" };
-        menu_rows(fb, 37, 11, 7, 0, 7, L, 0, 64);
-        mote_ftextfc(mote, fb, g_fmed, 64, 116, amber, "%u CREDITS", (unsigned)sv.credits);
+        static const char *const L[7] = { "CAREER", "QUICK MATCH", "CHALLENGES", "LESSONS", "FREE PLAY", "GARAGE", "OPTIONS" }; char sub[28] = "";
+        for (int y = 0; y < 128; y++) { const int k = y < 58 ? (58 - y) * 2 : y > 80 ? (y - 80) * 4 : 0; if (k) for (int x = 0; x < 128; x++) fb[y * 128 + x] = mix565(fb[y * 128 + x], MOTE_RGB565(6, 8, 26), k > 150 ? 150 : k); }
+        art(fb, &logo_img, &logo_a_img, 0, 0, logo_img.w, logo_img.h, 2, 2, 256);
+        int st = 0, le = 0; for (int i = 0; i < NCHAL; i++) st += sv.stars[i]; for (int i = 0; i < NLESSON; i++) le += sv.lessons >> i & 1;
+        switch (g_sel) {
+        case 0: if (sv.cr.active) snprintf(sub, sizeof sub, "%s", DIV_NAME[sv.cr.div]); else snprintf(sub, sizeof sub, "FOUR LEAGUES"); break;
+        case 1: snprintf(sub, sizeof sub, "%s", VENUE[q_arena].name); break;
+        case 2: snprintf(sub, sizeof sub, "%d OF %d STARS", st, NCHAL * 3); break; case 3: snprintf(sub, sizeof sub, "%d OF %d DONE", le, NLESSON); break;
+        case 4: snprintf(sub, sizeof sub, "YOU AND THE BALL"); break; case 5: snprintf(sub, sizeof sub, "%u CREDITS", (unsigned)sv.credits); break; default: snprintf(sub, sizeof sub, "CAMERA, CONTROLS"); }
+        words_c(fb, g_fmed, 64, 83, C_DIM, L[(g_sel + 6) % 7]);
+        plate(fb, 6, 94, 113, 17, 5, MOTE_RGB565(255, 96, 16), MOTE_RGB565(255, 180, 44), 256); words_c(fb, g_fbig, 64, 94, 0xFFFF, L[g_sel]);
+        for (int k = 0; k < 4; k++) { mote->draw_line(fb, 14 - k, 99 + k - 1, 14 + k, 99 + k - 1, 0xFFFF, 0, 128); mote->draw_line(fb, 14 - k, 107 - k, 14 + k, 107 - k, 0xFFFF, 0, 128); }
+        words_c(fb, g_fmed, 64, 114, C_AMBER, sub);
         break; }
     case SCR_QUICK: {
         screen_title(fb, "QUICK MATCH");
-        static const char *const L[NQROW] = { "MODE", "BALL", "LEVEL", "TIME", "GRAVITY", "BALL SIZE", "SPEED", "BOOST", "FIRST GOAL", "PLAY" };
+        static const char *const L[NQROW] = { "MODE", "BALL", "LEVEL", "TIME", "GRAVITY", "BALL SIZE", "SPEED", "BOOST", "FIRST GOAL", "ARENA", "PLAY" };
         const char *v[NQROW] = { MODE_NAME[q_mode], q_puck ? "ICE PUCK" : "BALL", DIFF4_NAME[q_diff], LEN_NAME[q_len],
                                  q_grav ? "LOW" : "NORMAL", q_big ? "GIANT" : "NORMAL", q_fast ? "FAST" : "NORMAL",
-                                 q_inf ? "UNLIMITED" : "NORMAL", q_gold ? "WINS" : "OFF", 0 };
-        menu_rows(fb, 24, 12, NQROW, g_scroll, 7, L, v, 92);
-        mote_ftextc(mote, fb, g_fmed, 64, 114, dim, g_sel == 9 ? "A TO START" : "B BACK");
+                                 q_inf ? "UNLIMITED" : "NORMAL", q_gold ? "WINS" : "OFF", ARENA_SHORT[q_arena], 0 };
+        menu_rows(fb, 24, 13, NQROW, g_scroll, 7, L, v, 88);
+        mote_ftextc(mote, fb, g_fmed, 64, 114, dim, g_sel == NQROW - 1 ? "A TO START" : "B BACK");
         break; }
     case SCR_CAREER: {
         Career *c = &sv.cr;
-        shade_rect(fb, 0, 0, 128, 128, 60);
-        mote_ftextc(mote, fb, g_fmed, 64, 1, amber, DIV_NAME[c->div]);
+        shade_rect(fb, 0, 0, 128, 128, 110); plate(fb, -4, 0, 136, 14, 0, MOTE_RGB565(20, 60, 190), MOTE_RGB565(60, 150, 255), 240);
+        words_c(fb, g_fmed, 64, 1, 0xFFFF, DIV_NAME[c->div]);
         if (c->round >= 8) {
-            mote_ftextfc(mote, fb, g_fmed, 64, 14, dim, "SEASON %d OVER", c->season);
+            mote_ftextfc(mote, fb, g_fmed, 64, 15, dim, "SEASON %d OVER", c->season);
             int y = 32;
             const char *ord[6] = { "1ST", "2ND", "3RD", "4TH", "5TH", "6TH" };
             mote_ftextfc(mote, fb, g_fmed, 64, y, white, "LEAGUE: %s", ord[(c->league_pos + 5) % 6]); y += 13;
@@ -2880,42 +2566,41 @@ static void draw_front(uint16_t *fb) {
             mote_ftextc(mote, fb, g_fmed, 64, y, c->cup_result == 3 ? MOTE_RGB565(255, 205, 50) : white, cupr[c->cup_result & 3]); y += 13;
             int tro = 0; for (int i = 0; i < NDIV; i++) tro += c->titles[i] + c->cups[i];
             mote_ftextfc(mote, fb, g_fmed, 64, y + 4, dim, "TROPHIES %d", tro);
-            mote_ftextc(mote, fb, g_fmed, 64, 114, amber, "A NEXT SEASON");
+            plate(fb, 5, 112, 115, 14, 4, MOTE_RGB565(255, 104, 20), MOTE_RGB565(255, 168, 36), 256); mote_ftextc(mote, fb, g_fmed, 64, 113, 0xFFFF, "A NEXT SEASON");
             break;
         }
-        if (c->round < 5) mote_ftextfc(mote, fb, g_fmed, 64, 13, dim, "SEASON %d  ROUND %d/5", c->season, c->round + 1);
-        else mote_ftextfc(mote, fb, g_fmed, 64, 13, dim, "SEASON %d  %s", c->season, CUP_NAME[c->div]);
+        if (c->round < 5) mote_ftextfc(mote, fb, g_fmed, 64, 15, dim, "SEASON %d  ROUND %d/5", c->season, c->round + 1);
+        else mote_ftextfc(mote, fb, g_fmed, 64, 15, dim, "SEASON %d  %s", c->season, CUP_NAME[c->div]);
         int ord[TPD]; table_rank(ord);
-        mote_ftextc(mote, fb, g_fmed, 96, 25, dim, "P");
-        mote_ftextc(mote, fb, g_fmed, 116, 25, dim, "PTS");
+        mote_ftextc(mote, fb, g_fmed, 94, 26, dim, "P");
+        mote_ftextc(mote, fb, g_fmed, 113, 26, dim, "PTS");
         for (int i = 0; i < TPD; i++) {
-            int t = ord[i], y = 36 + i * 10;
+            int t = ord[i], y = 37 + i * 10;
             int you = t == 0;
-            if (you) mote->draw_rect(fb, 2, y - 1, 124, 11, MOTE_RGB565(40, 70, 150), 1, 0, 128);
-            uint16_t col = you ? amber : (i < 2 && c->div < NDIV - 1 ? MOTE_RGB565(150, 230, 160) : white);
-            mote_ftextf(mote, fb, g_fmed, 4, y, col, "%d %s", i + 1, tname(c->team[t]));
-            mote_ftextfc(mote, fb, g_fmed, 96, y, col, "%d", c->played[t]);
-            mote_ftextfc(mote, fb, g_fmed, 116, y, col, "%d", c->pts[t]);
+            if (you) plate(fb, 1, y, 122, 10, 2, MOTE_RGB565(255, 104, 20), MOTE_RGB565(255, 168, 36), 256); else if (!(i & 1)) plate(fb, 1, y, 122, 10, 2, MOTE_RGB565(12, 18, 46), MOTE_RGB565(20, 30, 70), 150);
+            uint16_t col = you ? 0xFFFF : (i < 2 && c->div < NDIV - 1 ? MOTE_RGB565(150, 230, 160) : white);
+            mote_ftextf(mote, fb, g_fmed, 6, y - 1, col, "%d %s", i + 1, tname(c->team[t]));
+            mote_ftextfc(mote, fb, g_fmed, 94, y - 1, col, "%d", c->played[t]);
+            mote_ftextfc(mote, fb, g_fmed, 113, y - 1, col, "%d", c->pts[t]);
         }
         if (c->round >= 5 && c->round < 8) {
-            mote_ftextc(mote, fb, g_fmed, 64, 96, MOTE_RGB565(255, 205, 50), CUP_ROUND[c->round - 5]);
+            mote_ftextc(mote, fb, g_fmed, 64, 98, MOTE_RGB565(255, 205, 50), CUP_ROUND[c->round - 5]);
         } else if (c->played[0]) {
-            mote_ftextfc(mote, fb, g_fmed, 64, 96, c->last_win ? MOTE_RGB565(120, 230, 130) : MOTE_RGB565(245, 120, 100),
+            mote_ftextfc(mote, fb, g_fmed, 64, 98, c->last_win ? MOTE_RGB565(120, 230, 130) : MOTE_RGB565(245, 120, 100),
                          "%s %d-%d  +%d", c->last_win ? "WON" : "LOST", c->last_gf, c->last_ga, c->last_credits);
-        } else mote_ftextc(mote, fb, g_fmed, 64, 96, dim, "TOP 2 GO UP");
-        mote_ftextfc(mote, fb, g_fmed, 64, 108, white, "A PLAY %s", tname(career_opp_id()));
+        } else mote_ftextc(mote, fb, g_fmed, 64, 98, dim, "TOP 2 GO UP");
+        plate(fb, 5, 112, 115, 14, 4, MOTE_RGB565(255, 104, 20), MOTE_RGB565(255, 168, 36), 256); mote_ftextfc(mote, fb, g_fmed, 64, 113, 0xFFFF, "A PLAY %s", tname(career_opp_id()));
         break; }
     case SCR_CHAL: {
         screen_title(fb, "CHALLENGES");
         for (int i = 0; i < NCHAL; i++) {
             int y = 24 + i * 24, sel = i == g_sel;
-            shade_rect(fb, 4, y - 2, 120, 23, 70);
-            if (sel) mote->draw_rect(fb, 4, y - 2, 120, 23, MOTE_RGB565(40, 70, 150), 1, 0, 128);
-            mote_ftext(mote, fb, g_fmed, CHAL_NAME[i], 8, y, sel ? amber : white);
+            plate(fb, sel ? 0 : 2, y - 2, sel ? 122 : 118, 23, 5, sel ? MOTE_RGB565(255, 104, 20) : MOTE_RGB565(12, 18, 46), sel ? MOTE_RGB565(255, 168, 36) : MOTE_RGB565(20, 30, 70), sel ? 256 : 190);
+            mote_ftext(mote, fb, g_fmed, CHAL_NAME[i], 10, y, white);
             if (i == CH_TRIAL && sv.best_trial_ds)
-                mote_ftextf(mote, fb, g_fmed, 8, y + 11, dim, "BEST %d.%d SEC", sv.best_trial_ds / 10, sv.best_trial_ds % 10);
-            else mote_ftext(mote, fb, g_fmed, CHAL_DESC[i], 8, y + 11, dim);
-            stars_row(fb, 106, y + 9, sv.stars[i], 5);
+                mote_ftextf(mote, fb, g_fmed, 7, y + 10, sel ? white : dim, "BEST %d.%d SEC", sv.best_trial_ds / 10, sv.best_trial_ds % 10);
+            else mote_ftext(mote, fb, g_fmed, CHAL_DESC[i], 7, y + 10, sel ? white : dim);
+            stars_row(fb, 105, y + 6, sv.stars[i], 4);
         }
         mote_ftextc(mote, fb, g_fmed, 64, 117, dim, "A START  B BACK");
         break; }
@@ -2923,37 +2608,34 @@ static void draw_front(uint16_t *fb) {
         screen_title(fb, "LESSONS");
         for (int i = 0; i < NLESSON; i++) {
             int y = 25 + i * 16, sel = i == g_sel;
-            shade_rect(fb, 4, y - 2, 120, 15, 70);
-            if (sel) mote->draw_rect(fb, 4, y - 2, 120, 15, MOTE_RGB565(40, 70, 150), 1, 0, 128);
-            mote_ftextf(mote, fb, g_fmed, 8, y, sel ? amber : white, "%d %s", i + 1, LESSON_NAME[i]);
+            plate(fb, sel ? 1 : 3, y - 2, sel ? 121 : 117, 15, 4, sel ? MOTE_RGB565(255, 104, 20) : MOTE_RGB565(12, 18, 46), sel ? MOTE_RGB565(255, 168, 36) : MOTE_RGB565(20, 30, 70), sel ? 256 : 190);
+            mote_ftextf(mote, fb, g_fmed, 9, y - 1, white, "%d %s", i + 1, LESSON_NAME[i]);
             if (sv.lessons & (1 << i)) tick_icon(fb, 110, y + 1, MOTE_RGB565(120, 230, 130));
         }
         mote_ftextc(mote, fb, g_fmed, 64, 108, dim, "A START  B BACK");
         break; }
     case SCR_GARAGE: {
-        shade_rect(fb, 0, 0, 128, 15, 60);
-        mote_ftext(mote, fb, g_fmed, "GARAGE", 4, 1, MOTE_RGB565(255, 150, 50));
-        mote_ftextf(mote, fb, g_fmed, 124 - 6 * 7, 1, amber, "%u", (unsigned)sv.credits);
+        plate(fb, -4, 0, 66, 14, 4, MOTE_RGB565(20, 60, 190), MOTE_RGB565(60, 150, 255), 240); plate(fb, 59, 0, 74, 14, 4, MOTE_RGB565(12, 18, 46), MOTE_RGB565(20, 30, 70), 216);
+        mote_ftext(mote, fb, g_fmed, "GARAGE", 4, 1, white); mote_ftextfc(mote, fb, g_fmed, 96, 1, amber, "%u CR", (unsigned)sv.credits);
         static const char *const L[4] = { "BODY", "STRIPE", "TRAIL", "GOAL" };
         const char *v[4];
         for (int r = 0; r < 4; r++) v[r] = gar_name(r, g_gar_pick[r]);
-        menu_rows(fb, 74, 11, 4, 0, 4, L, v, 88);
+        menu_rows(fb, 65, 12, 4, 0, 4, L, v, 86);
         int r = g_sel, i = g_gar_pick[r];
         if (!gar_owned(r, i)) {
             int ok = (int)sv.credits >= gar_cost(r, i);
-            mote_ftextfc(mote, fb, g_fmed, 64, 118, ok ? amber : MOTE_RGB565(245, 120, 100), "A BUY %d", gar_cost(r, i));
-        } else mote_ftextc(mote, fb, g_fmed, 64, 118, MOTE_RGB565(120, 230, 130), "FITTED");
+            plate(fb, 24, 114, 78, 13, 4, ok ? MOTE_RGB565(20, 120, 60) : MOTE_RGB565(120, 30, 30), ok ? MOTE_RGB565(40, 180, 90) : MOTE_RGB565(170, 50, 40), 240); mote_ftextfc(mote, fb, g_fmed, 64, 114, 0xFFFF, "A BUY %d", gar_cost(r, i));
+        } else words_c(fb, g_fmed, 64, 114, C_GOOD, "FITTED");
         if (r == 1 && !gar_owned(r, i)) {}       /* the preview already shows it */
         break; }
     case SCR_OPTIONS: {
         screen_title(fb, "OPTIONS");
-        static const char *const L[4] = { "CAMERA", "FRAME RATE", "CONTROLS", "NEW CAREER" };
-        const char *v[4] = { g_ballcam ? "BALL" : "CAR", g_showfps ? "SHOW" : "HIDE", 0, 0 };
-        menu_rows(fb, 26, 13, 4, 0, 4, L, v, 96);
+        static const char *const L[4] = { "CAMERA", "SHOW FPS", "CONTROLS", "NEW CAREER" };
+        const char *v[4] = { g_ballcam ? "BALL" : "CAR", g_showfps ? "YES" : "NO", 0, 0 };
+        menu_rows(fb, 26, 14, 4, 0, 4, L, v, 94);
         break; }
     case SCR_CONTROLS: {
-        shade_rect(fb, 2, 4, 124, 120, 50);
-        mote_ftextc(mote, fb, g_fbig, 64, 7, MOTE_RGB565(255, 150, 50), "CONTROLS");
+        shade_rect(fb, 0, 0, 128, 128, 90); screen_title(fb, "CONTROLS");
         static const char *rows[9][2] = {
             { "RB", "DRIVE" }, { "LB", "BRAKE" }, { "LB+RB", "SLIDE" }, { "A", "JUMP" },
             { "A AGAIN", "FLIP" }, { "B", "BOOST" }, { "AIR", "D-PAD TILTS" }, { "AIR LB", "ROLL" }, { "MENU", "PAUSE" } };
@@ -3020,8 +2702,8 @@ static void g_overlay(uint16_t *fb) {
     if (g_state == ST_TITLE || g_state == ST_CONTROLS) {
         draw_front(fb);
         if (g_toast_t > 0 && g_toast) {
-            shade_rect(fb, 10, 56, 108, 16, 40);
-            mote_ftextc(mote, fb, g_fmed, 64, 58, amber, g_toast);
+            plate(fb, 0, 55, 124, 16, 4, MOTE_RGB565(12, 18, 46), MOTE_RGB565(20, 30, 70), 240);
+            mote_ftextc(mote, fb, g_fmed, 64, 57, amber, g_toast);
         }
         return;
     }
@@ -3040,19 +2722,15 @@ static void g_overlay(uint16_t *fb) {
     if (g_state == ST_PLAY && car[0].dead_t <= 0 && !g_noball && g_ball_gone <= 0) ball_pointer(fb);
 
     if (g_state == ST_COUNT) {
-        char b[4] = { (char)('0' + g_count), 0 };
-        float k = 1.0f - g_timer;                                  /* pops on each beat */
-        int r = 12 + (int)(k * k * 6);
-        mote->draw_circle(fb, 64, 58, r + 1, MOTE_RGB565(255, 190, 70), 1, 0, 128);
-        mote->draw_circle(fb, 64, 58, r - 1, MOTE_RGB565(14, 18, 34), 1, 0, 128);
-        mote_ftextc(mote, fb, g_fbig, 64, 51, amber, b);
+        if (g_count > 0 && g_count < 4) { const float u = g_timer, sc = 1.25f + (u < .15f ? (.15f - u) * 9 : 0); art_big(fb, &words_img, &words_a_img, (3 - g_count) * 24, 68, 24, 27, 65, 52, sc); }
     }
+    if (g_go > 0 && g_state == ST_PLAY) art_big(fb, &words_img, &words_a_img, 73, 68, 53, 27, 65, 52, 1.2f + (.8f - g_go) * .5f);
     if (g_state == ST_GOAL) {
-        banner(fb, 18, 30, TEAM_HUD[g_goal_team], g_timer);
+        banner(fb, 50, 15, TEAM_HUD[g_goal_team], g_timer - .2f);
         if (g_timer > 0.12f) {
-            mote_ftextc(mote, fb, g_fbig, 64, 19, 0xFFFF, "GOAL!");
+            { const float u = clampf((g_timer - .12f) * 5, 0, 1), sc = 1 + (1 - u) * (1 - u) * 1.4f; art_big(fb, &words_img, &words_a_img, 0, g_goal_team ? 34 : 0, 118, 33, 65, 33, sc); }
             if (g_goal_scorer >= 0)
-                mote_ftextfc(mote, fb, g_fmed, 64, 35, MOTE_RGB565(255, 245, 220), "%s  %d KM/H",
+                if (g_timer > .4f) mote_ftextfc(mote, fb, g_fmed, 64, 52, MOTE_RGB565(255, 245, 220), "%s  %d KM/H",
                              car_name(g_goal_scorer), (int)(g_goal_speed + 0.5f));
         }
     }
@@ -3063,26 +2741,24 @@ static void g_overlay(uint16_t *fb) {
     }
     if (g_state == ST_OVER) {
         int win = g_score[0] > g_score[1];
-        shade_rect(fb, 0, 16, 128, 112, 70);
+        shade_rect(fb, 0, 14, 128, 114, 100);
         banner(fb, 22, 22, win ? MOTE_RGB565(30, 140, 70) : MOTE_RGB565(150, 40, 40), g_timer);
         if (g_timer > 0.15f) mote_ftextc(mote, fb, g_fbig, 64, 25, 0xFFFF, win ? "YOU WIN" : "YOU LOSE");
-        mote_ftextfc(mote, fb, g_fbig, 44, 50, TEAM_COL[0][1], "%d", g_score[0]);
-        mote_ftextc(mote, fb, g_fbig, 64, 50, white, "-");
-        mote_ftextfc(mote, fb, g_fbig, 84, 50, TEAM_COL[1][1], "%d", g_score[1]);
+        plate(fb, 22, 48, 41, 19, 5, MOTE_RGB565(16, 60, 200), MOTE_RGB565(50, 130, 255), 256); plate(fb, 62, 48, 41, 19, 5, MOTE_RGB565(255, 128, 24), MOTE_RGB565(214, 76, 10), 256);
+        mote_ftextfc(mote, fb, g_fbig, 44, 49, 0xFFFF, "%d", g_score[0]);
+        mote_ftextfc(mote, fb, g_fbig, 85, 49, 0xFFFF, "%d", g_score[1]);
         static const char *sl[4] = { "GOALS", "SHOTS", "SAVES", "DEMOS" };
         for (int i = 0; i < 4; i++) {
-            int x = 8 + i * 30;
-            mote_ftextfc(mote, fb, g_fmed, x + 13, 70, white, "%d", g_stat[i]);
-            mote->text(fb, sl[i], x + 13 - (int)strlen(sl[i]) * 3, 83, dim);
+            const int x = 12 + (i & 1) * 56, y = 69 + (i >> 1) * 13; mote_ftext(mote, fb, g_fmed, sl[i], x, y, dim); mote_ftextf(mote, fb, g_fmed, x + 40, y, white, "%d", g_stat[i]);
         }
         if (g_earned) mote_ftextfc(mote, fb, g_fmed, 64, 95, amber, "+%d CREDITS", g_earned);
-        mote_ftextc(mote, fb, g_fmed, 64, 108, dim, mc.kind == MK_CAREER ? "A CONTINUE" : "A AGAIN   B MENU");
+        plate(fb, 5, 110, 115, 14, 4, MOTE_RGB565(255, 104, 20), MOTE_RGB565(255, 168, 36), 256); mote_ftextc(mote, fb, g_fmed, 64, 111, 0xFFFF, mc.kind == MK_CAREER ? "A CONTINUE" : "A AGAIN   B MENU");
     }
     if (g_toast_t > 0 && g_toast) {
         int big = g_toast_big;
         int ty = (mc.kind == MK_LESSON || mc.kind == MK_CHAL) ? 52 : 20;   /* clear of the lesson text */
         int w = (int)strlen(g_toast) * (big ? 9 : 7) + 12; if (w > 124) w = 124;
-        shade_rect(fb, 64 - w / 2, ty - 1, w, big ? 18 : 14, 60);
+        plate(fb, 62 - w / 2, ty - 1, w, big ? 18 : 14, 4, MOTE_RGB565(12, 18, 46), MOTE_RGB565(20, 30, 70), 226);
         mote_ftextc(mote, fb, big ? g_fbig : g_fmed, 64, ty, amber, g_toast);
     }
 }
@@ -3090,16 +2766,15 @@ static void g_overlay(uint16_t *fb) {
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
     .config = {
-        .max_tris        = 3700,   /* 6 cars x 412 + pitch ~330 + stadium structure + goal frames */
-        .max_tex_tris    = 560,    /* stands/boards/glass/nets ~480 */
+        .max_tris        = 4400,   /* six cars in a heap, three of them fine: about 3700 */
         .depth           = 1,
         .max_tex_spheres = 2,
-        .max_spheres     = 8,      /* big boost pad orbs */
+        .max_spheres     = 8,      /* the fuel over the big boost pads */
         .max_shadows     = 10,
-        .max_billboards  = 260,    /* particles 150 + floodlights + jets + lights + markers */
+        .max_billboards  = 300,    /* sparks, lights, jets, goal glow */
         .max_rings       = 16,     /* shock rings (2 per effect) */
-        .max_points      = 16,
-        .max_lines       = 96,     /* glass frame + LED strips + goal lines */
+        .max_points      = 4,
+        .max_lines       = 16,
     },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }

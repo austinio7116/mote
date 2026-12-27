@@ -1,0 +1,36 @@
+newmtl body
+Kd 0.850 0.850 0.880
+
+newmtl decal
+Kd 0.960 0.960 0.980
+
+newmtl glass
+Kd 0.100 0.140 0.220
+
+newmtl dark
+Kd 0.130 0.140 0.170
+
+newmtl black
+Kd 0.050 0.050 0.060
+
+newmtl metal
+Kd 0.600 0.630 0.700
+
+newmtl lamp
+Kd 1.000 0.970 0.800
+
+newmtl tail
+Kd 1.000 0.130 0.100
+
+newmtl fire
+Kd 1.000 0.580 0.160
+
+newmtl tyre
+Kd 0.090 0.090 0.100
+
+newmtl rim
+Kd 0.780 0.800 0.860
+
+newmtl rimd
+Kd 0.200 0.210 0.250
+

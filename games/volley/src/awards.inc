@@ -1,0 +1,39 @@
+/* Awards: 28 things worth doing, each with a picture. Told by a line at the top as soon as no ball is in play; all of them are on a page. Four of them open a new character of the roguelike (rogue.h, WHO). */
+static const struct { const char *name, *how; uint8_t pic; } AWARD[NAWARD] = {
+    { "FIRST WIN", "WIN A MATCH", CD_BASKET }, { "ACE!", "SERVE AN ACE", CD_ACE }, { "UNTOUCHABLE", "SERVE 4 ACES IN ONE MATCH", CD_ALARM }, { "SPEED GUN", "SERVE AT 200 KM/H", CD_TRAIN }, { "NEVER GIVE UP", "WIN A RALLY OF 20 STROKES", CD_WSHOE }, { "SWEET SPOT", "10 PERFECT HITS IN ONE MATCH", CD_METRO }, { "SMASH HIT", "WIN A POINT WITH A SMASH", CD_HAMMER },
+    { "OVER YOUR HEAD", "WIN A POINT WITH A LOB", CD_PARASOL }, { "SOFT HANDS", "WIN A POINT WITH A DROP SHOT", CD_GLOVE }, { "NET PLAYER", "WIN 5 NET POINTS IN ONE MATCH", CD_NET }, { "SIX LOVE", "WIN A SET WITHOUT LOSING A GAME", CD_BULLS }, { "COMEBACK", "LOSE THE FIRST SET, WIN THE MATCH", CD_PINWHEEL }, { "ALL GROUNDS", "WIN ON ALL FOUR SURFACES", CD_BOOTS }, { "TOP LEVEL", "WIN A MATCH AT CHAMPION LEVEL", CD_WATCH },
+    { "CUP WINNER", "WIN A TOURNAMENT", CD_MEDAL }, { "TOP TEN", "REACH THE TOP TEN IN A CAREER", CD_PAPER }, { "NUMBER ONE", "LEAD THE RANKING IN A CAREER", CD_TICKETS }, { "OUT OF THE PARK", "BEAT THE FIRST BOSS OF A RUN", CD_ROO }, { "CLAY CHAMPION", "BEAT THE SECOND BOSS OF A RUN", CD_CAN }, { "LAWN CHAMPION", "BEAT THE THIRD BOSS OF A RUN", CD_TOPHAT }, { "ROGUE CHAMPION", "BEAT ALL FOUR BOSSES IN ONE RUN", CD_CLOVER },
+    { "FULL SET", "OWN 3 TRICKS OF ONE SET", CD_DOMINO }, { "HARD WORK", "TRAIN A SKILL TO LEVEL 10", CD_DUMBBELL }, { "COLLECTOR", "FIND 40 DIFFERENT TRICKS", CD_PIGGY }, { "NOT A SCRATCH", "BEAT A TOUGH ONE, LOSE NO HEART", CD_SPRING }, { "LAST HEART", "WIN A MATCH WITH 1 HEART LEFT", CD_AIDKIT }, { "CURSED", "FINISH A RUN WITH A CURSE", CD_SKULL }, { "GIANT KILLER", "BEAT ALL EIGHT BOSSES", CD_BOWL } };
+#define AMAGIC 0x56415731u
+static struct { uint32_t magic, got; } GOT; static uint8_t s_anew[8]; static int s_anewn; static float s_anewt; static int s_nets;
+/* how the match went: one more for every point won, one less for every point lost */
+static int8_t s_flow[200]; static int s_flown; static void flow_add(int win) { if (s_flown == 200) { memmove(s_flow, s_flow + 1, 199); s_flown = 199; } const int v = s_flown ? s_flow[s_flown - 1] : 0; s_flow[s_flown++] = (int8_t)cl(v + (win ? -1 : 1), -120, 120); }
+static int has_award(int i) { return i < 0 || (GOT.got >> i & 1); }
+static int award_n(void) { int n = 0; for (int i = 0; i < NAWARD; i++) n += has_award(i); return n; }
+static void award(int i) {
+    if (has_award(i)) return; GOT.got |= 1u << i; if (s_anewn < 8) s_anew[s_anewn++] = (uint8_t)i; GOT.magic = AMAGIC; mote->kv_save("awards", &GOT, sizeof GOT); LOGF("AWARD %d %s\n", i, AWARD[i].name); }
+static void awards_load(void) { if (mote->kv_load("awards", &GOT, sizeof GOT) != (int)sizeof GOT || GOT.magic != AMAGIC) memset(&GOT, 0, sizeof GOT);
+#ifdef MOTE_HOST
+    if (getenv("VOLLEY_AW")) GOT.got = (uint32_t)strtoul(getenv("VOLLEY_AW"), 0, 16);
+#endif
+}
+static void awards_point(int win, int why) {
+    if (M.kind == PRACTICE || s_rogue == 2) return; if (s_flown == 0) s_nets = 0; const Tally *t = &T_[0]; if (T_[0].fast >= 200) award(AW_GUN); if (t->pure >= 10) award(AW_PURE); if (win) return;
+    if (why == WHY_ACE) award(AW_ACE); if (t->aces >= 4) award(AW_ACES); if (s_rally >= 20) award(AW_RALLY); if (why == WHY_WIN && !b.serve) { if (s_overhead[0]) award(AW_SMASH); if (b.shot == LOB) award(AW_LOB); if (s_dropw) award(AW_DROP); } if (!b.serve && g_[0].z > -6.6f && ++s_nets >= 5) award(AW_NETS); }
+static void awards_career(void) { if (Q.on && Q.nhist) { const int r = s_rankof[ME] + 1; if (r <= 10) award(AW_TEN); if (r == 1) award(AW_ONE); } }
+static void awards_match(int won) {      /* a match of the tour is over */
+    if (M.kind == PRACTICE || !won) return; award(AW_FIRST); int all = 1; for (int i = 0; i < NSURF; i++) all &= S.all.on[i][0] > 0; if (all) award(AW_GROUNDS); if (M.kind == FRIENDLY && M.level == 3) award(AW_CHAMP); if (M.target >= 6) for (int i = 0; i <= M.set && i < 3; i++) if (M.sg[i][0] >= 6 && !M.sg[i][1]) award(AW_LOVE); if (M.best == 3 && M.sg[0][0] < M.sg[0][1]) award(AW_BACK); if (M.kind != FRIENDLY && Q.e[M.kind == CAREER].on == 2) award(AW_CUP); awards_career(); }
+static void awards_run(void) { for (int f = 1; f < NFAM; f++) if (full_set(f)) award(AW_SET); for (int k = 0; k < NSKILL; k++) if (R.lv[k] >= SKILLMAX) award(AW_SKILL); int n = 0; for (int i = 0; i < NITEM; i++) n += RS.found[i]; if (n >= 40) award(AW_TRICKS); if (RS.beaten == 255) award(AW_BOSSES); }
+static void awards_rogue(int won, int kind) {
+    awards_run(); if (!won) return; award(AW_FIRST); if (R.hearts - s_beat == 1 || (R.hearts <= 1 + s_beat && s_beat < R.max)) award(AW_LAST); if (kind == N_TOUGH && T_[1].points == 0) award(AW_CLEAN); if (kind == N_BOSS) { award(AW_W1 + R.world); if (R.world == 3) for (int i = 0; i < NITEM; i++) if (ITEM[i].kind == K_CURSE && R.have[i]) award(AW_CURSE); } }
+static int award_hush(void) { return s_page == PG_COURT && (s_state == PLAY || s_pause || (s_state == RESULT && s_party < 0) || (s_state == READY && s_time < s_when)); }
+static void award_tick(float dt) { if (!s_anewn || award_hush()) return; if (s_anewt <= 0) { s_anewt = 3.2f; sfx(S_AWARD, 1); } if ((s_anewt -= dt) <= 0) { memmove(s_anew, s_anew + 1, 7); s_anewn--; } }
+static void tiny_card(uint16_t *fb, int card, int x, int y, int got) {      /* a picture at half its size, 17 x 16 */
+    static uint8_t o[CDW * CDH]; const uint8_t *p = CARDPIC + CARDAT[card]; const int bx = p[0], by = p[1], w = p[2], h = p[3]; uint16_t c[16]; c[0] = 0; for (int i = 0; i < 15; i++) c[i + 1] = (uint16_t)(p[4 + i * 2] | p[5 + i * 2] << 8); unpack_tight(p + 34, o, w, h, 4);
+    for (int j = 0; j < CDH / 2; j++) for (int i = 0; i < CDW / 2; i++) { int r = 0, g = 0, b_ = 0, n = 0; for (int q = 0; q < 4; q++) { const int u = i * 2 + (q & 1) - bx, v = j * 2 + (q >> 1) - by; if (u < 0 || v < 0 || u >= w || v >= h) continue; const int k = o[v * w + u]; if (k) { r += c[k] >> 11; g += c[k] >> 5 & 63; b_ += c[k] & 31; n++; } } if (n < 2) continue; if ((unsigned)(x + i) < 128 && (unsigned)(y + j) < 128) fb[(y + j) * 128 + x + i] = got ? (uint16_t)(r / n << 11 | g / n << 5 | b_ / n) : C(30, 40, 62); } }
+static void award_toast(uint16_t *fb) {      /* on the court it comes up from below, elsewhere down from above */
+    if (!s_anewn || s_anewt <= 0 || award_hush()) return; const int i = s_anew[0], low = s_page == PG_COURT; const float t = fminf(3.2f - s_anewt, s_anewt) * 5; const int y = (int)(low ? 128 - 23 * cl(t, 0, 1) : -22 + 22 * cl(t, 0, 1)); for (int j = 0; j < 22; j++) if (y + j >= 0 && y + j < 128) for (int x = 6; x < 122; x++) fb[(y + j) * 128 + x] = C(26, 38, 66); if (y >= 0 && y < 107) { frame(fb, 6, y, 116, 22, GOLD); tiny_card(fb, AWARD[i].pic, 10, y + 3, 1); small(fb, "ACHIEVEMENT", 32, y + 4, GOLD); small(fb, AWARD[i].name, 32, y + 13, WHITE); } }
+static void draw_awards(uint16_t *fb) {
+    char t[24], *p; dark(fb, 0, 0, 128, 128); mid(fb, "ACHIEVEMENTS", -1, WHITE, MOTE_FONT_MED); for (int i = 0; i < NAWARD; i++) { const int x = 2 + i % 7 * 18, y = 16 + i / 7 * 19, on = i == s_row, got = has_award(i); box(fb, x, y, 17, 18, got ? C(38, 62, 98) : C(16, 24, 42)); tiny_card(fb, AWARD[i].pic, x, y + 1, got); if (on) frame(fb, x - 1, y - 1, 19, 20, GOLD); }
+    const int got = has_award(s_row); mid(fb, AWARD[s_row].name, 91, got ? GOLD : PALE, MOTE_FONT_MED); smid(fb, AWARD[s_row].how, 64, 106, WHITE); for (int k = 1; k < NWHO; k++) if (WHO[k].lock == s_row) { p = add(t, got ? "NEW PLAYER: " : "UNLOCKS "); add(p, WHO[k].name); smid(fb, t, 64, 114, C(150, 220, 250)); }
+    p = num(t, award_n()); p = add(p, " OF "); num(p, NAWARD); small(fb, t, 5, 121, PALE); sright(fb, "B: BACK", 122, 121, PALE); }

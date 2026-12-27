@@ -1,0 +1,3 @@
+# san.sh NAME FRAMES KEYS ENV... : a run with every memory access checked
+n=$1; F=$2; K=$3; shift 3; W=~/thumby-color/boostball_work; D=$W/rec/san_$n; mkdir -p $D; cd $D
+env LD_PRELOAD=$(gcc -print-file-name=libasan.so):$(gcc -print-file-name=libubsan.so) ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=0 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy MOTE_AUTORUN=1 MOTE_DT_MS=33 MOTE_SHOT=$D/e.ppm MOTE_SHOT_FRAME=$F MOTE_KEYS="$K" "$@" timeout 100 ~/thumby-color/mote/build_host/mote_host $W/san.so > log 2>&1; echo "$n exit $? $(grep -c 'runtime error\|ERROR' log) $(grep -m2 -h 'runtime error\|ERROR\|FINAL\|TRIAL' log | cut -c1-200)"

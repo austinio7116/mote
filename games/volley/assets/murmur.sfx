@@ -1,0 +1,10 @@
+# volley: murmur
+wave 3
+freq 1.1901 0 0 0
+duty 0 0
+vib 0 0
+env 0.63 0.46957 0 0.69649
+lpf 0.099822 0 0.35
+hpf 0.18395 0
+pha 0.045374 0
+arp 0 0

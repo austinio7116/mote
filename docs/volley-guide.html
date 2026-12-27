@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Volley — Player's Guide</title>
+<style>
+  :root{
+    --bg:#0a0e1c; --panel:#131a30; --panel2:#1c2745; --ink:#eaf2ff;
+    --dim:#9fb0d0; --blue:#4c9be8; --bluel:#8fd0ff; --orange:#c8e64a; --gold:#ffd660;
+    --steel:#6f7c99; --green:#8fe0a0; --red:#f07a68;
+    --line:#2c3a62; --grid:#1a2340;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  img{max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header.hero{background:
+      radial-gradient(120% 140% at 85% -20%, #2f7a3c 0%, transparent 55%),
+      radial-gradient(100% 120% at 5% -30%, #1d4f96 0%, transparent 60%),
+      linear-gradient(180deg,#101a34,#0a0e1c);
+    border-bottom:2px solid var(--orange);padding:38px 0 30px;}
+  .hrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .hicon{width:96px;height:96px;border:2px solid var(--steel);border-radius:8px;
+    background:#05070d;flex:0 0 auto;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .htext h1{margin:0;font-size:2.6rem;letter-spacing:.06em;color:var(--orange);
+    text-shadow:0 2px 0 #2c4a10;font-weight:800}
+  .htext .sub{color:var(--ink);font-size:1.15rem;margin-top:2px}
+  .htext .by{color:var(--dim);font-size:.9rem;margin-top:8px;letter-spacing:.04em}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);color:var(--bluel);
+    font-size:.78rem;padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(10,14,28,.94);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px}
+  nav.toc a{color:var(--dim);font-size:.82rem;padding:5px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+
+  section{padding:34px 0 8px;border-bottom:1px solid var(--grid)}
+  h2{font-size:1.5rem;color:var(--gold);margin:0 0 4px;letter-spacing:.03em;
+    display:flex;align-items:baseline;gap:10px}
+  h2::before{content:"▸";color:var(--orange);font-size:1rem}
+  .lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+  h3{color:var(--bluel);margin:22px 0 8px;font-size:1.05rem}
+  p{max-width:74ch}
+  ul,ol{max-width:74ch}
+  li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-size:.88em;color:var(--gold)}
+
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:720px){.g3,.g4{grid-template-columns:1fr 1fr}}
+  .shot{border:1px solid var(--line);border-radius:8px;display:block;width:100%}
+  .shotcap{color:var(--dim);font-size:.82rem;text-align:center;margin-top:6px}
+  .side{display:grid;grid-template-columns:1fr 240px;gap:22px;align-items:start}
+  @media(max-width:720px){.side{grid-template-columns:1fr}}
+
+  .tw{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{color:var(--gold);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;
+    border-bottom:2px solid var(--line);white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  td.nm{font-weight:600;color:var(--ink);white-space:nowrap}
+  td.role{color:var(--dim);font-size:.86rem}
+
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:start;
+    max-width:74ch}
+  .kb{background:var(--panel2);border:1px solid var(--steel);border-bottom-width:3px;
+    border-radius:6px;padding:3px 10px;font-weight:700;color:var(--gold);font-size:.85rem;
+    white-space:nowrap;justify-self:start;text-align:center;min-width:44px}
+
+  .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:8px;padding:12px 16px;margin:10px 0;max-width:74ch}
+  .tip b{color:var(--gold)}
+  .warn{border-left-color:var(--red)}
+  .warn b{color:var(--red)}
+  .blue{color:var(--bluel)} .orange{color:var(--orange)}
+
+  footer{padding:28px 0 44px;color:var(--dim);font-size:.85rem}
+  .crit{width:48px;height:auto;display:block;margin:2px auto}
+  .grounds{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+  .grounds div{text-align:center;color:var(--dim);font-size:.82rem}
+  .grounds img{display:block;width:56px;height:56px;border-radius:8px;border:1px solid var(--line);margin-bottom:4px}
+.tw+.grid{margin-top:18px}
+  .tk{display:block;width:51px;height:48px;background:url(img/gallery/volley-tricks.png);background-size:510px 336px;image-rendering:pixelated}
+  .fc{display:block;width:63px;height:63px;border-radius:6px;background:url(img/gallery/volley-people.png);background-size:1008px 63px;image-rendering:pixelated}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  @media(max-width:720px){.g5{grid-template-columns:1fr 1fr}}
+  .grid{margin:14px 0}
+</style>
+</head><body>
+<header class="hero"><div class="wrap"><div class="hrow"><img class="hicon" src="img/gallery/volley-icon.png" alt="Volley icon"><div class="htext"><h1>VOLLEY</h1><div class="sub">Tennis, with a full career and a roguelike whose bosses learn how you play.</div><div class="by">by austinio7116 · for the Thumby Color, made with the Mote engine · 0.12.0</div>
+<div class="badges"><span class="badge">10 COURTS</span><span class="badge">63 OPPONENTS</span><span class="badge">TOURNAMENTS</span><span class="badge">CAREER</span><span class="badge">ROGUELIKE</span><span class="badge">61 TRICKS</span><span class="badge">8 BOSSES</span><span class="badge">28 ACHIEVEMENTS</span></div></div></div></div></header>
+<nav class="toc"><div class="wrap"><a href="#idea">About</a><a href="#controls">Controls</a><a href="#play">How to play</a><a href="#courts">Courts</a><a href="#modes">Modes</a><a href="#rogue">Rogue Rally</a><a href="#players">Characters</a><a href="#skills">Skills</a><a href="#tricks">Tricks</a><a href="#stops">Stops</a><a href="#bosses">Bosses</a><a href="#awards">Achievements</a><a href="#tips">Tips</a></div></nav>
+<main class="wrap">
+<section id="idea"><h2>About the game</h2><p class="lede">Volley is a tennis game for one player, seen from behind your side of the court. Play a single match, win a tournament, climb the ranking in a career, or take on Rogue Rally, a roguelike where you collect magic tricks and fight four bosses.</p><div class="grid g4"><div><img class="shot" src="img/gallery/volley-title.png" alt="The title screen"><div class="shotcap">The title screen</div></div><div><img class="shot" src="img/gallery/volley-1.png" alt="A rally on grass in London"><div class="shotcap">A rally on grass in London</div></div><div><img class="shot" src="img/gallery/volley-2.png" alt="The map of a world in Rogue Rally"><div class="shotcap">The map of a world in Rogue Rally</div></div><div><img class="shot" src="img/gallery/volley-4.png" alt="A match against Number One"><div class="shotcap">A match against Number One</div></div></div><ul><li>The matches use the real scoring of tennis: 15, 30, 40, deuce, advantage, games, sets and tie-breaks.</li><li>Every opponent has a playing style and a favourite surface, and most have a habit, such as hitting down the line or coming to the net.</li><li>In Rogue Rally a match is a fight for hearts instead: whoever loses the point loses a heart.</li><li>The game saves as you go. You can leave a match from the pause menu and carry on later.</li></ul></section>
+<section id="controls"><h2>Controls</h2><div class="keys"><span class="kb">▲ ▼ ◀ ▶</span><span><b>Run.</b> While you hold a shot button, the D-pad moves the target instead.</span><span class="kb">B</span><span><b>Topspin.</b> The safest shot. It dips late, so it stays in.</span><span class="kb">A</span><span><b>Flat.</b> The fastest shot, with more risk. On a high ball it is a <b>smash</b>.</span><span class="kb">LB</span><span><b>Slice.</b> Slow and low. Hold ▼ for a <b>drop shot</b>.</span><span class="kb">RB</span><span><b>Lob.</b> Goes over a player at the net. Hold ▲ for a low, fast lob, ▼ for a very high one.</span><span class="kb">MENU</span><span><b>Pause</b>: carry on, statistics, save and leave, give up, and two sound settings: music and background sound, each ON, QUIET or OFF.</span></div><h3>In the menus</h3><p>The D-pad chooses, A picks and B goes back. On the map in Rogue Rally, LB shows your skills and tricks.</p></section>
+<section id="play"><h2>How to play</h2><h3>Timing</h3><div class="side"><div><p>A hoop shows where you will meet the ball, and a ring closes in on it. Hit when the ring reaches the hoop and turns gold.</p><ul><li>If you hit <b>early</b>, the ball is pulled across the court. If you hit <b>late</b>, it goes down the line.</li><li>A badly timed shot is slower, lands shorter and is more likely to go out.</li><li>No hoop means you cannot reach the ball from where you are, so keep running.</li><li>A letter on the hoop names a better shot for that ball.</li></ul></div><div><img class="shot" src="img/gallery/volley-timing.png" alt="The ring closing on the hoop"><div class="shotcap">The ring closing on the hoop</div></div></div><h3>Aiming</h3><div class="side"><div><p>Press a shot button early and hold it. Your player stops and gets ready, and the D-pad slides the target over the other side of the court. Let go when the ring is gold.</p><ul><li>The ball always lands inside the target. A big target means a difficult shot, a small one an easy shot.</li><li>The target starts where the shot would naturally go. The earlier you press, the longer you have to move it.</li><li>You can also just press at the right moment without aiming.</li></ul></div><div><img class="shot" src="img/gallery/volley-target.png" alt="The target on the far side of the court"><div class="shotcap">The target on the far side of the court</div></div></div><h3>Choosing a shot</h3><div class="tw"><table><thead><tr><th>The ball is</th><th>Good shots</th></tr></thead><tbody><tr><td class="nm">At waist height, an arm away</td><td>Any shot</td></tr>
+<tr><td class="nm">Low</td><td>Slice or topspin</td></tr>
+<tr><td class="nm">High</td><td>Flat, or a smash near the net</td></tr>
+<tr><td class="nm">At full stretch</td><td>Slice or lob</td></tr>
+<tr><td class="nm">Too close to you</td><td>Step aside first</td></tr>
+</tbody></table></div><h3>Serving</h3><div class="side"><div><ul><li>Press a shot button to throw the ball up, then press again at the top of the throw to hit it.</li><li>A gives the fastest serve and B the safest.</li><li>Hold ◀ or ▶ to aim.</li><li>Two faults lose the point.</li></ul></div><div><img class="shot" src="img/gallery/volley-serve.png" alt="The ball is up: press again at the top"><div class="shotcap">The ball is up: press again at the top</div></div></div><h3>At the net</h3><p>Hit a deep shot, run forward behind it and hit the next ball before it bounces. Watch out for a lob over your head.</p><h3>Long rallies</h3><p>Every stroke makes the ball a little faster. After 20 strokes both players get tired and their shots become less accurate.</p></section>
+<section id="courts"><h2>Courts</h2><p class="lede">There are ten places to play. Nine of them can be played by day, in the evening or at night; the Arena is indoors.</p><div class="grid g5"><div><img class="shot" src="img/gallery/volley-c0.png" alt="London: grass"><div class="shotcap">London: grass</div></div><div><img class="shot" src="img/gallery/volley-c1.png" alt="Paris: clay"><div class="shotcap">Paris: clay</div></div><div><img class="shot" src="img/gallery/volley-c2.png" alt="New York: hard"><div class="shotcap">New York: hard</div></div><div><img class="shot" src="img/gallery/volley-c3.png" alt="Melbourne: hard"><div class="shotcap">Melbourne: hard</div></div><div><img class="shot" src="img/gallery/volley-c4.png" alt="Monaco: clay"><div class="shotcap">Monaco: clay</div></div><div><img class="shot" src="img/gallery/volley-c5.png" alt="Rome: clay"><div class="shotcap">Rome: clay</div></div><div><img class="shot" src="img/gallery/volley-c6.png" alt="The Desert: hard"><div class="shotcap">The Desert: hard</div></div><div><img class="shot" src="img/gallery/volley-c7.png" alt="The Alps: clay"><div class="shotcap">The Alps: clay</div></div><div><img class="shot" src="img/gallery/volley-c8.png" alt="The Arena: indoor"><div class="shotcap">The Arena: indoor</div></div><div><img class="shot" src="img/gallery/volley-c9.png" alt="The Park: hard"><div class="shotcap">The Park: hard</div></div></div><div class="tw"><table><thead><tr><th>Surface</th><th>How it plays</th></tr></thead><tbody><tr><td class="nm">Grass</td><td>Fast, with a low bounce.</td></tr>
+<tr><td class="nm">Clay</td><td>Slow, with a high bounce. Rallies are longer.</td></tr>
+<tr><td class="nm">Hard</td><td>In between.</td></tr>
+<tr><td class="nm">Indoor</td><td>A little faster than hard.</td></tr>
+</tbody></table></div><p>In London everybody has to wear white.</p></section>
+<section id="modes"><h2>Modes</h2><h3>Play a match</h3><p>Choose the place, the time of day, one of the 63 opponents, the level (BEGINNER, CLUB, TOUR or CHAMPION) and the length: first to 3 games, one set, 3 short sets or 3 full sets. After a match, ◀ ▶ shows a graph of who was in front, point by point.</p><h3>Tournament</h3><p>A knockout with 8, 16 or 32 players at a place you choose. Lose once and you are out. You can look through the whole draw with ◀ ▶.</p><div class="grid g4"><div><img class="shot" src="img/gallery/volley-match.png" alt="Setting up a match"><div class="shotcap">Setting up a match</div></div><div><img class="shot" src="img/gallery/volley-draw.png" alt="Your next opponent in a tournament"><div class="shotcap">Your next opponent in a tournament</div></div><div><img class="shot" src="img/gallery/volley-draw2.png" alt="The first round of the draw"><div class="shotcap">The first round of the draw</div></div><div><img class="shot" src="img/gallery/volley-rank.png" alt="The ranking in a career"><div class="shotcap">The ranking in a career</div></div></div><h3>Career</h3><p>A season has ten events. You keep the points from each event until it comes round again a year later. The best eight players in the ranking play the last event, The Finals.</p><div class="tw"><table><thead><tr><th>Event</th><th>Surface</th><th>Players</th><th>Points for winning</th></tr></thead><tbody><tr><td class="nm">New Year Open</td><td>Hard</td><td>16</td><td>100</td></tr>
+<tr><td class="nm">Melbourne</td><td>Hard</td><td>32</td><td>200</td></tr>
+<tr><td class="nm">Desert Cup</td><td>Hard</td><td>16</td><td>100</td></tr>
+<tr><td class="nm">Monaco Masters</td><td>Clay</td><td>16</td><td>100</td></tr>
+<tr><td class="nm">Rome Masters</td><td>Clay</td><td>16</td><td>100</td></tr>
+<tr><td class="nm">Paris</td><td>Clay</td><td>32</td><td>200</td></tr>
+<tr><td class="nm">London</td><td>Grass</td><td>32</td><td>200</td></tr>
+<tr><td class="nm">Alpen Cup</td><td>Clay</td><td>16</td><td>100</td></tr>
+<tr><td class="nm">New York</td><td>Hard</td><td>32</td><td>200</td></tr>
+<tr><td class="nm">The Finals</td><td>Indoor</td><td>8</td><td>160</td></tr>
+</tbody></table></div><h3>Practice</h3><p>A coach plays easy balls to you. The game counts how many you return in a row and keeps your best.</p><h3>Your player</h3><p>Choose a face, clothes, left or right hand, and a style:</p><div class="tw"><table><thead><tr><th>Style</th><th>What it means</th></tr></thead><tbody><tr><td class="nm">All-rounder</td><td>No weakness and no speciality</td></tr>
+<tr><td class="nm">Big server</td><td>Faster serve, slower feet</td></tr>
+<tr><td class="nm">Net player</td><td>Better aim, softer shots</td></tr>
+<tr><td class="nm">Hard hitter</td><td>Harder shots, worse aim</td></tr>
+<tr><td class="nm">Sprinter</td><td>Faster feet, softer shots</td></tr>
+</tbody></table></div><div class="grid g4"><div><img class="shot" src="img/gallery/volley-you.png" alt="Your player"><div class="shotcap">Your player</div></div><div><img class="shot" src="img/gallery/volley-career.png" alt="Starting a career"><div class="shotcap">Starting a career</div></div><div><img class="shot" src="img/gallery/volley-practice.png" alt="Practice"><div class="shotcap">Practice</div></div><div><img class="shot" src="img/gallery/volley-stats.png" alt="Matches won and lost on each surface"><div class="shotcap">Matches won and lost on each surface</div></div></div></section>
+<section id="rogue"><h2>Rogue Rally</h2><p class="lede">A roguelike run through four worlds. Each world has six stops and a boss at the end, and the map is different every time.</p><div class="side"><div><ul><li><b>Every point costs the loser a heart.</b> You win when the opponent has none left. If you run out, the run is over.</li><li><b>Your hearts have to last.</b> They are not refilled between matches. Winning a match gives you 2 back. Beating a boss gives you all of them back and 2 more for good.</li><li><b>Three perfect hits light the three lamps.</b> When they are all lit, the next stroke that has a trick does it, and the lamps go out. Serve tricks need no lamps.</li><li>After every match you win, you choose one of three tricks, or take $15. A tough match offers better ones, and a boss offers rare ones.</li><li>Every ordinary match has a <b>goal</b>, such as winning a rally of 8 strokes. Reaching it trains one of your skills by a level.</li></ul></div><div><img class="shot" src="img/gallery/volley-3.png" alt="A Coconut lob: your hearts, lamps and tricks are at the bottom"><div class="shotcap">A Coconut lob: your hearts, lamps and tricks are at the bottom</div></div></div><div class="grid g4"><div><img class="shot" src="img/gallery/volley-pick.png" alt="Choosing your first trick"><div class="shotcap">Choosing your first trick</div></div><div><img class="shot" src="img/gallery/volley-map.png" alt="The map: the lines are the ways you can go"><div class="shotcap">The map: the lines are the ways you can go</div></div><div><img class="shot" src="img/gallery/volley-goal.png" alt="Before a match: the goal and the opponent’s habit"><div class="shotcap">Before a match: the goal and the opponent’s habit</div></div><div><img class="shot" src="img/gallery/volley-skills.png" alt="LB on the map shows skills and sets"><div class="shotcap">LB on the map shows skills and sets</div></div></div><h3>Worlds</h3><div class="tw"><table><thead><tr><th>World</th><th>Courts</th><th>Bosses</th></tr></thead><tbody><tr><td class="nm">1. The Park Courts</td><td>The Park, Melbourne, the Desert</td><td>The Wall or the Gardener</td></tr>
+<tr><td class="nm">2. The Clay Coast</td><td>Monaco, Rome, Paris</td><td>The Twins or the Cannon</td></tr>
+<tr><td class="nm">3. The Lawns</td><td>London, the Alps</td><td>The Magician or the Ghost</td></tr>
+<tr><td class="nm">4. The City at Night</td><td>New York, the Arena</td><td>Number One or the Prodigy</td></tr>
+</tbody></table></div><h3>Harder runs</h3><p>Winning a run opens a harder level, up to level 5. Choose it with ▲ when you pick a player. Each level keeps the rules of the ones before it.</p><div class="tw"><table><thead><tr><th>Level</th><th>What changes</th></tr></thead><tbody><tr><td class="nm">1</td><td>Opponents have 1 more heart</td></tr>
+<tr><td class="nm">2</td><td>Opponents play better</td></tr>
+<tr><td class="nm">3</td><td>Tricks in the shop cost half as much again</td></tr>
+<tr><td class="nm">4</td><td>You start with 2 fewer hearts</td></tr>
+<tr><td class="nm">5</td><td>Bosses have 3 more hearts</td></tr>
+</tbody></table></div></section>
+<section id="players"><h2>Characters</h2><p>You choose who to play at the start of a run. Four of them have to be unlocked.</p><div class="tw"><table><thead><tr><th></th><th>Player</th><th>Hearts</th><th>Speed</th><th>Power</th><th>Spin</th><th>Notes</th><th>How to unlock</th></tr></thead><tbody><tr><td><span class="fc" style="background-position:-0px 0"></span></td><td class="nm">You<br><span style="color:var(--dim);font-weight:400">All-rounder</span></td><td>12</td><td>1</td><td>1</td><td>1</td><td>The player you made yourself</td><td>Open from the start</td></tr>
+<tr><td><span class="fc" style="background-position:-63px 0"></span></td><td class="nm">Kiki<br><span style="color:var(--dim);font-weight:400">Sprinter</span></td><td>10</td><td>4</td><td>0</td><td>1</td><td>Gets to every ball</td><td>Open from the start</td></tr>
+<tr><td><span class="fc" style="background-position:-126px 0"></span></td><td class="nm">Bruno<br><span style="color:var(--dim);font-weight:400">Hard hitter</span></td><td>10</td><td>0</td><td>4</td><td>1</td><td>Short points and hard shots</td><td>Open from the start</td></tr>
+<tr><td><span class="fc" style="background-position:-189px 0"></span></td><td class="nm">Noor<br><span style="color:var(--dim);font-weight:400">Spin artist</span></td><td>10</td><td>1</td><td>0</td><td>4</td><td>The ball bounces in odd directions</td><td>Open from the start</td></tr>
+<tr><td><span class="fc" style="background-position:-252px 0"></span></td><td class="nm">Stella<br><span style="color:var(--dim);font-weight:400">Big server</span></td><td>10</td><td>0</td><td>2</td><td>1</td><td>Starts with the Wake-up Call</td><td>Beat the first boss of a run</td></tr>
+<tr><td><span class="fc" style="background-position:-315px 0"></span></td><td class="nm">Pip<br><span style="color:var(--dim);font-weight:400">The junior</span></td><td>8</td><td>4</td><td>0</td><td>0</td><td>Starts with the Training Diary</td><td>Win a rally of 20 strokes</td></tr>
+<tr><td><span class="fc" style="background-position:-378px 0"></span></td><td class="nm">Walter<br><span style="color:var(--dim);font-weight:400">Old champion</span></td><td>11</td><td>0</td><td>3</td><td>4</td><td>Slow, but knows every shot</td><td>Beat the second boss of a run</td></tr>
+<tr><td><span class="fc" style="background-position:-441px 0"></span></td><td class="nm">Ziggy<br><span style="color:var(--dim);font-weight:400">The showman</span></td><td>9</td><td>1</td><td>0</td><td>1</td><td>Starts with the Battery</td><td>Own 3 tricks of one set</td></tr>
+</tbody></table></div></section>
+<section id="skills"><h2>Skills</h2><p>Speed, power and spin go up to level 10. Everything you do trains them: running trains speed, clean flat shots and flat serves train power, and clean topspin and slice shots train spin. Goals, training grounds and training tricks add whole levels.</p><div class="tw"><table><thead><tr><th>Skill</th><th>Every level</th><th>At level 4</th><th>At level 8</th></tr></thead><tbody><tr><td class="nm">Speed</td><td>You run faster and reach a little further</td><td>Hitting at full stretch is easier</td><td>Once a point you can fly to a ball that was too far away</td></tr>
+<tr><td class="nm">Power</td><td>Your shots and serves are faster</td><td>Flat shots are heavier and push opponents back</td><td>A winner with a flat shot takes 2 hearts</td></tr>
+<tr><td class="nm">Spin</td><td>Your topspin and slice bounce more awkwardly</td><td>Topspin jumps sideways when it lands</td><td>Slices hardly bounce</td></tr>
+</tbody></table></div><h3>Training grounds</h3><div class="side"><div><p>Pick one of three drills. You get eight balls, and your points decide how many levels you gain.</p><div class="tw"><table><thead><tr><th>Drill</th><th>What to do</th><th>1 level</th><th>2 levels</th><th>3 levels</th></tr></thead><tbody><tr><td class="nm">Speed</td><td>Return balls that come further and further away</td><td>8 points</td><td>14</td><td>20</td></tr>
+<tr><td class="nm">Power</td><td>Hit as hard as you can: the speed counts</td><td>8 points</td><td>14</td><td>20</td></tr>
+<tr><td class="nm">Spin</td><td>Hit the circles, but only with topspin or slice</td><td>4 points</td><td>8</td><td>13</td></tr>
+</tbody></table></div></div><div><img class="shot" src="img/gallery/volley-train.png" alt="Choosing a drill"><div class="shotcap">Choosing a drill</div></div></div></section>
+<section id="tricks"><h2>Tricks</h2><p class="lede">There are 61 tricks. You can have one for each of the four strokes and one for the serve, and as many of the others as you find.</p><ul><li>The colour of the racket frame shows whether a trick is common, uncommon or rare.</li><li>A new stroke or serve trick replaces the old one for that button.</li><li>If you take a stroke trick you already have, it gets better: one lamp stays lit after you use it.</li><li>Serve tricks work on the first serve of each pair of points you serve. If you take the same one again, it works on every first serve.</li></ul><h3>A: flat</h3><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-0px -0px"></span></td><td class="nm">Express Train</td><td>Common</td><td>Much faster than any other shot.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -0px"></span></td><td class="nm">Bowling Ball</td><td>Common</td><td>Pushes them back. Their reply is always weak.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -0px"></span></td><td class="nm">Line Painter</td><td>Rare (from world 2)</td><td>Never misses, and lands right on the sideline.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -0px"></span></td><td class="nm">String Snapper</td><td>Uncommon</td><td>Breaks their strings. They hit badly all point long.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -240px"></span></td><td class="nm">Piggy Bank</td><td>Common</td><td>If they cannot answer it, it pays you $12.</td></tr>
+</tbody></table></div><h3>B: topspin</h3><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-204px -0px"></span></td><td class="nm">Kangaroo</td><td>Common</td><td>Jumps right over their head when it lands.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -0px"></span></td><td class="nm">Banana Shot</td><td>Common</td><td>Curves round to the other side in the air.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -0px"></span></td><td class="nm">Spinning Top</td><td>Uncommon</td><td>Jumps sideways when it bounces.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -0px"></span></td><td class="nm">Double Vision</td><td>Rare (from world 2)</td><td>They see two balls, and often run to the wrong one.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -240px"></span></td><td class="nm">Parrot</td><td>Uncommon</td><td>They must hit it straight back to you.</td></tr>
+</tbody></table></div><h3>LB: slice</h3><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-408px -0px"></span></td><td class="nm">Sprinkler</td><td>Common</td><td>Soaks the court where it lands. Very slippery.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -0px"></span></td><td class="nm">Mouse</td><td>Uncommon</td><td>Runs along the ground and hardly bounces.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -48px"></span></td><td class="nm">Homesick Ball</td><td>Common</td><td>Turns round when it lands and goes back to the net.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -48px"></span></td><td class="nm">Chewing Gum</td><td>Rare (from world 2)</td><td>Sticks to the court where it lands.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -240px"></span></td><td class="nm">Hungry Bat</td><td>Rare</td><td>If they cannot answer it, you get a heart back.</td></tr>
+</tbody></table></div><h3>RB: lob</h3><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-102px -48px"></span></td><td class="nm">Coconut</td><td>Common</td><td>Lands with a bonk. Anybody near it sees stars.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -48px"></span></td><td class="nm">Parasol</td><td>Common</td><td>Floats down slowly and lights one lamp again.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -48px"></span></td><td class="nm">Seagull</td><td>Uncommon</td><td>A bird carries it to the corner they left open.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -48px"></span></td><td class="nm">Into the Sun</td><td>Uncommon</td><td>They are dazzled, and see it only when it bounces.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -240px"></span></td><td class="nm">Snow Globe</td><td>Uncommon</td><td>Their side is ice until the point is over.</td></tr>
+</tbody></table></div><h3>Serve</h3><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-306px -48px"></span></td><td class="nm">Wake-Up Call</td><td>Common</td><td>Your serve is a third faster.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -48px"></span></td><td class="nm">Snake Serve</td><td>Uncommon</td><td>Slides away sideways when it bounces.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -48px"></span></td><td class="nm">Magic Hat</td><td>Rare (from world 2)</td><td>Your serve is invisible until it bounces.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -240px"></span></td><td class="nm">Drum Roll</td><td>Common</td><td>Your serve lights a lamp.</td></tr>
+</tbody></table></div><h3>Always at work</h3><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-459px -48px"></span></td><td class="nm">Winged Shoes</td><td>Rare</td><td>Once a point you get to a ball that was too far.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -96px"></span></td><td class="nm">Long Arm</td><td>Common</td><td>You reach a quarter further.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -96px"></span></td><td class="nm">Big Racket</td><td>Common</td><td>Your target is a quarter smaller.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -96px"></span></td><td class="nm">Springs</td><td>Common</td><td>You run 10% faster.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -96px"></span></td><td class="nm">Power Strings</td><td>Common</td><td>All your shots are 8% faster.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -96px"></span></td><td class="nm">Metronome</td><td>Uncommon</td><td>Perfect timing is half as long again.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -96px"></span></td><td class="nm">Ace of Hearts</td><td>Uncommon</td><td>An ace takes three hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -96px"></span></td><td class="nm">Marathon</td><td>Uncommon</td><td>Winning a rally of over 8 strokes takes two hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -96px"></span></td><td class="nm">Net Hunter</td><td>Uncommon</td><td>Points won from close to the net take two hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -96px"></span></td><td class="nm">Velvet Glove</td><td>Uncommon</td><td>Points won with a slice take two hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -96px"></span></td><td class="nm">Hammer</td><td>Common</td><td>Points won with a smash take three hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -144px"></span></td><td class="nm">Let!</td><td>Common</td><td>The first point you lose in a match does not count.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -144px"></span></td><td class="nm">Umpire's Friend</td><td>Common</td><td>The first ball you hit out in a match counts as in.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -144px"></span></td><td class="nm">Pulse Watch</td><td>Rare</td><td>Three points in a row give you a heart back.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -144px"></span></td><td class="nm">Battery</td><td>Common</td><td>All lamps are lit when a match starts.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -144px"></span></td><td class="nm">Bullseye</td><td>Rare (from world 2)</td><td>Two lamps are enough for a stroke trick.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -144px"></span></td><td class="nm">Sold Out</td><td>Common</td><td>People pay to see you. $6 after every stop.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -144px"></span></td><td class="nm">Sponsor</td><td>Common</td><td>Every ace and every winner you hit pays $3.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -144px"></span></td><td class="nm">Medical Timeout</td><td>Rare</td><td>At no hearts you get up with four. Once a run.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -144px"></span></td><td class="nm">New Balls Please</td><td>Common</td><td>You get a third serve.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -144px"></span></td><td class="nm">Loose Ball</td><td>Common</td><td>They step on a ball and slip once in every match.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -192px"></span></td><td class="nm">TV Replay</td><td>Uncommon</td><td>Time slows down when you have to stretch.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -192px"></span></td><td class="nm">Crowd Favourite</td><td>Common</td><td>Winning a rally of over 6 lights all lamps.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -192px"></span></td><td class="nm">The Ball Kid</td><td>Uncommon</td><td>Once a match somebody small saves a ball you missed.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -192px"></span></td><td class="nm">The Coach</td><td>Uncommon</td><td>Shows where they are going to hit.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -240px"></span></td><td class="nm">Training Diary</td><td>Uncommon</td><td>Everything you do trains you half as much again.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -240px"></span></td><td class="nm">Lucky Clover</td><td>Common</td><td>Goals of a match train you twice as much.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -240px"></span></td><td class="nm">Second Wind</td><td>Rare</td><td>With 3 hearts or fewer all your skills are 3 better.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -240px"></span></td><td class="nm">Dominoes</td><td>Uncommon</td><td>Win a point with a trick and all lamps are lit again.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -288px"></span></td><td class="nm">Juggler</td><td>Common</td><td>A stroke other than your last one is 10% faster.</td></tr>
+</tbody></table></div><h3>Training</h3><p>These are used up at once.</p><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-408px -192px"></span></td><td class="nm">Hurdles</td><td>Common</td><td>Two more levels of speed.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -192px"></span></td><td class="nm">Dumbbells</td><td>Common</td><td>Two more levels of power.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -240px"></span></td><td class="nm">Yo-Yo</td><td>Common</td><td>Two more levels of spin.</td></tr>
+</tbody></table></div><h3>Curses</h3><p>A curse has a bad side and a good side. The only way to get one is the shoe deal, an event. The first is always Ball and Chain. If you meet the shoe deal again in the same run, you get the next one.</p><div class="tw"><table><thead><tr><th></th><th>Trick</th><th>Rarity</th><th>What it does</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-204px -192px"></span></td><td class="nm">Sudden Death</td><td>Uncommon</td><td>Every point you win takes one more heart, and so does every point you lose.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -192px"></span></td><td class="nm">Hot Pepper</td><td>Uncommon</td><td>All balls are faster, but matches pay double.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -192px"></span></td><td class="nm">Foggy Glasses</td><td>Rare</td><td>You cannot see the target for your shots, but matches pay three times as much.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -192px"></span></td><td class="nm">Ball and Chain</td><td>Uncommon</td><td>You run 8% slower, but you have four more hearts.</td></tr>
+</tbody></table></div><h3>Sets</h3><p>Three tricks from the same set give you a bonus.</p><div class="tw"><table><thead><tr><th>Set</th><th>Tricks</th><th>Bonus with three of them</th></tr></thead><tbody><tr><td class="nm">Zoo</td><td>Kangaroo, Mouse, Seagull, Snake Serve, Parrot, Hungry Bat</td><td>Tricks need one lamp less</td></tr>
+<tr><td class="nm">Picnic</td><td>Banana Shot, Chewing Gum, Coconut, Hot Pepper, Piggy Bank, Lucky Clover</td><td>2 more hearts after a win</td></tr>
+<tr><td class="nm">Workshop</td><td>Express Train, Wake-up Call, Metronome, Battery, TV Replay, Pulse Watch, Hammer</td><td>2 more levels of power</td></tr>
+<tr><td class="nm">Circus</td><td>Bowling Ball, Spinning Top, Double Vision, Magic Hat, Drum Roll, Crowd Favourite, Juggler</td><td>2 more levels of spin</td></tr>
+<tr><td class="nm">Weather</td><td>Sprinkler, Parasol, Into the Sun, Snow Globe, Second Wind</td><td>2 more levels of speed</td></tr>
+</tbody></table></div></section>
+<section id="stops"><h2>Stops on the map</h2><div class="tw"><table><thead><tr><th>Stop</th><th>What happens</th></tr></thead><tbody><tr><td class="nm">Match</td><td>An ordinary opponent with a goal. Opponents have 4 hearts at the start and up to 9 in the last world.</td></tr>
+<tr><td class="nm">Tough match</td><td>A stronger opponent with one trick and one more heart. It pays more and offers uncommon or rare tricks.</td></tr>
+<tr><td class="nm">Strange court</td><td>A match with a special rule (see below).</td></tr>
+<tr><td class="nm">Target practice</td><td>Eight balls to hit into circles worth 1, 2 or 3 points. Every point pays $3, and 6 points win you a trick.</td></tr>
+<tr><td class="nm">Training ground</td><td>A drill that raises one skill (see Skills).</td></tr>
+<tr><td class="nm">Pro shop</td><td>Three tricks for sale, and 3 hearts for $18. Prices go up a little in every world.</td></tr>
+<tr><td class="nm">Day off</td><td>Rest for 5 hearts, or take a lesson and get a new stroke trick.</td></tr>
+<tr><td class="nm">A lost bag</td><td>An event with two answers (see below).</td></tr>
+</tbody></table></div><p>The last stop before a boss is always a day off or a pro shop.</p><div class="grid g4"><div><img class="shot" src="img/gallery/volley-shop.png" alt="The pro shop"><div class="shotcap">The pro shop</div></div><div><img class="shot" src="img/gallery/volley-rest.png" alt="A day off"><div class="shotcap">A day off</div></div><div><img class="shot" src="img/gallery/volley-circles.png" alt="Target practice"><div class="shotcap">Target practice</div></div><div><img class="shot" src="img/gallery/volley-dark.png" alt="A strange court: the power cut"><div class="shotcap">A strange court: the power cut</div></div></div><h3>Strange courts</h3><div class="tw"><table><thead><tr><th>Court</th><th>Rule</th></tr></thead><tbody><tr><td class="nm">Mountain Air</td><td>Every ball hangs in the air longer</td></tr>
+<tr><td class="nm">Soaked Court</td><td>Nobody can stop running quickly</td></tr>
+<tr><td class="nm">Power Cut</td><td>The lights are out</td></tr>
+<tr><td class="nm">Heatwave</td><td>Every ball is faster</td></tr>
+<tr><td class="nm">All or Nothing</td><td>Every point costs two hearts</td></tr>
+<tr><td class="nm">Storm</td><td>The wind bends every ball</td></tr>
+<tr><td class="nm">Rubber Court</td><td>Every ball bounces high</td></tr>
+<tr><td class="nm">Magic Hour</td><td>One perfect hit lights all the lamps</td></tr>
+<tr><td class="nm">Old Balls</td><td>Slow, heavy and low</td></tr>
+<tr><td class="nm">Earthquake</td><td>Every ball bounces sideways</td></tr>
+<tr><td class="nm">Golden Court</td><td>Every point you win pays $4</td></tr>
+</tbody></table></div><h3>Events</h3><div class="side"><div><div class="tw"><table><thead><tr><th></th><th>Event</th><th>First answer</th><th>Second answer</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-102px -192px"></span></td><td class="nm">The lost child</td><td>Make them your ball kid: you get the Ball Kid trick.</td><td>Find the parents: $30.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -288px"></span></td><td class="nm">Rain delay</td><td>Have a nap: 4 hearts.</td><td>Practise indoors: a trick.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -288px"></span></td><td class="nm">The ball machine</td><td>Give 2 hearts for a rare trick. You need at least 4.</td><td>Pull the plug: nothing happens.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -288px"></span></td><td class="nm">Strawberries</td><td>Pay $15 for 5 hearts.</td><td>Ask for a free one: half the time 2 hearts, otherwise you lose 1.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -288px"></span></td><td class="nm">The headline</td><td>Bet $30 on your next match. Win it and you get $60.</td><td>Read the cartoons: nothing happens.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -144px"></span></td><td class="nm">Autographs</td><td>Sign them all: 3 hearts.</td><td>Sell them: $25.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -96px"></span></td><td class="nm">The locker room</td><td>Swap one of your tricks for one of the next rarity.</td><td>Keep them.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -288px"></span></td><td class="nm">Lost property</td><td>Reach in: usually a trick, otherwise you lose 2 hearts.</td><td>Leave it.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -288px"></span></td><td class="nm">The physio</td><td>Pay $35 for 2 more hearts for the rest of the run.</td><td>Just a plaster: 2 hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -192px"></span></td><td class="nm">The shoe deal</td><td>$60 and a curse.</td><td>No thanks.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -288px"></span></td><td class="nm">The dog</td><td>Chase it: 2 levels of speed, but you lose 1 heart.</td><td>Throw a stick: 2 hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -96px"></span></td><td class="nm">The old champion</td><td>Take a lesson: 2 levels of spin.</td><td>Listen to the story: 3 hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -96px"></span></td><td class="nm">The stringer</td><td>Pay $25 for 2 levels of power.</td><td>Keep the old strings.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -0px"></span></td><td class="nm">The night train</td><td>Sit up all night: $45, but you lose 2 hearts.</td><td>Pay $20 for a bed: 4 hearts.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -240px"></span></td><td class="nm">The collector</td><td>Sell one of your tricks for $70. You cannot choose which.</td><td>Not for sale.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -288px"></span></td><td class="nm">The fortune teller</td><td>Pay $20. A little under half the time you get a rare trick.</td><td>Walk on.</td></tr>
+</tbody></table></div></div><div><img class="shot" src="img/gallery/volley-event.png" alt="An event: the dog"><div class="shotcap">An event: the dog</div></div></div></section>
+<section id="bosses"><h2>Bosses</h2><p class="lede">Each world has two bosses, and one of them waits for you. Bosses learn from how you play.</p><div class="tw"><table><thead><tr><th></th><th>Boss</th><th>World</th><th>Hearts</th><th>What to expect</th></tr></thead><tbody><tr><td><span class="fc" style="background-position:-504px 0"></span></td><td class="nm">The Wall</td><td>1</td><td>7</td><td>Gets everything back, but runs and hits slowly.</td></tr>
+<tr><td><span class="fc" style="background-position:-756px 0"></span></td><td class="nm">The Gardener</td><td>1</td><td>7</td><td>Slices a lot and soaks your side of the court, which makes it slippery.</td></tr>
+<tr><td><span class="fc" style="background-position:-567px 0"></span></td><td class="nm">The Twins</td><td>2</td><td>10</td><td>Two players on one side. Hit between them.</td></tr>
+<tr><td><span class="fc" style="background-position:-819px 0"></span></td><td class="nm">The Cannon</td><td>2</td><td>10</td><td>A huge serve and heavy flat shots, but slow feet.</td></tr>
+<tr><td><span class="fc" style="background-position:-630px 0"></span></td><td class="nm">The Magician</td><td>3</td><td>13</td><td>Hits balls that curve, turn round and appear twice.</td></tr>
+<tr><td><span class="fc" style="background-position:-882px 0"></span></td><td class="nm">The Ghost</td><td>3</td><td>13</td><td>You only see it when it hits the ball.</td></tr>
+<tr><td><span class="fc" style="background-position:-693px 0"></span></td><td class="nm">Number One</td><td>4</td><td>17</td><td>Good at everything. The match moves to another court after every five hearts it loses.</td></tr>
+<tr><td><span class="fc" style="background-position:-945px 0"></span></td><td class="nm">The Prodigy</td><td>4</td><td>16</td><td>Ten years old, very fast and never tired.</td></tr>
+</tbody></table></div><h3>How they learn</h3><div class="side"><div><ul><li>The bosses watch every match of every run. Two small neural networks in the game learn from it while you play.</li><li>They learn where you hit, which shots you choose, where you serve, your timing, how you move, and what gives you trouble.</li><li>In a boss match, the boss waits where it expects your next shot and plays what works against you.</li><li>They share what they know, and they remember it from one run to the next.</li><li>Before the match you can read the boss’s notes about you. If they say you always hit to the left, start hitting to the right.</li><li>The last page of STATISTICS shows what they know. Press A there to make them forget it.</li></ul></div><div><img class="shot" src="img/gallery/volley-boss.png" alt="A boss that has never seen you play"><div class="shotcap">A boss that has never seen you play</div></div></div><div class="grid g4"><div><img class="shot" src="img/gallery/volley-twins.png" alt="The Twins"><div class="shotcap">The Twins</div></div><div><img class="shot" src="img/gallery/volley-4.png" alt="Number One, on the first of its courts"><div class="shotcap">Number One, on the first of its courts</div></div></div><p>The bosses do not learn from single matches, tournaments or careers, and the opponents there do not use what they know.</p></section>
+<section id="awards"><h2>Achievements</h2><p>There are 28 achievements. Four of them unlock a character for Rogue Rally.</p><div class="tw"><table><thead><tr><th></th><th>Achievement</th><th>How to get it</th></tr></thead><tbody><tr><td><span class="tk" style="background-position:-102px -288px"></span></td><td class="nm">First Win</td><td>Win a match.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -96px"></span></td><td class="nm">Ace!</td><td>Serve an ace.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -48px"></span></td><td class="nm">Untouchable</td><td>Serve 4 aces in one match.</td></tr>
+<tr><td><span class="tk" style="background-position:-0px -0px"></span></td><td class="nm">Speed Gun</td><td>Serve at 200 km/h.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -48px"></span></td><td class="nm">Never Give Up</td><td>Win a rally of 20 strokes. <b>Unlocks Pip.</b></td></tr>
+<tr><td><span class="tk" style="background-position:-204px -96px"></span></td><td class="nm">Sweet Spot</td><td>10 perfect hits in one match.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -96px"></span></td><td class="nm">Smash Hit</td><td>Win a point with a smash.</td></tr>
+<tr><td><span class="tk" style="background-position:-153px -48px"></span></td><td class="nm">Over Your Head</td><td>Win a point with a lob.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -96px"></span></td><td class="nm">Soft Hands</td><td>Win a point with a drop shot.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -96px"></span></td><td class="nm">Net Player</td><td>Win 5 net points in one match.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -144px"></span></td><td class="nm">Six Love</td><td>Win a set without losing a game.</td></tr>
+<tr><td><span class="tk" style="background-position:-408px -240px"></span></td><td class="nm">Comeback</td><td>Lose the first set, win the match.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -192px"></span></td><td class="nm">All Grounds</td><td>Win on all four surfaces.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -144px"></span></td><td class="nm">Top Level</td><td>Win a match at CHAMPION level.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -96px"></span></td><td class="nm">Cup Winner</td><td>Win a tournament.</td></tr>
+<tr><td><span class="tk" style="background-position:-306px -288px"></span></td><td class="nm">Top Ten</td><td>Reach the top ten in a career.</td></tr>
+<tr><td><span class="tk" style="background-position:-255px -144px"></span></td><td class="nm">Number One</td><td>Lead the ranking in a career.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -0px"></span></td><td class="nm">Out of the Park</td><td>Beat the first boss of a run. <b>Unlocks Stella.</b></td></tr>
+<tr><td><span class="tk" style="background-position:-408px -144px"></span></td><td class="nm">Clay Champion</td><td>Beat the second boss of a run. <b>Unlocks Walter.</b></td></tr>
+<tr><td><span class="tk" style="background-position:-408px -48px"></span></td><td class="nm">Lawn Champion</td><td>Beat the third boss of a run.</td></tr>
+<tr><td><span class="tk" style="background-position:-357px -240px"></span></td><td class="nm">Rogue Champion</td><td>Beat all four bosses in one run.</td></tr>
+<tr><td><span class="tk" style="background-position:-459px -240px"></span></td><td class="nm">Full Set</td><td>Own 3 tricks of one set. <b>Unlocks Ziggy.</b></td></tr>
+<tr><td><span class="tk" style="background-position:-459px -192px"></span></td><td class="nm">Hard Work</td><td>Train a skill to level 10.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -240px"></span></td><td class="nm">Collector</td><td>Find 40 different tricks.</td></tr>
+<tr><td><span class="tk" style="background-position:-102px -96px"></span></td><td class="nm">Not a Scratch</td><td>Beat a tough opponent without losing a heart.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -288px"></span></td><td class="nm">Last Heart</td><td>Win a match with 1 heart left.</td></tr>
+<tr><td><span class="tk" style="background-position:-204px -192px"></span></td><td class="nm">Cursed</td><td>Finish a run with a curse.</td></tr>
+<tr><td><span class="tk" style="background-position:-51px -0px"></span></td><td class="nm">Giant Killer</td><td>Beat all eight bosses.</td></tr>
+</tbody></table></div></section>
+<section id="tips"><h2>Tips</h2><ul><li><b>Start with topspin.</b> B is the safest shot, and it is good against almost every ball.</li><li><b>Run first, then hold.</b> You cannot aim while you are running, so get to the ball early.</li><li><b>Make them run.</b> Hit to one side, then to the other. A player at full stretch gives you a weak ball.</li><li><b>Go back to the middle</b> after every shot.</li><li><b>Come to the net</b> when your opponent is far behind the baseline or stretched wide.</li><li><b>In Rogue Rally, save your lamps.</b> You decide which stroke uses them, because only strokes with a trick do.</li><li><b>Take a day off before a boss</b> if you have fewer than half your hearts.</li><li><b>Change your habits.</b> The bosses are at their best against somebody who always does the same thing.</li></ul></section>
+</main>
+<footer><div class="wrap">Volley 0.12.0 · by austinio7116 · a Mote engine game for the Thumby Color</div></footer>
+</body></html>
