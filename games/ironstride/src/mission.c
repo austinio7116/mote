@@ -139,7 +139,7 @@ NOINL void mission_start(const Contract *c) {
     }
     set_nav(0);
     static const char *const GO[M_NTYPE] = { "DESTROY ALL HOSTILE MECHS", "DESTROY THE BASE", "DEFEND THE COMMAND POST", "KILL THE COMMANDER", "PROTECT THE CONVOY", "SCAN EACH NAV POINT", "" };
-    hud_msg(c->type == M_BOSS ? BOSS[c->boss & 3].name : c->special == SP_DUEL ? "THE DUEL" : c->special == SP_AMBUSH ? "HOSTILES CLOSING" : GO[c->type], 5.0f);
+    hud_msg(c->type == M_BOSS ? "DESTROY THE WARLORD" : c->special == SP_DUEL ? "THE DUEL" : c->special == SP_AMBUSH ? "HOSTILES CLOSING" : GO[c->type], 5.0f);
 }
 static void finish(int won) {
     Result *r = &g_result;
@@ -168,7 +168,7 @@ void mission_abort(void) { finish(0); }
 NOINL int mission_update(float dt) {
     g_mission_t += dt;
     if (M.complete) { M.end_t += dt; if (M.end_t > 4.5f) { finish(M.complete == 1); return M.complete; } return 0; }
-    if (!PLAYER->alive) { M.complete = 2; hud_msg("MECH DESTROYED", 4); return 0; }
+    if (!PLAYER->alive) { M.complete = 2; hud_msg("MECH DESTROYED", 4); sfx(SX_LOSE, 1.0f); return 0; }
     for (int k = 1; k < 4; k++) if (g_co.lance[k] < NBAY && g_co.bay[g_co.lance[k]].used && !g_mech[k].alive && M.type != M_ESCORT && M.type != M_KILL && M.type != M_BOSS) M.bonus_fail = 1;
 #ifdef MOTE_HOST
     { static float t; t += dt; if (getenv("IRON_MLOG") && t > 15) { t = 0;
@@ -188,7 +188,7 @@ NOINL int mission_update(float dt) {
         if (count_alive(ST_SILO, 1)) M.bonus_fail = 1; else M.bonus_fail = 0;
         won = left == 0; break; }
     case M_DEFEND: {
-        if (M.hq >= 0 && !g_st[M.hq].alive) { M.complete = 2; hud_msg("COMMAND POST LOST", 4); return 0; }
+        if (M.hq >= 0 && !g_st[M.hq].alive) { M.complete = 2; hud_msg("COMMAND POST LOST", 4); sfx(SX_LOSE, 1.0f); return 0; }
         if (count_alive(ST_HANGAR, 0) < 2) M.bonus_fail = 1;
         M.wave_t -= dt;
         if (M.wave < 3 && (M.wave_t <= 0 || (M.wave > 0 && hostiles(0) == 0 && M.wave_t > 6))) {
@@ -239,7 +239,7 @@ NOINL int mission_update(float dt) {
             else if (M.leg[k] == 3 && m->ai == AI_HOLD) home++;
         }
         if (alive < 3) M.bonus_fail = 1;
-        if (alive == 0) { M.complete = 2; hud_msg("CONVOY LOST", 4); return 0; }
+        if (alive == 0) { M.complete = 2; hud_msg("CONVOY LOST", 4); sfx(SX_LOSE, 1.0f); return 0; }
         if (alive != M.stage && M.stage && alive < M.stage) hud_msg("HAULER LOST", 2.5f);
         M.stage = (uint8_t)alive;
         won = home == alive; break; }
@@ -247,13 +247,13 @@ NOINL int mission_update(float dt) {
         if (g_mission_t > 330) M.bonus_fail = 1;
         if (M.navi < M.nnav) {
             if (v3_len(v3_sub(v3(PLAYER->pos.x, 0, PLAYER->pos.z), M.nav[M.navi])) < 55) {
-                M.hold += dt;
-                if (M.hold > 4) { M.hold = 0; set_nav(M.navi + 1); hud_msg(M.navi < M.nnav ? "SCAN COMPLETE. NEXT NAV" : "ALL SCANS COMPLETE", 3); sfx(SX_LOCK, 0.8f); }
+                { int was = (int)M.hold; M.hold += dt; if ((int)M.hold != was) sfx(SX_SCAN, 0.8f); }
+                if (M.hold > 4) { M.hold = 0; set_nav(M.navi + 1); hud_msg(M.navi < M.nnav ? "SCAN COMPLETE. NEXT NAV" : "ALL SCANS COMPLETE", 3); sfx(SX_OK, 1.0f); }
             } else M.hold = 0;
         }
         won = M.navi >= M.nnav; break; }
     }
-    if (won) { M.complete = 1; g_nav_on = 0; hud_msg("MISSION COMPLETE", 4.5f); sfx(SX_OK, 1.0f); }
+    if (won) { M.complete = 1; g_nav_on = 0; hud_msg("MISSION COMPLETE", 4.5f); sfx(SX_WIN, 1.0f); }
     return 0;
 }
 /* shellfire on its way: a ring on the ground where it will land, flashing faster as it comes */
@@ -263,32 +263,30 @@ void mission_draw(void) {
     float r = 12; Vec3 prev = v3(0, 0, 0);
     for (int k = 0; k <= 12; k++) {
         float a = k * 0.5236f; Vec3 p = v3(M.art.x + cosf(a) * r, 0, M.art.z + sinf(a) * r); p.y = world_h(p.x, p.z) + 0.6f;
-        if (k) g_api->scene_add_line(prev, p, RGB(255, 60, 40));
+        if (k) fx_beam(prev, p, 0.35f, RGB(255, 60, 40), 1);
         prev = p;
     }
 }
+static void side_bar(uint16_t *fb, int x, int y, int w, float f, uint16_t c) { g_api->draw_rect(fb, x, y, w, 4, RGB(8, 16, 18), 1, 0, 128); g_api->draw_rect(fb, x + 1, y + 1, (int)((w - 2) * clampf(f, 0, 1) + 0.5f), 2, c, 1, 0, 128); }
 NOINL void mission_hud(uint16_t *fb) {
+    extern int hud_talking(void); const uint16_t cy = RGB(120, 224, 255); int y = 21;
     if (M.type == M_BOSS && M.boss >= 0 && g_mech[M.boss].alive && M.boss_hp0 > 0) {     /* the boss's name and what it has left */
-        Mech *b = &g_mech[M.boss]; float a = 0;
-        for (int k = 0; k < NSEC; k++) a += fmaxf(0, b->armor[k]) + fmaxf(0, b->inner[k]);
-        const char *nm = BOSS[g_contract.boss & 3].name;
-        hud_text(fb, 64 - hud_textw(nm) / 2, 24, 1, nm);
-        g_api->draw_rect(fb, 45, 31, 38, 4, RGB(40, 20, 20), 1, 0, 128);
-        g_api->draw_rect(fb, 46, 32, (int)(36 * clampf(a / M.boss_hp0, 0, 1)), 2, RGB(255, 80, 50), 1, 0, 128);
+        Mech *b = &g_mech[M.boss]; float a = 0; for (int k = 0; k < NSEC; k++) a += fmaxf(0, b->armor[k]) + fmaxf(0, b->inner[k]);
+        g_hud_y = hud_board(fb, g_hud_y, BOSS[g_contract.boss & 3].name, RGB(236, 170, 255)); side_bar(fb, 40, g_hud_y - 1, 48, a / M.boss_hp0, RGB(214, 90, 255)); g_hud_y += 5;
     }
-    if (M.type == M_RECON && M.hold > 0) { hud_text(fb, 46, 72, 4, "SCANNING"); g_api->draw_rect(fb, 44, 79, (int)(40 * M.hold / 4), 2, RGB(110, 220, 255), 1, 0, 128); }
-    if (M.type == M_DEFEND && M.hq >= 0) { hud_text(fb, 24, 90, 4, "POST"); g_api->draw_rect(fb, 42, 91, (int)(20 * clampf(g_st[M.hq].hp / (260 * 2.5f * 1.6f), 0, 1)) + 1, 3, RGB(110, 220, 255), 1, 0, 128); }
-    if (M.type == M_ESCORT) { char b[10] = "CONVOY 0"; b[7] = (char)('0' + M.stage); hud_text(fb, 24, 90, 4, b); }
-    if (M.type == M_RAZE && M.stage) { char b[10] = "TARGETS 0"; b[8] = (char)('0' + M.stage); hud_text(fb, 24, 90, 4, b); }
+    if (M.type == M_RECON && M.hold > 0) { hud_board(fb, 40, "SCANNING", cy); side_bar(fb, 44, 48, 40, M.hold / 4, cy); }
+    if (hud_talking()) return;
+    if (M.type == M_DEFEND && M.hq >= 0) { hud_ink(fb, 18, y, cy, "POST", 1); side_bar(fb, 18, y + 7, 22, g_st[M.hq].hp / (260 * 2.5f * 1.6f), cy); }
+    char b[4] = { (char)('0' + M.stage), 0 }; if (M.type == M_ESCORT) { hud_ink(fb, 18, y, cy, "HAULERS", 1); hud_ink(fb, 18, y + 7, 0xFFFF, b, 1); } if (M.type == M_RAZE && M.stage) { hud_ink(fb, 18, y, cy, "TARGETS", 1); hud_ink(fb, 18, y + 7, 0xFFFF, b, 1); }
 }
 /* the words for the contract screen: what, where, what stands against you */
 void mission_brief(const Contract *c, char L[5][26]) {
-    static const char *const WHAT[M_NTYPE] = { "FIND AND DESTROY THE", "LEVEL THE COMMAND POST", "HOLD OUR COMMAND POST", "ONE TARGET: THE ENEMY", "BRING OUR HAULERS HOME", "SCAN THREE SITES AND", "THIS WORLD'S WARLORD" };
-    static const char *const WHAT2[M_NTYPE] = { "ENEMY LANCES", "HANGARS AND DISH", "AGAINST THREE WAVES", "COMMANDER", "THROUGH TWO AMBUSHES", "GET OUT", "STANDS IN YOUR WAY" };
+    static const char *const WHAT[M_NTYPE] = { "HUNT DOWN THE", "LEVEL THE COMMAND POST", "HOLD OUR COMMAND POST", "ONE TARGET: THE ENEMY", "BRING OUR HAULERS HOME", "SCAN THREE SITES,", "BRING DOWN THE" };
+    static const char *const WHAT2[M_NTYPE] = { "ENEMY LANCES", "HANGARS AND DISH", "AGAINST THREE WAVES", "COMMANDER", "THROUGH TWO AMBUSHES", "THEN GET OUT", "LOCAL WARLORD" };
     static const char *const BONUS[M_NTYPE] = { "BONUS: LOSE NO MECH", "BONUS: FUEL TANKS TOO", "BONUS: KEEP BOTH HANGARS", "BONUS: UNDER 4 MINUTES", "BONUS: ALL THREE ARRIVE", "BONUS: UNDER 5:30", "BONUS: ITS ESCORT TOO" };
     strcpy(L[0], WHAT[c->type]); strcpy(L[1], WHAT2[c->type]); strcpy(L[2], BONUS[c->type]);
     int t = 14 + c->diff * 22; char *p = L[3];
-    strcpy(p, "OPPOSITION ABOUT "); p += strlen(p);
-    if (t >= 100) *p++ = (char)('0' + t / 100); *p++ = (char)('0' + t / 10 % 10); *p++ = (char)('0' + t % 10); strcpy(p, " T");
+    strcpy(p, "ENEMY "); p += strlen(p);
+    if (t >= 100) *p++ = (char)('0' + t / 100); *p++ = (char)('0' + t / 10 % 10); *p++ = (char)('0' + t % 10); strcpy(p, " TONS");
     L[4][0] = 0;
 }

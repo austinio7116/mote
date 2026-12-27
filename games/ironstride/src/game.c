@@ -5,44 +5,13 @@ MOTE_GAME_MODULE();
 #include "mote_module.h"
 MOTE_MODULE_HEADER();
 #endif
-#include "laser.sfx.h"
-#include "pulse.sfx.h"
-#include "ion.sfx.h"
-#include "cannon.sfx.h"
-#include "gauss.sfx.h"
-#include "mg.sfx.h"
-#include "missile.sfx.h"
-#include "boom.sfx.h"
-#include "bigboom.sfx.h"
-#include "hit.sfx.h"
-#include "step.sfx.h"
-#include "lock.sfx.h"
-#include "warn.sfx.h"
-#include "click.sfx.h"
-#include "ok.sfx.h"
-#include "shutdown.sfx.h"
-#include "flame.sfx.h"
-
 const MoteApi *g_api;
 int g_ntri; float g_dt;
 void hud_tick(float dt);
 static uint32_t s_rng = 0x1234567u;
 uint32_t rnd(void) { s_rng ^= s_rng << 13; s_rng ^= s_rng >> 17; s_rng ^= s_rng << 5; return s_rng; }
 
-static const MoteSfx *const SFX[SX_N] = { &laser_sfx, &pulse_sfx, &ion_sfx, &cannon_sfx, &gauss_sfx, &mg_sfx, &missile_sfx, &boom_sfx, &bigboom_sfx, &hit_sfx,
-                                          &step_sfx, &lock_sfx, &warn_sfx, &click_sfx, &ok_sfx, &shutdown_sfx, &flame_sfx };
-static uint32_t s_sfx_last[SX_N];
-void sfx(int id, float vol) {
-    if (!g_api->audio_play_sfx || vol < 0.04f) return;
-    uint32_t now = (uint32_t)g_api->micros();
-    if (now - s_sfx_last[id] < 45000u) return;          /* the same sound piled on itself is just noise */
-    s_sfx_last[id] = now;
-    g_api->audio_play_sfx(SFX[id], vol > 1 ? 1 : vol);
-}
-void sfx_at(int id, Vec3 p, float vol) {
-    float d = v3_len(v3_sub(p, PLAYER->pos));
-    sfx(id, vol * clampf(1.0f - d / 520.0f, 0, 1) * (d < 30 ? 1.0f : 30.0f / d * 0.6f + 0.4f));
-}
+#include "sounds.inc"
 
 float g_aim_range; int g_aim_on; int g_cockpit;
 uint8_t g_los[MAXMECH];                    /* can you see it from the cockpit, or is there ground or a building in the way? */
@@ -53,25 +22,25 @@ int g_zoom;                                   /* 0 normal, 1 twice, 2 four times
 static const float ZOOM_FOV[3] = { 70, 35, 17.5f };                          /* an outside camera (for pictures) */
 static float s_t;
 
-extern int g_order, g_bot;
+extern int g_order, g_bot; int merc_screen(void);
 void mission_abort(void);
 enum { GS_BASE, GS_MISSION };
 static int s_state = GS_BASE;
 /* back at the company's base: a quiet apron for the mech on show to stand on */
 static NOINL void enter_base(int title) {
     extern int merc_title_biome(void);
-    world_gen(g_co.seed ^ 0x5151u, title ? merc_title_biome() : g_co.day % NBIOME); combat_reset();
+    world_gen(g_co.seed ^ 0x5151u, title ? merc_title_biome() : merc_biome()); combat_reset();
     world_site(0, 0, 70);
     memset(g_mech, 0, sizeof g_mech);
     s_state = GS_BASE;
 }
 static NOINL void enter_mission(void) {
-    mission_start(&g_contract);
-    g_order = 0; g_zoom = 0; s_state = GS_MISSION; s_swx = s_swy = 0; g_cockpit = g_co.cockpit;
+    mission_start(&g_contract); sfx(SX_START, 0.8f);
+    g_order = 0; g_zoom = 0; g_indoor = 0; s_state = GS_MISSION; s_swx = s_swy = 0; g_cockpit = g_co.cockpit;
 }
 
 static void g_init(void) {
-    g_api = mote;
+    g_api = mote; syn_start();
     g_api->scene_set_near(0.4f);
     merc_init();
     enter_base(1);
@@ -135,6 +104,7 @@ static NOINL void player_control(const MoteInput *in, float dt) {
         if (s_centre) { p->twist = approach(p->twist, 0, c->twist_rate * dt); p->pitch = approach(p->pitch, 0, 1.2f * dt); if (fabsf(p->twist) < 0.01f || (look && lr)) s_centre = 0; }
     }
     if (s_look_t > 0) s_look_t -= dt;
+    { static float was, still, on; const int go = p->alive && p->shut <= 0 && fabsf(p->twist - was) > 0.25f * dt; was = p->twist; if (go) { if (still > 0.3f && !on) sfx(SX_TURN, 1.0f); on += dt; still = 0; } else if ((still += dt) > 0.12f && on > 0) { on = 0; sfx_hush(SX_TURN); } }      /* the body turning: heard once as it sets off, and fading when it stops */
     mech_move(p, turn, dt);
     /* RB tapped: the next weapon group. RB held with up or down: zoom in or out */
     static int rb_used;
@@ -150,6 +120,7 @@ static NOINL void player_control(const MoteInput *in, float dt) {
         }
         rb_used = 0;
     }
+    if (mote_just_pressed(in, MOTE_BTN_A) && p->shut <= 0) { int n = 0, ok = 0; for (int i = 0; i < p->nwp; i++) if (p->wp[i].group == p->group) { n++; ok += p->wp[i].ammo != 0 && mech_has(p, p->wp[i].sec); } if (!ok) { sfx(SX_EMPTY, 0.9f); hud_msg(n ? "NOTHING LEFT TO FIRE" : "NO WEAPONS IN GROUP", 1.4f); } }
     if (mote_pressed(in, MOTE_BTN_B)) combat_fire(p, 0, 1);
     else if (mote_pressed(in, MOTE_BTN_A)) combat_fire(p, p->group, 0);
 }
@@ -191,8 +162,8 @@ static NOINL void player_aim(float dt) {
 }
 
 static NOINL void pause_menu(void) {
-    const char *IT[] = { "RESUME", "SQUAD: ATTACK MY TARGET", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT", g_co.look_normal ? "LOOK UP/DOWN: NORMAL" : "LOOK UP/DOWN: INVERTED" };
-    int r = g_api->menu("PAUSED", IT, 6);
+    const char *IT[] = { "RESUME", "SQUAD: ATTACK MY TARGET", "SQUAD: FORM ON ME", "SQUAD: HOLD HERE", "ABORT THE CONTRACT", g_co.look_normal ? "LOOK UP/DOWN: NORMAL" : "LOOK UP/DOWN: INVERTED", MUSIC_[s_music] };
+    int r = g_api->menu("PAUSED", IT, 7); if (r == 6) { music_turn(1); hud_msg(MUSIC_[s_music], 2); }
     if (r == 5) { g_co.look_normal ^= 1; company_save(); hud_msg(g_co.look_normal ? "LOOK: NORMAL" : "LOOK: INVERTED", 2); }
     if (r == 1) { g_order = 1; hud_msg("SQUAD: ATTACKING", 2); }
     else if (r == 2) { g_order = 0; hud_msg("SQUAD: FORMING UP", 2); }
@@ -201,12 +172,11 @@ static NOINL void pause_menu(void) {
 }
 static void g_update(float dt) {
     if (dt > 0.05f) dt = 0.05f;
-    s_t += dt; g_dt = dt;
+    s_t += dt; g_dt = dt; sfx_tick(dt); if (s_state != GS_MISSION) s_contact = 0; else if (s_contact > 0) s_contact -= dt; music_want = s_contact > 0;
     const MoteInput *in = g_api->input();
 #ifdef MOTE_HOST
     /* IRON_AUTO: a stand-in player for the menus (with IRON_BOT flying): A, A, then down, then back, until the screen changes */
     if (getenv("IRON_AUTO") && s_state == GS_BASE) {
-        extern int merc_screen(void);
         static MoteInput fake; static int last = -1, stay, fr;
         memset(&fake, 0, sizeof fake);
         if (++fr % 6 == 0) {
@@ -226,15 +196,16 @@ static void g_update(float dt) {
         }
 #endif
         if (merc_update(in, dt)) { enter_mission(); return; }
+        if (merc_screen() > 0 && g_biome != merc_biome()) enter_base(0);
         merc_scene(dt);
         return;
     }
-    hud_tick(dt);
+    hud_tick(dt); { static float w; if ((w -= dt) < 0) { if (w > -1) sfx(SX_FAR, 0.6f + (rnd() & 127) / 256.0f); w = 20 + (rnd() & 255) / 8.0f; } }
     if (s_state == GS_MISSION && mote_just_pressed(in, MOTE_BTN_MENU)) { pause_menu(); if (s_state != GS_MISSION) return; }
     if (g_bot) { static MoteInput none; in = &none; } else
     player_control(in, dt);
     ai_update(dt);
-    if (!g_bot) player_aim(dt);
+    if (!g_bot) player_aim(dt); else { static int k; Mat3 cam; Vec3 eye = mech_eye(PLAYER, &cam); g_aim_range = world_ray(eye, cam.r[2], 800, 0); k = k % (MAXMECH - 1) + 1; Vec3 d = v3_sub(mech_centre(&g_mech[k]), eye); float l = v3_len(d); if (g_mech[k].alive) g_los[k] = l < 2 || world_ray(eye, v3_scale(d, 1 / l), l, 0) >= l - 2; }
     combat_update(dt);
     if (s_state == GS_MISSION && mission_update(dt)) {
 #ifdef MOTE_HOST
@@ -297,6 +268,7 @@ static void g_update(float dt) {
     s_swx += (wx - s_swx) * fminf(1, 14 * dt); s_swy += (wy - s_swy) * fminf(1, 14 * dt);
 }
 static void g_overlay(uint16_t *fb) {
+    paint_finish(fb);
 #ifdef MOTE_HOST
     if (s_ext) return;
 #endif
@@ -305,8 +277,8 @@ static void g_overlay(uint16_t *fb) {
 }
 static const MoteGameVtbl k_vtbl = {
     .init = g_init, .update = g_update, .overlay = g_overlay,
-    .config = { .depth = 1, .max_tris = 4200, .max_lines = 120, .max_points = 80, .max_discs = 60, .max_billboards = 110, .max_shadows = 12 },
+    .config = { .depth = 1, .max_tris = 4200 },
 };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Ironstride", "austinio7116");
-MOTE_GAME_VERSION("1.0.1");
+MOTE_GAME_VERSION("1.3.0");

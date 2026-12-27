@@ -29,7 +29,10 @@
 extern const MoteApi *g_api;
 extern int g_ntri;
 extern float g_dt;                          /* this frame's time step */                          /* triangles sent this frame (for measuring) */
-static inline void add_tri(Vec3 a, Vec3 b, Vec3 c, uint16_t col) { g_ntri += g_api->scene_add_tri(a, b, c, col, 0); }
+/* the lowest bit of each colour says what a dot belongs to, for paint.inc: land, paving, a wall with windows, a plain wall, leaves, rock, or anything else */
+enum { T_PLAIN = 0x0020, T_LAND = 0x0801, T_PAVED = 0x0821, T_WALL = 0x0021, T_PLATE = 0x0820, T_LEAF = 0x0001, T_ROCK = 0x0800 };
+static inline void add_tag(Vec3 a, Vec3 b, Vec3 c, uint16_t col, int tag) { g_ntri += g_api->scene_add_tri(a, b, c, (uint16_t)((col & ~0x0821) | tag), 0); }
+static inline void add_tri(Vec3 a, Vec3 b, Vec3 c, uint16_t col) { add_tag(a, b, c, col, T_PLAIN); }
 
 /* ------------------------------------------------------------ small maths */
 static inline float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
@@ -106,6 +109,9 @@ void  world_town(int site, int kind, int side, uint32_t seed);
 float world_h(float x, float z);
 void  world_view(void);                             /* after the camera is set: caches, sun */
 void  world_draw(void);
+void  paint_finish(uint16_t *fb);                   /* the last of the painting, over the finished picture (paint.inc) */
+void  ground_light(Vec3 p, float r, uint16_t col, float much);   /* an explosion lights the land round it, this frame */
+void  ground_mark(Vec3 p, float r, int dark);
 int   world_push(Vec3 *p, float r);                 /* keep a body out of the buildings */
 float world_ray(Vec3 from, Vec3 dir, float maxd, int *hit_st);   /* terrain and buildings */
 void  struct_damage(int i, float dmg);
@@ -135,7 +141,7 @@ typedef struct {
 enum { CH_KESTREL, CH_JACKAL, CH_LANCER, CH_VAGRANT, CH_WARDEN, CH_RAVAGER, CH_COLOSSUS, CH_BEHEMOTH, CH_RHINO, CH_MULE, NCHASSIS };
 #define NMECHCH 8                           /* the first eight walk; the rest are vehicles */
 extern const ChassisDef CHASSIS[NCHASSIS];
-typedef struct { uint8_t type, sec, group, burst; int16_t ammo; float cd, bt; } Weapon;
+typedef struct { uint8_t type, sec, group, burst; int16_t ammo; float cd, bt, kick; } Weapon;      /* kick: how far the shot has thrown it back */
 typedef struct {
     uint8_t alive, side, chassis, id;
     Vec3 pos; float yaw, twist, pitch;      /* legs' heading; torso relative to legs; aim up/down */
@@ -152,6 +158,7 @@ typedef struct {
     float scale;                            /* bosses stand larger (0 or 1: as built) */
     float stuck, unstick;                   /* pressing on and getting nowhere; backing round it */
     Vec3 aim;                               /* the point its guns are laid on */
+    float kick[2], land, pace; uint8_t fall, nohead;   /* recoil in each arm; a foot just down; stepping round on the spot; which way it falls; its top blown off */
     uint8_t step_l;                         /* which foot came down last (for the sound) */
 } Mech;
 #define MAXMECH 12
@@ -172,9 +179,14 @@ void  mech_hit(Mech *m, Vec3 point, float dmg, int from);
 int   mech_ray(const Mech *m, Vec3 from, Vec3 dir, float maxd, float *t);
 int   mech_has(const Mech *m, int sec);
 int   mech_vehicle(const Mech *m);
-void  mech_draw_at(int chassis, int side, Vec3 pos, float yaw, float phase);     /* a chassis on show (the mech bay) */
+void  mech_draw_at(int chassis, int side, Vec3 pos, float yaw, float phase, const uint8_t *wp);     /* a chassis on show, with these weapons (0: as the works send it out) */
+void  chunks_reset(void); void chunks_update(float dt); void chunks_draw(void);     /* pieces shot off */
 float mech_health(const Mech *m);               /* 0..1 over all sections */
 uint16_t side_col(int side);
+
+#define FIG_W 24
+#define FIG_H 26
+void  mech_figure(int chassis, uint8_t *out);
 
 /* ------------------------------------------------------------ combat */
 void combat_reset(void);
@@ -183,7 +195,14 @@ void combat_update(float dt);
 void combat_draw(void);
 void fx_boom(Vec3 p, float size);
 void fx_smoke(Vec3 p, float size, int dark);
+void fx_dust(Vec3 p, float size, int n);
 void fx_sparks(Vec3 p, int n, uint16_t col);
+/* smoke, fire, glows and beams, for this frame (paint.inc) */
+void fx_begin(void);
+void fx_puff(Vec3 p, float size, int f, uint16_t dark, uint16_t light, float solid);
+void fx_fire(Vec3 p, float size, int f, float solid);
+void fx_glow(Vec3 p, float size, uint16_t col, float much);
+void fx_beam(Vec3 a, Vec3 b, float wide, uint16_t col, float much);
 extern float g_shake;                           /* the player's cockpit shaking */
 void turret_fire(int st, Vec3 at_point);
 
@@ -195,6 +214,10 @@ int  mech_visible(const Mech *a, const Mech *b);
 
 /* ------------------------------------------------------------ the cockpit */
 void hud_draw(uint16_t *fb, float swx, float swy);
+extern float g_hitmark, g_killmark, g_hurt, g_hurt_at, g_cabin;   /* your shot struck home; it fell; you are hit, and from where; the light of blasts in the cabin */
+void hud_ink(uint16_t *fb, int x, int y, uint16_t col, const char *s, int shade);
+int  hud_board(uint16_t *fb, int y, const char *s, uint16_t col);      /* words on a dark strip across the middle; returns the line below */
+extern int g_hud_y;                                                    /* the next free line under the compass */
 void hud_text(uint16_t *fb, int x, int y, int col, const char *s);       /* the 3x5 font: 0 green 1 amber 2 red 3 white 4 cyan 5 dim */
 void hud_num(uint16_t *fb, int x, int y, int col, int v);
 void hud_msg(const char *s, float t);
@@ -226,6 +249,12 @@ typedef struct {
     Run run; uint8_t best, wins;            /* the furthest any campaign has got (worlds cleared); campaigns won */
 } Company;
 extern Company g_co;
+void  mech_draw_bay(const BayMech *b, int side, Vec3 pos, float yaw, float phase, float tall, int wreck, int hi, Vec3 *mz);
+void  weapon_draw_at(int t, Vec3 pos, float yaw, float pitch, float k);
+float weapon_len(int t);
+void  hud_figure(uint16_t *fb, int x, int y, int chassis, const float *left, uint32_t flash);
+int   merc_biome(void);                                /* the ground outside the base: the world you are on */
+extern int g_indoor;                                  /* the hangar stands behind, not a sky (paint.inc) */
 enum { M_STRIKE, M_RAZE, M_DEFEND, M_KILL, M_ESCORT, M_RECON, M_BOSS, M_NTYPE };
 #define M_NREG 6                            /* the kinds a contract can be; a boss fight is its own */
 enum { SP_NONE, SP_AMBUSH, SP_DUEL, SP_ELITE };
@@ -278,8 +307,11 @@ extern const char *const MISSION_NAME[M_NTYPE];
 extern float g_mission_t;
 
 /* ------------------------------------------------------------ sound */
-enum { SX_LASER, SX_PULSE, SX_ION, SX_CANNON, SX_GAUSS, SX_MG, SX_MISSILE, SX_BOOM, SX_BIGBOOM, SX_HIT, SX_STEP, SX_LOCK, SX_WARN, SX_CLICK, SX_OK, SX_SHUTDOWN, SX_FLAME, SX_N };
+enum { SX_LASER, SX_HLASER, SX_PULSE, SX_ION, SX_CANNON, SX_AC30, SX_GAUSS, SX_MG, SX_MISSILE, SX_LRM, SX_FLAME, SX_BOOM, SX_BIGBOOM, SX_HIT, SX_GLANCE, SX_BREAK, SX_STEP, SX_TURN, SX_FALL, SX_CRUMBLE, SX_FAR, SX_SHUTDOWN, SX_START, SX_RADIO, SX_SCAN, SX_LOCK, SX_WARN, SX_CLICK, SX_EMPTY, SX_OK, SX_COIN, SX_NO, SX_WIN, SX_LOSE, SX_N };
 void sfx(int id, float vol);
-void sfx_at(int id, Vec3 p, float vol);         /* quieter with distance from the player */
+void sfx_hush(int id);                          /* what is playing of it fades out */
+void sfx_at(int id, Vec3 p, float vol);         /* quieter, duller and later with distance from the player */
+void sfx_at2(int id, Vec3 p, float vol, float semi);
+void sfx_tick(float dt);
 
 #endif

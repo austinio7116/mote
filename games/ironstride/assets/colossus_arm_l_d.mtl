@@ -1,0 +1,27 @@
+newmtl hull
+Kd 1.00000 0.00000 1.00000
+
+newmtl hul2
+Kd 1.00000 0.00000 0.87451
+
+newmtl trim
+Kd 0.29020 0.31373 0.35686
+
+newmtl metal
+Kd 0.18039 0.18824 0.22745
+
+newmtl steel
+Kd 0.48627 0.50980 0.54902
+
+newmtl glass
+Kd 1.00000 0.74510 0.29412
+
+newmtl glow
+Kd 1.00000 0.35294 0.16471
+
+newmtl acc
+Kd 1.00000 0.00000 0.74510
+
+newmtl lens
+Kd 1.00000 0.00000 0.61569
+

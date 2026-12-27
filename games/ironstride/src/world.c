@@ -26,6 +26,7 @@ static float vnoise(float x, float z, uint32_t s) {
     float a = lat(xi, zi, s), b = lat(xi + 1, zi, s), c = lat(xi, zi + 1, s), d = lat(xi + 1, zi + 1, s);
     return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fz);
 }
+static void ground_begin(void);
 static int s_ox = 1 << 30, s_oz;          /* the ground rings' centre, in far cells */
 /* the mountain ranges: broad ridged massifs where a slow mask says so, held back from where the mission goes */
 #define MAXKEEP 14
@@ -82,17 +83,14 @@ static float grid_h(int gx, int gz, float cs) { float x = gx * cs, z = gz * cs; 
 #define FS 48.0f
 #define FG 26                 /* far: 26 x 26 cells of 48 m, the middle 6 x 6 left to the near ring */
 static float s_nh[(NG + 1) * (NG + 1)], s_fh[(FG + 1) * (FG + 1)];
-static uint16_t s_nc[NG * NG * 2], s_fc[FG * FG * 2];
+static int s_recast;
 
-static uint16_t ground_col(Vec3 a, Vec3 b, Vec3 c, int cx, int cz) {
-    Vec3 n = v3_norm(v3_cross(v3_sub(c, a), v3_sub(b, a)));
-    if (n.y < 0) n = v3_scale(n, -1);
-    float h = (a.y + b.y + c.y) * (1.0f / 3) / B->amp + 0.35f;          /* 0 low .. 1 high */
+static uint16_t ground_at(Vec3 n, float cx2, float y, float cz2) {
+    float h = y / B->amp + 0.35f;          /* 0 low .. 1 high */
     int r, g, bl;
     const uint8_t *lo = h < 0.4f ? B->low : B->mid, *hi = h < 0.4f ? B->mid : B->high;
     float t = clampf(h < 0.4f ? h / 0.4f : (h - 0.4f) / 0.45f, 0, 1);
     r = (int)lerpf(lo[0], hi[0], t); g = (int)lerpf(lo[1], hi[1], t); bl = (int)lerpf(lo[2], hi[2], t);
-    float y = (a.y + b.y + c.y) * (1.0f / 3);
     float steep = clampf((1 - n.y) * 5.0f - 0.25f, 0, 1);
     float bare = clampf((y - B->amp * 0.75f) * (1.0f / 45.0f), 0, 1);                 /* above the hills: bare rock */
     steep = fmaxf(steep, bare * 0.85f);
@@ -100,14 +98,21 @@ static uint16_t ground_col(Vec3 a, Vec3 b, Vec3 c, int cx, int cz) {
     float cap = clampf((y - B->amp * 0.75f - B->mount * 0.42f) * (1.0f / 22.0f), 0, 1) * (1 - 0.7f * clampf((1 - n.y) * 3.0f - 0.6f, 0, 1));   /* the tops, less on the steepest faces */
     r = (int)lerpf(r, B->peak[0], cap); g = (int)lerpf(g, B->peak[1], cap); bl = (int)lerpf(bl, B->peak[2], cap);
     /* broad patches of darker ground, and streaks: bare flats should still look like somewhere */
-    float cx2 = (a.x + b.x + c.x) * (1.0f / 3), cz2 = (a.z + b.z + c.z) * (1.0f / 3);
     float patch = vnoise(cx2 * (1.0f / 64.0f), cz2 * (1.0f / 64.0f), s_seed + 901) * 0.6f + vnoise(cx2 * (1.0f / 23.0f), cz2 * (1.0f / 23.0f), s_seed + 902) * 0.4f;
     patch = clampf((patch - 0.45f) * 3.2f, 0, 1) * 0.45f * (1 - cap);
     r = (int)lerpf(r, B->rock[0], patch); g = (int)lerpf(g, B->rock[1], patch); bl = (int)lerpf(bl, B->rock[2], patch);
     float k = 0.42f + 0.66f * fmaxf(0, v3_dot(n, V.sun));
-    k *= 0.88f + 0.22f * ((hash32((uint32_t)cx * 7919u + (uint32_t)cz * 104729u) & 255) / 255.0f);   /* each cell a touch different: the ground reads as moving */
     r = (int)(r * k); g = (int)(g * k); bl = (int)(bl * k);
     return RGB(r > 255 ? 255 : r, g > 255 ? 255 : g, bl > 255 ? 255 : bl);
+}
+static uint16_t s_nv[(NG + 1) * (NG + 1)], s_fv[(FG + 1) * (FG + 1)];      /* the ground's colour at each corner */
+/* the corners' colours, each lit by the slope of the land round it */
+static void corners(const float *h, int n, float cs, int x0, int z0, uint16_t *out) {
+    for (int j = 0; j <= n; j++) for (int i = 0; i <= n; i++) {
+        int a = i ? i - 1 : 0, b = i < n ? i + 1 : n, c = j ? j - 1 : 0, d = j < n ? j + 1 : n, w = n + 1;
+        Vec3 v = v3_norm(v3((h[j * w + a] - h[j * w + b]) / ((b - a) * cs), 1, (h[c * w + i] - h[d * w + i]) / ((d - c) * cs)));
+        out[j * w + i] = ground_at(v, (x0 + i) * cs, h[j * w + i], (z0 + j) * cs);
+    }
 }
 static NOINL void rings_build(int ox, int oz) {
     s_ox = ox; s_oz = oz;
@@ -124,16 +129,7 @@ static NOINL void rings_build(int ox, int oz) {
             else if (e == 2) { ia = a * (NG + 1); ib = b2 * (NG + 1); ii = i * (NG + 1); } else { ia = a * (NG + 1) + NG; ib = b2 * (NG + 1) + NG; ii = i * (NG + 1) + NG; }
             if (i % RT) s_nh[ii] = lerpf(s_nh[ia], s_nh[ib], t);
         }
-    for (int j = 0; j < NG; j++) for (int i = 0; i < NG; i++) {
-        float x = (nx0 + i) * CS, z = (nz0 + j) * CS; const float *h = &s_nh[j * (NG + 1) + i];
-        Vec3 a = v3(x, h[0], z), b = v3(x + CS, h[1], z), c = v3(x + CS, h[NG + 2], z + CS), d = v3(x, h[NG + 1], z + CS);
-        s_nc[(j * NG + i) * 2] = ground_col(a, b, c, nx0 + i, nz0 + j); s_nc[(j * NG + i) * 2 + 1] = ground_col(a, c, d, nx0 + i + 7, nz0 + j);
-    }
-    for (int j = 0; j < FG; j++) for (int i = 0; i < FG; i++) {
-        float x = (fx0 + i) * FS, z = (fz0 + j) * FS; const float *h = &s_fh[j * (FG + 1) + i];
-        Vec3 a = v3(x, h[0], z), b = v3(x + FS, h[1], z), c = v3(x + FS, h[FG + 2], z + FS), d = v3(x, h[FG + 1], z + FS);
-        s_fc[(j * FG + i) * 2] = ground_col(a, b, c, (fx0 + i) * RT, (fz0 + j) * RT); s_fc[(j * FG + i) * 2 + 1] = ground_col(a, c, d, (fx0 + i) * RT + 1, (fz0 + j) * RT);
-    }
+    corners(s_nh, NG, CS, nx0, nz0, s_nv); corners(s_fh, FG, FS, fx0, fz0, s_fv); s_recast = 1;
 }
 float world_h(float x, float z) {
     float gx = x * (1.0f / CS), gz = z * (1.0f / CS);
@@ -159,7 +155,7 @@ float world_h(float x, float z) {
 View V;
 static float s_f;                          /* pixels per unit of tangent */
 static float s_pitch, s_yaw;
-static int16_t s_hrow; static uint8_t s_mrow[128];
+static int16_t s_hrow;
 int view_project(Vec3 w, int *sx, int *sy) {
     Vec3 d = v3_sub(w, V.pos); float z = v3_dot(d, V.b.r[2]);
     if (z < 0.3f) return 0;
@@ -178,36 +174,15 @@ static int in_view(Vec3 p, float r) {
     if (fabsf(v3_dot(d, V.b.r[1])) > z * V.tanh + r * 1.5f) return 0;
     return 1;
 }
-static void sky_bg(uint16_t *fb, int y0, int y1) {
-    uint16_t top = rgb3(B->sky_top), hor = rgb3(B->sky_hor), fog = V.fog, mnt = mix565(scale565(rgb3(B->rock), 22), fog, 20);
-    for (int y = y0; y < y1; y++) {
-        uint16_t *row = fb + y * 128;
-        if (y >= s_hrow) { for (int x = 0; x < 128; x++) row[x] = fog; continue; }
-        int t = (s_hrow - y) * 32 / 90; if (t > 32) t = 32;
-        uint16_t c = mix565(hor, top, t);
-        if (B->stars) {
-            for (int x = 0; x < 128; x++) {
-                int ax = x + (int)(s_yaw * s_f), ay = y - (int)(s_pitch * s_f);
-                uint32_t h = hash32((uint32_t)(ax & 1023) * 7919u + (uint32_t)(ay & 1023) * 131071u);
-                row[x] = y >= s_mrow[x] ? mnt : (h & 255) < 3 ? (uint16_t)0xFFFF : c;
-            }
-        } else for (int x = 0; x < 128; x++) row[x] = y >= s_mrow[x] ? mnt : c;
-    }
-}
+static void sky_ready(void); static void paint_ready(void);
 void world_view(void) {
     s_f = 64.0f / V.tanh;
     Vec3 f = V.b.r[2];
     s_pitch = asinf(clampf(f.y, -1, 1)); s_yaw = atan2f(f.x, f.z);
     int hr = (int)(64 + s_f * tanf(s_pitch)); s_hrow = (int16_t)(hr < -200 ? -200 : hr > 400 ? 400 : hr);
-    /* far ranges along the horizon: a jagged line that slides as you turn */
-    for (int x = 0; x < 128; x++) {
-        float az = s_yaw + atanf((x - 64) / s_f);
-        float n = vnoise(az * 5.0f, 3.7f, s_seed + 5) * 0.6f + vnoise(az * 17.0f, 1.2f, s_seed + 6) * 0.3f;
-        int r = s_hrow - (int)((0.012f + 0.085f * n * (0.4f + B->ridge)) * s_f);
-        s_mrow[x] = (uint8_t)(r < 0 ? 0 : r > 128 ? 128 : r);
-    }
     int ox = (int)floorf(V.pos.x / FS + 0.5f), oz = (int)floorf(V.pos.z / FS + 0.5f);
     if (ox != s_ox || oz != s_oz) rings_build(ox, oz);
+    sky_ready(); paint_ready();
 }
 #define tri add_tri
 static NOINL void ground_draw(void) {
@@ -217,8 +192,7 @@ static NOINL void ground_draw(void) {
         Vec3 ctr = v3(x + CS * 0.5f, h[0], z + CS * 0.5f);
         if (!in_view(ctr, CS)) continue;
         Vec3 a = v3(x, h[0], z), b = v3(x + CS, h[1], z), c = v3(x + CS, h[NG + 2], z + CS), d = v3(x, h[NG + 1], z + CS);
-        float dist = v3_len(v3_sub(ctr, V.pos));
-        tri(a, b, c, view_fog(s_nc[(j * NG + i) * 2], dist)); tri(a, c, d, view_fog(s_nc[(j * NG + i) * 2 + 1], dist));
+        add_tag(a, b, c, 0, T_LAND); add_tag(a, c, d, 0, T_LAND);
     }
     int fx0 = s_ox - FG / 2, fz0 = s_oz - FG / 2, lo = FG / 2 - NG / (2 * RT), hi = FG / 2 + NG / (2 * RT);
     for (int j = 0; j < FG; j++) for (int i = 0; i < FG; i++) {
@@ -229,11 +203,12 @@ static NOINL void ground_draw(void) {
         float dist = v3_len(v3_sub(ctr, V.pos));
         if (dist > V.fog1 + FS) continue;
         Vec3 a = v3(x, h[0], z), b = v3(x + FS, h[1], z), c = v3(x + FS, h[FG + 2], z + FS), d = v3(x, h[FG + 1], z + FS);
-        tri(a, b, c, view_fog(s_fc[(j * FG + i) * 2], dist)); tri(a, c, d, view_fog(s_fc[(j * FG + i) * 2 + 1], dist));
+        const uint16_t gc = mix565(s_fv[j * (FG + 1) + i], V.fog, 32); add_tag(a, b, c, gc, T_LAND); add_tag(a, c, d, gc, T_LAND);
     }
 }
 
 /* ------------------------------------------------------------ shapes built face by face, lit, only the faces turned to the camera */
+static int s_tag = T_PLAIN;                                    /* what the faces are made of */
 static Vec3 s_dp; static Mat3 s_dm; static float s_dd;          /* the piece being drawn: its foot, its frame, how far */
 static inline Vec3 DL(float x, float y, float z) { return at(s_dp, &s_dm, v3(x, y, z)); }
 /* a face, lit, if it faces the camera; ctr is a point inside the solid, to tell outside from in */
@@ -241,7 +216,7 @@ static void face(Vec3 a, Vec3 b, Vec3 c, Vec3 ctr, uint16_t col) {
     Vec3 n = v3_norm(v3_cross(v3_sub(b, a), v3_sub(c, a)));
     if (v3_dot(n, v3_sub(a, ctr)) < 0) n = v3_scale(n, -1);
     if (v3_dot(n, v3_sub(V.pos, a)) <= 0) return;
-    tri(a, b, c, view_fog(scale565(col, (int)(13 + 19 * fmaxf(0, v3_dot(n, V.sun)))), s_dd));
+    add_tag(a, b, c, view_fog(scale565(col, (int)(13 + 19 * fmaxf(0, v3_dot(n, V.sun)))), s_dd), s_tag);
 }
 /* a cone of n sides: a ring of radius r at height y0 up to a point at y1 */
 static void cone(float y0, float y1, float r, int n, uint16_t col, float rot) {
@@ -265,52 +240,50 @@ static void crown(float yc, float rx, float ry, uint16_t col, float rot) {
     for (int k = 0; k < 4; k++) { face(e[k], e[(k + 1) & 3], t, c, col); face(e[k], e[(k + 1) & 3], bt, c, scale565(col, 24)); }
 }
 
+/* a boulder, or the head of a tree: two uneven rings and a point above and below */
+static void blob(Vec3 o, float rx, float ry, int n, uint16_t col, float rot, float rough) {
+    Vec3 c = DL(o.x, o.y, o.z), top = DL(o.x, o.y + ry, o.z), bot = DL(o.x, o.y - ry * 0.8f, o.z), p, q, p0, q0; p = q = p0 = q0 = c; const uint16_t under = scale565(col, 23);
+    for (int k = 0; k <= n; k++) { const float a = rot + (k % n) * 6.2832f / n, e = 1 + rough * sinf((k % n) * 2.4f + rot * 5), sn = sinf(a) * rx * e, cs = cosf(a) * rx * e;
+        Vec3 u = DL(o.x + cs, o.y - ry * 0.25f, o.z + sn), w = DL(o.x + cs * 0.72f, o.y + ry * (0.5f + rough * 0.5f * cosf(k % n * 1.9f)), o.z + sn * 0.72f);
+        if (k) { face(p, u, bot, c, under); face(p, u, w, c, col); face(p, w, q, c, col); face(q, w, top, c, col); } p = u; q = w; }
+    (void)p0; (void)q0;
+}
+
 /* ------------------------------------------------------------ structures */
 static const float ST_HP[ST_NTYPE] = { 90, 60, 160, 50, 120, 70, 60, 260, 100, 30, 140 };
 static uint16_t lit(uint16_t c, Vec3 n, float dist) { return view_fog(scale565(c, (int)(15 + 17 * fmaxf(0, v3_dot(n, V.sun)))), dist); }
 /* a box standing square to the world; only the faces towards the camera are drawn. sides: 0 leaves the walls to the caller */
 static void box(float x0, float y0, float z0, float x1, float y1, float z1, uint16_t col, uint16_t topc, float dist, int sides) {
     Vec3 p = V.pos;
-    if (p.y > y1) { uint16_t c = lit(topc, v3(0, 1, 0), dist); tri(v3(x0, y1, z0), v3(x1, y1, z0), v3(x1, y1, z1), c); tri(v3(x0, y1, z0), v3(x1, y1, z1), v3(x0, y1, z1), c); }
+    if (p.y > y1) { uint16_t c = lit(topc, v3(0, 1, 0), dist); add_tag(v3(x0, y1, z0), v3(x1, y1, z0), v3(x1, y1, z1), c, T_PLATE); add_tag(v3(x0, y1, z0), v3(x1, y1, z1), v3(x0, y1, z1), c, T_PLATE); }
     if (!sides) return;
-    if (p.x < x0) { uint16_t c = lit(col, v3(-1, 0, 0), dist); tri(v3(x0, y0, z0), v3(x0, y0, z1), v3(x0, y1, z1), c); tri(v3(x0, y0, z0), v3(x0, y1, z1), v3(x0, y1, z0), c); }
-    if (p.x > x1) { uint16_t c = lit(col, v3(1, 0, 0), dist); tri(v3(x1, y0, z0), v3(x1, y0, z1), v3(x1, y1, z1), c); tri(v3(x1, y0, z0), v3(x1, y1, z1), v3(x1, y1, z0), c); }
-    if (p.z < z0) { uint16_t c = lit(col, v3(0, 0, -1), dist); tri(v3(x0, y0, z0), v3(x1, y0, z0), v3(x1, y1, z0), c); tri(v3(x0, y0, z0), v3(x1, y1, z0), v3(x0, y1, z0), c); }
-    if (p.z > z1) { uint16_t c = lit(col, v3(0, 0, 1), dist); tri(v3(x0, y0, z1), v3(x1, y0, z1), v3(x1, y1, z1), c); tri(v3(x0, y0, z1), v3(x1, y1, z1), v3(x0, y1, z1), c); }
+    if (p.x < x0) { uint16_t c = lit(col, v3(-1, 0, 0), dist); add_tag(v3(x0, y0, z0), v3(x0, y0, z1), v3(x0, y1, z1), c, T_PLATE); add_tag(v3(x0, y0, z0), v3(x0, y1, z1), v3(x0, y1, z0), c, T_PLATE); }
+    if (p.x > x1) { uint16_t c = lit(col, v3(1, 0, 0), dist); add_tag(v3(x1, y0, z0), v3(x1, y0, z1), v3(x1, y1, z1), c, T_PLATE); add_tag(v3(x1, y0, z0), v3(x1, y1, z1), v3(x1, y1, z0), c, T_PLATE); }
+    if (p.z < z0) { uint16_t c = lit(col, v3(0, 0, -1), dist); add_tag(v3(x0, y0, z0), v3(x1, y0, z0), v3(x1, y1, z0), c, T_PLATE); add_tag(v3(x0, y0, z0), v3(x1, y1, z0), v3(x0, y1, z0), c, T_PLATE); }
+    if (p.z > z1) { uint16_t c = lit(col, v3(0, 0, 1), dist); add_tag(v3(x0, y0, z1), v3(x1, y0, z1), v3(x1, y1, z1), c, T_PLATE); add_tag(v3(x0, y0, z1), v3(x1, y1, z1), v3(x0, y1, z1), c, T_PLATE); }
 }
-/* Walls with rows of windows, built as bands side by side in the wall's own plane (wall, glass, wall...)
- * so that nothing overlaps and nothing can flicker. Only the walls facing the camera are drawn. The glass
- * sits in [g0, g1], split into nf floors; close by, each glass row stops short of the corners. */
-static void band(int face, float x0, float z0, float x1, float z1, float u0, float u1, float a, float b, uint16_t c) {
-    /* face 0 -z, 1 +z, 2 -x, 3 +x; u0..u1 the share of the wall's width */
+/* one face of a box standing square to the world: 0 -z, 1 +z, 2 -x, 3 +x; u0..u1 the share of its width */
+static void band(int face, float x0, float z0, float x1, float z1, float u0, float u1, float a, float b, uint16_t c, int tag) {
     Vec3 p0, p1;
     if (face < 2) { float z = face ? z1 : z0; p0 = v3(lerpf(x0, x1, u0), 0, z); p1 = v3(lerpf(x0, x1, u1), 0, z); }
     else { float x = face == 3 ? x1 : x0; p0 = v3(x, 0, lerpf(z0, z1, u0)); p1 = v3(x, 0, lerpf(z0, z1, u1)); }
-    tri(v3(p0.x, a, p0.z), v3(p1.x, a, p1.z), v3(p1.x, b, p1.z), c); tri(v3(p0.x, a, p0.z), v3(p1.x, b, p1.z), v3(p0.x, b, p0.z), c);
+    add_tag(v3(p0.x, a, p0.z), v3(p1.x, a, p1.z), v3(p1.x, b, p1.z), c, tag); add_tag(v3(p0.x, a, p0.z), v3(p1.x, b, p1.z), v3(p0.x, b, p0.z), c, tag);
 }
-static NOINL void walls(float x0, float z0, float x1, float z1, float yb, float yt, float g0, float g1, int nf, uint16_t wall, uint16_t glass, float dist) {
+/* walls from yb to yt: windows (which the painter puts in, a floor every 5.5 m) between solid corners up to the last whole floor above yf, and plain wall over that */
+static NOINL void walls(float x0, float z0, float x1, float z1, float yb, float yf, float yt, uint16_t wall, float dist) {
     static const Vec3 N[4] = { { 0, 0, -1 }, { 0, 0, 1 }, { -1, 0, 0 }, { 1, 0, 0 } };
-    Vec3 p = V.pos; float fh = (g1 - g0) / nf, m = dist < 70 ? 0.07f : 0;
+    Vec3 p = V.pos; const float top = yf + floorf((yt - yf) / 5.5f + 0.1f) * 5.5f, ym = fminf(top, yt - 0.3f), m = dist < 120 ? 0.06f : 0;
     for (int face = 0; face < 4; face++) {
         if (!(face == 0 ? p.z < z0 : face == 1 ? p.z > z1 : face == 2 ? p.x < x0 : p.x > x1)) continue;
-        uint16_t cw = lit(wall, N[face], dist), cg = lit(glass, N[face], dist);
-        float y = yb;
-        for (int f = 0; f < nf; f++) {
-            float a = g0 + f * fh + fh * 0.32f, b = g0 + f * fh + fh * 0.78f;
-            band(face, x0, z0, x1, z1, 0, 1, y, a, cw);                      /* the wall up to this row of windows */
-            if (m > 0) { band(face, x0, z0, x1, z1, 0, m, a, b, cw); band(face, x0, z0, x1, z1, 1 - m, 1, a, b, cw); }
-            band(face, x0, z0, x1, z1, m, 1 - m, a, b, cg);
-            y = b;
-        }
-        band(face, x0, z0, x1, z1, 0, 1, y, yt, cw);                         /* and on to the top */
+        uint16_t c = lit(wall, N[face], dist);
+        if (ym > yb) { band(face, x0, z0, x1, z1, m, 1 - m, yb, ym, c, T_WALL); if (m > 0) { const uint16_t e = scale565(c, 28); band(face, x0, z0, x1, z1, 0, m, yb, ym, e, T_PLAIN); band(face, x0, z0, x1, z1, 1 - m, 1, yb, ym, e, T_PLAIN); } }
+        band(face, x0, z0, x1, z1, 0, 1, fmaxf(ym, yb), yt, mix565(c, V.fog, 3), T_PLAIN);
     }
 }
-/* a block with its windows, from y0 to y1 */
-static void block(float x0, float z0, float x1, float z1, float y0, float y1, uint16_t wall, uint16_t roof, uint16_t glass, float dist, int near) {
-    if (!near) { box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 1); return; }
-    box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 0);                        /* just its top */
-    int nf = (int)((y1 - fmaxf(y0, y1 - 60)) / 5.5f); if (nf < 1) nf = 1; if (nf > 9) nf = 9;
-    walls(x0, z0, x1, z1, y0, y1, fmaxf(y0 + 0.5f, y1 - nf * 5.5f), y1 - 0.8f, nf, wall, glass, dist);
+/* a block with its windows, from y0 to y1; yf: where its lowest floor is */
+static void block(float x0, float z0, float x1, float z1, float y0, float yf, float y1, uint16_t wall, uint16_t roof, float dist, int near) {
+    (void)near; box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 0); walls(x0, z0, x1, z1, y0, yf, y1, wall, dist);
+    if (dist < 110) { const float o = 0.5f; uint16_t e = scale565(wall, 27); box(x0 - o, y1 - 0.2f, z0 - o, x1 + o, y1 + 0.9f, z1 + o, e, roof, dist, 1); }      /* a ledge round the roof */
 }
 /* a pitched roof along x (ridge at the middle in z), from wall top y to ridge y + h */
 static void gable(float x0, float z0, float x1, float z1, float y, float h, uint16_t roof, uint16_t wall, float dist) {
@@ -345,15 +318,14 @@ static NOINL void struct_draw(const Struct *s, int idx) {
     switch (s->type) {
     case ST_BLOCK: case ST_HQ: {
         if (s->h > 24 && (s->style & 8)) {                     /* a tower with a setback: a broad base, a slimmer shaft */
-            float split = s->y0 + s->h * 0.42f, kx = s->w * 0.68f, kz = s->d * 0.68f;
-            block(x0, z0, x1, z1, y0, split, wall, roof, glass, dist, near);
-            block(s->x - kx, s->z - kz, s->x + kx, s->z + kz, split, y1, mix565(wall, glass, 4), roof, glass, dist, near);
+            float split = s->y0 + fmaxf(1, floorf(s->h * 0.42f / 5.5f)) * 5.5f + 0.9f, kx = s->w * 0.68f, kz = s->d * 0.68f;
+            block(x0, z0, x1, z1, y0, s->y0, split, wall, roof, dist, near);
+            block(s->x - kx, s->z - kz, s->x + kx, s->z + kz, split, s->y0, y1, mix565(wall, glass, 4), roof, dist, near);
             x0 = s->x - kx; x1 = s->x + kx; z0 = s->z - kz; z1 = s->z + kz;
-        } else block(x0, z0, x1, z1, y0, y1, near ? wall : mix565(wall, glass, 9), roof, glass, dist, near);
+        } else block(x0, z0, x1, z1, y0, s->y0, y1, wall, roof, dist, near);
         if (s->type == ST_HQ) {                                /* a second tier, a mast with a light */
             { float tx0 = s->x - s->w * 0.55f, tz0 = s->z - s->d * 0.55f, tx1 = s->x + s->w * 0.55f, tz1 = s->z + s->d * 0.55f, ty = y1 + s->h * 0.45f;
-              if (near) { box(tx0, y1, tz0, tx1, ty, tz1, scale565(wall, 28), roof, dist, 0); walls(tx0, tz0, tx1, tz1, y1, ty, y1, ty - 0.6f, 2, scale565(wall, 28), glass, dist); }
-              else box(tx0, y1, tz0, tx1, ty, tz1, scale565(wall, 28), roof, dist, 1); }
+              block(tx0, tz0, tx1, tz1, y1, s->y0, ty, scale565(wall, 28), roof, dist, near); }
             box(s->x - 0.5f, y1 + s->h * 0.45f, s->z - 0.5f, s->x + 0.5f, y1 + s->h * 0.45f + 12, s->z + 0.5f, steel, RGB(255, 60, 40), dist, 1);
         } else if (near) {                                     /* on the roof: a plant room, a water tank or an aerial */
             float rw = (x1 - x0) * 0.5f, rd = (z1 - z0) * 0.5f, cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f;
@@ -367,13 +339,11 @@ static NOINL void struct_draw(const Struct *s, int idx) {
         static const uint16_t RF[4] = { RGB(150, 64, 48), RGB(84, 90, 104), RGB(120, 92, 60), RGB(66, 96, 80) };
         uint16_t rc = RF[(s->style >> 2) & 3];
         uint16_t hw = mix565(wall, RGB(230, 220, 200), 10);
-        if (near) { box(x0, y0, z0, x1, y1, z1, hw, rc, dist, 0); walls(x0, z0, x1, z1, y0, y1, s->y0 + 0.4f, y1 - 0.4f, 1, hw, glass, dist); }
-        else box(x0, y0, z0, x1, y1, z1, hw, rc, dist, 1);
+        walls(x0, z0, x1, z1, y0, s->y0, y1, hw, dist);
         gable(x0, z0, x1, z1, y1, s->h * 0.6f, rc, hw, dist);
         break; }
     case ST_FACTORY: {
-        if (near) { box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 0); walls(x0, z0, x1, z1, y0, y1, y1 - 4, y1 - 0.8f, 1, wall, glass, dist); }
-        else box(x0, y0, z0, x1, y1, z1, wall, roof, dist, 1);
+        walls(x0, z0, x1, z1, y0, s->y0, y1, wall, dist);
         int nt = 3; float tw = (x1 - x0) / nt, th = 3.5f; Vec3 c = v3(s->x, y1 + th * 0.4f, s->z);
         for (int k = 0; k < nt; k++) {                          /* a sawtooth roof: north lights and slopes */
             float a = x0 + k * tw, b = a + tw;
@@ -440,7 +410,8 @@ static NOINL void struct_draw(const Struct *s, int idx) {
         if (V.pos.y > o.y) { uint16_t cc = lit(c, v3(0, 1, 0), dist); float ty = o.y + s->h * 0.2f;
             tri(v3(p[0].x, ty, p[0].z), v3(p[1].x, ty, p[1].z), v3(p[2].x, ty, p[2].z), cc); tri(v3(p[0].x, ty, p[0].z), v3(p[2].x, ty, p[2].z), v3(p[3].x, ty, p[3].z), cc); }
         Vec3 mz = at(o, &m, v3(0, 0, s->d * 2.4f));
-        for (int k = -1; k <= 1; k += 2) g_api->scene_add_line(at(o, &m, v3(k * s->w * 0.3f, 0, s->d * 0.8f)), v3_add(mz, v3_scale(m.r[0], k * s->w * 0.3f)), RGB(30, 30, 36));
+        for (int k = -1; k <= 1; k += 2) { Vec3 a = at(o, &m, v3(k * s->w * 0.3f, 0, s->d * 0.8f)), b = v3_add(mz, v3_scale(m.r[0], k * s->w * 0.3f)), e = v3_scale(v3_norm(v3_cross(m.r[2], v3_sub(o, V.pos))), 0.28f); const uint16_t g = view_fog(RGB(44, 46, 54), dist);
+            tri(v3_add(a, e), v3_sub(a, e), v3_sub(b, e), g); tri(v3_add(a, e), v3_sub(b, e), v3_add(b, e), g); }
         break; }
     case ST_DISH: {
         box(s->x - 1.2f, y0, s->z - 1.2f, s->x + 1.2f, y1 * 0.999f, s->z + 1.2f, scale565(wall, 22), roof, dist, 1);
@@ -503,8 +474,8 @@ void world_trample(Vec3 p, float r, float yaw, int loud) {
         if (dx * dx + dz * dz > r * r || felled(cx, cz) >= 0) continue;
         int k = s_nextfell; s_nextfell = (s_nextfell + 1) % NFELL; if (s_nfell < NFELL) s_nfell++;
         float fx = sinf(yaw) + dx * 0.15f, fz = cosf(yaw) + dz * 0.15f, l = sqrtf(fx * fx + fz * fz) + 1e-4f;
-        s_fell[k].cx = cx; s_fell[k].cz = cz; s_fell[k].t = 0; s_fell[k].dx = fx / l; s_fell[k].dz = fz / l;
-        if (loud) sfx(SX_HIT, 0.35f);
+        s_recast = 1; s_fell[k].cx = cx; s_fell[k].cz = cz; s_fell[k].t = 0; s_fell[k].dx = fx / l; s_fell[k].dz = fz / l;
+        if (loud) sfx(SX_CRUMBLE, 0.3f);
     }
 }
 static NOINL void deco_draw_one(const Deco *d, int cx, int cz, float dist, float dt) {
@@ -519,36 +490,36 @@ static NOINL void deco_draw_one(const Deco *d, int cx, int cz, float dist, float
         if (v3_len2(side) < 0.5f) side = v3(1, 0, 0);
         s_dm.r[1] = up; s_dm.r[0] = side; s_dm.r[2] = v3_cross(side, up);
     }
-    float s = d->s, far = dist > 75;
-    uint16_t rock = rgb3(B->rock);
+    const float s = d->s; const int far = dist > 95, mid = dist > 50; const uint16_t rock = rgb3(B->rock), stone = mix565(rock, rgb3(B->mid), 10), bark = RGB(92, 66, 48);
     switch (d->kind) {
-    case D_ROCK: { float r = 1.6f * s; cone(0, 1.5f * s, r, far ? 3 : 5, mix565(rock, rgb3(B->mid), 8), d->yaw); break; }
-    case D_SPIRE: post(0, 7.5f * s, 1.9f * s, 0.9f * s, far ? 3 : 5, g_biome == 3 ? RGB(40, 32, 38) : mix565(rock, rgb3(B->mid), 10), g_biome == 3 ? RGB(60, 48, 52) : rgb3(B->mid), d->yaw); break;
-    case D_SCRUB: crown(0.7f * s, 1.9f * s, 1.0f * s, g_biome == 0 ? RGB(124, 128, 72) : RGB(70, 120, 58), d->yaw); break;
-    case D_SHARD: cone(0, 6.5f * s, 1.1f * s, 3, RGB(200, 232, 250), d->yaw); if (!far) cone(0, 3.6f * s, 0.8f * s, 3, RGB(150, 196, 230), d->yaw + 1.0f); break;
+    case D_ROCK: s_tag = T_ROCK; if (far) cone(0, 1.5f * s, 1.7f * s, 3, stone, d->yaw); else { blob(v3(0, 0.5f * s, 0), 1.7f * s, 1.25f * s, mid ? 4 : 6, stone, d->yaw, 0.22f); if (!mid) blob(v3(1.7f * s, 0.2f * s, 0.6f * s), 0.8f * s, 0.7f * s, 4, scale565(stone, 28), d->yaw + 1, 0.2f); } break;
+    case D_SPIRE: { s_tag = T_ROCK; const uint16_t c = g_biome == 3 ? RGB(52, 42, 48) : stone, t = g_biome == 3 ? RGB(74, 60, 64) : rgb3(B->mid);
+        if (mid) { post(0, 7.5f * s, 1.9f * s, 0.8f * s, far ? 3 : 4, c, t, d->yaw); break; }
+        post(0, 3.4f * s, 2.3f * s, 1.5f * s, 6, c, t, d->yaw); post(3.4f * s, 7.6f * s, 1.35f * s, 0.7f * s, 5, mix565(c, t, 10), t, d->yaw + 0.5f); blob(v3(2.4f * s, 0.3f * s, 0.8f * s), 0.9f * s, 0.8f * s, 4, c, d->yaw, 0.2f); break; }
+    case D_SCRUB: { s_tag = T_LEAF; const uint16_t c = g_biome == 0 ? RGB(134, 138, 76) : RGB(76, 126, 60); if (mid) crown(0.7f * s, 1.9f * s, 1.0f * s, c, d->yaw); else { blob(v3(0, 0.7f * s, 0), 1.5f * s, 1.0f * s, 5, c, d->yaw, 0.2f); blob(v3(1.4f * s, 0.5f * s, 0.5f * s), 1.0f * s, 0.7f * s, 4, scale565(c, 28), d->yaw, 0.2f); } break; }
+    case D_SHARD: cone(0, 6.5f * s, 1.1f * s, far ? 3 : 4, RGB(200, 232, 250), d->yaw); if (!far) { s_dm = roll_frame(s_dm, 0.35f); cone(0, 4.4f * s, 0.8f * s, 4, RGB(160, 206, 238), d->yaw + 1.0f); s_dm = roll_frame(s_dm, -0.8f); cone(0, 3.0f * s, 0.6f * s, 3, RGB(180, 220, 246), d->yaw + 2.0f); } break;
     case D_PINE: case D_SNOWPINE: {
-        uint16_t g0 = d->kind == D_SNOWPINE ? RGB(40, 76, 62) : RGB(40, 96, 52), g1 = d->kind == D_SNOWPINE ? RGB(236, 244, 250) : RGB(56, 118, 60);
-        float h = 12.5f * s;
-        if (far) { cone(0, h, 2.8f * s, 3, g0, d->yaw); break; }
-        post(0, h * 0.3f, 0.45f * s, 0.35f * s, 3, RGB(92, 66, 48), 0, d->yaw);
-        cone(h * 0.18f, h * 0.68f, 3.1f * s, 5, g0, d->yaw);
-        cone(h * 0.48f, h, 2.1f * s, 4, g1, d->yaw + 0.4f);
+        const int snow = d->kind == D_SNOWPINE; const uint16_t g0 = snow ? RGB(44, 82, 66) : RGB(44, 98, 50), g1 = snow ? RGB(240, 246, 252) : RGB(84, 142, 66); const float h = 12.5f * s;
+        s_tag = T_LEAF; if (far) { cone(h * 0.08f, h, 2.9f * s, 3, mix565(g0, g1, 12), d->yaw); break; }
+        if (mid) { cone(h * 0.14f, h * 0.66f, 3.1f * s, 5, mix565(g0, g1, 6), d->yaw); cone(h * 0.48f, h, 2.1f * s, 4, mix565(g0, g1, 18), d->yaw + 0.4f); break; }
+        s_tag = T_ROCK; post(0, h * 0.24f, 0.45f * s, 0.36f * s, 4, bark, 0, d->yaw); s_tag = T_LEAF;
+        for (int k = 0; k < 4; k++) { const float y0 = h * (0.15f + 0.19f * k), r = (3.3f - 0.68f * k) * s; cone(y0, k == 3 ? h : y0 + h * 0.36f, r, 7 - k, mix565(g0, g1, (snow ? 5 : 2) + k * (snow ? 8 : 6)), d->yaw + k * 0.9f); }
         break; }
     case D_BROAD: {
-        float h = 10.0f * s; uint16_t g0 = (cx ^ cz) & 1 ? RGB(78, 132, 56) : RGB(96, 146, 62);
-        if (far) { post(0, h * 0.4f, 0.5f * s, 0.4f * s, 3, RGB(92, 66, 48), 0, d->yaw); crown(h * 0.62f, 3.6f * s, 2.8f * s, g0, d->yaw); break; }
-        post(0, h * 0.55f, 0.55f * s, 0.4f * s, 4, RGB(92, 66, 48), 0, d->yaw);
-        crown(h * 0.62f, 3.8f * s, 2.9f * s, g0, d->yaw);
-        crown(h * 0.82f, 2.4f * s, 1.9f * s, mix565(g0, RGB(160, 190, 90), 7), d->yaw + 0.7f);
+        const float h = 10.0f * s; const uint16_t g0 = (cx ^ cz) & 1 ? RGB(82, 136, 58) : RGB(104, 152, 64), g1 = mix565(g0, RGB(176, 200, 96), 8);
+        s_tag = T_ROCK; post(0, h * 0.5f, 0.55f * s, 0.38f * s, far ? 3 : 4, bark, 0, d->yaw); s_tag = T_LEAF;
+        if (far) { crown(h * 0.64f, 3.7f * s, 3.0f * s, g0, d->yaw); break; }
+        if (mid) { blob(v3(0, h * 0.64f, 0), 3.7f * s, 3.0f * s, 5, g0, d->yaw, 0.12f); break; }
+        blob(v3(0, h * 0.62f, 0), 3.4f * s, 2.8f * s, 6, g0, d->yaw, 0.12f); blob(v3(1.9f * s, h * 0.76f, 0.9f * s), 2.2f * s, 1.9f * s, 5, g1, d->yaw + 0.7f, 0.12f); blob(v3(-1.8f * s, h * 0.70f, -1.0f * s), 2.1f * s, 1.8f * s, 5, mix565(g0, g1, 14), d->yaw + 2, 0.12f);
         break; }
     case D_DEAD: {
-        float h = 9.0f * s; uint16_t c = RGB(46, 38, 40);
-        post(0, h, 0.5f * s, 0.12f * s, 3, c, 0, d->yaw);
-        if (!far) { Vec3 m1 = DL(0, h * 0.55f, 0), m2 = DL(0, h * 0.72f, 0);
-            tri(m1, DL(0.2f * s, h * 0.6f, 0), DL(2.6f * s, h * 0.9f, 0.4f * s), view_fog(c, dist));
-            tri(m2, DL(-0.2f * s, h * 0.76f, 0), DL(-2.0f * s, h * 1.02f, -0.6f * s), view_fog(c, dist)); }
+        const float h = 9.0f * s; const uint16_t c = RGB(58, 48, 48);
+        s_tag = T_ROCK; post(0, h, 0.55f * s, 0.12f * s, mid ? 3 : 4, c, 0, d->yaw);
+        if (!far) for (int k = 0; k < (mid ? 2 : 4); k++) { const float a = k * 2.4f, y0 = h * (0.42f + 0.13f * k), l = (3.0f - 0.45f * k) * s, cs = cosf(a), sn = sinf(a);      /* bare limbs, forked */
+            Vec3 e = DL(cs * l, y0 + l * 0.8f, sn * l); const uint16_t q = view_fog(scale565(c, 24 + k * 3), dist); tri(DL(0, y0 - 0.25f * s, 0), DL(0, y0 + 0.25f * s, 0), e, q); if (!mid) tri(DL(cs * l * 0.5f, y0 + l * 0.32f, sn * l * 0.5f), DL(cs * l * 0.5f, y0 + l * 0.5f, sn * l * 0.5f), DL(cosf(a + 0.7f) * l, y0 + l * 0.45f, sinf(a + 0.7f) * l), q); }
         break; }
     }
+    s_tag = T_PLAIN;
 }
 static NOINL void decor_draw(float dt) {
     int cx0 = (int)floorf(V.pos.x / CS), cz0 = (int)floorf(V.pos.z / CS);
@@ -570,7 +541,13 @@ static void flat_quad(float x0, float z0, float x1, float z1, float y, uint16_t 
     float dist = fmaxf(0, v3_len(v3_sub(c, V.pos)) - r * 0.5f);
     uint16_t k = view_fog(scale565(col, (int)(15 + 17 * V.sun.y)), dist);
     y += dist * dist * 2.0e-5f;                       /* lifted a touch more far off, clear of the ground in the coarse depth buffer */
-    tri(v3(x0, y, z0), v3(x1, y, z0), v3(x1, y, z1), k); tri(v3(x0, y, z0), v3(x1, y, z1), v3(x0, y, z1), k);
+    add_tag(v3(x0, y, z0), v3(x1, y, z0), v3(x1, y, z1), k, T_PAVED); add_tag(v3(x0, y, z0), v3(x1, y, z1), v3(x0, y, z1), k, T_PAVED);
+}
+/* a road that lies on the land as it falls away */
+static NOINL void road(float x0, float x1, float z, float w, uint16_t col) {
+    for (float x = x0; x < x1; x += 6) for (int k = -1; k <= 0; k++) { const float za = z + k * w, zb = za + w, xb = x + 6; Vec3 c = v3(x + 3, 0, za + w * 0.5f); c.y = world_h(c.x, c.z); if (!in_view(c, 8)) continue;
+        const float d = v3_len(v3_sub(c, V.pos)), up = 0.32f + d * d * 2.0e-5f; if (d > 260) continue; const uint16_t q = view_fog(scale565(col, (int)(15 + 17 * V.sun.y)), d);
+        Vec3 p[4] = { v3(x, 0, za), v3(xb, 0, za), v3(xb, 0, zb), v3(x, 0, zb) }; for (int i = 0; i < 4; i++) p[i].y = world_h(p[i].x, p[i].z) + up; add_tag(p[0], p[1], p[2], q, T_PAVED); add_tag(p[0], p[2], p[3], q, T_PAVED); }
 }
 static NOINL void sites_draw(void) {
     for (int i = 0; i < s_nsite; i++) {
@@ -588,14 +565,28 @@ static NOINL void sites_draw(void) {
                 flat_quad(cx - L, cz + off - 4.5f, cx + L, cz + off + 4.5f, y + 0.02f, asphalt);
             }
             break; }
-        case 2: { float w = R * 0.62f + 4; flat_quad(cx - w, cz - w, cx + w, cz + w, y, concrete); flat_quad(cx + w, cz - 6, cx + R * 1.5f, cz + 6, y, asphalt); break; }
-        case 3: { float w = R * 0.85f; flat_quad(cx - w, cz - w, cx + w, cz + w, y, mix565(concrete, asphalt, 12)); break; }
+        case 2: { float w = R * 0.62f + 4; flat_quad(cx - w, cz - w, cx + w, cz + w, y, concrete); road(cx + w, cx + R * 1.6f, cz, 6, asphalt); break; }
+        case 3: { float w = R * 0.74f; flat_quad(cx - w, cz - w, cx + w, cz + w, y, mix565(concrete, asphalt, 12)); break; }
         case 0: flat_quad(cx - 34, cz - 40, cx + 38, cz + 42, y, mix565(concrete, rgb3(B->mid), 14)); break;
         }
     }
 }
+#include "paint.inc"
+/* who throws a shadow: buildings and trees when the land round you changes, mechs in every picture */
+static NOINL void casts(void) {
+    if (s_recast) {
+        s_recast = 0; s_ncast = 0; memset(s_cl, 0, sizeof s_cl); int nx0 = s_ox * RT - NG / 2, nz0 = s_oz * RT - NG / 2;
+        for (int i = 0; i < g_nst; i++) { const Struct *s = &g_st[i]; Cast c = { s->x, s->z, s->w, s->d, (s->alive ? s->h : s->h * 0.14f) * s_shk, C_BOX, 0 }; if (s->type == ST_DISH || s->type == ST_SILO) c.w *= 0.85f, c.d *= 0.85f; cast_put(&c, 0); }
+        for (int j = 0; j < NG; j++) for (int i = 0; i < NG; i++) { Deco d; if (!deco_at(nx0 + i, nz0 + j, &d) || d.kind == D_ROCK || felled(nx0 + i, nz0 + j) >= 0) continue; static const float H[] = { 0, 1.5f, 7.5f, 12.5f, 12, 12.5f, 9, 6.5f, 1.6f }, W[] = { 0, 1.6f, 1.8f, 3, 3.6f, 3, 0.8f, 1.1f, 1.9f }; Cast c = { d.x, d.z, W[d.kind] * d.s, 0, H[d.kind] * d.s * s_shk, C_TREE, 0 }; cast_put(&c, 0); }
+        s_nstill = s_ncast;
+    }
+    s_ncast = s_nstill; memset(s_cm, 0, sizeof s_cm);
+    for (int i = 0; i < MAXMECH; i++) { const Mech *m = &g_mech[i]; if (!m->alive && m->dying <= 0) continue; Cast c = { m->pos.x, m->pos.z, mech_radius(m) * 1.05f, 0, (m->alive ? mech_height(m) : 3) * s_shk, C_MECH, 0 }; cast_put(&c, 1); }
+}
 void world_draw(void) {
+    fx_begin();
     float dt = g_dt;
+    casts();
     ground_draw();
     sites_draw();
     decor_draw(dt);
@@ -648,10 +639,10 @@ void struct_damage(int i, float dmg) {
     if (!s->alive) return;
     s->hp -= dmg;
     if (s->hp <= 0) {
-        s->alive = 0;
+        s->alive = 0; s_recast = 1;
         Vec3 c = v3(s->x, s->y0 + s->h * 0.5f, s->z);
         fx_boom(c, fmaxf(s->w, s->h * 0.5f) * 1.3f); fx_boom(v3(s->x + s->w * 0.5f, s->y0 + 3, s->z - s->d * 0.4f), s->w);
-        sfx_at(SX_BIGBOOM, c, 1.0f);
+        sfx_at(SX_BIGBOOM, c, 0.8f); sfx_at(SX_CRUMBLE, c, 1.0f);
     }
 }
 
@@ -662,11 +653,11 @@ void world_gen(uint32_t seed, int biome) {
     V.fog = rgb3(B->fog); V.fog0 = 260; V.fog1 = 580;
     V.sun = v3_norm(v3(0.42f, 0.62f, -0.6f));
     g_api->set_background_cb(sky_bg);
-    g_api->scene_set_sun(V.sun);
+    g_api->scene_set_sun(V.sun); ground_begin();
 }
 int world_site(float x, float z, float r) {
     if (s_nsite >= MAXSITE) return -1;
-    float h = raw_h(x, z); if (h < -B->amp * 0.2f) h = -B->amp * 0.2f;
+    float h = raw_h(x, z); if (h < -B->amp * 0.2f) h = -B->amp * 0.2f; h = floorf(h / 5.5f + 0.5f) * 5.5f;      /* whole floors: the windows are painted by height */
     world_keep(v3(x, 0, z), v3(x, 0, z), r * 1.7f + 40);
     s_site[s_nsite].x = x; s_site[s_nsite].z = z; s_site[s_nsite].r = r; s_site[s_nsite].h = h; s_site[s_nsite].kind = 255;
     s_ox = 1 << 30;

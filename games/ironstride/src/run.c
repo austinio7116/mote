@@ -101,21 +101,21 @@ void run_contract(int row, int col, Contract *c) {
 /* ------------------------------------------------------------ events */
 typedef struct { const char *title; const char *text[4]; const char *opt[3]; uint8_t need; } Event;   /* need: 1 a hired pilot, 2 spare weapons */
 static const Event EV[] = {
-    { "DISTRESS CALL",   { "A HAULER CREW IS", "PINNED DOWN BY", "RAIDERS AND IS", "CALLING FOR HELP." }, { "GO TO THEIR AID", "KEEP MOVING" }, 0 },
-    { "EMPTY DEPOT",     { "A SUPPLY DEPOT,", "ABANDONED. THE", "DOORS STAND OPEN." }, { "SEARCH IT", "LEAVE IT" }, 0 },
-    { "FALLEN MECH",     { "A MECH LIES IN A", "CRATER. ITS PILOT", "IS LONG GONE." }, { "HAUL IT IN 4000", "TAKE ITS GUNS", "LEAVE IT" }, 0 },
-    { "PILOT FOR HIRE",  { "A PILOT AT A ROAD", "CAMP IS LOOKING", "FOR WORK." }, { "HIRE THEM 5000", "NO THANKS" }, 0 },
-    { "STORM FRONT",     { "A STORM IS ON ITS", "WAY. PUSH THROUGH", "IT, OR WAIT IT", "OUT?" }, { "PUSH THROUGH", "WAIT IT OUT 3000" }, 0 },
-    { "SMUGGLERS",       { "SMUGGLERS OFFER", "A GAUSS RIFLE,", "NO QUESTIONS", "ASKED." }, { "BUY IT 5000", "TURN THEM IN", "IGNORE THEM" }, 0 },
-    { "FARM WORKSHOP",   { "A FARM CREW WILL", "PATCH YOUR MECHS", "FOR HALF THE", "USUAL PRICE." }, { "PAY FOR REPAIRS", "DECLINE" }, 0 },
-    { "AMBUSH",          { "HOSTILE MECHS", "DROP FROM THE", "RIDGE AHEAD!" }, { "FIGHT" }, 0 },
-    { "RIVAL ACE",       { "A RIVAL PILOT", "CHALLENGES YOU TO", "A DUEL. THE PRIZE", "IS 15000." }, { "ACCEPT", "REFUSE" }, 0 },
-    { "SUPPLY CACHE",    { "A RETREATING ARMY", "LEFT ITS STORES", "BEHIND." }, { "TAKE THEM" }, 0 },
-    { "FEVER",           { "FEVER IN THE CAMP.", "ONE OF YOUR", "PILOTS IS TOO ILL", "TO FIGHT." }, { "MEDICINE 3000", "LET THEM REST" }, 1 },
-    { "SCRAP DEALER",    { "A SCRAP DEALER", "WANTS YOUR SPARE", "WEAPONS, AND PAYS", "WELL." }, { "SELL THEM ALL", "NOT TODAY" }, 2 },
-    { "OLD BATTLEFIELD", { "WRECKS AS FAR AS", "THE EYE CAN SEE.", "SOME MAY STILL BE", "ARMED." }, { "SCAVENGE", "MOVE ON" }, 0 },
-    { "MINEFIELD",       { "THE QUICK ROUTE", "CROSSES A", "MINEFIELD. THE", "LONG WAY COSTS." }, { "CROSS IT", "GO ROUND 2500" }, 0 },
-    { "DESERTERS",       { "TWO DESERTERS", "OFFER THEIR MECH", "FOR SAFE PASSAGE." }, { "TAKE THE DEAL", "TURN THEM AWAY" }, 0 },
+    { "DISTRESS CALL",   { "RAIDERS HAVE A", "HAULER CREW PINNED", "DOWN. THEY ARE", "CALLING FOR HELP." }, { "GO TO THEIR AID", "KEEP MOVING" }, 0 },
+    { "EMPTY DEPOT",     { "YOU PASS AN EMPTY", "SUPPLY DEPOT WITH", "ITS DOORS OPEN." }, { "SEARCH IT", "LEAVE IT" }, 0 },
+    { "FALLEN MECH",     { "A WRECKED MECH", "LIES BY THE ROAD.", "NO SIGN OF A PILOT." }, { "SALVAGE IT\t4000", "TAKE ITS GUNS", "LEAVE IT" }, 0 },
+    { "PILOT FOR HIRE",  { "A PILOT AT A CAMP", "ASKS IF YOU HAVE", "WORK FOR THEM." }, { "HIRE THEM\t5000", "NO THANKS" }, 0 },
+    { "STORM FRONT",     { "A BAD STORM IS", "COMING. WAITING", "WILL USE UP YOUR", "SUPPLIES." }, { "PUSH THROUGH", "WAIT IT OUT\t3000" }, 0 },
+    { "SMUGGLERS",       { "SMUGGLERS OFFER", "YOU A STOLEN", "GAUSS RIFLE." }, { "BUY IT\t5000", "TURN THEM IN", "IGNORE THEM" }, 0 },
+    { "FARM WORKSHOP",   { "FARM MECHANICS", "OFFER TO FIX YOUR", "MECHS AT HALF", "PRICE." }, { "PAY FOR REPAIRS", "NO THANKS" }, 0 },
+    { "AMBUSH",          { "ENEMY MECHS COME", "OVER THE RIDGE", "AHEAD OF YOU!" }, { "FIGHT" }, 0 },
+    { "RIVAL ACE",       { "A RIVAL PILOT", "WANTS TO FIGHT YOU", "ONE ON ONE. THE", "PRIZE IS 15000." }, { "ACCEPT", "REFUSE" }, 0 },
+    { "SUPPLY CACHE",    { "AN ARMY LEFT IN A", "HURRY AND FORGOT", "ITS SUPPLIES." }, { "TAKE THEM" }, 0 },
+    { "FEVER",           { "ONE OF YOUR", "PILOTS HAS A BAD", "FEVER." }, { "MEDICINE\t3000", "LET THEM REST" }, 1 },
+    { "SCRAP DEALER",    { "A SCRAP DEALER", "WILL PAY WELL FOR", "YOUR SPARE", "WEAPONS." }, { "SELL THEM ALL", "NOT TODAY" }, 2 },
+    { "OLD BATTLEFIELD", { "AN OLD BATTLEFIELD", "FULL OF WRECKS.", "WATCH OUT FOR", "LIVE MINES." }, { "SEARCH IT", "MOVE ON" }, 0 },
+    { "MINEFIELD",       { "THE ROAD CROSSES A", "MINEFIELD. GOING", "ROUND IT WILL COST", "YOU." }, { "CROSS IT", "GO ROUND\t2500" }, 0 },
+    { "DESERTERS",       { "TWO DESERTERS WILL", "GIVE YOU THEIR", "MECH IF YOU LET", "THEM PASS." }, { "TAKE THE DEAL", "TURN THEM AWAY" }, 0 },
 };
 #define NEV (int)(sizeof EV / sizeof EV[0])
 static int ev_ok(int e) {
@@ -181,7 +181,7 @@ int event_choose(int ev, int opt, char res[4][26]) {
     case 2: if (opt == 0) { if (g_co.cr < 4000) { say(res, 0, "YOU CANNOT PAY"); say(res, 1, "THE RECOVERY CREW."); break; }
             int ch = (int)(s % (w >= 2 ? CH_RAVAGER + 1 : CH_WARDEN + 1)); g_co.cr -= 4000;
             say(res, 0, "THE CREW DIGS IT"); if (!new_hulk(ch, 35, res)) g_co.cr += 4000; }
-        else if (opt == 1) { int a = any_weapon(s, 0), b = any_weapon(s >> 9, 0); g_co.stock[a]++; g_co.stock[b]++; say(res, 0, "YOU PULL OUT A"); say(res, 1, "%s", WEAPON[a].name); say(res, 2, "AND A %s.", WEAPON[b].tag); }
+        else if (opt == 1) { int a = any_weapon(s, 0), b = any_weapon(s >> 9, 0); g_co.stock[a]++; g_co.stock[b]++; say(res, 0, "YOU PULL OUT A"); say(res, 1, "%s", WEAPON[a].name); say(res, 2, "AND A %s.", WEAPON[b].name); }
         else say(res, 0, "YOU LEAVE IT.");
         break;
     case 3: if (opt == 0) { int f = -1; for (int i = 0; i < NPILOT; i++) if (!g_co.pilot[i].used) { f = i; break; }
@@ -192,7 +192,7 @@ int event_choose(int ev, int opt, char res[4][26]) {
         else say(res, 0, "YOU MOVE ON.");
         break;
     case 4: if (opt == 0) { for (int b = 0; b < NBAY; b++) if (g_co.bay[b].used) for (int k = 0; k < NSEC; k++) g_co.bay[b].armor[k] = (uint8_t)(g_co.bay[b].armor[k] * 0.85f);
-            say(res, 0, "THE STORM STRIPS"); say(res, 1, "PAINT AND PLATE"); say(res, 2, "FROM EVERY MECH."); }
+            say(res, 0, "THE STORM DAMAGES"); say(res, 1, "THE ARMOUR ON"); say(res, 2, "EVERY MECH."); }
         else { g_co.cr -= 3000; say(res, 0, "YOU WAIT. THE"); say(res, 1, "SUPPLIES COST 3000."); }
         break;
     case 5: if (opt == 0) { if (g_co.cr < 5000) { say(res, 0, "YOU CANNOT PAY."); break; } g_co.cr -= 5000; g_co.stock[W_GAUSS]++; say(res, 0, "THE GAUSS RIFLE"); say(res, 1, "IS YOURS."); }
@@ -209,15 +209,15 @@ int event_choose(int ev, int opt, char res[4][26]) {
     case 7: memset(&g_contract, 0, sizeof g_contract);           /* ambush: a fight, nobody pays, but there is salvage */
         g_contract.type = M_STRIKE; g_contract.special = SP_AMBUSH; g_contract.biome = g_co.run.order[w]; g_contract.diff = (uint8_t)(2 + w * 2);
         g_contract.seed = s | 1; g_contract.pay = 0;
-        say(res, 0, "WEAPONS FREE!"); return 1;
+        say(res, 0, "YOU TURN TO FIGHT."); return 1;
     case 8: if (opt == 0) {
             memset(&g_contract, 0, sizeof g_contract);
             g_contract.type = M_KILL; g_contract.special = SP_DUEL; g_contract.biome = g_co.run.order[w]; g_contract.diff = (uint8_t)(2 + w * 2);
             g_contract.seed = s | 1; g_contract.pay = 15000;
-            say(res, 0, "YOU MEET AT DAWN,"); say(res, 1, "ONE ON ONE."); return 1; }
+            say(res, 0, "THE DUEL IS SET,"); say(res, 1, "ONE ON ONE."); return 1; }
         if (g_co.rep > 1) g_co.rep--; say(res, 0, "WORD GETS ROUND"); say(res, 1, "THAT YOU REFUSED."); break;
     case 9: { int c = 3000 + (int)(s % 6) * 1000; g_co.cr += c; say(res, 0, "YOU FIND %d IN", c); say(res, 1, "SPARES AND FUEL.");
-            if (s & 16) { int k = any_weapon(s >> 5, 0); g_co.stock[k]++; say(res, 2, "AND A %s.", WEAPON[k].tag); } }
+            if (s & 16) { int k = any_weapon(s >> 5, 0); g_co.stock[k]++; say(res, 2, "AND A %s.", WEAPON[k].name); } }
         break;
     case 10: if (opt == 0) { g_co.cr -= 3000; say(res, 0, "THE MEDICINE"); say(res, 1, "WORKS."); }
         else { for (int i = 0; i < NPILOT; i++) if (g_co.pilot[i].used && !g_co.pilot[i].hurt) { g_co.pilot[i].hurt = 2; say(res, 0, "A PILOT WILL SIT"); say(res, 1, "OUT TWO FIGHTS."); break; } }
@@ -226,7 +226,7 @@ int event_choose(int ev, int opt, char res[4][26]) {
         else say(res, 0, "YOU KEEP THEM.");
         break;
     case 12: if (opt == 0) {
-            if ((s & 7) < 5) { int a = any_weapon(s >> 3, 1), b = any_weapon(s >> 11, 0); g_co.stock[a]++; g_co.stock[b]++; say(res, 0, "YOU RECOVER A"); say(res, 1, "%s", WEAPON[a].name); say(res, 2, "AND A %s.", WEAPON[b].tag); }
+            if ((s & 7) < 5) { int a = any_weapon(s >> 3, 1), b = any_weapon(s >> 11, 0); g_co.stock[a]++; g_co.stock[b]++; say(res, 0, "YOU RECOVER A"); say(res, 1, "%s", WEAPON[a].name); say(res, 2, "AND A %s.", WEAPON[b].name); }
             else { hurt_mine(0.4f, 1); say(res, 0, "A MINE GOES OFF"); say(res, 1, "UNDER YOUR MECH."); } }
         else say(res, 0, "YOU MOVE ON.");
         break;

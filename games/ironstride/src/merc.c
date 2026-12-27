@@ -11,11 +11,7 @@
 Company g_co; Contract g_contract;
 #define CO_MAGIC 0x334E5249u
 static const char *const PNAME[12] = { "VEGA", "ROOK", "MARLOW", "JUNO", "TALLIS", "BRANDT", "OKORO", "SILAS", "WREN", "HALE", "IBARRA", "QUILL" };
-static const char *const EMPLOYER[5] = { "HELION WORKS", "THE TESSARY", "FREE BELT", "KOVAC LINE", "ARDENT STATE" };
-static const char *const WORLD[8] = { "CALDER", "VESH", "ORRIN IV", "TAMSIN", "KHEPRI", "NULL REACH", "ISOLDE", "DRAVA" };
 static const char *const CLASSN[5] = { "LIGHT", "MEDIUM", "HEAVY", "ASSAULT", "VEHICLE" };
-static const char *const SECN[NSEC] = { "HD", "CT", "LT", "RT", "LA", "RA", "LL", "RL" };
-static const char *const WCN = "EBM";
 
 static void fmt(char *out, int cap, const char *f, ...) {
     char b[72]; va_list ap; va_start(ap, f); mote_vfmt(b, sizeof b, f, ap); va_end(ap);
@@ -121,163 +117,147 @@ static int wreck_fee(int w) { BayMech b; int f; wreck_bay(w, &b); wreck_guns(w, 
 enum { SC_TITLE, SC_HQ, SC_BOARD, SC_OFFER, SC_BAY, SC_MECH, SC_LOAD, SC_PICKW, SC_LANCE, SC_PICKM, SC_MARKET, SC_BUYM, SC_BUYW, SC_SELLW, SC_HIRE, SC_PILOTS, SC_DEBRIEF, SC_SALVAGE,
        SC_START, SC_MAP, SC_EVENT, SC_EVRES, SC_WORKSHOP, SC_WORLD, SC_END };
 #define LMAX 26
-static char s_line[LMAX][28]; static uint8_t s_col[LMAX]; static int16_t s_tag[LMAX];
+static char s_line[LMAX][40]; static uint8_t s_col[LMAX], s_kind[LMAX]; static int16_t s_tag[LMAX];
 static int s_n, s_sel, s_top, s_sc = SC_TITLE, s_view;      /* s_view: a mech is on show behind the list */
-static const char *s_title; static char s_foot[30]; static char s_note[30]; static float s_note_t;
+static const char *s_title = ""; static char s_foot[30]; static char s_note[30]; static float s_note_t;
 static int s_bay, s_slot, s_off, s_lslot, s_show = -1, s_has_save;
-static float s_spin;
+static float s_spin, s_age;      /* s_age: how long this screen has been up */
+static BayMech s_shb; static int s_showw, s_wreck;                     /* the mech on show, as it is; the weapon on show (-1 none); it lies wrecked */
 static int s_nitem;
 static float s_scroll, s_peek; static int s_key;              /* the map: how far it is scrolled, and how far you are looking ahead */
 static int s_after = SC_MAP, s_bay_ret = SC_HQ, s_ev, s_mapsel, s_end_why;   /* after the salvage; where the bay goes back to; the event; the place picked on the map; why it ended (0 lost, 1 won, 2 abandoned, 3 broke) */
 static char s_res[4][26]; static int s_ev_fight, s_want = -1;     /* s_want: once built, put the cursor on the line with this tag */
 int merc_screen(void) { return s_sc; }
+enum { R_ROW, R_TEXT, R_SMALL, R_BTN, R_CARD };      /* a choice; words; small words; one of a row of buttons; a pilot's or a lance mech's card */
 enum { C_WHITE, C_DIM, C_GOOD, C_WARN, C_BAD, C_HEAD };
 static void add(int col, int tag, const char *f, ...) {
     if (s_n >= LMAX) return;
     char b[72]; va_list ap; va_start(ap, f); mote_vfmt(b, sizeof b, f, ap); va_end(ap);
-    int i = 0; for (; b[i] && i < 27; i++) s_line[s_n][i] = b[i]; s_line[s_n][i] = 0;
-    s_col[s_n] = (uint8_t)col; s_tag[s_n] = (int16_t)tag; s_n++;
+    int i = 0; for (; b[i] && i < 39; i++) s_line[s_n][i] = b[i]; s_line[s_n][i] = 0;
+    s_col[s_n] = (uint8_t)col; s_tag[s_n] = (int16_t)tag; s_kind[s_n] = tag < 0 ? R_TEXT : R_ROW; s_n++;
 }
-static void note(const char *s) { fmt(s_note, sizeof s_note, "%s", s); s_note_t = 2.0f; sfx(SX_WARN, 0.6f); }
-static void go(int sc) { s_sc = sc; s_sel = 0; s_top = 0; sfx(SX_OK, 0.6f); }
+static void kind(int k) { if (s_n) s_kind[s_n - 1] = (uint8_t)k; }
+static void show(const BayMech *b) { s_view = 1; s_show = b->chassis; s_shb = *b; }
+static void show_new(int chassis, int variant) { bay_stock(&s_shb, chassis, variant); s_view = 1; s_show = chassis; }
+static void note(const char *s) { fmt(s_note, sizeof s_note, "%s", s); s_note_t = 2.0f; sfx(SX_NO, 0.8f); }
+static void go(int sc) { s_sc = sc; s_sel = 0; s_top = 0; s_age = 0; sfx(SX_OK, 0.6f); }
 static void money(char *b, int cap, int32_t v) { if (v >= 10000 || v <= -10000) fmt(b, cap, "%dK", v / 1000); else fmt(b, cap, "%d", v); }
 
 static NOINL void build(void) {
     char m[12];
-    s_n = 0; s_view = 0; s_show = -1; s_foot[0] = 0;
+    s_n = 0; s_view = 0; s_show = -1; s_showw = -1; s_wreck = 0; s_foot[0] = 0;
     money(m, sizeof m, g_co.cr);
     switch (s_sc) {
     case SC_TITLE: s_title = ""; s_view = 1; s_show = CH_WARDEN;
         if (s_has_save && g_co.run.active) add(C_WHITE, 0, "CONTINUE"); add(C_WHITE, 1, "NEW CAMPAIGN"); break;
     case SC_START: s_title = "CHOOSE YOUR LANCE";
-        add(C_WHITE, 0, "RECON LANCE"); add(C_DIM, 0, " JACKAL, KESTREL, 30K");
-        add(C_WHITE, 1, "LINE LANCE"); add(C_DIM, 1, " LANCER, JACKAL, 16K");
-        add(C_WHITE, 2, "IRON FIST"); add(C_DIM, 2, " ONE WARDEN, 9K");
-        if (g_co.best) fmt(s_foot, sizeof s_foot, "BEST %d WORLD%s  WINS %d", g_co.best, g_co.best > 1 ? "S" : "", g_co.wins);
+        add(C_WHITE, 0, "RECON LANCE\t30K"); add(C_WHITE, 1, "LINE LANCE\t16K"); add(C_WHITE, 2, "IRON FIST\t9K");
+        fmt(s_foot, sizeof s_foot, "%s", s_sel == 0 ? "JACKAL AND KESTREL" : s_sel == 1 ? "LANCER AND JACKAL" : "ONE HEAVY MECH, ALONE"); show_new(s_sel == 0 ? CH_JACKAL : s_sel == 1 ? CH_LANCER : CH_WARDEN, 0);
         break;
     case SC_HQ: s_title = "COMPANY";
         add(C_WHITE, 0, "BACK TO THE MAP"); add(C_WHITE, 1, "MECH BAY"); add(C_WHITE, 2, "LANCE"); add(C_WHITE, 3, "PILOTS");
         add(C_DIM, 5, g_co.look_normal ? "LOOK: NORMAL" : "LOOK: INVERTED"); add(C_BAD, 6, "ABANDON CAMPAIGN");
-        fmt(s_foot, sizeof s_foot, "CR %s  WORLD %d OF 4", m, g_co.run.world + 1); break;
+        fmt(s_foot, sizeof s_foot, "WORLD %d OF 4", g_co.run.world + 1); if (g_co.lance[0] < NBAY) show(&g_co.bay[g_co.lance[0]]); break;
     case SC_EVENT: { const char *t, *tx[4], *op[3]; int n = event_lines(s_ev, &t, tx, op); s_title = t;
         for (int i = 0; i < 4; i++) if (tx[i]) add(C_WHITE, -1, "%s", tx[i]);
-        for (int i = 0; i < n; i++) add(C_GOOD, i, "%s", op[i]);
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break; }
+        for (int i = 0; i < n; i++) add(C_GOOD, i, "%s", op[i]); break; }
     case SC_EVRES: { const char *t, *tx[4], *op[3]; event_lines(s_ev, &t, tx, op); s_title = t; }
         for (int i = 0; i < 4; i++) if (s_res[i][0]) add(C_WHITE, -1, "%s", s_res[i]);
-        add(C_GOOD, 0, s_ev_fight ? "TO BATTLE" : "CONTINUE");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
-    case SC_WORKSHOP: s_title = "WORKSHOP";
-        add(C_WHITE, -1, "THE CREW WORKS"); add(C_WHITE, -1, "THROUGH THE NIGHT."); add(C_WHITE, -1, "EVERY MECH IS"); add(C_WHITE, -1, "GOOD AS NEW.");
+        add(C_GOOD, 0, s_ev_fight ? "TO BATTLE" : "CONTINUE"); break;
+    case SC_WORKSHOP: s_title = "WORKSHOP"; if (g_co.lance[0] < NBAY) show(&g_co.bay[g_co.lance[0]]);
+        add(C_WHITE, -1, "YOUR CREW WORKED"); add(C_WHITE, -1, "ALL NIGHT. EVERY"); add(C_WHITE, -1, "MECH IS REPAIRED.");
         add(C_GOOD, 0, "CONTINUE"); break;
     case SC_WORLD: s_title = "WORLD CLEARED";
-        add(C_WHITE, -1, "%s IS BEATEN.", BOSS[g_co.run.world & 3].name); add(C_WHITE, -1, "WORLD %d OF 4 IS", g_co.run.world + 1); add(C_WHITE, -1, "BEHIND YOU.");
-        add(C_GOOD, 0, "ON TO WORLD %d", g_co.run.world + 2); fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+        add(C_WHITE, -1, "%s IS BEATEN.", BOSS[g_co.run.world & 3].name); add(C_WHITE, -1, "%d OF 4 WARLORDS", g_co.run.world + 1); add(C_WHITE, -1, "ARE DOWN.");
+        add(C_GOOD, 0, "ON TO WORLD %d", g_co.run.world + 2); break;
     case SC_END: s_title = s_end_why == 1 ? "VICTORY" : "CAMPAIGN OVER";
-        if (s_end_why == 1) { add(C_GOOD, -1, "ALL FOUR WORLDS"); add(C_GOOD, -1, "ARE YOURS."); }
-        else add(C_BAD, -1, "%s", s_end_why == 2 ? "YOU WALKED AWAY." : s_end_why == 3 ? "NO MECH CAN FIGHT." : "YOU FELL TO THE BOSS.");
+        if (s_end_why == 1) { add(C_GOOD, -1, "ALL FOUR WARLORDS"); add(C_GOOD, -1, "ARE BEATEN."); }
+        else add(C_BAD, -1, "%s", s_end_why == 2 ? "YOU WENT HOME." : s_end_why == 3 ? "NO MECH CAN FIGHT." : "THE WARLORD WON.");
         add(C_WHITE, -1, "WORLDS CLEARED %d", s_end_why == 1 ? 4 : g_co.run.world);
         add(C_WHITE, -1, "BATTLES %d  KILLS %d", g_co.run.battles, g_co.run.kills);
         add(C_DIM, -1, "BEST %d  WINS %d", g_co.best, g_co.wins);
         add(C_GOOD, 0, "TO THE TITLE"); break;
-    case SC_BOARD: s_title = "CONTRACTS";
-        for (int i = 0; i < 3; i++) { char p[10]; money(p, sizeof p, s_offer[i].pay); add(C_WHITE, i, "%s", MISSION_NAME[s_offer[i].type]); add(C_DIM, i, " %s  LVL %d  %s", BIOME[s_offer[i].biome].name, s_offer[i].diff, p); }
-        break;
-    case SC_OFFER: { Contract *c = &s_offer[s_off]; char L[5][26], p[10]; mission_brief(c, L);;
+    case SC_OFFER: { Contract *c = &s_offer[s_off]; char L[5][26], p[10]; mission_brief(c, L);
         s_title = c->type == M_BOSS ? BOSS[c->boss & 3].name : MISSION_NAME[c->type]; money(p, sizeof p, c->pay);
-        if (c->type == M_BOSS) add(C_BAD, -1, "THIS WORLD'S BOSS"); else if (c->special == SP_ELITE) add(C_BAD, -1, "ELITE CONTRACT");
-        else add(C_DIM, -1, "%s", EMPLOYER[c->employer]);
-        add(C_DIM, -1, "%s, %s", WORLD[c->world], BIOME[c->biome].name);
-        add(C_WHITE, -1, "%s", L[0]); add(C_WHITE, -1, "%s", L[1]); add(C_WARN, -1, "%s", L[2]); add(C_DIM, -1, "%s", L[3]);
-        add(C_WHITE, -1, "PAY %s AND SALVAGE", p);
-        add(C_GOOD, 1, "LAUNCH"); add(C_WHITE, 2, "MECH BAY"); add(C_WHITE, 3, "LANCE"); break; }
+        add(C_WHITE, -1, "%s", L[0]); add(C_WHITE, -1, "%s", L[1]); add(C_WARN, -1, "%s", L[2]); kind(R_SMALL);
+        add(C_DIM, -1, "%s\tPAYS %s", L[3], p); kind(R_SMALL);
+        add(C_GOOD, 1, "LAUNCH"); kind(R_BTN); add(C_WHITE, 2, "BAY"); kind(R_BTN); add(C_WHITE, 3, "LANCE"); kind(R_BTN); break; }
     case SC_BAY: s_title = "MECH BAY";
         for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { BayMech *b = &g_co.bay[i]; int h = bay_health(b);
-            add(!bay_ready(b) ? C_BAD : h < 70 ? C_WARN : C_WHITE, i, "%s  %d%%", CHASSIS[b->chassis].name, h); }
+            add(!bay_ready(b) ? C_BAD : h < 70 ? C_WARN : C_WHITE, i, "%s\t%d%%", CHASSIS[b->chassis].name, h); }
         if (!s_n) add(C_DIM, -1, "NO MECHS");
-        if (s_n && s_tag[s_sel < s_n ? s_sel : 0] >= 0) { s_view = 1; s_show = g_co.bay[s_tag[s_sel < s_n ? s_sel : 0]].chassis; }
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+        if (s_n && s_tag[s_sel < s_n ? s_sel : 0] >= 0) show(&g_co.bay[s_tag[s_sel < s_n ? s_sel : 0]]); break;
     case SC_MECH: { BayMech *b = &g_co.bay[s_bay]; const ChassisDef *c = &CHASSIS[b->chassis]; char p[10];
-        s_title = c->name; s_view = 1; s_show = b->chassis;
-        add(C_DIM, -1, "%s %dT  %dKPH", CLASSN[c->cls], (int)c->tons, (int)(c->speed * 3.6f));
-        add(C_WHITE, 0, "LOADOUT");
+        s_title = c->name; show(b);
+        add(C_WHITE, 0, "WEAPONS");
         int rc = bay_repair_cost(b) * 3 / 2; money(p, sizeof p, rc);                      /* in the field, half as much again */
-        if (rc > 0) add(rc > g_co.cr ? C_BAD : C_WARN, 1, "FIELD REPAIR %s", p); else add(C_DIM, -1, "NO DAMAGE");
-        money(p, sizeof p, c->price * 6 / 10 * bay_health(b) / 100); add(C_WHITE, 2, "SELL  %s", p);
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break; }
+        if (rc > 0) add(rc > g_co.cr ? C_BAD : C_WARN, 1, "REPAIR\t%s", p); else add(C_DIM, -1, "NO DAMAGE");
+        money(p, sizeof p, c->price * 6 / 10 * bay_health(b) / 100); add(C_WHITE, 2, "SELL\t%s", p); break; }
     case SC_LOAD: { BayMech *b = &g_co.bay[s_bay]; const ChassisDef *c = &CHASSIS[b->chassis];
-        s_title = "LOADOUT";
-        for (int i = 0; i < c->nhp; i++) {
-            if (b->wp[i] == WP_NONE) add(C_DIM, i, "%s %c  EMPTY", SECN[c->hp[i].sec], WCN[c->hp[i].cls]);
-            else add(C_WHITE, i, "%s %c  %s  G%d", SECN[c->hp[i].sec], WCN[c->hp[i].cls], WEAPON[b->wp[i]].tag, b->grp[i]);
+        s_title = "WEAPONS"; show(b);
+        for (int i = 0; i < c->nhp; i++) { static const char *const SN[NSEC] = { "HEAD", "CHEST", "L SIDE", "R SIDE", "L ARM", "R ARM", "L LEG", "R LEG" };
+            if (b->wp[i] == WP_NONE) add(C_DIM, i, "%s|NO %s", SN[c->hp[i].sec], c->hp[i].cls == WC_ENERGY ? "ENERGY WEAPON" : c->hp[i].cls == WC_BALLISTIC ? "GUN" : "MISSILES");
+            else add(C_WHITE, i, "%s|%s\t%d", SN[c->hp[i].sec], WEAPON[b->wp[i]].name, b->grp[i]);
+            kind(R_SMALL);
         }
-        fmt(s_foot, sizeof s_foot, "TONS %d/%d  < > GROUP", (int)(bay_tons(b) + 0.5f), (int)c->payload); break; }
+        fmt(s_foot, sizeof s_foot, "< > FIRING GROUP"); break; }
     case SC_PICKW: { BayMech *b = &g_co.bay[s_bay]; const ChassisDef *c = &CHASSIS[b->chassis]; int cls = c->hp[s_slot].cls;
         s_title = cls == WC_ENERGY ? "ENERGY" : cls == WC_BALLISTIC ? "BALLISTIC" : "MISSILE";
         add(C_DIM, WP_NONE, "REMOVE");
-        for (int w = 0; w < NWEAPON; w++) if (WEAPON[w].cls == cls && g_co.stock[w]) add(C_WHITE, w, "%s x%d", WEAPON[w].name, g_co.stock[w]);
-        if (s_sel < s_n && s_tag[s_sel] != WP_NONE) { const WeaponDef *w = &WEAPON[s_tag[s_sel]]; fmt(s_foot, sizeof s_foot, "%dT D%d R%d H%d", (int)(w->tons + 0.5f), (int)(w->dmg * w->salvo), (int)w->range, (int)(w->heat * 100)); }
+        for (int w = 0; w < NWEAPON; w++) if (WEAPON[w].cls == cls && g_co.stock[w]) add(C_WHITE, w, "%s\tx%d", WEAPON[w].name, g_co.stock[w]);
+        s_view = 1; if (s_sel < s_n && s_tag[s_sel] != WP_NONE) s_showw = s_tag[s_sel];
         break; }
     case SC_LANCE: s_title = "LANCE";
-        for (int k = 0; k < 4; k++) {
-            int b = g_co.lance[k]; Pilot *p = k ? lance_pilot(k) : 0;
-            const char *who = k == 0 ? "YOU" : p ? PNAME[p->name] : "NO PILOT";
-            if (b < NBAY && g_co.bay[b].used) add(!bay_ready(&g_co.bay[b]) ? C_BAD : (k && !p) ? C_DIM : C_WHITE, k, "%d %s  %s", k + 1, who, CHASSIS[g_co.bay[b].chassis].name);
-            else add(C_DIM, k, "%d %s  EMPTY", k + 1, who);
-        }
-        fmt(s_foot, sizeof s_foot, "A: CHANGE THE MECH"); break;
+        for (int k = 0; k < 4; k++) { add(C_WHITE, k, ""); kind(R_CARD); }
+        break;
     case SC_PICKM: s_title = "WHICH MECH";
         if (s_lslot) add(C_DIM, 255, "NONE");
         for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { int in = 0; for (int k = 0; k < 4; k++) if (k != s_lslot && g_co.lance[k] == i) in = 1;
-            if (!in) add(bay_ready(&g_co.bay[i]) ? C_WHITE : C_BAD, i, "%s  %d%%", CHASSIS[g_co.bay[i].chassis].name, bay_health(&g_co.bay[i])); }
+            if (!in) add(bay_ready(&g_co.bay[i]) ? C_WHITE : C_BAD, i, "%s\t%d%%", CHASSIS[g_co.bay[i].chassis].name, bay_health(&g_co.bay[i])); }
+        if (s_sel < s_n && s_tag[s_sel] < NBAY && s_tag[s_sel] >= 0) show(&g_co.bay[s_tag[s_sel]]); else s_view = 1;
         break;
     case SC_PILOTS: s_title = "PILOTS";
-        for (int i = 0; i < NPILOT; i++) if (g_co.pilot[i].used) { Pilot *p = &g_co.pilot[i];
-            if (p->hurt) add(C_BAD, i, "%s  HURT", PNAME[p->name]); else add(C_WHITE, i, "%s  SKILL %d", PNAME[p->name], p->skill);
-            add(C_DIM, i, "  %d KILLS", p->kills); }
-        if (!s_n) add(C_DIM, -1, "NO PILOTS. HIRE AT THE MARKET");
+        for (int i = 0; i < NPILOT; i++) if (g_co.pilot[i].used) { add(C_WHITE, i, ""); kind(R_CARD); }
+        if (!s_n) { add(C_DIM, -1, "NO PILOTS."); add(C_DIM, -1, "HIRE AT A MARKET."); }
         break;
-    case SC_MARKET: s_title = "MARKET";
-        add(C_WHITE, 0, "BUY A MECH"); add(C_WHITE, 1, "BUY WEAPONS"); add(C_WHITE, 2, "SELL WEAPONS"); add(C_WHITE, 3, "HIRE A PILOT"); add(C_WHITE, 4, "MECH BAY"); add(C_GOOD, 9, "LEAVE");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+    case SC_MARKET: s_title = "MARKET"; s_view = 1;
+        add(C_WHITE, 0, "BUY A MECH"); add(C_WHITE, 1, "BUY WEAPONS"); add(C_WHITE, 2, "SELL WEAPONS"); add(C_WHITE, 3, "HIRE A PILOT"); add(C_WHITE, 4, "MECH BAY"); add(C_GOOD, 9, "LEAVE"); break;
     case SC_BUYM: s_title = "MECHS FOR SALE";
         for (int i = 0; i < 3; i++) if (s_mkt.mech[i] != 255) { char p[10]; money(p, sizeof p, CHASSIS[s_mkt.mech[i]].price);
-            add(CHASSIS[s_mkt.mech[i]].price > g_co.cr ? C_BAD : C_WHITE, i, "%s  %s", CHASSIS[s_mkt.mech[i]].name, p); }
+            add(CHASSIS[s_mkt.mech[i]].price > g_co.cr ? C_BAD : C_WHITE, i, "%s\t%s", CHASSIS[s_mkt.mech[i]].name, p); }
         if (!s_n) add(C_DIM, -1, "SOLD OUT");
-        if (s_n && s_tag[s_sel < s_n ? s_sel : 0] >= 0) { s_view = 1; s_show = s_mkt.mech[s_tag[s_sel < s_n ? s_sel : 0]]; }
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+        if (s_n && s_tag[s_sel < s_n ? s_sel : 0] >= 0) { int q = s_tag[s_sel < s_n ? s_sel : 0]; show_new(s_mkt.mech[q], s_mkt.mvar[q]); } else s_view = 1; break;
     case SC_BUYW: s_title = "WEAPONS";
         for (int i = 0; i < 6; i++) if (s_mkt.wp[i] != 255) { char p[10]; money(p, sizeof p, WEAPON[s_mkt.wp[i]].price);
-            add(WEAPON[s_mkt.wp[i]].price > g_co.cr ? C_BAD : C_WHITE, i, "%s %s", WEAPON[s_mkt.wp[i]].name, p); }
-        if (!s_n) add(C_DIM, -1, "SOLD OUT");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+            add(WEAPON[s_mkt.wp[i]].price > g_co.cr ? C_BAD : C_WHITE, i, "%s\t%s", WEAPON[s_mkt.wp[i]].name, p); }
+        s_view = 1; if (s_sel < s_n && s_tag[s_sel] >= 0) s_showw = s_mkt.wp[s_tag[s_sel]];
+        if (!s_n) add(C_DIM, -1, "SOLD OUT"); break;
     case SC_SELLW: s_title = "SELL WEAPONS";
-        for (int w = 0; w < NWEAPON; w++) if (g_co.stock[w]) { char p[10]; money(p, sizeof p, WEAPON[w].price / 2); add(C_WHITE, w, "%s x%d %s", WEAPON[w].tag, g_co.stock[w], p); }
-        if (!s_n) add(C_DIM, -1, "NOTHING IN THE STORES");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+        for (int w = 0; w < NWEAPON; w++) if (g_co.stock[w]) { char p[10]; money(p, sizeof p, WEAPON[w].price / 2); add(C_WHITE, w, "%s x%d\t%s", WEAPON[w].name, g_co.stock[w], p); }
+        s_view = 1; if (s_sel < s_n && s_tag[s_sel] >= 0) s_showw = s_tag[s_sel];
+        if (!s_n) add(C_DIM, -1, "NO SPARE WEAPONS"); break;
     case SC_HIRE: s_title = "PILOTS FOR HIRE";
-        for (int i = 0; i < 2; i++) if (s_mkt.pil[i] != 255) { char p[10]; money(p, sizeof p, 4000 + s_mkt.pskill[i] * 220);
-            add(C_WHITE, i, "%s  SKILL %d", PNAME[s_mkt.pil[i]], s_mkt.pskill[i]); add(C_DIM, i, "  FEE %s", p); }
-        if (!s_n) add(C_DIM, -1, "NOBODY LOOKING FOR WORK");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+        for (int i = 0; i < 2; i++) if (s_mkt.pil[i] != 255) { add(C_WHITE, i, ""); kind(R_CARD); }
+        if (!s_n) add(C_DIM, -1, "NOBODY TODAY");
+        break;
     case SC_DEBRIEF: { Result *r = &g_result; char p[10];
-        s_title = r->won ? "CONTRACT COMPLETE" : "CONTRACT FAILED";
-        money(p, sizeof p, r->pay); add(C_WHITE, -1, "PAY  %s", p);
-        if (r->bonus) { money(p, sizeof p, r->bonus); add(C_GOOD, -1, "BONUS  %s", p); } else if (r->won) add(C_DIM, -1, "NO BONUS");
-        add(C_WHITE, -1, "KILLS  %d", r->kills);
-        if (r->lost_mechs) add(C_BAD, -1, "LANCE MECHS DOWN  %d", r->lost_mechs);
-        add(C_GOOD, 0, r->won && s_nitem ? "TO THE SALVAGE" : "CONTINUE");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break; }
+        s_title = r->won ? "CONTRACT WON" : "CONTRACT LOST";
+        const float up = clampf(s_age / 0.9f, 0, 1); money(p, sizeof p, (int32_t)(r->pay * up)); add(C_WHITE, -1, "PAY\t%s", p);
+        if (r->bonus) { money(p, sizeof p, (int32_t)(r->bonus * up)); add(C_GOOD, -1, "BONUS\t%s", p); } else if (r->won) add(C_DIM, -1, "NO BONUS");
+        add(C_WHITE, -1, "KILLS\t%d", r->kills);
+        if (r->lost_mechs) add(C_BAD, -1, "MECHS LOST\t%d", r->lost_mechs);
+        add(C_GOOD, 0, r->won && s_nitem ? "TO THE SALVAGE" : "CONTINUE"); break; }
     case SC_SALVAGE: s_title = "SALVAGE";
         /* each wreck: take the whole mech, repaired, for what the repair costs; or just pull its weapons */
         for (int w = 0; w < g_result.nsalv; w++) {
             Result *r = &g_result; char p[10]; int gf, ng = wreck_guns(w, &gf), fee = wreck_fee(w);
-            if (r->salv[w].taken) { add(C_GOOD, -1, "%s  %s", CHASSIS[r->salv[w].chassis].name, r->salv[w].taken == 1 ? "TAKEN" : "STRIPPED"); continue; }
-            money(p, sizeof p, fee); add(fee > g_co.cr ? C_BAD : C_WHITE, w * 2, "%s  REPAIR %s", CHASSIS[r->salv[w].chassis].name, p);
-            if (ng) { money(p, sizeof p, gf); if (gf) add(gf > g_co.cr ? C_BAD : C_DIM, w * 2 + 1, " OR STRIP %d GUN%s %s", ng, ng > 1 ? "S" : "", p); else add(C_DIM, w * 2 + 1, " OR STRIP %d GUN%s FREE", ng, ng > 1 ? "S" : ""); }
+            if (r->salv[w].taken) { add(C_GOOD, -1, "%s: %s", CHASSIS[r->salv[w].chassis].name, r->salv[w].taken == 1 ? "TAKEN" : "STRIPPED"); continue; }
+            add(C_WARN, -1, "%s", CHASSIS[r->salv[w].chassis].name);
+            money(p, sizeof p, fee); add(fee > g_co.cr ? C_BAD : C_WHITE, w * 2, "REBUILD IT\t%s", p);
+            if (ng) { money(p, sizeof p, gf); add(gf > g_co.cr ? C_BAD : C_WHITE, w * 2 + 1, "TAKE %d GUN%s\t%s", ng, ng > 1 ? "S" : "", gf ? p : "FREE"); }
         }
-        add(C_GOOD, 99, "DONE");
-        fmt(s_foot, sizeof s_foot, "CR %s", m); break;
+        s_view = 1; s_wreck = 1; if (s_sel < s_n && s_tag[s_sel] >= 0 && s_tag[s_sel] < 90) { BayMech t; wreck_bay(s_tag[s_sel] / 2, &t); show(&t); }
+        add(C_GOOD, 99, "DONE"); break;
     }
     if (s_want >= 0) { for (int i = 0; i < s_n; i++) if (s_tag[i] == s_want) { s_sel = i; break; } s_want = -1; }
     if (s_sel >= s_n) s_sel = s_n - 1; if (s_sel < 0) s_sel = 0;
@@ -298,7 +278,7 @@ static void back(void) {
     case SC_START: to = SC_TITLE; break;
     default: return;
     }
-    s_sc = to; s_sel = 0; s_top = 0; sfx(SX_CLICK, 0.5f);
+    s_sc = to; s_sel = 0; s_top = 0; s_age = 0; sfx(SX_CLICK, 0.5f);
 }
 /* the place chosen on the map is done with */
 static void resolve(void) { g_co.run.pending = 0; company_save(); }
@@ -352,7 +332,8 @@ static NOINL void settle(void) {
     } else s_after = can_fight() ? SC_MAP : (finish_run(3), SC_END);
     day_roll(); company_save();
 }
-void merc_debrief(void) { settle(); s_sc = SC_DEBRIEF; s_sel = 0; s_top = 0; }
+void merc_debrief(void) { settle(); s_sc = SC_DEBRIEF; s_sel = 0; s_top = 0; s_age = 0; build(); }
+int merc_biome(void) { return g_co.run.order[g_co.run.world & 3] % NBIOME; }
 void merc_title(void) { s_sc = SC_TITLE; s_sel = 0; }
 void merc_goto_hq(void) { company_new(); run_new(0); s_has_save = 1; s_sc = SC_MAP; s_sel = 0; s_mapsel = 0; }
 #ifdef MOTE_HOST
@@ -420,79 +401,14 @@ static void map_update(const MoteInput *in) {
 }
 /* the map is taller than the screen: it scrolls to keep the next row in view (and up and down look further) */
 #define ROWH 17
-#define MAPTOP 24
-#define MAPBOT 111
+#define MAPTOP 22
+#define MAPBOT 107
 static void node_xy(int row, int col, int *x, int *y) {
     int n = g_co.run.n[row]; uint32_t h = hash32(g_co.run.seed + (uint32_t)(row * 8 + col) * 131u + g_co.run.world);
     *x = 64 + (int)((col - (n - 1) * 0.5f) * (n >= 4 ? 29 : 34)) + (int)(h % 7) - 3;
     *y = MAPBOT - 7 - row * ROWH + (int)s_scroll;
 }
-static NOINL void map_overlay(uint16_t *fb) {
-    Run *r = &g_co.run;
-    static const uint16_t NC[N_NTYPE] = { RGB(220, 224, 236), RGB(255, 90, 70), RGB(110, 220, 255), RGB(255, 200, 60), RGB(110, 255, 130), RGB(255, 60, 60) };
-    static const char NL[N_NTYPE] = { 'C', 'E', '?', 'M', '+', 'B' };
-    g_api->draw_rect(fb, 0, 0, 128, 128, RGB(10, 14, 22), 1, 0, 128);
-    for (int y = MAPTOP; y < MAPBOT; y += 8) for (int x = 4; x < 128; x += 8) fb[y * 128 + x] = RGB(26, 32, 46);
-    const MoteFont *F = g_api->ui_font(MOTE_FONT_MED);
-    char t[32]; fmt(t, sizeof t, "WORLD %d: %s", r->world + 1, BIOME[r->order[r->world]].name);
-    mote_ftext(g_api, fb, F, t, 3, 1, RGB(255, 200, 60));
-    { char m[12]; money(m, sizeof m, g_co.cr); int fit = 0, all = 0; for (int i = 0; i < NBAY; i++) if (g_co.bay[i].used) { all++; fit += bay_ready(&g_co.bay[i]); }
-      fmt(t, sizeof t, "CR %s  MECHS %d/%d FIT", m, fit, all); hud_text(fb, 3, 15, 5, t); hud_text(fb, 101, 15, 1, "LB:KEY"); }
-    int cols[MAP_W], n = run_next(cols); if (s_mapsel >= n) s_mapsel = 0;
-    int blink = (g_api->micros() / 250000) & 1;
-    { int focus = r->row == 255 ? 0 : r->pending ? r->row : r->row + 1; if (focus > MAP_ROWS - 1) focus = MAP_ROWS - 1;
-      float maxs = (MAP_ROWS - 1) * ROWH - (MAPBOT - MAPTOP - 22), base = focus * ROWH - 30;   /* (maxs: the boss row in full view) */
-      s_peek = clampf(s_peek, -base, maxs - base);
-      float want = clampf(base + s_peek, 0, maxs);
-      s_scroll += (want - s_scroll) * 0.2f; if (fabsf(want - s_scroll) < 0.5f) s_scroll = want;
-      if (s_scroll > 1) for (int x = 60; x <= 68; x++) fb[(MAPBOT + 1) * 128 + x] = RGB(120, 130, 150);      /* more map below */
-      if (s_scroll < maxs - 1) for (int x = 60; x <= 68; x++) fb[(MAPTOP - 2) * 128 + x] = RGB(120, 130, 150); }   /* and above */
-    /* the roads */
-    for (int row = 0; row < MAP_ROWS - 1; row++) for (int c = 0; c < r->n[row]; c++) for (int j = 0; j < r->n[row + 1]; j++) {
-        if (!(r->node[row][c].links >> j & 1)) continue;
-        int x0, y0, x1, y1; node_xy(row, c, &x0, &y0); node_xy(row + 1, j, &x1, &y1);
-        int trod = r->path[row] == c && r->path[row + 1] == j;
-        g_api->draw_line(fb, x0, y0 - 5, x1, y1 + 5, trod ? RGB(255, 200, 60) : RGB(56, 66, 88), MAPTOP, MAPBOT);
-    }
-    /* the places */
-    for (int row = 0; row < MAP_ROWS; row++) for (int c = 0; c < r->n[row]; c++) {
-        int x, y; node_xy(row, c, &x, &y); int ty = r->node[row][c].type, big = ty == N_BOSS;
-        if (y < MAPTOP - 8 || y > MAPBOT + 8) continue;
-        int hw = big ? 7 : 5, hh = big ? 6 : 5;
-        int done = r->path[row] == c && (row < r->row || (row == r->row && !r->pending)), here = row == r->row && c == r->col && r->row != 255;
-        int can = 0, sel = 0; for (int k = 0; k < n; k++) if ((r->row == 255 ? 0 : r->row + 1) == row && cols[k] == c) { can = 1; sel = k == s_mapsel; }
-        int past = r->row != 255 && row <= r->row && !here;
-        uint16_t col = NC[ty];
-        g_api->draw_rect(fb, x - hw, y - hh, hw * 2 + 1, hh * 2 + 1, done || here ? scale565(col, 14) : RGB(18, 22, 32), 1, MAPTOP, MAPBOT);
-        g_api->draw_rect(fb, x - hw, y - hh, hw * 2 + 1, hh * 2 + 1, past && !done ? RGB(44, 48, 60) : col, 0, MAPTOP, MAPBOT);
-        char l[2] = { NL[ty], 0 }; if (y - 2 >= MAPTOP && y + 3 <= MAPBOT) hud_text(fb, x - 1, y - 2, past && !done ? 5 : ty == N_ELITE || ty == N_BOSS ? 2 : ty == N_EVENT ? 4 : ty == N_MARKET ? 1 : ty == N_REPAIR ? 0 : 3, l);
-        if ((sel && !r->pending) || (here && r->pending)) {
-            if (blink) g_api->draw_rect(fb, x - hw - 2, y - hh - 2, hw * 2 + 5, hh * 2 + 5, RGB(255, 200, 60), 0, MAPTOP, MAPBOT);
-            /* what it is, along the foot: its name, then what it means */
-            char d[32], e[32]; int c1 = ty == N_ELITE || ty == N_BOSS ? 2 : ty == N_EVENT ? 4 : ty == N_MARKET ? 1 : ty == N_REPAIR ? 0 : 3;
-            if (ty == N_CONTRACT || ty == N_ELITE) { Contract cc; run_contract(row, c, &cc); char p[10]; money(p, sizeof p, cc.pay);
-                fmt(d, sizeof d, "%s: %s", ty == N_ELITE ? "ELITE" : "CONTRACT", MISSION_NAME[cc.type]); fmt(e, sizeof e, "LEVEL %d, PAYS %s", cc.diff, p); }
-            else if (ty == N_BOSS) { fmt(d, sizeof d, "BOSS: %s", BOSS[r->world & 3].name); fmt(e, sizeof e, "WIN TO LEAVE THIS WORLD"); }
-            else if (ty == N_EVENT) { fmt(d, sizeof d, "EVENT"); fmt(e, sizeof e, "SOMETHING ON THE ROAD"); }
-            else if (ty == N_MARKET) { fmt(d, sizeof d, "MARKET"); fmt(e, sizeof e, "BUY, SELL, HIRE PILOTS"); }
-            else { fmt(d, sizeof d, "WORKSHOP"); fmt(e, sizeof e, "EVERY MECH MENDED FREE"); }
-            hud_text(fb, 64 - hud_textw(d) / 2, 115, c1, d);
-            hud_text(fb, 64 - hud_textw(e) / 2, 122, 3, e);
-        } else if (can && blink) g_api->draw_rect(fb, x - hw - 1, y - hh - 1, hw * 2 + 3, hh * 2 + 3, scale565(RGB(255, 200, 60), 16), 0, MAPTOP, MAPBOT);
-    }
-    /* LB held: what each mark means */
-    if (s_key) {
-        g_api->draw_rect(fb, 10, 26, 108, 84, RGB(14, 18, 28), 1, 0, 128); g_api->draw_rect(fb, 10, 26, 108, 84, RGB(80, 90, 110), 0, 0, 128);
-        static const char *const KN[N_NTYPE] = { "CONTRACT: A FIGHT", "ELITE: HARD, PAYS MORE", "EVENT: ON THE ROAD", "MARKET: BUY AND SELL", "WORKSHOP: FREE REPAIRS", "BOSS: THE WORLD'S END" };
-        static const uint8_t KC[N_NTYPE] = { 3, 2, 4, 1, 0, 2 };
-        for (int k = 0; k < N_NTYPE; k++) {
-            int y = 32 + k * 12; char l[2] = { NL[k], 0 };
-            g_api->draw_rect(fb, 15, y - 2, 9, 9, NC[k], 0, 0, 128); hud_text(fb, 18, y, KC[k], l);
-            hud_text(fb, 28, y, 3, KN[k]);
-        }
-        hud_text(fb, 16, 102, 5, "YELLOW: THE ROAD YOU TOOK");
-    }
-}
+static void map_overlay(uint16_t *fb);
 static NOINL int act(int tag) {
     BayMech *b = &g_co.bay[s_bay];
     switch (s_sc) {
@@ -502,7 +418,6 @@ static NOINL int act(int tag) {
         if (tag == 6) { finish_run(2); company_save(); go(SC_END); break; }
         s_bay_ret = SC_HQ;
         go(tag == 0 ? SC_MAP : tag == 1 ? SC_BAY : tag == 2 ? SC_LANCE : SC_PILOTS); break;
-    case SC_BOARD: s_off = tag; go(SC_OFFER); s_sel = 8; break;
     case SC_EVENT: s_ev_fight = event_choose(s_ev, tag, s_res); company_save(); go(SC_EVRES);
 #ifdef MOTE_HOST
         fprintf(stderr, "  event: %s / %s%s\n", s_res[0], s_res[1], s_ev_fight ? " -> fight" : "");
@@ -522,11 +437,11 @@ static NOINL int act(int tag) {
             sfx(SX_OK, 1.0f); return 1;
         }
         break;
-    case SC_BAY: if (tag >= 0) { s_bay = tag; go(SC_MECH); s_sel = 1; } break;
+    case SC_BAY: if (tag >= 0) { s_bay = tag; go(SC_MECH); } break;
     case SC_MECH:
         if (tag == 0) go(SC_LOAD);
         else if (tag == 1) { int c = bay_repair_cost(b) * 3 / 2; if (c > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
-            g_co.cr -= c; for (int s = 0; s < NSEC; s++) { b->armor[s] = CHASSIS[b->chassis].armor[s]; b->inner[s] = CHASSIS[b->chassis].inner[s]; } sfx(SX_OK, 0.8f); company_save(); }
+            g_co.cr -= c; for (int s = 0; s < NSEC; s++) { b->armor[s] = CHASSIS[b->chassis].armor[s]; b->inner[s] = CHASSIS[b->chassis].inner[s]; } sfx(SX_COIN, 0.9f); company_save(); }
         else if (tag == 2) { int n = 0; for (int i = 0; i < NBAY; i++) n += g_co.bay[i].used;
             if (n <= 1) { note("YOUR LAST MECH"); break; }
             g_co.cr += CHASSIS[b->chassis].price * 6 / 10 * bay_health(b) / 100;
@@ -552,17 +467,17 @@ static NOINL int act(int tag) {
         if (f < 0) { note("THE BAY IS FULL"); break; }
         g_co.cr -= CHASSIS[ch].price; bay_stock(&g_co.bay[f], ch, s_mkt.mvar[tag]); s_mkt.mech[tag] = 255;
         for (int k = 1; k < 4; k++) if (g_co.lance[k] == 255) { g_co.lance[k] = (uint8_t)f; break; }
-        sfx(SX_OK, 1.0f); company_save(); break; }
+        sfx(SX_COIN, 0.9f); company_save(); break; }
     case SC_BUYW: { if (tag < 0) break; int w = s_mkt.wp[tag];
         if (WEAPON[w].price > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
-        g_co.cr -= WEAPON[w].price; if (g_co.stock[w] < 99) g_co.stock[w]++; s_mkt.wp[tag] = 255; sfx(SX_OK, 0.8f); company_save(); break; }
-    case SC_SELLW: if (tag >= 0 && g_co.stock[tag]) { g_co.stock[tag]--; g_co.cr += WEAPON[tag].price / 2; sfx(SX_OK, 0.6f); company_save(); } break;
+        g_co.cr -= WEAPON[w].price; if (g_co.stock[w] < 99) g_co.stock[w]++; s_mkt.wp[tag] = 255; sfx(SX_COIN, 0.9f); company_save(); break; }
+    case SC_SELLW: if (tag >= 0 && g_co.stock[tag]) { g_co.stock[tag]--; g_co.cr += WEAPON[tag].price / 2; sfx(SX_COIN, 0.9f); company_save(); } break;
     case SC_HIRE: { if (tag < 0) break; int fee = 4000 + s_mkt.pskill[tag] * 220, f = -1;
         for (int i = 0; i < NPILOT; i++) if (!g_co.pilot[i].used) { f = i; break; }
         if (fee > g_co.cr) { note("NOT ENOUGH CREDITS"); break; }
         if (f < 0) { note("NO MORE BUNKS"); break; }
         g_co.cr -= fee; memset(&g_co.pilot[f], 0, sizeof(Pilot)); g_co.pilot[f].used = 1; g_co.pilot[f].name = s_mkt.pil[tag]; g_co.pilot[f].skill = s_mkt.pskill[tag];
-        s_mkt.pil[tag] = 255; sfx(SX_OK, 1.0f); company_save(); break; }
+        s_mkt.pil[tag] = 255; sfx(SX_COIN, 0.9f); company_save(); break; }
     case SC_DEBRIEF: go(g_result.won && s_nitem ? SC_SALVAGE : s_after); break;
     case SC_SALVAGE: {
         if (tag == 99) { company_save(); go(s_after); break; }
@@ -581,18 +496,19 @@ static NOINL int act(int tag) {
             for (int k = 1; k < 4; k++) if (g_co.lance[k] == 255) { g_co.lance[k] = (uint8_t)f; break; }
             r->salv[w].taken = 1;
         }
-        sfx(SX_OK, 0.8f); break; }
+        sfx(SX_COIN, 0.9f); break; }
     }
     return 0;
 }
 int merc_update(const MoteInput *in, float dt) {
-    s_spin += dt * 0.6f; if (s_note_t > 0) s_note_t -= dt;
+    s_spin += dt * 0.6f; s_age += dt; if (s_note_t > 0) s_note_t -= dt;
     if (s_sc == SC_MAP) { map_update(in); if (s_sc == SC_MAP) return 0; build(); return 0; }
     build();
     int start = 0;
     if (mote_just_pressed(in, MOTE_BTN_DOWN)) { int g = 0; do { s_sel = (s_sel + 1) % s_n; } while (s_tag[s_sel] < 0 && ++g < s_n); sfx(SX_CLICK, 0.4f); }
     if (mote_just_pressed(in, MOTE_BTN_UP)) { int g = 0; do { s_sel = (s_sel + s_n - 1) % s_n; } while (s_tag[s_sel] < 0 && ++g < s_n); sfx(SX_CLICK, 0.4f); }
     if (s_n && s_tag[s_sel] < 0) { int g = 0; do { s_sel = (s_sel + 1) % s_n; } while (s_tag[s_sel] < 0 && ++g < s_n); }
+    if (s_n && s_kind[s_sel] == R_BTN) { int d = mote_just_pressed(in, MOTE_BTN_RIGHT) - mote_just_pressed(in, MOTE_BTN_LEFT), q = s_sel + d; if (d && q >= 0 && q < s_n && s_kind[q] == R_BTN) { s_sel = q; sfx(SX_CLICK, 0.4f); } }
     if (s_sc == SC_LOAD && s_n && (mote_just_pressed(in, MOTE_BTN_LEFT) || mote_just_pressed(in, MOTE_BTN_RIGHT))) {
         BayMech *b = &g_co.bay[s_bay]; int i = s_tag[s_sel];
         b->grp[i] = (uint8_t)((b->grp[i] - 1 + (mote_just_pressed(in, MOTE_BTN_RIGHT) ? 1 : 2)) % 3 + 1); sfx(SX_CLICK, 0.5f);
@@ -625,24 +541,9 @@ static NOINL void title_scene(void) {
     V.pos = eye; V.b = cam; V.tanh = tanf(TT.fov * 0.5f * PI / 180);
     g_api->scene_camera(&cam, eye, TT.fov);
     world_view(); world_draw();
-    mech_draw_at(TT.ch, TT.side, v3(0, h, 0), TT.ang + TT.yaw, s_spin * 2.2f);
+    mech_draw_at(TT.ch, TT.side, v3(0, h, 0), TT.ang + TT.yaw, s_spin * 2.2f, 0);
 }
-/* the mech on show: out on the apron, turning slowly */
-void merc_scene(float dt) {
-    (void)dt;
-    if (s_sc == SC_TITLE) { title_scene(); return; }
-    Mat3 f = yaw_frame(0.4f);
-    float h = world_h(0, 0);
-    Vec3 tgt = v3(0, h + 6.5f, 0), eye = v3_add(tgt, v3_add(v3_scale(f.r[2], -30), v3(0, 3, 0)));
-    Vec3 fw = v3_norm(v3_sub(tgt, eye)), r = v3_norm(v3_cross(v3(0, 1, 0), fw)); Mat3 cam;
-    cam.r[0] = r; cam.r[1] = v3_cross(fw, r); cam.r[2] = fw;
-    /* the list sits low on the screen: look a little down so the mech stands in the clear upper part */
-    cam = pitch_frame(cam, -0.2f);
-    V.pos = eye; V.b = cam; V.tanh = tanf(25 * PI / 180);
-    g_api->scene_camera(&cam, eye, 50);
-    world_view(); world_draw();
-    if (s_view && s_show >= 0) mech_draw_at(s_show, 0, v3(0, h, 0), s_spin + 2.6f, s_sc == SC_TITLE ? s_spin * 4 : 0);
-}
+#include "menus.inc"
 #ifdef MOTE_HOST
 /* for pictures: one chassis on the apron, from where you like */
 void merc_show(int ch, int side, float yaw, float phase, float back, float high, float cam_yaw) {
@@ -654,45 +555,7 @@ void merc_show(int ch, int side, float yaw, float phase, float back, float high,
     g_api->scene_camera(&cam, eye, 40);
     world_view(); world_draw();
     static Mech show; memset(&show, 0, sizeof show);
-    mech_spawn(11, ch, side, v3(0, 0, 0), yaw); g_mech[11].phase = phase; g_mech[11].speed = phase != 0 ? CHASSIS[ch].speed * 0.9f : 0; mech_move(&g_mech[11], 0, 0.0001f); g_mech[11].pos = v3(0, h, 0);
+    mech_spawn(11, ch, side, v3(0, 0, 0), yaw); mech_stock(&g_mech[11], getenv("IRON_VAR") ? atoi(getenv("IRON_VAR")) : 0); g_mech[11].phase = phase; g_mech[11].speed = phase != 0 ? CHASSIS[ch].speed * 0.9f : 0; mech_move(&g_mech[11], 0, 0.0001f); g_mech[11].pos = v3(0, h, 0);
     mech_draw(&g_mech[11]);
 }
 #endif
-void merc_overlay(uint16_t *fb) {
-#ifdef MOTE_HOST
-    if (getenv("IRON_NOUI")) return;
-#endif
-    if (s_sc == SC_MAP) { map_overlay(fb); return; }
-    const MoteFont *F = g_api->ui_font(MOTE_FONT_MED), *T = g_api->ui_font(MOTE_FONT_LARGE);
-    static const uint16_t COL[6] = { RGB(236, 236, 240), RGB(130, 140, 160), RGB(110, 255, 130), RGB(255, 200, 60), RGB(255, 90, 70), RGB(255, 200, 60) };
-    int rows = s_view ? 4 : 8, y0 = s_view ? 68 : 17;
-    if (s_sc == SC_TITLE) { rows = 2; y0 = 101; }
-    if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 128, RGB(10, 14, 22), 1, 0, 128);
-    else if (s_sc != SC_TITLE) { for (int y = y0 - 3; y < 128; y++) for (int x = 0; x < 128; x++) fb[y * 128 + x] = scale565(fb[y * 128 + x], 9); }
-    if (s_sc == SC_TITLE) {
-        const MoteImage *lg = logo_img(); (void)T;
-        g_api->blit(fb, lg, (128 - lg->w) / 2, 4, 0, 0, lg->w, lg->h, 0, 0, 128);
-    } else {
-        if (!s_view) g_api->draw_rect(fb, 0, 0, 128, 14, RGB(26, 34, 50), 1, 0, 128);
-        else for (int y = 0; y < 14; y++) for (int x = 0; x < 128; x++) fb[y * 128 + x] = scale565(fb[y * 128 + x], 9);   /* over the picture: the title on a dark band */
-        mote_ftext(g_api, fb, F, s_title, 3, 1, COL[C_HEAD]);
-    }
-    if (s_sel < s_top) s_top = s_sel; if (s_sel >= s_top + rows) s_top = s_sel - rows + 1;
-    if (s_top > 0 && s_tag[s_top - 1] < 0 && s_sel - (s_top - 1) < rows) s_top--;        /* keep a heading line above its choice in view */
-    for (int i = 0; i < rows && s_top + i < s_n; i++) {
-        int k = s_top + i, y = y0 + i * 12;
-        if (s_sc == SC_TITLE) {                    /* over the picture: outlined words, the chosen one amber */
-            static const int8_t O[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } };
-            uint16_t c = k == s_sel ? RGB(255, 200, 60) : RGB(236, 236, 240);
-            for (int q = 0; q < 8; q++) mote_ftextc(g_api, fb, F, 64 + O[q][0], y + O[q][1], RGB(10, 8, 6), s_line[k]);
-            mote_ftextc(g_api, fb, F, 64, y, c, s_line[k]);
-            continue;
-        }
-        if (k == s_sel && s_tag[k] >= 0) g_api->draw_rect(fb, 0, y, 128, 12, RGB(40, 60, 96), 1, 0, 128);
-        mote_ftext(g_api, fb, F, s_line[k], 3, y, COL[s_col[k]]);
-    }
-    if (s_top + rows < s_n) g_api->draw_rect(fb, 122, y0 + rows * 12 - 3, 3, 2, COL[C_DIM], 1, 0, 128);
-    if (s_top > 0) g_api->draw_rect(fb, 122, y0, 3, 2, COL[C_DIM], 1, 0, 128);
-    if (s_note_t > 0) { g_api->draw_rect(fb, 0, 115, 128, 13, RGB(90, 20, 20), 1, 0, 128); mote_ftextc(g_api, fb, F, 64, 115, 0xFFFF, s_note); }
-    else if (s_foot[0]) hud_text(fb, 3, 120, 1, s_foot);
-}

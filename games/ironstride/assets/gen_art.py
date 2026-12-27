@@ -112,18 +112,6 @@ def fx():
     gl = np.zeros((16, 16, 4), np.uint8); gl[..., 0] = g * 255; gl[..., 1] = g * 215; gl[..., 2] = g * 140; gl[..., 3] = 255
     Image.fromarray(gl, 'RGBA').save(os.path.join(HERE, 'glow.png'))
 
-def icon():
-    im = Image.new('RGB', (60, 60), (20, 24, 34)); d = ImageDraw.Draw(im)
-    for y in range(60): d.line([(0, y), (59, y)], fill=(int(120 - y * 1.4) if y < 40 else 40, int(60 + y * 0.4) if y < 40 else 34, 40 if y < 40 else 30))
-    d.polygon([(0, 40), (14, 33), (30, 38), (46, 31), (59, 37), (59, 59), (0, 59)], fill=(34, 28, 30))
-    hull, dk = (205, 170, 70), (60, 52, 44)
-    d.polygon([(21, 14), (39, 14), (42, 30), (18, 30)], fill=hull); d.rectangle([26, 8, 34, 14], fill=hull); d.rectangle([27, 10, 33, 12], fill=(255, 210, 90))
-    d.rectangle([11, 15, 18, 22], fill=dk); d.rectangle([42, 15, 49, 22], fill=dk); d.rectangle([11, 22, 16, 34], fill=hull); d.rectangle([44, 22, 49, 34], fill=hull)
-    d.rectangle([23, 30, 37, 35], fill=dk); d.rectangle([21, 35, 27, 47], fill=hull); d.rectangle([33, 35, 39, 47], fill=hull)
-    d.rectangle([19, 47, 28, 51], fill=dk); d.rectangle([32, 47, 41, 51], fill=dk)
-    d.line([(13, 34), (13, 38)], fill=(255, 80, 50)); d.line([(47, 34), (47, 38)], fill=(255, 80, 50))
-    im.save(os.path.join(HERE, '..', 'icon.png'))
-
 if __name__ == '__main__':
-    hudfont(); cockpit('cockpit_a', 'a'); cockpit('cockpit_b', 'b'); cockpit('cockpit_c', 'c'); fx(); icon()
+    print('the cockpits, hangar, effects, letters and mechs have scripts of their own: gen_cockpit, gen_hangar, gen_fx, gen_font, gen_mechs')
     print('art written')
