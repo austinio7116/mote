@@ -12,7 +12,7 @@ All of it uses `src/rules.c`, the same rules the game runs.
 
 After changing levels.txt or rules.c run the check again: the ways home and the shortest pearl counts come from it.
 On the host, `SEPIA_CHECK=1` replays every answer inside the game. Other hooks: `SEPIA_LEVEL=n`, `SEPIA_SHOW=1`,
-`SEPIA_CARD=1`, `SEPIA_MAP=n`, `SEPIA_OPEN=1`, `SEPIA_END=1`.
+`SEPIA_CARD=1`, `SEPIA_MAP=n`, `SEPIA_OPEN=1`, `SEPIA_END=1`, `SEPIA_HOME=1..3` the card after a level.
 
 ## The second chapter
 Same board, but 45 cells or more of it are open water. `ideas2.txt` has one line per level: what is in it and which rules it must

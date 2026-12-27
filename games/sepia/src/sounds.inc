@@ -18,6 +18,8 @@
 #include "skin.sfx.h"
 #include "swim.sfx.h"
 #include "undo.sfx.h"
+#define MUSIC_LOUD .50f      /* against the game's sounds; 1 is as loud as they are */
+#include "music.inc"
 typedef struct { const MoteSfx *s; float v, at; } Layer;
 enum { S_SWIM, S_BUMP, S_PUSH, S_DROP, S_FLASH, S_MUNCH, S_PEARL, S_SEEN, S_SKIN, S_PICK, S_UNDO, S_HOME, S_BURST, S_GUSH, S_BREATH, S_DYE, NSND };
 static const Layer SND[NSND][5] = {
@@ -39,7 +41,9 @@ static const Layer SND[NSND][5] = {
     [S_DYE] = {{ &skin_sfx, 0.9f, 0 }, { &gush_sfx, 0.9f, 0.06f }},
 };
 static struct { const MoteSfx *s; float v, t; } s_wait[16];                                     /* layers whose moment has not come */
+static float s_hush;                 /* how long the music stays down for the pearl and for home, which have notes of their own */
 static void sfx(int id, float v) {
+    if (id == S_PEARL || id == S_HOME) { music_hush = .75f; s_hush = id == S_HOME ? 1.3f : .7f; }
     for (int i = 0; i < 5 && SND[id][i].s; i++) { const Layer *l = &SND[id][i]; if (l->at <= 0) { mote->audio_play_sfx(l->s, l->v * v); continue; } for (int j = 0; j < 16; j++) if (!s_wait[j].s) { s_wait[j].s = l->s; s_wait[j].v = l->v * v; s_wait[j].t = l->at; break; } }
 }
 static void sfx_tick(float dt) { for (int j = 0; j < 16; j++) if (s_wait[j].s && (s_wait[j].t -= dt) <= 0) { mote->audio_play_sfx(s_wait[j].s, s_wait[j].v); s_wait[j].s = 0; } }

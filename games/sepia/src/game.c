@@ -76,6 +76,7 @@ static const char *const CHAP[12] = { "THE TIDE POOL", "THE KELP FOREST", "THE S
     "THE PALE SANDS", "THE INK BEDS", "THE MILL RACE", "THE BREATHING GARDEN", "THE HALL OF SHELLS", "THE MIMIC" };
 static const uint8_t TINT[12][3] = { { 33, 33, 32 }, { 28, 33, 30 }, { 32, 30, 34 }, { 34, 32, 31 }, { 27, 30, 33 }, { 21, 24, 32 }, { 33, 32, 34 }, { 28, 28, 35 }, { 27, 33, 34 }, { 34, 34, 28 }, { 33, 28, 35 }, { 28, 29, 36 } };
 static int chap(void) { return s_lv / PER; }
+static const uint8_t TUNE[12] = { M_TIDE, M_DRIFT, M_WHALES, M_REEF, M_TIDE, M_WHALES,    M_REEF, M_WHALES, M_TIDE, M_DRIFT, M_REEF, M_DRIFT };      /* each water has its music */
 static int dark(void) { return chap() == 5; }
 static void parse(int n) {
     const LevelDef *d = &LEVELS[n]; rules_parse(&L, d->map, d->skin); L.noflash = d->noflash;
@@ -238,7 +239,8 @@ static void play(const MoteInput *in, float dt) {
     int h = -1; for (int k = 0; k < 4; k++) if (mote_pressed(in, K[k])) h = k; if (h >= 0) { s_hold += dt; if (s_hold > 0.20f) { State n = S; Did d; int r = rules_step(&L, &n, h, &d); if (r == R_OK && !(d.ev & (E_PUSH | E_PEARL | E_DYE | E_INK | E_DRIFT))) act(h); else if (r == R_WIN) act(h); } }      /* holding a direction keeps you swimming, but never into someone's sight */
 }
 static void pause_menu(const MoteInput *in) {
-    int n = 4; if (mote_just_pressed(in, MOTE_BTN_DOWN)) { s_psel = (s_psel + 1) % n; sfx(S_PICK, 0.5f); } if (mote_just_pressed(in, MOTE_BTN_UP)) { s_psel = (s_psel + n - 1) % n; sfx(S_PICK, 0.5f); } if (mote_just_pressed(in, MOTE_BTN_B) || mote_just_pressed(in, MOTE_BTN_MENU)) { s_pause = 0; return; }
+    int n = 5; if (mote_just_pressed(in, MOTE_BTN_DOWN)) { s_psel = (s_psel + 1) % n; sfx(S_PICK, 0.5f); } if (mote_just_pressed(in, MOTE_BTN_UP)) { s_psel = (s_psel + n - 1) % n; sfx(S_PICK, 0.5f); } if (mote_just_pressed(in, MOTE_BTN_B) || mote_just_pressed(in, MOTE_BTN_MENU)) { s_pause = 0; return; }
+    if (s_psel == 4) { const int l = mote_just_pressed(in, MOTE_BTN_LEFT); if (l || mote_just_pressed(in, MOTE_BTN_RIGHT) || mote_just_pressed(in, MOTE_BTN_A)) { music_turn(l ? -1 : 1); sfx(S_PICK, 0.5f); } return; }
     if (mote_just_pressed(in, MOTE_BTN_A)) { s_pause = 0; sfx(S_PICK, 0.7f); if (s_psel == 1) level_begin(s_lv); else if (s_psel == 2) { level_begin(s_lv); s_show = 1; s_shown = 0; s_hold = -0.4f; } else if (s_psel == 3) { s_st = ST_MAP; s_tt = 0; } }
 }
 /* ------------------------------------------------------------ the map: six waters, going down */
@@ -255,8 +257,11 @@ static void map_update(const MoteInput *in, float dt) {
 }
 #include "scenes.inc"
 /* ------------------------------------------------------------ title, cards, the way home */
-static int wrap(uint16_t *fb, const char *s, int y, int draw) {      /* the teaching text, small letters, up to 28 to a line */
-    int lines = 0; while (*s) { int n = 0, sp = 0; while (s[n] && n < 28) { if (s[n] == ' ') sp = n; n++; } if (s[n] && sp) n = sp; char b[32]; memcpy(b, s, (size_t)n); b[n] = 0; if (draw) { small(fb, 64 - n * 2 + 1, y + lines * 8 + 1, 5, b); small(fb, 64 - n * 2, y + lines * 8, 3, b); } s += n; while (*s == ' ') s++; lines++; } return lines;
+static int wrap_(uint16_t *fb, const char *s, int y, int draw, int most) {
+    int lines = 0; while (*s) { int n = 0, sp = 0; while (s[n] && n < most) { if (s[n] == ' ') sp = n; n++; } if (s[n] && s[n] != ' ' && sp) n = sp; char b[32]; memcpy(b, s, (size_t)n); b[n] = 0; if (draw) { small(fb, 64 - n * 2 + 1, y + lines * 8 + 1, 5, b); small(fb, 64 - n * 2, y + lines * 8, 3, b); } s += n; while (*s == ' ') s++; lines++; } return lines;
+}
+static int wrap(uint16_t *fb, const char *s, int y, int draw) {      /* the teaching text, small letters, up to 28 to a line, the lines as even as they can be */
+    int most = 28; const int n = wrap_(fb, s, 0, 0, 28); while (most > 16 && wrap_(fb, s, 0, 0, most - 1) == n) most--; return wrap_(fb, s, y, draw, most);
 }
 static void card(uint16_t *fb) {
     const LevelDef *d = &LEVELS[s_lv]; int n = d->text[0] ? wrap(fb, d->text, 0, 0) : 0, h = 34 + n * 8 + (n ? 6 : 0), y = 56 - h / 2, first = s_lv % PER == 0; if (first) { h += 9; y -= 4; } if (s_lv == CHL) { h += 9; y -= 4; } int k = (int)(clampf(s_tt * 5, 0, 1) * 27); dim(fb, 0, y, 128, h, k); if (s_tt < 0.15f) return; for (int x = 0; x < 128; x++) { fb[y * 128 + x] = RGB(150, 130, 206); fb[(y + h - 1) * 128 + x] = RGB(150, 130, 206); }
@@ -264,19 +269,19 @@ static void card(uint16_t *fb) {
 }
 static void home_card(uint16_t *fb) {
     if (s_tt < 1.75f) return; dim(fb, 0, 26, 128, 62, (int)(clampf((s_tt - 1.75f) * 5, 0, 1) * 27)); if (s_tt < 1.95f) return; char b[40], n[8]; int par = (int)strlen(LEVELS[s_lv].pearlway); big_text(fb, MOTE_FONT_LARGE, 64, 31, RGB(255, 206, 110), "HOME"); strcpy(b, "IN "); strcat(b, num(n, s_turns)); strcat(b, " TURNS"); small(fb, 64 - (int)strlen(b) * 2, 50, 3, b);
-    if (S.pearl) { if (s_turns <= par) strcpy(b, "WITH THE PEARL. NONE SHORTER!"); else { strcpy(b, "WITH THE PEARL. SHORTEST: "); strcat(b, num(n, par)); } small(fb, 64 - (int)strlen(b) * 2, 60, s_turns <= par ? 1 : 4, b); } else small(fb, 64 - 48, 60, 4, "THE PEARL IS STILL THERE"); small(fb, 64 - 58, 76, 4, "A: ON   B: AGAIN   MENU: MAP");
+    if (S.pearl) { if (s_turns <= par) strcpy(b, "PEARL FOUND. FEWEST TURNS!"); else { strcpy(b, "PEARL FOUND. FEWEST TURNS: "); strcat(b, num(n, par)); } small(fb, 64 - (int)strlen(b) * 2, 60, s_turns <= par ? 1 : 4, b); } else small(fb, 64 - 50, 60, 4, "YOU LEFT THE PEARL BEHIND"); small(fb, 64 - 60, 76, 4, "A: NEXT   B: AGAIN   MENU: MAP");
 }
 /* ------------------------------------------------------------ */
 static void g_init(void) {
-    jitter();
+    jitter(); music_start();
     for (int i = 0; i < 64 * 64; i++) s_light[i] = 0;
     load(); s_cur = s_sv.at < NLEVEL && open_level(s_sv.at) ? s_sv.at : 0; s_st = ST_TITLE; level_begin(s_cur);
 #ifdef MOTE_HOST
     if (getenv("SEPIA_CHECK")) { int bad = 0; for (int i = 0; i < NLEVEL; i++) for (int w = 0; w < 2; w++) { parse(i); State s; Did d; rules_start(&L, &s); const char *p = w ? LEVELS[i].pearlway : LEVELS[i].way; int r = R_OK; for (; *p && r == R_OK; p++) r = rules_step(&L, &s, (int)(strchr("urdlAB", *p) - "urdlAB"), &d); if (r != R_WIN || *p || (w && !s.pearl)) { bad++; fprintf(stderr, "level %d way %d fails\n", i + 1, w); } } fprintf(stderr, "SEPIA_CHECK %d levels, %d bad\n", NLEVEL, bad); level_begin(s_cur); }
-    if (getenv("SEPIA_OPEN")) for (int i = 0; i < (atoi(getenv("SEPIA_OPEN")) > 1 ? atoi(getenv("SEPIA_OPEN")) : NLEVEL); i++) s_sv.done[i] = (uint8_t)(1 | (i % 3 ? 2 : 0)); if (getenv("SEPIA_LEVEL")) { s_cur = atoi(getenv("SEPIA_LEVEL")) - 1; level_begin(s_cur); s_st = getenv("SEPIA_CARD") ? ST_CARD : ST_PLAY; if (getenv("SEPIA_SHOW")) { s_show = 1; s_shown = 0; if (atoi(getenv("SEPIA_SHOW")) == 2) s_sv.done[s_cur] |= 2; } } if (getenv("SEPIA_MAP")) { s_cur = atoi(getenv("SEPIA_MAP")) - 1; s_st = ST_MAP; } if (getenv("SEPIA_END")) { s_st = ST_END; s_cur = atoi(getenv("SEPIA_END")) == 2 ? CHL : 0; }
+    if (getenv("SEPIA_OPEN")) for (int i = 0; i < (atoi(getenv("SEPIA_OPEN")) > 1 ? atoi(getenv("SEPIA_OPEN")) : NLEVEL); i++) s_sv.done[i] = (uint8_t)(1 | (i % 3 ? 2 : 0)); if (getenv("SEPIA_LEVEL")) { s_cur = atoi(getenv("SEPIA_LEVEL")) - 1; level_begin(s_cur); s_st = getenv("SEPIA_CARD") ? ST_CARD : ST_PLAY; if (getenv("SEPIA_SHOW")) { s_show = 1; s_shown = 0; if (atoi(getenv("SEPIA_SHOW")) == 2) s_sv.done[s_cur] |= 2; } } if (getenv("SEPIA_MAP")) { s_cur = atoi(getenv("SEPIA_MAP")) - 1; s_st = ST_MAP; } if (getenv("SEPIA_HOME")) { const int k = atoi(getenv("SEPIA_HOME")); s_st = ST_HOME; s_tt = 0; S.pearl = k > 1; s_turns = k > 2 ? 3 : 123; } if (getenv("SEPIA_END")) { s_st = ST_END; s_cur = atoi(getenv("SEPIA_END")) == 2 ? CHL : 0; }
 #endif
 }
-static void g_update(float dt) { sfx_tick(dt);
+static void g_update(float dt) { sfx_tick(dt); music_want = (int8_t)TUNE[s_cur / PER % 12]; if (music_hush > 0 && (s_hush -= dt) <= 0) music_hush = 0;
     if (dt > 0.05f) dt = 0.05f; s_dt = dt; s_time += dt; s_tt += dt; const MoteInput *in = mote->input(); int A = mote_just_pressed(in, MOTE_BTN_A), B = mote_just_pressed(in, MOTE_BTN_B);
     switch (s_st) {
     case ST_TITLE: if (A && s_tt > 0.3f) { sfx(S_SKIN, 0.8f); s_st = ST_MAP; s_tt = 0; float x, y; node_xy(s_cur, &x, &y); s_scroll = clampf(y - 64, 0, NCH * BAND + 14 - 128); } break;
@@ -288,10 +293,10 @@ static void g_update(float dt) { sfx_tick(dt);
 }
 static void g_overlay(uint16_t *fb) {
     if (s_st == ST_TITLE) { title_new(fb); return; } if (s_st == ST_MAP) { map_draw(fb); return; } if (s_st == ST_END) { ending(fb); return; }
-    sea(fb, s_dt * 2); strip(fb); if (s_st == ST_CARD) card(fb); if (s_st == ST_HOME) home_card(fb); if (s_show && !FILM) { dim(fb, 0, 0, 128, 9, 18); small(fb, 64 - 44, 2, 1, "ONE WAY HOME. A: STOP"); }
-    if (s_pause) { static const char *const M[4] = { "BACK TO IT", "START AGAIN", "SHOW ME", "THE MAP" }; dim(fb, 14, 18, 100, 76, 28); for (int i = 0; i < 4; i++) big_text(fb, MOTE_FONT_MED, 64, 24 + i * 17, i == s_psel ? RGB(255, 206, 110) : RGB(200, 200, 230), M[i]); }
+    sea(fb, s_dt * 2); strip(fb); if (s_st == ST_CARD) card(fb); if (s_st == ST_HOME) home_card(fb); if (s_show && !FILM) { dim(fb, 0, 0, 128, 9, 18); small(fb, 64 - 54, 2, 1, "SHOWING A SOLUTION. A: STOP"); }
+    if (s_pause) { const char *const M[5] = { "RESUME", "RESTART", "SOLUTION", "MAP", MUSIC_[s_music] }; dim(fb, 10, 14, 108, 90, 28); for (int i = 0; i < 5; i++) big_text(fb, MOTE_FONT_MED, 64, 20 + i * 16, i == s_psel ? RGB(255, 206, 110) : RGB(200, 200, 230), M[i]); }
 }
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Sepia", "austinio7116");
-MOTE_GAME_VERSION("0.3.0");
+MOTE_GAME_VERSION("0.4.1");

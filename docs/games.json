@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-27T18:33:10+00:00",
+ "generated": "2026-12-27T18:40:50+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -265,10 +265,10 @@
    "id": "sepia",
    "name": "Sepia",
    "author": "austinio7116",
-   "version": "0.3.0",
+   "version": "0.4.1",
    "abi": 47,
-   "size": 710836,
-   "sha256": "db34c83b766cc845ec6ad6e6fc468586b3d10823abe66f3db528258a45898702",
+   "size": 742448,
+   "sha256": "7d8ab5cfa02340837bc384a775ce25d096b7e7f2504fc95b20d355f7a4df7249",
    "file": "games/Sepia.mote",
    "icon": "img/gallery/sepia-icon.png",
    "thumb": "img/gallery/sepia-1.png",
@@ -281,26 +281,26 @@
     "img/gallery/sepia-6.png"
    ],
    "tag": "A puzzle game about camouflage",
-   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.3: the whole sea has been drawn again, with moving water and light, a mixed coral reef, new creatures, shoals of little fish and a new title. Finish the first thirty levels and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU start again, show me, map.",
+   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.4: calm underwater music that stays in the background, and clearer hints and menus. Finish the first thirty levels and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU restart, solution, map, music.",
    "guide": "sepia-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_sepia.so",
-     "size": 758696,
-     "sha256": "f3588fa8d7065056b4cb81fdbb85711a18e873858aa51a7650af4c47171bde66"
+     "size": 788792,
+     "sha256": "dc235cd455a48e4573d8b98257f3bbfdf0991edc3c3a7cda0e5091cb3734cc3d"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_sepia.so",
-     "size": 762808,
-     "sha256": "f89271a56501c5548d920fe4d894dab990299bfa9f1f40b2538c2742bbfa1cb0"
+     "size": 793936,
+     "sha256": "2e3eb9de8131bff0de19160469f52a5edeaf5bb4df89e02a0de2c572126bda98"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_sepia.so",
-     "size": 764288,
-     "sha256": "a905fc168326cbfcd7358e805015d38089fcc95f7890d77f2e21c435130c1d03"
+     "size": 797672,
+     "sha256": "9016c72ac70e9280724e39977252bddf277ddd2e5c2d042e24a9a4ae2f881cde"
     }
    }
   },

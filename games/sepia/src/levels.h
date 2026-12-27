@@ -3,7 +3,7 @@
 #define LEVELS_H
 typedef struct { const char *name, *text, *way, *pearlway; uint8_t skin, noflash; const char *map; } LevelDef;
 static const LevelDef LEVELS[] = {
-    { "FIRST COAT", "EELS WATCH IN A STRAIGHT LINE. PRESS A TO WEAR THE GROUND YOU ARE ON.", "rrArrrr", "ruurrllddrArrrr", 0, 1,
+    { "FIRST COAT", "EELS SEE IN A STRAIGHT LINE. PRESS A TO CHANGE COLOUR AND MATCH THE GROUND YOU ARE ON.", "rrArrrr", "ruurrllddrArrrr", 0, 1,
       "#########  #########"
       "###...###  ###--*###"
       "###.#.###  ###-#-###"
@@ -12,7 +12,7 @@ static const LevelDef LEVELS[] = {
       "#####w###  #####^###"
       "#########  #########"
       "#########  #########" },
-    { "CHANGING ROOM", "ONE COAT AT A TIME. LB TAKES A TURN BACK, AS OFTEN AS YOU LIKE.", "llAlluArurrru", "llAlluAruuluArldArdrrru", 1, 1,
+    { "CHANGING ROOM", "YOU CAN ONLY MATCH ONE KIND OF GROUND AT A TIME. PRESS LB TO UNDO A TURN, AS OFTEN AS YOU LIKE.", "llAlluArurrru", "llAlluAruuluArldArdrrru", 1, 1,
       "#########  #########"
       "##..#####  ##-*#####"
       "##ww##D##  ##--##D##"
@@ -21,7 +21,7 @@ static const LevelDef LEVELS[] = {
       "##...ww##  ##----@##"
       "###..####  ###^-####"
       "#########  #########" },
-    { "COAT FOR COAT", "CHANGE WHERE NOBODY IS LOOKING.", "urrdArrdAldldAddArrd", "urrdArrdAldldAddArrAuuAllAddArrd", 2, 1,
+    { "CHANGE OF COLOUR", "CHANGE COLOUR WHERE NOTHING CAN SEE YOU.", "urrdArrdAldldAddArrd", "urrdArrdAldldAddArrAuuAllAddArrd", 2, 1,
       "##ccc####  ##---####"
       "##c#www##  ##@#---##"
       "#####..##  #####--##"
@@ -48,7 +48,7 @@ static const LevelDef LEVELS[] = {
       "####..cc#  ####---<#"
       "#www.rcc#  #--@----#"
       "#ww#rr###  #--#--###" },
-    { "GOOD TIMING", "BARRACUDA SWIM TO AND FRO. HOLD RB TO SEE WHERE THEY LOOK NEXT. PRESS A TO WAIT.", "uldAAruluull", "uldAddllururArAuluull", 0, 1,
+    { "GOOD TIMING", "BARRACUDA SWIM BACK AND FORTH. HOLD RB TO SEE WHERE THEY WILL LOOK NEXT. PRESS A TO WAIT A TURN.", "uldAAruluull", "uldAddllururArAuluull", 0, 1,
       "#########  #########"
       "###Dww###  ###D-d###"
       "#####.###  #####-###"
@@ -57,7 +57,7 @@ static const LevelDef LEVELS[] = {
       "##wwww###  ##----###"
       "##wwww###  ##-*--###"
       "#########  #########" },
-    { "BE THE WALL", "A BARRACUDA THAT BUMPS INTO YOU, UNSEEING, TURNS BACK.", "AuAulAdrdddd", "AuAuudlAdArdAddd", 2, 1,
+    { "BE THE WALL", "IF YOU ARE HIDDEN, A BARRACUDA THAT BUMPS INTO YOU WILL TURN ROUND.", "AuAulAdrdddd", "AuAuudlAdArdAddd", 2, 1,
       "##cc#####  ##--#####"
       "##ccc#w##  ##---#*##"
       "####ccw##  ####---##"
@@ -66,7 +66,7 @@ static const LevelDef LEVELS[] = {
       "######c##  ######u##"
       "######c##  ######-##"
       "######D##  ######D##" },
-    { "BEHIND ITS BACK", "NOBODY SEES THROUGH A FISH.", "dddrAllAddrArddAuulldd", "dlAlrrddrAllddrArddAuulldd", 1, 1,
+    { "BEHIND ITS BACK", "FISH BLOCK THE VIEW OF ANYTHING BEHIND THEM.", "dddrAllAddrArddAuulldd", "dlAlrrddrAllddrArddAuulldd", 1, 1,
       "###ww####  ###-@####"
       "##www####  ##*--####"
       "###ww####  ###--####"
@@ -93,7 +93,7 @@ static const LevelDef LEVELS[] = {
       "###c#####  ###-#####"
       "##cc#####  ##-d#####"
       "#Dcc#####  #D--#####" },
-    { "OVER HERE", "YOU HAVE LEARNT TO FLASH! PRESS B: WHOEVER IS IN LINE WITH YOU TURNS TO LOOK.", "luAulBrurrdrdd", "luAuuuAuldBrdrrdrdd", 0, 0,
+    { "OVER HERE", "YOU CAN NOW FLASH! PRESS B AND ANY CREATURE IN LINE WITH YOU WILL TURN TO LOOK.", "luAulBrurrdrdd", "luAuuuAuldBrdrrdrdd", 0, 0,
       "#########  #########"
       "##..#####  ##*-#####"
       "##..#####  ##--#####"
@@ -102,7 +102,7 @@ static const LevelDef LEVELS[] = {
       "###w##.##  ###-##-##"
       "###..#D##  ###-@#D##"
       "#########  #########" },
-    { "BACK TO BACK", "BE DRESSED FOR IT BEFORE YOU FLASH.", "urArBldABurrrdrrru", "urArBldABurrrAdBulAuuudddBrdrrru", 2, 0,
+    { "BACK TO BACK", "MATCH THE GROUND BEFORE YOU FLASH, BECAUSE THEY WILL LOOK STRAIGHT AT YOU.", "urArBldABurrrdrrru", "urArBldABurrrAdBulAuuudddBrdrrru", 2, 0,
       "#########  #########"
       "###.#####  ###*#####"
       "###.#####  ###-#####"
@@ -111,7 +111,7 @@ static const LevelDef LEVELS[] = {
       "cwwwcc..#  @-<^----#"
       "#########  #########"
       "#########  #########" },
-    { "WHISTLE", "A BARRACUDA THAT TURNS TO LOOK KEEPS SWIMMING THAT WAY.", "BrArBdABrBdAuAlulldddd", "BrArBdABrrArudBdlBlululldddd", 2, 0,
+    { "WHISTLE", "A FLASH MAKES A BARRACUDA TURN TOWARDS YOU AND KEEP SWIMMING THAT WAY.", "BrArBdABrBdAuAlulldddd", "BrArBdABrrArudBdlBlululldddd", 2, 0,
       "#########  #########"
       "#cww##w##  #@--##*##"
       "#c#..ww##  #-#----##"
@@ -129,7 +129,7 @@ static const LevelDef LEVELS[] = {
       "#####cw##  #####--##"
       "#www#cw##  #*--#--##"
       "##wwccc##  ##--l@-##" },
-    { "THE LONG WATCH", "AN EEL NEVER MOVES. WEAR THE GROUND IT WATCHES AND YOU CAN SWIM RIGHT PAST ITS NOSE.", "lBulAlBArrABuldAldlAlluluuruuluu", "lBulAlBArrABuAruBdldAlldllluluuruuluu", 3, 0,
+    { "THE LONG WATCH", "EELS NEVER MOVE. MATCH THE GROUND IN FRONT OF ONE AND YOU CAN SWIM RIGHT PAST IT.", "lBulAlBArrABuldAldlAlluluuruuluu", "lBulAlBArrABuAruBdldAlldllluluuruuluu", 3, 0,
       "#D#######  #D#######"
       "#r#######  #-#######"
       "#rr######  #--######"
@@ -138,7 +138,7 @@ static const LevelDef LEVELS[] = {
       "#rr###ccc  #-^###---"
       "#rr##..rr  #--##----"
       "##rrr..rr  ##--l-<-@" },
-    { "DINNER BELL", "PARROTFISH NEVER LOOK FOR YOU. THEY EAT CORAL, LEAVE SAND, AND COME TO A FLASH.", "BdAAAuArAluu", "BdAAuArrBruldlluu", 2, 0,
+    { "DINNER BELL", "PARROTFISH ARE HARMLESS. THEY EAT CORAL, LEAVE SAND BEHIND, AND SWIM TOWARDS A FLASH.", "BdAAAuArAluu", "BdAAuArrBruldlluu", 2, 0,
       "#########  #########"
       "#########  #########"
       "##D##..##  ##D##--##"
@@ -147,7 +147,7 @@ static const LevelDef LEVELS[] = {
       "#ww######  #--######"
       "#########  #########"
       "#########  #########" },
-    { "A SANDY TRAIL", "CORAL THAT IS EATEN IS GONE FOR GOOD.", "rBddrBrurBlArAurrur", "rBddrrBrddBlrAuAuuurrur", 1, 0,
+    { "A SANDY TRAIL", "EATEN CORAL NEVER GROWS BACK.", "rBddrBrurBlArAurrur", "rBddrrBrddBlrAuAuuurrur", 1, 0,
       "##..#####  ##--#####"
       "##..#c#.D  ##S-#-#-D"
       "#ww#cc...  #@-#----<"
@@ -183,7 +183,7 @@ static const LevelDef LEVELS[] = {
       "rr#wwwww#  --#----@#"
       "###ww####  ###--####"
       "#########  #########" },
-    { "ROLLING STONE", "SWIM AT A BOULDER TO PUSH IT. NOBODY SEES THROUGH STONE.", "drdldlurulllAdlluu", "drdldddddluruuulurulllAdlluu", 3, 0,
+    { "ROLLING STONE", "SWIM INTO A BOULDER TO PUSH IT. BOULDERS BLOCK THE VIEW.", "drdldlurulllAdlluu", "drdldddddluruuulurulllAdlluu", 3, 0,
       "#D####r##  #D####@##"
       "....rrrrr  >-----o--"
       "....#rrrr  ----#----"
@@ -192,7 +192,7 @@ static const LevelDef LEVELS[] = {
       "######w##  ######-##"
       "#####ww##  #####--##"
       "#####ww##  #####*-##" },
-    { "MIND THE GAP", "A BOULDER FILLS A TRENCH, AND BECOMES SLATE.", "rdddAruudlAuurrrrrr", "rrArddrddBlluuulurrrrrr", 3, 0,
+    { "MIND THE GAP", "PUSH A BOULDER INTO A TRENCH TO FILL IT. IT TURNS INTO SLATE YOU CAN SWIM OVER.", "rdddAruudlAuurrrrrr", "rrArddrddBlluuulurrrrrr", 3, 0,
       "#########  #########"
       "###..#ww#  ###--#--#"
       "rr...~wD#  @------D#"
@@ -228,7 +228,7 @@ static const LevelDef LEVELS[] = {
       "rrr#ccc##  ---#---##"
       "rr##cc###  --##--###"
       "#########  #########" },
-    { "THE LANTERN", "A LANTERNFISH TURNS A QUARTER EVERY TURN. HOLD RB TO SEE WHERE IT LOOKS NEXT.", "ulAldlBluuruAuuAuul", "uBrrArrBlllAllAldlBluuruAuuAuul", 0, 0,
+    { "THE LANTERN", "A LANTERNFISH MAKES A QUARTER TURN EVERY TURN. HOLD RB TO SEE WHERE IT WILL LOOK NEXT.", "ulAldlBluuruAuuAuul", "uBrrArrBlllAllAldlBluuruAuuAuul", 0, 0,
       "Dw#######  D-#######"
       "#w#######  #-#######"
       "#w#######  #-#######"
@@ -273,7 +273,7 @@ static const LevelDef LEVELS[] = {
       "ww~ww#.##  ----o#-##"
       "##.www~D#  ##-----D#"
       "##.w#####  ##-N#####" },
-    { "BLANK PAGE", "PALE SAND TAKES THE COLOUR OF THE FIRST COAT TO TOUCH IT, AND KEEPS IT.", "uAdllddddllAlBrrAluulllAlBruAuurru", "uAdlllAdurAddddllAlBrrAluulllAlBruAuurru", 0, 0,
+    { "BLANK PAGE", "PALE SAND TAKES ON YOUR COLOUR THE FIRST TIME YOU TOUCH IT, AND KEEPS IT FOR GOOD.", "uAdllddddllAlBrrAluulllAlBruAuurru", "uAdlllAdurAddddllAlBrrAluulllAlBruAuurru", 0, 0,
       "##.D####w  ##vD####-"
       "#....###w  #----###-"
       "#..##c_..  #--##---@"
@@ -318,7 +318,7 @@ static const LevelDef LEVELS[] = {
       "#w.###r#w  #-<###-#-"
       "ww#..#.##  --#--#-##"
       "#cc....D#  #--->--D#" },
-    { "INK", "AN INK SAC BURSTS WHEN YOU TOUCH IT. NOBODY SEES INTO THE CLOUD, OR THROUGH IT. THE DOTS COUNT ITS TURNS.", "rAruAuulAullllAdBuruuABdABdldlluulu", "rAruAuulAuuuurddldllllAdBuruuABdABdldlluulu", 1, 0,
+    { "INK", "TOUCH AN INK SAC TO BURST IT. NOTHING CAN SEE INTO OR THROUGH THE INK. THE DOTS SHOW HOW MANY TURNS IT LASTS.", "rAruAuulAullllAdBuruuABdABdldlluulu", "rAruAuulAuuuurddldllllAdBuruuABdABdldlluulu", 1, 0,
       "####.##ww  ####-##-*"
       "Dwww.##ww  Dv---##--"
       "..#wwwwww  --#>-----"
@@ -354,7 +354,7 @@ static const LevelDef LEVELS[] = {
       "##ww#..#w  ##>-#^-#-"
       "###cccccc  ###---w--"
       "###D##ccc  ###D##*--" },
-    { "A STONE'S THROW", "A BOULDER BURSTS A SAC TOO.", "urrArBluABdArBllABllArdruruurulllAlluluur", "urrArBluABdArBllABllArdruruurulllAlluldddlddruuuuruluur", 3, 0,
+    { "A STONE'S THROW", "BOULDERS CAN BURST INK SACS TOO.", "urrArBluABdArBllABllArdruruurulllAlluluur", "urrArBluABdArBllABllArdruruurulllAlluldddlddruuuuruluur", 3, 0,
       "##cD#####  ##-D#####"
       "##c###.##  ##-###v##"
       "#ccc##.#c  #---##-#-"
@@ -363,7 +363,7 @@ static const LevelDef LEVELS[] = {
       "ccc#.#ccc  ---#-#vo<"
       "ccc#.rrww  ---#-----"
       "ccc##rr#w  --*##@i#-" },
-    { "DOWNSTREAM", "A CURRENT CARRIES YOU ONE SPACE EVERY TURN. THERE IS NOTHING TO WEAR IN IT.", "uuAurrrBllluABddABldAdBrrruuulul", "uuAururururrABlAdlBldlluABddABldAdBrrruuulul", 1, 0,
+    { "DOWNSTREAM", "A CURRENT MOVES YOU ONE SPACE EVERY TURN. YOU CANNOT HIDE IN IT.", "uuAurrrBllluABddABldAdBrrruuulul", "uuAururururrABlAdlBldlluABddABldAdBrrruuulul", 1, 0,
       "Dc####..w  D-####---"
       "ccww#..ww  v---#--*<"
       "cc<<...##  -^----<##"
@@ -390,7 +390,7 @@ static const LevelDef LEVELS[] = {
       "#w###r.<.  #-###>--*"
       "Dww<#r.##  D---#--##"
       "###<rr###  ###---###" },
-    { "SPECIAL DELIVERY", "A CURRENT CARRIES BOULDERS TOO.", "rrrBlldlulABuuluuuABdrdldrrAdAuuuBluABdrddddrrdrrrrrd", "rrrBlldlulABuuluuuABdrdldrrAdAuuuBluABdrddddrrdrrrrruAulllAuBdrddd", 2, 0,
+    { "SPECIAL DELIVERY", "CURRENTS MOVE BOULDERS TOO.", "rrrBlldlulABuuluuuABdrdldrrAdAuuuBluABdrddddrrdrrrrrd", "rrrBlldlulABuuluuuABdrdldrrAdAuuuBluABdrddddrrdrrrrruAulllAuBdrddd", 2, 0,
       "..#######  -v#######"
       "rr###c###  --###-###"
       "rrw##cc##  ---##--##"
@@ -408,7 +408,7 @@ static const LevelDef LEVELS[] = {
       "ccwww~...  -o--<----"
       "www#...#D  --v#--^#D"
       "wwww.^^##  -------##" },
-    { "IN AND OUT", "THE GARDEN CHANGES EVERY THIRD TURN. BUDS ARE WEED, OPEN FLOWERS ARE CORAL.", "ullAdlBluAlBruArBlddAuuuuurrrrrdrdr", "ullAdlBluAlBruArBlddAuuuuurArdurrrdrdr", 0, 0,
+    { "IN AND OUT", "THE GARDEN CHANGES EVERY THREE TURNS. BUDS COUNT AS WEED. OPEN FLOWERS COUNT AS CORAL.", "ullAdlBluAlBruArBlddAuuuuurrrrrdrdr", "ullAdlBluAlBruArBlddAuuuuurArdurrrdrdr", 0, 0,
       "##.......  ##-------"
       "c#.......  -#-------"
       "cc.....##  -------##"
@@ -453,7 +453,7 @@ static const LevelDef LEVELS[] = {
       "...b#rrrD  ----#---D"
       "#..##rrr#  #--##---#"
       "#..####r#  #--####-#" },
-    { "ROUND THE CORNER", "A MIRROR SHELL BENDS A LOOK, AND A FLASH. PUSH IT LIKE A BOULDER.", "dddrrArBruArBldAlBruArrAuurr", "dddrrArBruArBldAlBruArrArdBullldAurrurru", 0, 0,
+    { "ROUND THE CORNER", "MIRROR SHELLS TURN A CREATURE'S VIEW ROUND A CORNER, AND YOUR FLASH TOO. YOU CAN PUSH THEM.", "dddrrArBruArBldAlBruArrAuurr", "dddrrArBruArBldAlBruArrArdBullldAurrurru", 0, 0,
       "####...##  ####---##"
       "####..#.#  ####--#v#"
       "####.##.#  ####-##-#"
@@ -498,7 +498,7 @@ static const LevelDef LEVELS[] = {
       "ccccwwww#  >-----/-#"
       "#ccc##www  #---##---"
       "##ccD####  ##--D####" },
-    { "DO AS I DO", "THE MIMIC SWIMS WHICHEVER WAY YOU DO. NOBODY SEES THROUGH IT.", "uAuudlllAlBldddArdBruAllABuulluul", "uAuudlllAlBldddArdBruAllABuulAuddAuluul", 0, 0,
+    { "DO AS I DO", "THE MIMIC COPIES EVERY MOVE YOU MAKE. IT BLOCKS THE VIEW, SO USE IT AS A SHIELD.", "uAuudlllAlBldddArdBruAllABuulluul", "uAuudlllAlBldddArdBruAllABuulAuddAuluul", 0, 0,
       "#ww######  #--######"
       "#w####c#c  #-####-#-"
       "Dw#..#ccc  D-#--#---"
@@ -507,7 +507,7 @@ static const LevelDef LEVELS[] = {
       "##w..###.  ##--<###@"
       "##ww..##.  ##^---##-"
       "####ww###  ####--###" },
-    { "KEEP BETWEEN US", "", "uABlBdAlAllrBrrArBlBuAdAluuluuurrdr", "uABlBdAlAllrBrrArBlBuAdAluuluuAurrddur", 3, 0,
+    { "STAY BEHIND IT", "", "uABlBdAlAllrBrrArBlBuAdAluuluuurrdr", "uABlBdAlAllrBrrArBlBuAdAluuluuAurrddur", 3, 0,
       "####wwww#  ####----#"
       "#c##wwww#  #-##----#"
       "ccc#wwww#  ---#----#"

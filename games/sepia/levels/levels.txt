@@ -4,7 +4,7 @@
 name FIRST COAT
 skin .
 noflash
-text EELS WATCH IN A STRAIGHT LINE. PRESS A TO WEAR THE GROUND YOU ARE ON.
+text EELS SEE IN A STRAIGHT LINE. PRESS A TO CHANGE COLOUR AND MATCH THE GROUND YOU ARE ON.
 #########  #########
 ###...###  ###--*###
 ###.#.###  ###-#-###
@@ -17,7 +17,7 @@ text EELS WATCH IN A STRAIGHT LINE. PRESS A TO WEAR THE GROUND YOU ARE ON.
 name CHANGING ROOM
 skin w
 noflash
-text ONE COAT AT A TIME. LB TAKES A TURN BACK, AS OFTEN AS YOU LIKE.
+text YOU CAN ONLY MATCH ONE KIND OF GROUND AT A TIME. PRESS LB TO UNDO A TURN, AS OFTEN AS YOU LIKE.
 #########  #########
 ##..#####  ##-*#####
 ##ww##D##  ##--##D##
@@ -27,10 +27,10 @@ text ONE COAT AT A TIME. LB TAKES A TURN BACK, AS OFTEN AS YOU LIKE.
 ###..####  ###^-####
 #########  #########
 
-name COAT FOR COAT
+name CHANGE OF COLOUR
 skin c
 noflash
-text CHANGE WHERE NOBODY IS LOOKING.
+text CHANGE COLOUR WHERE NOTHING CAN SEE YOU.
 ##ccc####  ##---####
 ##c#www##  ##@#---##
 #####..##  #####--##
@@ -68,7 +68,7 @@ name GOOD TIMING
 skin .
 noflash
 need wait
-text BARRACUDA SWIM TO AND FRO. HOLD RB TO SEE WHERE THEY LOOK NEXT. PRESS A TO WAIT.
+text BARRACUDA SWIM BACK AND FORTH. HOLD RB TO SEE WHERE THEY WILL LOOK NEXT. PRESS A TO WAIT A TURN.
 #########  #########
 ###Dww###  ###D-d###
 #####.###  #####-###
@@ -82,7 +82,7 @@ name BE THE WALL
 skin c
 noflash
 need body
-text A BARRACUDA THAT BUMPS INTO YOU, UNSEEING, TURNS BACK.
+text IF YOU ARE HIDDEN, A BARRACUDA THAT BUMPS INTO YOU WILL TURN ROUND.
 ##cc#####  ##--#####
 ##ccc#w##  ##---#*##
 ####ccw##  ####---##
@@ -96,7 +96,7 @@ name BEHIND ITS BACK
 skin w
 noflash
 need fishshade
-text NOBODY SEES THROUGH A FISH.
+text FISH BLOCK THE VIEW OF ANYTHING BEHIND THEM.
 ###ww####  ###-@####
 ##www####  ##*--####
 ###ww####  ###--####
@@ -135,7 +135,7 @@ need body fishshade
 name OVER HERE
 skin .
 need flasheel
-text YOU HAVE LEARNT TO FLASH! PRESS B: WHOEVER IS IN LINE WITH YOU TURNS TO LOOK.
+text YOU CAN NOW FLASH! PRESS B AND ANY CREATURE IN LINE WITH YOU WILL TURN TO LOOK.
 #########  #########
 ##..#####  ##*-#####
 ##..#####  ##--#####
@@ -148,7 +148,7 @@ text YOU HAVE LEARNT TO FLASH! PRESS B: WHOEVER IS IN LINE WITH YOU TURNS TO LOO
 name BACK TO BACK
 skin c
 need flasheel
-text BE DRESSED FOR IT BEFORE YOU FLASH.
+text MATCH THE GROUND BEFORE YOU FLASH, BECAUSE THEY WILL LOOK STRAIGHT AT YOU.
 #########  #########
 ###.#####  ###*#####
 ###.#####  ###-#####
@@ -161,7 +161,7 @@ cwwwcc..#  @-<^----#
 name WHISTLE
 skin c
 need flashfish
-text A BARRACUDA THAT TURNS TO LOOK KEEPS SWIMMING THAT WAY.
+text A FLASH MAKES A BARRACUDA TURN TOWARDS YOU AND KEEP SWIMMING THAT WAY.
 #########  #########
 #cww##w##  #@--##*##
 #c#..ww##  #-#----##
@@ -186,7 +186,7 @@ need flashfish fishshade
 name THE LONG WATCH
 skin r
 need flashfish flasheel
-text AN EEL NEVER MOVES. WEAR THE GROUND IT WATCHES AND YOU CAN SWIM RIGHT PAST ITS NOSE.
+text EELS NEVER MOVE. MATCH THE GROUND IN FRONT OF ONE AND YOU CAN SWIM RIGHT PAST IT.
 #D#######  #D#######
 #r#######  #-#######
 #rr######  #--######
@@ -199,7 +199,7 @@ text AN EEL NEVER MOVES. WEAR THE GROUND IT WATCHES AND YOU CAN SWIM RIGHT PAST 
 name DINNER BELL
 skin c
 need eat flashfish
-text PARROTFISH NEVER LOOK FOR YOU. THEY EAT CORAL, LEAVE SAND, AND COME TO A FLASH.
+text PARROTFISH ARE HARMLESS. THEY EAT CORAL, LEAVE SAND BEHIND, AND SWIM TOWARDS A FLASH.
 #########  #########
 #########  #########
 ##D##..##  ##D##--##
@@ -212,7 +212,7 @@ text PARROTFISH NEVER LOOK FOR YOU. THEY EAT CORAL, LEAVE SAND, AND COME TO A FL
 name A SANDY TRAIL
 skin w
 need eat
-text CORAL THAT IS EATEN IS GONE FOR GOOD.
+text EATEN CORAL NEVER GROWS BACK.
 ##..#####  ##--#####
 ##..#c#.D  ##S-#-#-D
 #ww#cc...  #@-#----<
@@ -261,7 +261,7 @@ rr#wwwww#  --#----@#
 name ROLLING STONE
 skin r
 need push stoneshade
-text SWIM AT A BOULDER TO PUSH IT. NOBODY SEES THROUGH STONE.
+text SWIM INTO A BOULDER TO PUSH IT. BOULDERS BLOCK THE VIEW.
 #D####r##  #D####@##
 ....rrrrr  >-----o--
 ....#rrrr  ----#----
@@ -274,7 +274,7 @@ text SWIM AT A BOULDER TO PUSH IT. NOBODY SEES THROUGH STONE.
 name MIND THE GAP
 skin r
 need fill
-text A BOULDER FILLS A TRENCH, AND BECOMES SLATE.
+text PUSH A BOULDER INTO A TRENCH TO FILL IT. IT TURNS INTO SLATE YOU CAN SWIM OVER.
 #########  #########
 ###..#ww#  ###--#--#
 rr...~wD#  @------D#
@@ -322,7 +322,7 @@ rr##cc###  --##--###
 
 name THE LANTERN
 skin .
-text A LANTERNFISH TURNS A QUARTER EVERY TURN. HOLD RB TO SEE WHERE IT LOOKS NEXT.
+text A LANTERNFISH MAKES A QUARTER TURN EVERY TURN. HOLD RB TO SEE WHERE IT WILL LOOK NEXT.
 Dw#######  D-#######
 #w#######  #-#######
 #w#######  #-#######
@@ -385,7 +385,7 @@ ww~ww#.##  ----o#-##
 name BLANK PAGE
 skin .
 need pale
-text PALE SAND TAKES THE COLOUR OF THE FIRST COAT TO TOUCH IT, AND KEEPS IT.
+text PALE SAND TAKES ON YOUR COLOUR THE FIRST TIME YOU TOUCH IT, AND KEEPS IT FOR GOOD.
 ##.D####w  ##vD####-
 #....###w  #----###-
 #..##c_..  #--##---@
@@ -446,7 +446,7 @@ ww#..#.##  --#--#-##
 name INK
 skin w
 need ink
-text AN INK SAC BURSTS WHEN YOU TOUCH IT. NOBODY SEES INTO THE CLOUD, OR THROUGH IT. THE DOTS COUNT ITS TURNS.
+text TOUCH AN INK SAC TO BURST IT. NOTHING CAN SEE INTO OR THROUGH THE INK. THE DOTS SHOW HOW MANY TURNS IT LASTS.
 ####.##ww  ####-##-*
 Dwww.##ww  Dv---##--
 ..#wwwwww  --#>-----
@@ -495,7 +495,7 @@ c##r#cc#w  w##-#--#-
 name A STONE'S THROW
 skin r
 need ink push
-text A BOULDER BURSTS A SAC TOO.
+text BOULDERS CAN BURST INK SACS TOO.
 ##cD#####  ##-D#####
 ##c###.##  ##-###v##
 #ccc##.#c  #---##-#-
@@ -508,7 +508,7 @@ ccc##rr#w  --*##@i#-
 name DOWNSTREAM
 skin w
 need 
-text A CURRENT CARRIES YOU ONE SPACE EVERY TURN. THERE IS NOTHING TO WEAR IN IT.
+text A CURRENT MOVES YOU ONE SPACE EVERY TURN. YOU CANNOT HIDE IN IT.
 Dc####..w  D-####---
 ccww#..ww  v---#--*<
 cc<<...##  -^----<##
@@ -545,7 +545,7 @@ Dww<#r.##  D---#--##
 name SPECIAL DELIVERY
 skin c
 need carry push
-text A CURRENT CARRIES BOULDERS TOO.
+text CURRENTS MOVE BOULDERS TOO.
 ..#######  -v#######
 rr###c###  --###-###
 rrw##cc##  ---##--##
@@ -570,7 +570,7 @@ wwww.^^##  -------##
 name IN AND OUT
 skin .
 need breath
-text THE GARDEN CHANGES EVERY THIRD TURN. BUDS ARE WEED, OPEN FLOWERS ARE CORAL.
+text THE GARDEN CHANGES EVERY THREE TURNS. BUDS COUNT AS WEED. OPEN FLOWERS COUNT AS CORAL.
 ##.......  ##-------
 c#.......  -#-------
 cc.....##  -------##
@@ -631,7 +631,7 @@ r_rrr...#  -----<--#
 name ROUND THE CORNER
 skin .
 need flashbend
-text A MIRROR SHELL BENDS A LOOK, AND A FLASH. PUSH IT LIKE A BOULDER.
+text MIRROR SHELLS TURN A CREATURE'S VIEW ROUND A CORNER, AND YOUR FLASH TOO. YOU CAN PUSH THEM.
 ####...##  ####---##
 ####..#.#  ####--#v#
 ####.##.#  ####-##-#
@@ -692,7 +692,7 @@ ccccwwww#  >-----/-#
 name DO AS I DO
 skin .
 need mimic mimicshade
-text THE MIMIC SWIMS WHICHEVER WAY YOU DO. NOBODY SEES THROUGH IT.
+text THE MIMIC COPIES EVERY MOVE YOU MAKE. IT BLOCKS THE VIEW, SO USE IT AS A SHIELD.
 #ww######  #--######
 #w####c#c  #-####-#-
 Dw#..#ccc  D-#--#---
@@ -702,7 +702,7 @@ wwc...ccc  >-*m-----
 ##ww..##.  ##^---##-
 ####ww###  ####--###
 
-name KEEP BETWEEN US
+name STAY BEHIND IT
 skin r
 need mimic mimicshade
 ####wwww#  ####----#
