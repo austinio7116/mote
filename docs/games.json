@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated": "2026-12-26T08:46:00+00:00",
+ "generated": "2026-12-27T18:28:21+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
    "id": "stowaway",
    "name": "Stowaway",
    "author": "austinio7116",
-   "version": "0.6.0",
+   "version": "0.7.2",
    "abi": 47,
-   "size": 951900,
-   "sha256": "c822df5e6f343b57d319bc12661223d7b93ced1c36ed48ad319b8a2425d00bc0",
+   "size": 1008424,
+   "sha256": "005eaa581272ded5b0957128d7b824146b5562b954a6479c88d0e01721a8f57b",
    "file": "games/Stowaway.mote",
    "icon": "img/gallery/stowaway-icon.png",
    "thumb": "img/gallery/stowaway-1.png",
@@ -23,26 +23,26 @@
     "img/gallery/stowaway-6.png"
    ],
    "tag": "A roguelike platformer on a colony ship",
-   "desc": "You are a passenger on a colony ship that has reached its planet, but the computer running it refuses to land. The stowaways, small creatures from the planet below, have woken you up. Fight your way down 16 decks, switch the computer off and take them home. The decks are different every time you play, and nothing carries over between runs. Strike, bomb and climb your way through overgrown, flooded, burning and infested decks, with three minutes to finish each one before the hull breaks open. Break tanks to flood a room or spill lava, blow holes in the walls, and rescue stowaways for extra hearts. There are 28 gadgets to find, including a jetpack, a freeze ray, a grapple and two linked portals, about 25 kinds of creature, laser traps, secrets on the decks, five bosses and a hidden route with a different ending. If you quit, you carry on from the start of the deck you were on. Controls: D-pad run, climb and crouch · A jump · B strike or use your tool · RB bomb · LB rope · UP doors, buy and swap · MENU pause and map.",
+   "desc": "You are a passenger on a colony ship that has reached its planet, but the computer running it refuses to land. The stowaways, small creatures from the planet below, have woken you up. Fight your way down 16 decks, switch the computer off and take them home. The decks are different every time you play, and nothing carries over between runs. Strike, bomb and climb your way through overgrown, flooded, burning and infested decks, with three minutes to finish each one before the hull breaks open. Break tanks to flood a room or spill lava, blow holes in the walls, and rescue stowaways for extra hearts. There are 28 gadgets to find, including a jetpack, a freeze ray, a grapple and two linked portals, about 25 kinds of creature, laser traps, secrets on the decks, five bosses and a hidden route with a different ending. New in 0.7: a background sound for every kind of deck, new sound effects, tools and weapons that can be aimed up and down and used on ladders, a new glider, and boss fixes. If you quit, you carry on from the start of the deck you were on. Controls: D-pad run, climb and crouch · A jump · B strike or use your tool · RB bomb · LB rope · UP doors, buy and swap · MENU pause and map.",
    "guide": "stowaway-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_stowaway.so",
-     "size": 1186824,
-     "sha256": "5da0ee6b9a976e4e512b8ffa65bfa6e421d8497810994cc6cf0eb158adc231c2"
+     "size": 1244896,
+     "sha256": "e29b25c9a25e1e731451505d79feabd756973a4b8be3d46adc71de3f2359d107"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_stowaway.so",
-     "size": 1244368,
-     "sha256": "edf39e3311bd0094e3d869f974c8e4c93974fd0e79bf086c864b281cd2d41d4c"
+     "size": 1304740,
+     "sha256": "89b6f907a03c68d3429373fe046c77241e233cec118a2b945767e460bc7f6eaf"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_stowaway.so",
-     "size": 1118176,
-     "sha256": "62567d356fb57629e70c273fec66d46c32e320c7885348fffc365229c2302d5a"
+     "size": 1179656,
+     "sha256": "fd6a1fef0ebb36c0f7e6402f0acdae2e2926d372280474ae0f197a2ee90b0e4a"
     }
    }
   },
@@ -93,10 +93,10 @@
    "id": "fairway",
    "name": "Fairway",
    "author": "austinio7116",
-   "version": "0.26.4",
+   "version": "0.31.2",
    "abi": 47,
-   "size": 1044724,
-   "sha256": "c819edc138f133c69e07432895ea231a713517e5c1630d43e76dc664a8e6ba36",
+   "size": 1048244,
+   "sha256": "fadf01e8904eacab0acec48e136a0b3d962b061346fd11c37656a14215780121",
    "file": "games/Fairway.mote",
    "icon": "img/gallery/fairway-icon.png",
    "thumb": "img/gallery/fairway-1.png",
@@ -109,26 +109,26 @@
     "img/gallery/fairway-6.png"
    ],
    "tag": "Golf seen from above: seven big courses, random ones, a career and a roguelike tour",
-   "desc": "A golf game seen from above, with seven courses of 18 holes and as many random ones as you like. The ground has real hills, so the slope changes how far the ball flies and which way it rolls, and trees, wind and water all matter. Play a round alone or against 31 golfers at four levels, by stroke play, match play or skins. Work through a career on three tours, enter single events, or play for America or Europe in the Atlantic Cup. In Rogue Links you cross four worlds collecting cards that do impossible things to a golf ball, with bosses on the way. Choose 14 clubs from 20, pick one of sixteen golfers, watch replays, and follow your statistics, your handicap and 128 achievements.",
+   "desc": "A golf game seen from above, with seven courses of 18 holes and as many random ones as you like. The ground has real hills, so the slope changes how far the ball flies and which way it rolls, and trees, wind and water all matter. Play a round alone or against 31 golfers at four levels, by stroke play, match play or skins. Work through a career on three tours, enter single events, or play for America or Europe in the Atlantic Cup. In Rogue Links you cross four worlds collecting cards that do impossible things to a golf ball, with bosses on the way. New in 0.31: favourite courses, longer random courses with 24 new kinds of hole, trees that are no longer copies of each other, new shot sounds, music in the menus and birdsong and waves on the course. Choose 14 clubs from 20, pick one of sixteen golfers, watch replays, and follow your statistics, your handicap and 128 achievements.",
    "guide": "fairway-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_fairway.so",
-     "size": 1442192,
-     "sha256": "16c342bfd6693a02073662fbdbdd84e719b97f63d514cf04da9ae8657b9b8471"
+     "size": 1485208,
+     "sha256": "aba400ccc89636a6860e9e53cccec51b032786aa2f718f028aae188fbc44057a"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_fairway.so",
-     "size": 1452656,
-     "sha256": "ee4b3c9ef964ab0f8b2e383925a912b0b79c3f3be91058350d8b47a2faaf1f14"
+     "size": 1499360,
+     "sha256": "4ed4f67dd26566524a1f726f1ef1ce090b1c45db030654cecf397af851f7303f"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_fairway.so",
-     "size": 1276904,
-     "sha256": "a3a0650b9415bcff03ae392092726637eb92966c78b7ff3519059e70248bb6db"
+     "size": 1289448,
+     "sha256": "76de2a913edbe6ce739f619e5530a713bcd4fcc25855d7805d3f710b572ddb70"
     }
    }
   },
@@ -222,10 +222,10 @@
    "id": "gemroad",
    "name": "The Gem Road",
    "author": "austinio7116",
-   "version": "0.1.2",
+   "version": "0.4.2",
    "abi": 47,
-   "size": 548020,
-   "sha256": "98f4bc7c9d50b1f1b57ead15105ce37325baac8ef31cb52f8df68bd7d6921b1d",
+   "size": 662016,
+   "sha256": "6831caca58ac6dee9f0ddf2865245dfceef3fd87fd5bec6c9be21f5b11985d35",
    "file": "games/TheGemRoad.mote",
    "icon": "img/gallery/gemroad-icon.png",
    "thumb": "img/gallery/gemroad-1.png",
@@ -238,26 +238,26 @@
     "img/gallery/gemroad-6.png"
    ],
    "tag": "A match-three journey round the world",
-   "desc": "Your grandmother walked the Gem Road once, and came home with a map, a notebook and a cabinet with 24 empty places. Now the map is yours. Follow it through 21 real places, from the amber beaches of the Baltic to Labrador, and match real gemstones on 210 levels. Every stone has a power of its own: sapphires shine out in six rays, jade drops through anything, pearls grow while they wait, fire opals leap from stone to stone. Swap two set stones to set off both. Dig through rock, clay, ice, sand and geodes, free the Great Stone of each place and put it in your cabinet, where you can read about it. Controls: D-pad move, A and a direction to swap two stones, B put down or go back, RB tools, MENU pause and music.",
+   "desc": "Your grandmother walked the Gem Road once, and came home with a map, a notebook and a cabinet with 24 empty places. Now the map is yours. Follow it through 21 real places, from the amber beaches of the Baltic to Labrador, and match real gemstones on 210 levels. Every stone has a power of its own: sapphires shine out in six rays, jade drops through anything, pearls grow while they wait, fire opals leap from stone to stone. Swap two set stones to set off both. Dig through rock, clay, ice, sand and geodes, free the Great Stone of each place and put it in your cabinet, where you can read about it. New in 0.4: all 21 places and every stone have been drawn again, with new music on the road and a background sound for each place. Your saved journey carries on. Controls: D-pad move, A and a direction to swap two stones, B put down or go back, RB tools, MENU pause and music.",
    "guide": "gemroad-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_gemroad.so",
-     "size": 618456,
-     "sha256": "abdeee8cb70f4dca6ac3a974c436b9016a611079745f8c027e862841a4bd45d5"
+     "size": 733760,
+     "sha256": "40ea4d54aa452a91965ee58111140d65694c7bfc748a9f08b56587c7566c2e94"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_gemroad.so",
-     "size": 617424,
-     "sha256": "d1879737f04e498183e556733fabff7da91af2c49bb3c75e016593489302b28e"
+     "size": 729820,
+     "sha256": "320c0b413f2403f65e43c1988e9d4414155093265ceeda77fe7eb94229bad7aa"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_gemroad.so",
-     "size": 606312,
-     "sha256": "d560d57898e552fed053b3a552a0b3f71289a57571b38bb2936670de12102cb9"
+     "size": 725304,
+     "sha256": "0bf18f891ac7c78978028f67144cf3c4eda3272ce958b8fc505ef530bad1e4dc"
     }
    }
   },

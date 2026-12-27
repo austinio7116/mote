@@ -1,46 +1,25 @@
-/* What each thing sounds like: short recipes (assets/<name>.sfx, written by design/sounds.py) laid over each other. synth.inc plays them. */
+/* What each thing sounds like. The background and the notes: amb.inc. Nearly everything else: foley.inc, made from the recipes chosen in design/recipes*.txt (design/fol_bake.py -> foley_notes.h).
+ * Two are still recipes of the older kind (assets/<name>.sfx, played by synth.inc): the bounce and the spit. */
 #include "synth.inc"
-#include "step.sfx.h"
-#include "jump.sfx.h"
 #include "leap.sfx.h"
-#include "land.sfx.h"
-#include "grab.sfx.h"
-#include "swing.sfx.h"
-#include "hit.sfx.h"
-#include "break.sfx.h"
-#include "boom.sfx.h"
-#include "thud.sfx.h"
 #include "ding.sfx.h"
-#include "dong.sfx.h"
-#include "hurt.sfx.h"
-#include "rope.sfx.h"
-#include "hook.sfx.h"
-#include "fuse.sfx.h"
-#include "menu.sfx.h"
-#include "hiss.sfx.h"
-#include "pour.sfx.h"
 #include "splash.sfx.h"
-#include "shot.sfx.h"
-#include "click.sfx.h"
-#include "flame.sfx.h"
 #include "boing.sfx.h"
-#include "croak.sfx.h"
-#include "flap.sfx.h"
-#include "growl.sfx.h"
-#include "roar.sfx.h"
-#include "breath.sfx.h"
-#include "surge.sfx.h"
-#include "gulp.sfx.h"
-typedef struct { const MoteSfx *s; float v, at; } Layer;
-enum { S_STEP, S_JUMP, S_LEAP, S_LAND, S_GRAB, S_SWING, S_HIT, S_BREAK, S_BOOM, S_COIN, S_BIG, S_HURT, S_ROPE, S_HOOK, S_FUSE, S_MENU, S_STOMP, S_WIN, S_ROAR, S_SURGE, S_GULP, S_HISS, S_POUR, S_SPLASH, S_GLASS, S_THUD, S_SHOT, S_CLICK, S_FLAME, S_BOING, S_CROAK, S_SPIT, S_FLAP, S_GROWL, S_SCRAPE, NSND };
-static const Layer SND[NSND][4] = {
-    [S_STEP] = {{ &step_sfx, .5f, 0 }}, [S_JUMP] = {{ &jump_sfx, .45f, 0 }}, [S_LEAP] = {{ &leap_sfx, .45f, 0 }}, [S_LAND] = {{ &land_sfx, .8f, 0 }}, [S_GRAB] = {{ &grab_sfx, .4f, 0 }, { &step_sfx, .6f, 0 }}, [S_SWING] = {{ &swing_sfx, .6f, 0 }},
-    [S_HIT] = {{ &hit_sfx, .9f, 0 }}, [S_BREAK] = {{ &break_sfx, .7f, 0 }, { &ding_sfx, .15f, .02f }}, [S_BOOM] = {{ &boom_sfx, .62f, 0 }, { &thud_sfx, .5f, 0 }}, [S_COIN] = {{ &ding_sfx, .3f, 0 }, { &dong_sfx, .3f, .06f }}, [S_BIG] = {{ &ding_sfx, .35f, 0 }, { &dong_sfx, .35f, .08f }, { &ding_sfx, .3f, .16f }, { &dong_sfx, .35f, .24f }},
-    [S_HISS] = {{ &hiss_sfx, .4f, 0 }}, [S_POUR] = {{ &pour_sfx, .4f, 0 }}, [S_SPLASH] = {{ &splash_sfx, .55f, 0 }}, [S_GLASS] = {{ &break_sfx, .3f, 0 }, { &ding_sfx, .22f, 0 }, { &dong_sfx, .16f, .04f }}, [S_THUD] = {{ &thud_sfx, .6f, 0 }, { &land_sfx, .5f, 0 }}, [S_SHOT] = {{ &shot_sfx, .4f, 0 }}, [S_CLICK] = {{ &click_sfx, .35f, 0 }}, [S_FLAME] = {{ &flame_sfx, .4f, 0 }}, [S_BOING] = {{ &boing_sfx, .5f, 0 }}, [S_CROAK] = {{ &croak_sfx, .4f, 0 }},
-    [S_SPIT] = {{ &leap_sfx, .3f, 0 }, { &splash_sfx, .25f, .03f }}, [S_FLAP] = {{ &flap_sfx, .4f, 0 }}, [S_ROAR] = {{ &roar_sfx, .5f, 0 }, { &breath_sfx, .5f, .02f }, { &thud_sfx, .3f, 0 }}, [S_SURGE] = {{ &surge_sfx, .6f, 0 }}, [S_GULP] = {{ &gulp_sfx, .55f, 0 }}, [S_GROWL] = {{ &growl_sfx, .5f, 0 }}, [S_SCRAPE] = {{ &land_sfx, .35f, 0 }, { &pour_sfx, .3f, 0 }},
-    [S_HURT] = {{ &hurt_sfx, .5f, 0 }, { &hit_sfx, .7f, 0 }}, [S_ROPE] = {{ &rope_sfx, .6f, 0 }}, [S_HOOK] = {{ &hook_sfx, .4f, 0 }}, [S_FUSE] = {{ &fuse_sfx, .25f, 0 }}, [S_MENU] = {{ &menu_sfx, .4f, 0 }}, [S_STOMP] = {{ &hit_sfx, .8f, 0 }, { &leap_sfx, .4f, .02f }}, [S_WIN] = {{ &jump_sfx, .4f, 0 }, { &ding_sfx, .4f, .12f }, { &dong_sfx, .4f, .24f }},
-};
-static struct { const MoteSfx *s; float v, t; } s_wait[12];
-static float s_last[NSND];      /* the same sound twice in a moment is one sound */
-static NOINL void sfx(int id, float v) { if (s_last[id] > 0 && fabsf(s_time - s_last[id]) < .07f) return; s_last[id] = s_time; for (int i = 0; i < 4 && SND[id][i].s; i++) { const Layer *l = &SND[id][i]; if (l->at <= 0) { syn_play(l->s, l->v * v); continue; } for (int j = 0; j < 12; j++) if (!s_wait[j].s) { s_wait[j].s = l->s; s_wait[j].v = l->v * v; s_wait[j].t = l->at; break; } } }
-static void sfx_tick(float dt) { for (int j = 0; j < 12; j++) if (s_wait[j].s && (s_wait[j].t -= dt) <= 0) { syn_play(s_wait[j].s, s_wait[j].v); s_wait[j].s = 0; } }
+enum { S_STEP, S_JUMP, S_LEAP, S_LAND, S_THUD, S_LEDGE, S_LINE, S_PICK, S_ROPE, S_HOOK, S_SWING, S_HIT, S_STOMP, S_CLINK, S_HURT, S_BREAK, S_GLASS, S_BOOM, S_FUSE, S_TICK, S_BOING, S_FLAME, S_BOLT, S_BEAM, S_STEAM, S_SHOCK, S_SCRAPE, S_LATCH, S_CRACK, S_SPLASH, S_DROP, S_POUR, S_GULP, S_WARN, S_CROAK, S_COO, S_SPIT, S_FLAP, S_CLOTH, S_GROWL, S_ROAR, S_ALARM, S_SURGE, S_COIN, S_BIG, S_WIN, S_MOVE, S_CHOOSE, S_NO, NSND };      /* THUD: a long fall. LEDGE, LINE: caught by hand. STEP: one foot a little louder than the other, always quiet */
+#include "foley.inc"
+#include "foley_notes.h"
+/* The game only asks; the sound side begins them (as in synth.inc) */
+static struct { uint8_t id; float v; } s_folask[16]; static volatile uint8_t s_folasked, s_folbegun; static float s_folb[32]; static int s_folhave;
+static int sound_fill(int16_t *out, int n) {
+    n = syn_fill(out, n); if (!s_fol) return n; while (s_folbegun != s_folasked) { __sync_synchronize(); const int a = s_folbegun % 16, id = s_folask[a].id; fol_begin(FOL[id].k, FOL[id].n, FOL[id].gain * s_folask[a].v, FOL[id].vary); __sync_synchronize(); s_folbegun++; }
+    for (int i = 0; i < n; i++) { if (!s_folhave) { memset(s_folb, 0, sizeof s_folb); fol_fill(s_folb); s_folhave = 32; } int v = out[i] + (int)(s_folb[32 - s_folhave--] * 16000), a = v < 0 ? -v : v; if (a > 22000) { a = 22000 + (a - 22000) / 3; if (a > 32000) a = 32000; v = v < 0 ? -a : a; } out[i] = (int16_t)v; } return n;
+}
+/* the room you are in: how long it rings, how dull its walls are, how much of it is heard */
+static const float WALLS[12][3] = { { .74f, .6f, .22f }, { .84f, .4f, .36f }, { .78f, .5f, .28f }, { .89f, .4f, .42f }, { .76f, .62f, .26f }, { .88f, .55f, .38f }, { .86f, .22f, .36f }, { .92f, .6f, .46f }, { .8f, .5f, .2f }, { .84f, .55f, .3f }, { .6f, .7f, .12f }, { .8f, .55f, .28f } };
+static void sound_start(void) { fol_memory(); fol_room(WALLS[0][0], WALLS[0][1], WALLS[0][2]); if (mote->audio_set_stream) mote->audio_set_stream(sound_fill); }
+static float s_last[NSND], s_spitat;      /* the same sound twice in a moment is one sound */
+static NOINL void sfx(int id, float v) {
+    if (s_last[id] > 0 && fabsf(s_time - s_last[id]) < .07f) return; s_last[id] = s_time; if (id == S_STEP) { static uint8_t foot; v = (foot ^= 1) ? 1.15f : .85f; } if (id == S_BOING) { syn_play(&boing_sfx, .15f * v); return; } if (id == S_SPIT) { syn_play(&leap_sfx, .09f * v); s_spitat = s_time + .03f; return; }
+    const uint8_t h = s_folasked; if (!FOL[id].n || (uint8_t)(h - s_folbegun) >= 16) return; s_folask[h % 16].id = (uint8_t)id; s_folask[h % 16].v = v; __sync_synchronize(); s_folasked = (uint8_t)(h + 1);
+}
+static void sfx_tick(float dt) { (void)dt; if (s_spitat > 0 && s_time >= s_spitat) { s_spitat = 0; syn_play(&splash_sfx, .075f); } const int w = s_ambwant < 12 ? s_ambwant : 0; fol_room(WALLS[w][0], WALLS[w][1], WALLS[w][2]); }

@@ -62,7 +62,7 @@ static HOT(height) float height(float x, float y, float *gx, float *gy) {
 typedef struct { int16_t x, y; uint8_t kind, flip, deep, r, top; } Tree;      /* the foot; deep: other trees stand in front, so its lower half is in their shade; r: half yards of crown, 0 = a ball does not notice it; top: half yards of height */
 #define MAXTREE 900
 #define PROF 12
-static Tree *s_tree; static int s_ntree; static uint8_t s_prof[96][PROF + 1];      /* for each plant: how wide it is in twelve steps from the foot up, 32 = widest; then the step where the crown begins */
+static Tree *s_tree; static int s_ntree; static uint8_t (*s_prof)[PROF + 1];      /* for each plant: how wide it is in twelve steps from the foot up, 32 = widest; then the step where the crown begins */
 static uint32_t s_shade[MAXROWS]; static uint16_t s_from[MAXROWS + 1]; static float s_treemax; static void plant_all(void);      /* s_shade: a bit for every 8 x 8 yards with a crown over it; s_from: the first tree in each row */
 enum { B_REST, B_FLY, B_ROLL, B_IN, B_WET, B_OUT };
 enum { EV_LAND = 1, EV_TREE = 2, EV_LIP = 4, EV_IN = 8, EV_WET = 16, EV_OUT = 32, EV_TRUNK = 64, EV_LEAF = 128 };

@@ -9,5 +9,5 @@ static NOINL void holes_draw(uint16_t *fb) {
 }
 static NOINL void breach_hud(uint16_t *fb) {
     if (!timed() || s_banner > 0) return; char b[12]; int s = (int)ceilf(s_left), red = s_left < 30, on = !red || fmodf(s_time, .6f) < .4f; if (s_left > 0) { b[0] = (char)('0' + s / 60); b[1] = ':'; b[2] = (char)('0' + s % 60 / 10); b[3] = (char)('0' + s % 10); b[4] = 0; if (on) say(fb, 3, 13, red ? RGB(255, 96, 110) : s_left < 60 ? RGB(255, 224, 110) : RGB(176, 190, 226), b); } else if (on) say(fb, 3, 13, RGB(255, 96, 110), "BREACH");
-    if (s_msgt > 0) { if (s_msg) mid(fb, 24, s_msg > 40 ? RGB(255, 224, 110) : RGB(255, 120, 130), s_msg > 40 ? "THE HULL HOLDS ONE MORE MINUTE" : "30 SECONDS UNTIL THE HULL GIVES WAY"); else { words(fb, 20, RGB(255, 110, 120), "HULL BREACH"); mid(fb, 34, RGB(255, 236, 200), "GET TO THE EXIT!"); } }
+    if (s_msgt > 0) { if (s_msg) mid(fb, 24, s_msg > 40 ? RGB(255, 224, 110) : RGB(255, 120, 130), s_msg > 40 ? "HULL BREAKS IN ONE MINUTE" : "HULL BREAKS IN 30 SECONDS"); else { words(fb, 20, RGB(255, 110, 120), "HULL BREACH"); mid(fb, 34, RGB(255, 236, 200), "GET TO THE EXIT!"); } }
 }

@@ -1,0 +1,5 @@
+# Landings, round four: no noise at all (his word: the jump and land sounds have too much noise in them).
+@ land4 | You land | LAND .6 | -40 | You
+1 H 0 175 hull .045 .8 ; H .016 262 hull .028 .35 ; H .034 415 hull .018 .14
+2 H 0 415 hull .030 .8 ; H .022 520 hull .022 .4
+3 G 0 392 262 .08 1

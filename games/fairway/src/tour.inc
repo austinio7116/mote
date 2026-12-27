@@ -7,7 +7,7 @@
 #include "rival.inc"
 #pragma GCC pop_options
 #pragma GCC push_options
-#pragma GCC optimize("O2")
+#pragma GCC optimize("Os")
 #include "face.inc"
 #pragma GCC pop_options
 #define NWORLD 4
@@ -85,7 +85,7 @@ static void note(const char *t, uint16_t c) { say(t, c, 1.6f); }
 #pragma GCC pop_options
 static void look_at(float *x, float *y) { if (s_go > .22f) { const Pt b = along(web_find(R.row - 1, s_from_col, R.row >= ROWS ? 0 : s_msel), (s_go - .22f) / .71f); *x = CL(b.x - 64, 0, 128); *y = CL(b.y - 60, 0, WROWS * 8 - 106); return; } const Pt q = spot(R.row >= ROWS ? ROWS : R.row, s_msel), p = R.row ? spot(R.row - 1, s_go > 0 ? s_from_col : R.col) : spot(-1, 0); *x = CL((q.x * 2 + p.x) / 3 - 64, 4, 124); *y = CL(R.row >= ROWS ? q.y - 52 : q.y - 44, 0, WROWS * 8 - 106); }
 static void map_on(void) { s_state = ST_TMAP; s_t = 0; s_go = 0; s_peek = 0; map_make(); s_msel = 0; if (R.row >= ROWS) s_msel = R.col; else while (s_msel < COLS - 1 && !open_(s_msel)) s_msel++; magic_off(); rsave(); }
-static void world_course(void) { uint8_t k[NKNOB] = { 0 }; k[K_LAND] = (uint8_t)(land_of(R.world) + 1); k[K_WATER] = (uint8_t)(R.world == 3 ? 0 : 3); s_sv.course = 2; made((int)(hashr(3, 3) % NMADE) + 1, k); }
+static void world_course(void) { uint8_t k[NKNOB] = { 0 }; k[K_LAND] = (uint8_t)(land_of(R.world) + 1); k[K_WATER] = (uint8_t)(R.world == 3 ? 0 : 3); s_sv.course = 2; made((int)(hashr(3, 3) % NMADE) + 1 + (R.wide > 1 ? NEWMADE : 0), k); }
 static void map_ready(void) { map_pics(); s_onmap = 1; map_on(); float x, y; look_at(&x, &y); s_mapx = x; s_mapy = y;
 #ifdef MOTE_HOST
     if (getenv("FW_MAPDUMP")) { static uint16_t fb[128 * 128], all[256 * WROWS * 8]; for (y = 0; y < WROWS * 8; y += 64) for (x = 0; x < 256; x += 128) { const float X = s_mapx, Y = s_mapy; s_mapx = x; s_mapy = y; map_band(fb, 0, 128); for (int j = 0; j < 64; j++) memcpy(all + ((int)y + j) * 256 + (int)x, fb + j * 128, 256); s_mapx = X; s_mapy = Y; } FILE *o = fopen("map.raw", "wb"); fwrite(all, 512, WROWS * 8, o); fclose(o); }
@@ -126,7 +126,7 @@ static void enter_stop(int type) {
     if (type == N_SHOP) { s_awbuys = 0; for (int i = 0; i < 3; i++) s_buy[i] = draw_item(1, i ? -1 : (int)(rf() * 2.99f), s_buy, i); s_state = ST_TSHOP; rsave(); return; } s_event = type == N_REST ? 0 : event_at(R.row, R.col); s_state = ST_TEVENT; rsave(); }
 static void tour_end(void) { s_inhole = 0; s_grav0 = GRAV; s_onmap = 0; magic_off(); for (int i = 0; i < NCLUB; i++) s_ck[i] = 1; set_bag(my_bag()); s_mark = s_calm = 1; s_gfly = GRAV; s_tour = 0; s_nmore = 0; s_sayt = 0; s_trick = 0; leave(); }
 static void tour_on(void) { s_tour = 1; s_prac = 1; s_keep = s_sv; s_golfer = 0; s_sv.golfer = 0; s_sv.light = 0; }
-static void tour_new(void) { const uint8_t b = R.best, w = R.wins; const uint8_t n = R.runs; memset(&R, 0, sizeof R); R.best = b; R.wins = w; R.runs = (uint8_t)(n + 1); R.on = 1; R.wide = 1; R.money = 30; R.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)) | 1;
+static void tour_new(void) { const uint8_t b = R.best, w = R.wins; const uint8_t n = R.runs; memset(&R, 0, sizeof R); R.best = b; R.wins = w; R.runs = (uint8_t)(n + 1); R.on = 1; R.wide = 2; R.money = 30; R.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)) | 1;
 #ifdef MOTE_HOST
     if (getenv("FW_TOUR")) { R.seed = (uint32_t)atoi(getenv("FW_TOUR")) * 7919u + 1; s_rnd = R.seed; if (getenv("FW_WORLD")) R.world = (uint8_t)atoi(getenv("FW_WORLD")); if (getenv("FW_OVER")) { s_won = atoi(getenv("FW_OVER")); foe_make(); R.on = 0; if (s_won) { R.world = NWORLD; R.wins = 1; } s_state = ST_TOVER; s_t = 0; return; } if (getenv("FW_ROW")) R.row = (uint8_t)atoi(getenv("FW_ROW")); if (R.row) { map_make(); while (R.col < COLS - 1 && !s_node[R.row - 1][R.col]) R.col++; for (int i = 0; i < 8; i++) R.went[i] = R.col; } if (getenv("FW_MONEY")) R.money = (int16_t)atoi(getenv("FW_MONEY")); if (getenv("FW_HAVE")) { const char *q = getenv("FW_HAVE"); if (*q == 'a') memset(R.have, READY, sizeof R.have); else while (*q) { const int i = atoi(q); if (i > 0 && i <= NITEM) R.have[i - 1] = READY; while (*q && *q != ',') q++; if (*q) q++; } } }
 #endif
@@ -221,7 +221,7 @@ static void use(int i) {
     if (i < I_SECOND) { s_arm |= F[i]; s_gfly = s_arm & M_FEATHER ? s_grav0 * .74f : s_grav0; preview(); return; } if (i < I_MAGNET) { if (i == I_STEER) s_steer = 1; else if (i == I_SLOW) s_slow = 1; else if (s_nfly < 8) s_fly[s_nfly++] = (uint8_t)i; return; }
     MG.on = 1; if (MG.cup < 1) MG.cup = 1; switch (i) {
     case I_MAGNET: MG.magnet = 1; break; case I_GIANT: MG.cup = 4; break; case I_TWOFLAGS: MG.two = 1; MG.x2 = H->pin[s_pin ^ 1][0]; MG.y2 = H->pin[s_pin ^ 1][1]; if (hypotf(MG.x2 - s_pinx, MG.y2 - s_piny) < 2) MG.x2 += 4; break; case I_FUNNEL: dip_at(s_pinx, s_piny, 13, 1.9f); break;
-    case I_LUMBER: { const float sn = sinf(s_s.aim), cs = cosf(s_s.aim); int n = 0; for (int k = 0; k < s_ntree; k++) { Tree *t = &s_tree[k]; const float dx = t->x - s_x, dy = t->y - s_y, along = dx * sn - dy * cs, side = fabsf(dx * cs + dy * sn); if (along > -4 && along < s_ldist + 20 && side < 9 + t->r * .5f && !(t->flip & 6)) { t->r = 0; t->flip |= 4; if (n++ < 6) puff(t->x, t->y, 3, 6, 6, RGB(150, 112, 74), RGB(104, 172, 76)); } } sfx(S_TRUNK, 1); sfx(S_LEAVES, 1); break; }
+    case I_LUMBER: { const float sn = sinf(s_s.aim), cs = cosf(s_s.aim); int n = 0; for (int k = 0; k < s_ntree; k++) { Tree *t = &s_tree[k]; const float dx = t->x - s_x, dy = t->y - s_y, along = dx * sn - dy * cs, side = fabsf(dx * cs + dy * sn); if (along > -4 && along < s_ldist + 20 && side < 9 + t->r * .5f && !(t->flip & 6)) { t->r = 0; t->flip |= 4; if (n++ < 6) puff(t->x, t->y, 3, 6, 6, RGB(150, 112, 74), RGB(104, 172, 76)); } } sfx(S_TRUNK, 1); leafy(.6f); break; }
     case I_DROUGHT: MG.dry = 1; MG.ice = 0; magic_ground(); shades(); s_nburst = 0; break; case I_GRASS: MG.grass = 1; magic_ground(); shades(); break; case I_CALM: calm(); break; case I_LOWGRAV: s_grav0 = s_gfly = GRAV * .72f; break; default: place(i); return; }
     if (MG.redo) { relief_all(); MG.redo = 0; } again_aim(); }
 static void bag(int all) { if (s_cm) return; s_all = all; s_nlist = 0; for (int i = 0; i < NITEM; i++) if (all ? have(i) : ITEM[i].type <= TB_HOLE && R.have[i] & READY) s_list[s_nlist++] = i; if (!s_nlist) { if (!all) { note("NO POWERS LEFT", PALE); return; } } s_back = s_state; s_state = ST_TBAG; s_sel = 0; s_t = 0; sfx(S_TICK, 1); }
@@ -239,7 +239,7 @@ static void more_step(void) { for (int i = 0; i < s_nmore; i++) if (ball_moving(
 static int more_moving(void) { for (int i = 0; i < s_nmore; i++) if (ball_moving(&s_more[i])) return 1; return 0; }
 static NOINL void tour_events(int e) {
     const float z = s_b.z - height(s_b.x, s_b.y, 0, 0); static const uint16_t FI = RGB(255, 150, 40), F2 = RGB(255, 220, 90); if (!s_who && e & (EV_TREE | EV_TRUNK | EV_BURN | EV_FELL) && have(I_BARK)) { earn(15); note("BARK COLLECTOR +$15", GOLD); }
-    if (e & EV_BURN) { fx(X_FLAME, s_b.x, s_b.y, 0, FI); sfx(S_LEAVES, 1); puff(s_b.x, s_b.y, z, 14, 8, FI, F2); } if (e & EV_FELL) { fx(X_SMASH, s_b.x, s_b.y, z, RGB(255, 210, 140)); sfx(S_TRUNK, 1); puff(s_b.x, s_b.y, z, 10, 7, RGB(150, 112, 74), RGB(104, 172, 76)); } if (e & EV_SKIP) { fx(X_RING, s_b.x, s_b.y, 0, RGB(200, 236, 255)); sfx(S_SPLASH, .4f); puff(s_b.x, s_b.y, 0, 8, 6, RGB(150, 208, 244), WHITE); }
+    if (e & EV_BURN) { fx(X_FLAME, s_b.x, s_b.y, 0, FI); leafy(.6f); puff(s_b.x, s_b.y, z, 14, 8, FI, F2); } if (e & EV_FELL) { fx(X_SMASH, s_b.x, s_b.y, z, RGB(255, 210, 140)); sfx(S_TRUNK, 1); puff(s_b.x, s_b.y, z, 10, 7, RGB(150, 112, 74), RGB(104, 172, 76)); } if (e & EV_SKIP) { fx(X_RING, s_b.x, s_b.y, 0, RGB(200, 236, 255)); sfx(S_SPLASH, .4f); puff(s_b.x, s_b.y, 0, 8, 6, RGB(150, 208, 244), WHITE); }
     if (e & EV_FREEZE) { fx(X_FROST, s_b.x, s_b.y, 0, WHITE); shades(); s_nburst = 0; sfx(S_GREAT, .5f); puff(s_b.x, s_b.y, 0, 24, 9, RGB(190, 232, 255), WHITE); note("FROZEN!", RGB(190, 232, 255)); } if (e & EV_BOLT) { fx(X_BOLT, s_b.x, s_b.y, 0, WHITE); sfx(S_TRUNK, 1); s_shake = .3f; puff(s_b.x, s_b.y, 2, 18, 10, RGB(255, 250, 160), WHITE); note("LIGHTNING!", RGB(255, 250, 160)); }
     if (e & EV_DIG) { sfx(S_SAND, 1); puff(s_b.x, s_b.y, 0, 14, 7, RGB(130, 92, 60), RGB(92, 64, 44)); } if (e & EV_BANG) { fx(X_BOOM, s_b.x, s_b.y, 0, FI); sfx(S_DRIVE, 1); sfx(S_TRUNK, 1); relief_all(); MG.redo = 0; s_shake = .6f; mote->rumble(1, 250); puff(s_b.x, s_b.y, 1, 30, 14, FI, RGB(92, 64, 44)); note("BOOM!", FI); }
     if (e & EV_BOING) { fx(X_RING, s_b.x, s_b.y, 0, GOLD); sfx(S_GREEN, 1); puff(s_b.x, s_b.y, 0, 8, 6, WHITE, GOLD); } if (e & EV_PORTAL) { fx(X_RING, s_b.x, s_b.y, 1, RGB(200, 130, 255)); fx(X_SMASH, s_b.x, s_b.y, 1, RGB(255, 180, 90)); sfx(S_GREAT, .5f); puff(s_b.x, s_b.y, 1, 16, 8, RGB(190, 120, 255), RGB(255, 170, 80)); s_ntrail = 0; } }

@@ -30,7 +30,7 @@ static void jump(float v, int snd) { h.vy = -v; h.rising = 1; h.want = 0; h.coyo
 /* in water: slow to sink, and a stroke whenever you ask for one; the last of them lifts you out */
 static NOINL void step_swim(void) {
     if (!h.wet) { h.wet = 1; if (h.vy > 60) splash(h.x, h.y - 4, h.vy); h.vy *= .35f; } int mx = in.mx, out = liq(h.x, h.y - 13) != WATER; h.crouch = 0; if (h.h < 13 && room(h.x, h.y, 13)) h.h = 13; if (mx) h.face = (int8_t)mx; h.turning = 0; h.vx = toward(h.vx, mx * 58.f, 420 * STEP);
-    if (h.want > 0) { h.want = 0; h.vy = out ? -205 : -118; h.rising = 1; h.squash = -.12f; h.ground = 0; sfx(S_SPLASH, out ? .6f : .3f); for (int i = 0; i < 3; i++) bit(4, h.x + rnd(-4, 4), h.y - 3, rnd(-10, 10), rnd(-30, -14), rnd(.3f, .8f), RGB(200, 240, 255), 1); }
+    if (h.want > 0) { h.want = 0; h.vy = out ? -205 : -118; h.rising = 1; h.squash = -.12f; h.ground = 0; sfx(S_DROP, out ? 1.4f : .8f); for (int i = 0; i < 3; i++) bit(4, h.x + rnd(-4, 4), h.y - 3, rnd(-10, 10), rnd(-30, -14), rnd(.3f, .8f), RGB(200, 240, 255), 1); }
     if (in.jump && !out && h.vy > -40 && !h.ground) h.vy = toward(h.vy, -44, 500 * STEP); else h.vy = toward(h.vy, in.my > 0 ? 90 : 46, (h.vy < 0 ? 330 : 240) * STEP); if (walk_x(h.vx * STEP)) h.vx = 0; int r = fall_y(h.vy * STEP); if (r < 0) h.vy = 0; h.ground = r > 0; if (r > 0) { h.vy = 0; h.coyote = .09f; } if (rnd(0, 1) < .012f) bit(4, h.x + h.face * 3, h.y - 10, 0, -26, .7f, RGB(220, 246, 255), 1);
     if (in.my < 0 && h.cool <= 0 && h.carry < 0) { float c = climb_at(); if (c >= 0) { h.state = CLIMB; h.rx = c; h.vx = h.vy = 0; h.wet = 0; } }
 }
@@ -39,7 +39,7 @@ static NOINL void step_swim(void) {
 static int lower(void) {
     if (s_small) return 0;
     int s = in.mx ? in.mx : h.vx > 0 ? 1 : -1, fr = cellof(h.y + .5f), co = cellof(h.x), ci = co - s; if (h.carry >= 0 || fabsf(h.y - fr * T) > .05f || solid(co, fr) || thin(co, fr) || thin(co, fr + 1) || at(co, fr) == 'H' || !solid(ci, fr) || (h.x - (s > 0 ? co * T : (co + 1) * T)) * s > 6) return 0;
-    for (int i = 0; i < NROPE; i++) { Rope *r = &s_rope[i]; if (r->on && !r->flying && r->lay == s_lay && cellof(r->x) == co && r->top <= h.y + 1 && r->top + r->len > h.y + 14 && room(r->x, h.y + 13, 13)) { h.state = CLIMB; h.rope = (int8_t)i; h.rx = r->x; h.y += 1.5f; h.crouch = 0; h.h = 13; h.vx = h.vy = 0; h.ground = 0; sfx(S_GRAB, .7f); return 1; } }
+    for (int i = 0; i < NROPE; i++) { Rope *r = &s_rope[i]; if (r->on && !r->flying && r->lay == s_lay && cellof(r->x) == co && r->top <= h.y + 1 && r->top + r->len > h.y + 14 && room(r->x, h.y + 13, 13)) { h.state = CLIMB; h.rope = (int8_t)i; h.rx = r->x; h.y += 1.5f; h.crouch = 0; h.h = 13; h.vx = h.vy = 0; h.ground = 0; sfx(S_LINE, 1); return 1; } }
     float x = s > 0 ? co * T + HALF : (co + 1) * T - HALF; if (!room(x, h.y + 13, 13) || !room(x, h.y + 20, 13)) return 0;      /* one step down is only a step */
     s_wasx = h.x; s_wasy = h.y; s_topx = x; s_topy = h.y + 13; h.face = (int8_t)-s; h.state = HANG; h.t = -.2f; h.vx = h.vy = 0; h.ground = 0; h.coyote = 0; h.rising = 0; h.want = 0; h.crouch = 0; h.h = 13; s_held = 1; sfx(S_STEP, .8f); return 1;
 }
@@ -56,17 +56,17 @@ static void step_free(void) {
     if (r > 0) { h.vy = 0; if (!was && v > 60) { float k = clampf((v - 60) / 190, 0, 1); h.squash = .1f + .2f * k; h.strike = h.strike; dust(h.x, h.y, 3 + (int)(k * 6), 30 + 30 * k, 14 + 10 * k); sfx(S_LAND, .35f + .65f * k); if (h.coyote <= 0) h.t = 0; } h.coyote = .09f; } else h.coyote -= STEP;
     int cx = cellof(h.x); if (h.vy >= 0 && at(cx, cellof(h.y - 1)) == '^' && fmodf(h.y - .01f, T) > 6 && (v > 40 || !was) && !have(G_SPIKE) && (h.safe > 0 || (s_by = 101))) hero_hurt(h.x - h.face, 1);
     if (h.hurt > 0) return;
-    if (in.my < 0 && h.cool <= 0 && h.carry < 0) { float c = climb_at(); if (c >= 0 && (h.vy > -60 || in.up)) { h.state = CLIMB; h.rx = c; h.vx = h.vy = 0; h.crouch = 0; h.h = 13; sfx(S_GRAB, .7f); return; } }
+    if (in.my < 0 && h.cool <= 0 && h.carry < 0) { float c = climb_at(); if (c >= 0 && (h.vy > -60 || in.up)) { h.state = CLIMB; h.rx = c; h.vx = h.vy = 0; h.crouch = 0; h.h = 13; sfx(h.rope >= 0 ? S_LINE : S_LEDGE, 1); return; } }
     if (in.my > 0 && (h.ground || (h.coyote > 0 && h.vy >= 0)) && h.cool <= 0 && h.carry < 0 && at(cx, cellof(h.y + 2)) == 'H') { h.state = CLIMB; h.rope = -1; h.rx = cx * T + 6; h.y += 1.5f; h.crouch = 0; h.h = 13; h.vx = 0; return; }
     if (!h.ground && h.carry < 0 && in.my <= 0 && !s_small) {      /* hands find an edge by themselves */
         int d = h.face; if (mx == -d) return; int c = cellof(h.x + d * (HALF + 1.5f)); float hand = h.y - 13; int row = cellof(hand + 1); float edge = row * T;
         if (mx == d && h.vy > -90) { int f = cellof(h.y - .5f); float e = f * T; if (solid(c, f) && !solid(c, f - 1) && h.y - e < 7 && wall(d, h.y - 5, h.y) && room(c * T + 6, e, 9)) { pull_up(e, d, 1); return; } }      /* feet nearly there: a step up */
-        if (h.cool <= 0 && h.vy > -40 && hand >= edge - 1 && hand <= edge + 4 && solid(c, row) && !solid(c, row - 1) && at(c, row - 1) != '^' && wall(d, hand + 1, hand + 6) && (mx == d || h.vy > 50) && !(room(h.x, edge + 26, 12) == 0 && h.vy < 20 && 0)) { h.y = edge + 13; h.x = d > 0 ? c * T - HALF : (c + 1) * T + HALF; h.state = HANG; s_held = 0; h.t = 0; h.vx = h.vy = 0; h.rising = 0; h.crouch = 0; sfx(S_GRAB, 1); dust(h.x + d * 4, edge, 2, 14, 6); return; }
+        if (h.cool <= 0 && h.vy > -40 && hand >= edge - 1 && hand <= edge + 4 && solid(c, row) && !solid(c, row - 1) && at(c, row - 1) != '^' && wall(d, hand + 1, hand + 6) && (mx == d || h.vy > 50) && !(room(h.x, edge + 26, 12) == 0 && h.vy < 20 && 0)) { h.y = edge + 13; h.x = d > 0 ? c * T - HALF : (c + 1) * T + HALF; h.state = HANG; s_held = 0; h.t = 0; h.vx = h.vy = 0; h.rising = 0; h.crouch = 0; sfx(S_LEDGE, 1); dust(h.x + d * 4, edge, 2, 14, 6); return; }
     }
     if (mx && (h.ground ? in.my < 0 && room(h.x, h.y - 1.5f, 13) : h.vy > -30) && cling(mx) && was) h.y -= 1.5f;
 }
 static void step_hang(void) {
-    if (h.t < 0) { h.t += STEP; float k = h.t < 0 ? 1 + h.t / .2f : 1, a = clampf(k * 1.8f, 0, 1), b = clampf(k * 1.5f - .5f, 0, 1); a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); h.x = s_wasx + (s_topx - s_wasx) * a; h.y = s_wasy + (s_topy - s_wasy) * b; if (h.t >= 0) { h.t = 0; h.x = s_topx; h.y = s_topy; sfx(S_GRAB, 1); dust(h.x + h.face * 4, h.y - 13, 2, 14, 6); } return; } if (in.my <= 0) s_held = 0;
+    if (h.t < 0) { h.t += STEP; float k = h.t < 0 ? 1 + h.t / .2f : 1, a = clampf(k * 1.8f, 0, 1), b = clampf(k * 1.5f - .5f, 0, 1); a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); h.x = s_wasx + (s_topx - s_wasx) * a; h.y = s_wasy + (s_topy - s_wasy) * b; if (h.t >= 0) { h.t = 0; h.x = s_topx; h.y = s_topy; sfx(S_LEDGE, 1); dust(h.x + h.face * 4, h.y - 13, 2, 14, 6); } return; } if (in.my <= 0) s_held = 0;
     int d = h.face; float edge = h.y - 13; h.t += STEP; int c = cellof(h.x + d * (HALF + 1.5f)); if (!solid(c, cellof(edge + 1))) { h.state = FREE; return; }
     if (in.my > 0 && !s_held) { h.cool = 0; if (cling(d)) return; h.state = FREE; h.cool = .22f; h.want = 0; return; } if (h.want > 0 && in.mx == -d) { h.face = (int8_t)-d; h.vx = -d * 92; h.cool = .12f; jump(205, S_LEAP); return; }
     if ((in.up || h.want > 0 || (in.my < 0 && h.t > .14f) || (in.mx == d && h.t > .1f)) && room(c * T + 6, edge, 9)) { h.want = 0; pull_up(edge, d, 0); sfx(S_STEP, 1); } else if (h.want > 0) { h.cool = .2f; jump(224, S_JUMP); }
@@ -75,19 +75,21 @@ static void step_mantle(void) {
     h.t += STEP / (h.quick ? .1f : .23f); float t = h.t > 1 ? 1 : h.t, a = clampf(t * 1.5f, 0, 1), b = clampf(t * 1.8f - .8f, 0, 1); a = a * (2 - a); b = b * b * (3 - 2 * b); h.y = s_wasy + (s_topy - s_wasy) * a; h.x = s_wasx + (s_topx - s_wasx) * b;
     if (h.t >= 1) { h.y = s_topy; h.x = s_topx; h.state = FREE; h.ground = 1; h.coyote = .09f; h.vy = 0; h.vx = in.mx == h.face ? h.face * 70 : 0; if (!room(h.x, h.y, 13)) { h.crouch = 1; h.h = 9; } else { h.crouch = 0; h.h = 13; } sfx(S_STEP, 1); }
 }
+/* a rope that goes on where this ladder or rope stops, above (up) or below */
+static NOINL int next_rope(int up) { for (int i = 0; i < NROPE; i++) { Rope *r = &s_rope[i]; if (i == h.rope || !r->on || r->flying || r->lay != s_lay || fabsf(r->x - h.rx) > 2) continue; float a = r->top + 12, b = r->top + r->len + 9; if (up ? a < h.y - 1 && b >= h.y - 2 : b > h.y + 2 && a <= h.y + 2) { h.rope = (int8_t)i; return 1; } } return 0; }
 static void step_climb(void) {
-    float top, foot; if (h.rope >= 0) { Rope *r = &s_rope[h.rope]; top = r->top + 12; foot = r->top + r->len + 9; if (!r->on) { h.state = FREE; return; } } else { int tx = cellof(h.rx), ty = cellof(h.y - 4); if (at(tx, ty) != 'H') ty = cellof(h.y - 1); if (at(tx, ty) != 'H') ty = cellof(h.y + 2); if (at(tx, ty) != 'H') { h.state = FREE; return; } int a = ty; while (at(tx, a - 1) == 'H') a--; top = a * T; foot = 9999; if (solid(tx, a - 1)) top += 13; }
+    float top, foot; if (h.rope >= 0) { Rope *r = &s_rope[h.rope]; top = r->top + 12; foot = r->top + r->len + 9; if (!r->on) { h.state = FREE; return; } } else { int tx = cellof(h.rx), ty = cellof(h.y - 4); if (at(tx, ty) != 'H') ty = cellof(h.y - 1); if (at(tx, ty) != 'H') ty = cellof(h.y + 2); if (at(tx, ty) != 'H') { if (!next_rope(0)) h.state = FREE; return; } int a = ty; while (at(tx, a - 1) == 'H') a--; top = a * T; foot = 9999; if (solid(tx, a - 1)) top += 13; }
     h.x += (h.rx - h.x) * 22 * STEP; if (in.mx) h.face = in.mx;
     if (h.want > 0) { h.cool = .2f; if (in.my > 0) { h.want = 0; h.state = FREE; h.vy = 20; return; } h.vx = in.mx * 88; jump(in.mx ? 200 : 215, S_LEAP); return; }
-    float v = in.my < 0 ? -66 : in.my > 0 ? 84 : 0, was = h.y; if (v < 0) { h.y += v * STEP; if (hits(h.x - HALF, h.y - 13, h.x + HALF, h.y - 1) && solid(cellof(h.x), cellof(h.y - 13))) h.y = was; if (h.y <= top) { h.y = top; if (h.rope < 0 && !solid(cellof(h.rx), cellof(top) - 1)) { h.state = FREE; h.ground = 1; h.coyote = .09f; h.vy = 0; h.cool = .2f; } } }
-    else if (v > 0) { h.drop = .05f; int r = fall_y(v * STEP); if (r > 0) { h.state = FREE; h.ground = 1; h.coyote = .09f; h.cool = .15f; } else if (h.y > foot || (h.rope < 0 && at(cellof(h.rx), cellof(h.y - 6)) != 'H' && at(cellof(h.rx), cellof(h.y)) != 'H')) { h.state = FREE; h.cool = .15f; } }
+    float v = in.my < 0 ? -66 : in.my > 0 ? 84 : 0, was = h.y; if (v < 0) { h.y += v * STEP; if (hits(h.x - HALF, h.y - 13, h.x + HALF, h.y - 1) && solid(cellof(h.x), cellof(h.y - 13))) h.y = was; if (h.y <= top && !next_rope(1)) { h.y = top; if (h.rope >= 0 && at(cellof(h.rx), cellof(h.y - 4)) == 'H') h.rope = -1; else if (h.rope < 0 && !solid(cellof(h.rx), cellof(top) - 1)) { h.state = FREE; h.ground = 1; h.coyote = .09f; h.vy = 0; h.cool = .2f; } } }
+    else if (v > 0) { h.drop = .05f; int r = fall_y(v * STEP); if (r > 0) { h.state = FREE; h.ground = 1; h.coyote = .09f; h.cool = .15f; } else if (h.y > foot || (h.rope < 0 && at(cellof(h.rx), cellof(h.y - 6)) != 'H' && at(cellof(h.rx), cellof(h.y)) != 'H')) { if (!next_rope(0)) { h.state = FREE; h.cool = .15f; } } }
     float o = h.stride; h.stride += was - h.y; if (h.stride < 0) { h.stride += 4800; o += 4800; } if ((int)(o / 9) != (int)(h.stride / 9)) sfx(S_STEP, .6f); h.vx = h.vy = 0;
 }
 static int ship_hang(void);
 #include "ends.inc"
 /* head over heels, down on the back, one bounce, and then it is quiet. quick: how often the ground has been touched */
 static NOINL void fallen(void) {
-    if (ends_step()) return; h.t += STEP; h.h = 9; h.crouch = 1; int wet = liq(h.x, h.y - 5) == WATER; if (h.quick >= 2) { float was = s_still; s_still += STEP; if (was < 1.32f && s_still >= 1.32f) sfx(S_CLICK, .7f); if (fall_y(2) > 0) return; h.quick = 1; h.vy = 0; }
+    if (ends_step()) return; h.t += STEP; h.h = 9; h.crouch = 1; int wet = liq(h.x, h.y - 5) == WATER; if (h.quick >= 2) { float was = s_still; s_still += STEP; if (was < 1.32f && s_still >= 1.32f) sfx(S_LATCH, .6f); if (fall_y(2) > 0) return; h.quick = 1; h.vy = 0; }
     h.vy = fminf(h.vy + 760 * SLOW * STEP, wet ? 40 : 250); h.vx = toward(h.vx, 0, (h.quick ? 260 : wet ? 200 : 30) * STEP); if (walk_x(h.vx * STEP)) h.vx *= -.4f;
     float v = h.vy; int r = fall_y(h.vy * STEP); if (r < 0) h.vy = 20; if (r <= 0) return; int far = v > 90 && !h.quick; h.quick = far ? 1 : 2; h.vy = far ? -92 : 0; h.vx *= .5f; dust(h.x, h.y, far ? 9 : 4, far ? 64 : 30, far ? 24 : 12); sfx(S_THUD, far ? 1 : .45f); if (far) s_shake = fmaxf(s_shake, .14f);
 }
@@ -112,23 +114,27 @@ static NOINL void hero_step2(void) {
     }
     if (h.strike > .06f && h.strike < .2f && s_tool == G_HAMMER) hammer(); if (in.up && s_iris > .5f && h.ground && h.state == FREE && s_won == 0 && gear_up()) return;
     if (in.up && s_iris > .5f && h.ground && h.state == FREE && s_won == 0) for (int i = 0; i < s_ndoor; i++) if (fabsf(s_door[i].x * T + 6 - h.x) < 7 && fabsf(s_door[i].y * T + T - h.y) < 2) { go_in(1, s_door[i].x * T + 6); return; }      /* dead centre: the walls stand closer on the other side */
-    if (h.state != OUT && h.state != ENTER && s_won == 0 && !s_lay && !s_flip && in.up && (fabsf(h.x - s_exitx) < 6 || (s_x2 && fabsf(h.x - s_x2 * T - 6) < 6)) && fabsf(h.y - s_exity) < 2 ) { if (boss_on()) { sfx(S_MENU, .6f); return; } { int two = s_x2 && fabsf(h.x - s_exitx) >= 6; if (s_x2 && s_deck < 4) s_branch = two; else if (s_x2) { s_deep = two; if (two) s_found |= 1 << 10; } } s_won = 1; s_banner = 0; sfx(S_WIN, 1); pet_home(); go_in(s_course ? 4 : 2, fabsf(h.x - s_exitx) < 6 ? s_exitx : s_x2 * T + 6); }
+    if (h.state != OUT && h.state != ENTER && s_won == 0 && !s_lay && !s_flip && in.up && (fabsf(h.x - s_exitx) < 6 || (s_x2 && fabsf(h.x - s_x2 * T - 6) < 6)) && fabsf(h.y - s_exity) < 2 ) { if (boss_on()) { sfx(S_NO, 1); return; } { int two = s_x2 && fabsf(h.x - s_exitx) >= 6; if (s_x2 && s_deck < 4) s_branch = two; else if (s_x2) { s_deep = two; if (two) s_found |= 1 << 10; } } s_won = 1; s_banner = 0; sfx(S_WIN, 1); pet_home(); go_in(s_course ? 4 : 2, fabsf(h.x - s_exitx) < 6 ? s_exitx : s_x2 * T + 6); }
 }
-static void throw_it(Item *m) { m->state = 1; float up = in.my < 0 ? -240 : -85; m->vx = in.my > 0 ? h.face * 18 : h.face * (in.my < 0 ? 60 : 185) + h.vx * .4f; m->vy = in.my > 0 ? 0 : up; m->x = h.x + h.face * 3; if (hits(m->x - 4, h.y - 11, m->x + 4, h.y - 3)) m->x = h.x; m->y = h.y - (in.my > 0 ? 0 : 5); if (in.my > 0) m->state = 0; h.throwing = .24f; sfx(S_SWING, .8f); }
+static int aloft(void) { return h.state != FREE || !h.ground; }      /* on a ladder, a rope or in the air: DOWN then throws and shoots downwards */
+/* crouched and facing an edge: what is let go of goes over it. 0 if there is no edge, else where it falls */
+static NOINL float over_edge(void) { if (aloft() || in.my <= 0) return 0; int x = cellof(h.x + h.face * 9), ty = cellof(h.y - 4); if (solid(x, ty) || solid(x, ty + 1) || thin(x, ty + 1)) return 0; return x * T + (h.face > 0 ? 5.5f : 6.5f); }
+static void throw_it(Item *m) { float ex = over_edge(); if (ex > 0) { m->state = 1; m->x = ex; m->y = h.y; m->vx = 0; m->vy = 40; h.throwing = .24f; sfx(S_SWING, .6f); return; } m->state = 1; float up = in.my < 0 ? -240 : -85; m->vx = in.my > 0 ? h.face * 18 : h.face * (in.my < 0 ? 60 : 185) + h.vx * .4f; m->vy = in.my > 0 ? 0 : up; m->x = h.x + h.face * 3; if (hits(m->x - 4, h.y - 11, m->x + 4, h.y - 3)) m->x = h.x; m->y = h.y - (in.my > 0 ? 0 : 5); if (in.my > 0) { if (aloft()) m->vy = 210; else m->state = 0; } h.throwing = .24f; sfx(S_SWING, .8f); }
 static void use_hand(void) {
-    if (h.carry >= 0) { Item *m = &s_item[h.carry]; h.carry = -1; throw_it(m); return; } if (h.state != FREE || h.strike > .05f) return;
-    if (h.ground) { int b = -1; float bd = 12; for (int i = 0; i < NITEM; i++) { Item *m = &s_item[i]; float d = fabsf(m->x - h.x - h.face * 4); if (m->lay == s_lay && (m->kind == POT || m->kind == BOMB || m->kind == KEG) && fabsf(m->y - h.y) < 5 && d < bd && (in.my > 0 || d < 8)) { bd = d; b = i; } } if (b >= 0) { h.carry = (int16_t)b; sfx(S_GRAB, 1); h.squash = .1f; return; } }
+    if (h.carry >= 0) { Item *m = &s_item[h.carry]; h.carry = -1; throw_it(m); return; } if ((h.state != FREE && h.state != CLIMB) || h.strike > .05f) return;
+    if (!aloft()) { int b = -1; float bd = 12; for (int i = 0; i < NITEM; i++) { Item *m = &s_item[i]; float d = fabsf(m->x - h.x - h.face * 4); if (m->lay == s_lay && (m->kind == POT || m->kind == BOMB || m->kind == KEG) && fabsf(m->y - h.y) < 5 && d < bd && (in.my > 0 || d < 8)) { bd = d; b = i; } } if (b >= 0) { h.carry = (int16_t)b; sfx(S_PICK, 1); h.squash = .1f; return; } }
     if (s_tool >= 0 && s_tool != G_HAMMER) { fire_tool(); return; }
     h.strike = .26f; h.struck = 0; s_backhit = 0; sfx(S_SWING, 1);
 }
-static void use_bomb(void) { if (s_bombs <= 0 || h.state == MANTLE) { sfx(S_MENU, .5f); return; } Item *m = put(BOMB, h.x, h.y); if (!m) return; s_bombs--; int d = in.my; throw_it(m); if (d == 0) { m->vx = h.face * 120 + h.vx * .5f; m->vy = -120; } m->t = 1.9f; }
+static void use_bomb(void) { if (s_bombs <= 0 || h.state == MANTLE) { sfx(S_NO, 1); return; } Item *m = put(BOMB, h.x, h.y); if (!m) return; s_bombs--; int d = in.my; throw_it(m); if (d == 0) { m->vx = h.face * 120 + h.vx * .5f; m->vy = -120; } m->t = 1.9f; }
 /* the tool is put down, and B is the whip again. It lies there until UP takes it */
-static int put_down(void) { if (s_tool < 0) return 0; Item *m = put(GEAR, h.x, h.y); if (!m) return 0; m->dir = (int8_t)s_tool; m->state = 2; s_tool = -1; h.throwing = .24f; sfx(S_GRAB, .8f); return 1; }
+static int put_down(void) { if (s_tool < 0) return 0; Item *m = put(GEAR, h.x, h.y); if (!m) return 0; m->dir = (int8_t)s_tool; m->state = 2; s_tool = -1; h.throwing = .24f; sfx(S_PICK, .8f); return 1; }
 static void use_rope(void) {
-    if (s_ropes <= 0 || h.state == MANTLE) { sfx(S_MENU, .5f); return; } Rope *r = 0; for (int i = 0; i < NROPE; i++) if (!s_rope[i].on) { r = &s_rope[i]; break; } if (!r) return;
+    if (s_ropes <= 0 || h.state == MANTLE) { sfx(S_NO, 1); return; } Rope *r = 0; for (int i = 0; i < NROPE; i++) if (!s_rope[i].on) { r = &s_rope[i]; break; } if (!r) return;
     int tx = cellof(h.x), ty = cellof(h.y - 4); memset(r, 0, sizeof *r); r->lay = (uint8_t)s_lay;
     if (in.my > 0 && h.ground) for (int k = 0; k < 2; k++) { int d = k ? -h.face : h.face, x = cellof(h.x + d * 9); if (!solid(x, ty) && !solid(x, ty + 1) && !solid(x, ty + 2)) { r->x = x * T + 6; r->top = (ty + 1) * T; r->len = 2; r->full = 2; while (r->full < 110 && !solid(x, cellof(r->top + r->full))) r->full += 1; r->on = 1; s_ropes--; h.throwing = .24f; sfx(S_ROPE, 1); return; } }      /* over the lip, down */
-    int n = 0; while (n < 8 && !solid(tx, ty - 1 - n)) n++; if (!n) { sfx(S_MENU, .5f); return; } r->x = tx * T + 6; r->top = (ty - n) * T; r->y = h.y - 12; r->on = 1; r->flying = 1; s_ropes--; h.throwing = .24f; sfx(S_ROPE, 1);
+    if (in.my > 0 && aloft()) { r->x = h.state == CLIMB ? h.rx : tx * T + 6; r->top = h.y - 12; r->full = 14; r->len = 2; while (r->full < 122 && !solid(tx, cellof(r->top + r->full))) r->full += 1; if (r->full < 24) { sfx(S_NO, 1); return; } r->on = 1; s_ropes--; h.throwing = .24f; sfx(S_ROPE, 1); return; }      /* off a ladder or in the air: down from where you are */
+    int n = 0; while (n < 8 && !solid(tx, ty - 1 - n)) n++; if (!n) { sfx(S_NO, 1); return; } r->x = tx * T + 6; r->top = (ty - n) * T; r->y = h.y - 12; r->on = 1; r->flying = 1; s_ropes--; h.throwing = .24f; sfx(S_ROPE, 1);
 }
 static void neck(float *x, float *y) { *x = h.x - h.face * 1.5f; *y = h.y - (h.crouch ? 6 : h.state == HANG ? 7 : 8); }
 static void scarf_reset(void) { float x, y; neck(&x, &y); for (int i = 0; i < NSC; i++) { s_sc[i].x = s_sc[i].ox = x - i * h.face * 1.2f; s_sc[i].y = s_sc[i].oy = y + i * .8f; } }

@@ -4,8 +4,8 @@ static uint16_t s_bg[128 * 128 + 256]; static int s_bgfor = -1;
 #define BIGN (448 * 56)
 #define ROOM (10 * BIGN)
 static uint8_t *s_room, *s_side; static uint16_t s_bpal[10][256]; static MoteImage s_big[10]; static int8_t s_bigid[10]; static int s_nbig, s_game;
-static uint8_t s_hud[4608 + 512], s_mini[2904 + 512]; static uint16_t s_pal[9][256];
-static MoteImage hudfont_img, gems_img, sets_img, mini_img, things_img, great_img, logo_img, mapsmall_img;
+static uint8_t s_mini[28 * 121 + 512]; static uint16_t s_pal[9][256];
+static MoteImage ui_img, gems_img, sets_img, mini_img, things_img, great_img, logo_img, mapsmall_img;
 /* The colours come out just after the picture, so whatever lies there is filled afterwards. tmp: room for one more like it, used only by pictures whose frames are packed together */
 static void unpack(int id, MoteImage *m, uint8_t *to, uint16_t *pal, uint8_t *tmp) {
     const Pack *p = &PACK[id]; int n = p->format == 2 ? p->w * p->h : p->w * p->h / 2; uint8_t *o = p->mixed ? tmp : to;
@@ -19,8 +19,9 @@ static const MoteImage *big_img(int id) { for (int i = 0; i < s_nbig; i++) if (s
 #define AT_GREAT 86400
 #define AT_BIG 100800
 #define AT_TMP (AT_BIG + BIGN)
+#define AT_UI (AT_TMP + 43200 + 512)
 static void art_game(int most) {      /* the sheets for playing, a few at a time so the music never waits */
-    if (!s_game) { s_game = 1; s_nbig = 0; } for (; s_game < 4 && most > 0; s_game++, most--) { if (s_game == 1) unpack(PK_GEMS, &gems_img, s_room + AT_GEMS, s_pal[3], s_room + AT_TMP); if (s_game == 2) unpack(PK_SETS, &sets_img, s_room + AT_SETS, s_pal[4], s_room + AT_TMP); if (s_game == 3) unpack(PK_GREAT, &great_img, s_room + AT_GREAT, s_pal[5], s_room + AT_TMP); }
+    if (!s_game) { s_game = 1; s_nbig = 0; } for (; s_game < 5 && most > 0; s_game++, most--) { if (s_game == 1) unpack(PK_GEMS, &gems_img, s_room + AT_GEMS, s_pal[3], s_room + AT_TMP); if (s_game == 2) unpack(PK_SETS, &sets_img, s_room + AT_SETS, s_pal[4], s_room + AT_TMP); if (s_game == 3) unpack(PK_GREAT, &great_img, s_room + AT_GREAT, s_pal[5], s_room + AT_TMP); if (s_game == 4) unpack(PK_UI, &ui_img, s_room + AT_UI, s_pal[0], s_room + AT_TMP); }
 }
 static void art_big(int id) { if (s_nbig == 1 && s_bigid[0] == id) return; unpack(PK_BIG00 + id, &s_big[0], s_room + AT_BIG, s_bpal[0], s_room + AT_TMP); s_bigid[0] = (int8_t)id; s_nbig = 1; }
 static void land_load(int p) {      /* unpacked into the back half of its place, then opened out into colours from the front */
@@ -38,7 +39,7 @@ static HOT(world_paint) void world_paint(const Cv *v, int dim) {
 }
 static void art_init(void) {
     s_room = mote->alloc(ROOM + 512); s_side = mote->alloc(8100 + 4800 + 7552 + 512); if (!s_room || !s_side) return; uint8_t *t = (uint8_t *)s_bg;
-    unpack(PK_HUDFONT, &hudfont_img, s_hud, s_pal[0], t); unpack(PK_MINI, &mini_img, s_mini, s_pal[1], t);
+    unpack(PK_MINI, &mini_img, s_mini, s_pal[1], t);
     unpack(PK_THINGS, &things_img, s_side, s_pal[2], t); unpack(PK_LOGO, &logo_img, s_side + 8100, s_pal[7], t); unpack(PK_MAPSMALL, &mapsmall_img, s_side + 12900, s_pal[8], t);
     static const uint8_t T[10] = { RUBY, EMERALD, SAPPHIRE, AMETHYST, TIGER, JADE, MOONSTONE, TOPAZ, OPAL, DIAMOND }; for (int i = 0; i < 10; i++) { unpack(PK_BIG00 + T[i], &s_big[i], s_room + i * BIGN, s_bpal[i], t); s_bigid[i] = (int8_t)T[i]; } s_nbig = 10;
 }

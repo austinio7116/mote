@@ -6,6 +6,18 @@ static void cel_mid(uint16_t *fb, const MoteImage *im, const uint8_t *r, float x
 static void wheel(uint16_t *fb, const MoteImage *im, const uint8_t *r, float X, float Y, float a) { turned(fb, im, r, (int)X - s_cx, (int)Y - s_cy, a, 0, 0); }
 static void chain(uint16_t *fb, const MoteImage *im, const uint8_t *r, float x0, float y0, float x1, float y1, float sag, float gap) { float dx = x1 - x0, dy = y1 - y0; int n = (int)((sqrtf(dx * dx + dy * dy) + sag) / gap); if (n < 1) n = 1; for (int i = 0; i <= n; i++) { float t = (float)i / n; cel_mid(fb, im, r, x0 + dx * t, y0 + dy * t + sag * 4 * t * (1 - t), 0, 0); } }
 static void stars(uint16_t *fb, float x, float y, float w) { for (int i = 0; i < 4; i++) { float a = s_time * 4 + i * 1.571f; int X = (int)(x + w * cosf(a)) - s_cx, Y = (int)(y + w * .28f * sinf(a)) - s_cy; dot(fb, X, Y, RGB(255, 240, 150)); dot(fb, X + 1, Y, RGB(255, 200, 80)); dot(fb, X, Y - 1, RGB(255, 255, 230)); } }
+/* its gun, tilted the way it will shoot; the thin line shows where, and stops flickering when the aim is held */
+static void six_gun(uint16_t *fb, Item *m, int st) {
+    float a = s_g.six.aim, c = cosf(a) * m->dir, s = sinf(a), k = s_g.six.kick * 5, x = s_g.six.ax - c * k, y = s_g.six.ay - s * k; int X = (int)floorf(x + .5f) - s_cx, Y = (int)floorf(y + .5f) - s_cy, held = s_g.six.held;
+    if ((st == 1 && m->t < .45f) || (st == 2 && s_g.six.kick < .5f && s_g.six.t < 1.2f)) { float px = x + c * 18, py = y + s * 18; for (int i = 0; i < 150; i++, px += c, py += s) { if (solid(cellof(px), cellof(py))) { glow(fb, (int)px - s_cx, (int)py - s_cy, 5, RGB(255, 90, 90), held ? 26 : 12); break; } if (held || ((i + (int)(s_time * 60)) & 7) < 4) mix(fb, (int)floorf(px + .5f) - s_cx, (int)floorf(py + .5f) - s_cy, RGB(255, 80, 90), held ? 22 : 13); } }
+    turned(fb, &big6_img, C6_GUN, X, Y, -a, m->dir > 0, 0); int mx = X + (int)(c * 17), my = Y + (int)(s * 17); if (held) glow(fb, mx, my, 8, RGB(255, 170, 130), 24); if (s_g.six.kick > .45f) { glow(fb, mx + (int)(c * 4), my + (int)(s * 4), 14, RGB(255, 130, 100), 28); for (int i = -5; i <= 5; i++) { mix(fb, mx + (int)(c * 4) + i, my + (int)(s * 4), RGB(255, 246, 224), 30 - abs(i) * 3); mix(fb, mx + (int)(c * 4), my + (int)(s * 4) + i, RGB(255, 246, 224), 30 - abs(i) * 3); } }
+}
+/* a bolt of light, lying along the way it flies: x, y is its head */
+static void bolt_draw(uint16_t *fb, const Item *m) {
+    float l = sqrtf(m->vx * m->vx + m->vy * m->vy) + .01f, c = m->vx / l, s = m->vy / l; glow(fb, (int)(m->x - c * 5) - s_cx, (int)(m->y - s * 5) - s_cy, 10, RGB(255, 70, 80), 15);
+    for (int i = 0; i < 26; i++) { float q = i * .5f, x = m->x + c * (1 - q) - s_cx, y = m->y + s * (1 - q) - s_cy; int k = 32 - i; for (int e = -1; e <= 1; e += 2) mix(fb, (int)floorf(x - s * e * 1.1f + .5f), (int)floorf(y + c * e * 1.1f + .5f), RGB(255, 72, 84), i < 2 ? 12 : k * 2 / 3); mix(fb, (int)floorf(x + .5f), (int)floorf(y + .5f), i < 16 ? RGB(255, 250, 236) : RGB(255, 150, 130), k); }
+}
+static void wave_draw(uint16_t *fb, float wx, uint16_t hi, uint16_t mid, uint16_t lo) { int X = (int)wx - s_cx, Y = (int)FLOORY - s_cy; glow(fb, X, Y - 4, 13, mid, 16); for (int k = -7; k <= 7; k++) { int H = 11 - abs(k) - (abs(k * 5 + (int)(s_time * 30)) % 4); for (int j = 0; j < H; j++) mix(fb, X + k, Y - 1 - j, j > H - 3 ? hi : j > H / 2 ? mid : lo, 26); } }
 static void six_draw(uint16_t *fb, Item *m) {
     float F = FLOORY; int st = m->state, dead = s_boss.hp <= 0, top = (int)(F - BELT) - s_cy; if (F - BELT < 0) return;
     for (int x = 0; x < 128; x++) { int X = x + s_cx; if (X < T || X >= (s_lw - 1) * T) continue; int k = (X - (int)(s_time * 30 * (s_g.six.dir ? s_g.six.dir : 1)) + 9000) % 24; static const uint16_t C[5] = { RGB(148, 172, 212), RGB(96, 120, 168), RGB(60, 74, 120), RGB(35, 42, 74), RGB(18, 20, 42) }; for (int j = 0; j < 5; j++) dot(fb, x, top - 5 + j, k < 3 && j > 0 && j < 4 ? RGB(208, 100, 40) : C[j]); }
@@ -14,19 +26,27 @@ static void six_draw(uint16_t *fb, Item *m) {
     if (st != 3 && !dead) glow(fb, (int)bx - s_cx, (int)m->y + 3 - s_cy, 15, RGB(255, 150, 60), 9 + (int)(4 * sinf(s_time * 23)));
     if (w == 3 && st != 3) { for (float y = m->y - 4; y < ay - 12; y += 5) cel_mid(fb, &big6_img, C6_LINK, ax, y, 0, 0); cel(fb, &big6_img, C6_RAM, ax - 15, ay - 13, 0, 256, 0); }
     cel(fb, &big6_img, C6_BODY, bx - 34, by, flip, 256, s_bosshurt > 0); int blink = st == 3 ? (int)(s_time * 9) % 5 < 2 : fmodf(s_time, 3.3f) < .1f; float ex = bx + (flip ? 7 : -7), ey = by + 32, dx = h.x - ex, dy = h.y - 7 - ey, l = sqrtf(dx * dx + dy * dy) + 1; if (!blink && !dead) { cel_mid(fb, &big6_img, C6_EYE, ex + dx / l * 3, ey + dy / l * 3, flip, s_bosshurt > 0); if (st != 3) glow(fb, (int)ex - s_cx, (int)ey - s_cy, 14, RGB(255, 80, 60), st == 1 ? 12 : 5); }
-    if (w && w < 3) { float sx = bx + m->dir * 21, sy = by + 34; chain(fb, &big6_img, C6_LINK, sx, sy, ax, ay, w == 1 ? 6 : 2, 6); if (w == 1) wheel(fb, &big6_img, C6_SAW, ax, ay, s_g.six.spin * m->dir); else { cel(fb, &big6_img, C6_GUN, ax - 16, ay - 11, flip, 256, 0); if (st == 1) glow(fb, (int)ax + m->dir * 16 - s_cx, (int)ay - s_cy, 9, RGB(255, 200, 110), 22 - (int)(m->t * 20)); } }
+    if (w && w < 3) { float sx = bx + m->dir * 21, sy = by + 34; chain(fb, &big6_img, C6_LINK, sx, sy, ax, ay, w == 1 ? 6 : 2, 6); if (w == 1) wheel(fb, &big6_img, C6_SAW, ax, ay, s_g.six.spin * m->dir); else six_gun(fb, m, st); }
     if (st == 3 && !dead) stars(fb, bx, by + 10, 20);
 }
 /* the traps of the Copy lie on top of the floor: a grating in a frame, a lamp at each end that is green, blinks, and is red while the spikes are up */
 static void great_front(uint16_t *fb) {
-    if (!is_boss(s_deck) || s_course || s_boss.kind != LANTERN || !s_boss.m) return; for (int w = 0; w < 2; w++) if (s_g.two.wave[w] > 0 && s_boss.hp > 0) { int X = (int)s_g.two.wave[w] - s_cx, Y = (int)FLOORY - s_cy; glow(fb, X, Y - 4, 13, RGB(255, 170, 80), 16); for (int k = -7; k <= 7; k++) { int H = 11 - abs(k) - (abs(k * 5 + (int)(s_time * 30)) % 4); for (int j = 0; j < H; j++) mix(fb, X + k, Y - 1 - j, j > H - 3 ? RGB(255, 255, 255) : j > H / 2 ? RGB(255, 208, 112) : RGB(255, 144, 56), 26); } } for (int i = 0; i < 4; i++) { float r = s_boss.hp <= 0 ? 0 : two_rise(i); int X = (int)two_trap(i) - s_cx, Y = (int)FLOORY - s_cy, hot = r > .9f, soon = !hot && r > .1f && ((int)(s_time * 16) & 1); if (X < -20 || X > 148) continue; if (hot) glow(fb, X, Y - 5, 17, RGB(255, 60, 90), 11);
+    if (is_boss(s_deck) && !s_course && s_boss.kind == HORN && s_boss.m && s_boss.hp > 0) { for (int w = 0; w < 2; w++) if (s_g.six.wave[w] > 0) wave_draw(fb, s_g.six.wave[w], RGB(255, 255, 255), RGB(172, 204, 248), RGB(96, 130, 200)); return; }
+    if (!is_boss(s_deck) || s_course || s_boss.kind != LANTERN || !s_boss.m) return; for (int w = 0; w < 2; w++) if (s_g.two.wave[w] > 0 && s_boss.hp > 0) wave_draw(fb, s_g.two.wave[w], RGB(255, 255, 255), RGB(255, 208, 112), RGB(255, 144, 56)); for (int i = 0; i < 4; i++) { float r = s_boss.hp <= 0 ? 0 : two_rise(i); int X = (int)two_trap(i) - s_cx, Y = (int)FLOORY - s_cy, hot = r > .9f, soon = !hot && r > .1f && ((int)(s_time * 16) & 1); if (X < -20 || X > 148) continue; if (hot) glow(fb, X, Y - 5, 17, RGB(255, 60, 90), 11);
         for (int j = -1; j < 6; j++) for (int k = -11; k <= 11; k++) dot(fb, X + k, Y + j, j < 0 || k == -11 ? RGB(148, 172, 212) : j == 5 || k == 11 ? RGB(18, 20, 42) : abs(k) > 8 ? (j == 1 || j == 2) ? hot || soon ? RGB(255, 80, 90) : RGB(90, 240, 150) : RGB(60, 74, 120) : j == 0 ? RGB(60, 74, 120) : k % 3 == 0 ? RGB(60, 74, 120) : RGB(10, 10, 24));
         int H = (int)(13 * r); for (int s = -1; s <= 1; s++) for (int j = 0; j < H; j++) { int half = j > H - 5 ? 0 : 1; for (int k = -half; k <= half; k++) dot(fb, X + s * 6 + k, Y - j, k < 0 ? RGB(255, 255, 255) : k > 0 ? RGB(96, 120, 168) : j > H - 5 ? hot ? RGB(255, 170, 160) : RGB(204, 220, 244) : RGB(148, 172, 212)); } }
 }
 /* one picture of the Giant, its middle at X and its soles at Y; made by assets/great/giant.py */
-static NOINL void giant(uint16_t *fb, int k, int X, int Y, int flip, int tall, int lit) {
-    int w = GIANT[k].w, hh = GIANT[k].h, ax = GIANT[k].ax, ay = GIANT[k].ay; const uint8_t *q = GIANT_RUN + GIANT[k].o; for (int j = 0; j < hh; j++) { int a = Y - ((ay - j) * tall >> 8), b = Y - ((ay - j - 1) * tall >> 8);
-        for (int i = 0; i < w;) { int c = *q >> 3, n = (*q++ & 7) + 1; if (!c) { i += n; continue; } uint16_t p = giant_pal[c]; if (lit) p = blend(p, RGB(255, 244, 230), 17); for (; n--; i++) { int x = flip ? X + ax - i : X - ax + i; if ((unsigned)x < 128) for (int y = a; y < b; y++) if ((unsigned)y < 128) fb[y * 128 + x] = p; } } }
+static NOINL void runs_draw(uint16_t *fb, const Runs *r, const uint8_t *q, const uint16_t *pal, int X, int Y, int flip, int tall, int lit) {
+    int w = r->w, hh = r->h, ax = r->ax, ay = r->ay; q += r->o; for (int j = 0; j < hh; j++) { int a = Y - ((ay - j) * tall >> 8), b = Y - ((ay - j - 1) * tall >> 8);
+        for (int i = 0; i < w;) { int c = *q >> 3, n = (*q++ & 7) + 1; if (!c) { i += n; continue; } uint16_t p = pal[c]; if (lit) p = blend(p, RGB(255, 244, 230), 17); for (; n--; i++) { int x = flip ? X + ax - i : X - ax + i; if ((unsigned)x < 128) for (int y = a; y < b; y++) if ((unsigned)y < 128) fb[y * 128 + x] = p; } } }
+}
+static void giant(uint16_t *fb, int k, int X, int Y, int flip, int tall, int lit) { runs_draw(fb, &GIANT[k], GIANT_RUN, giant_pal, X, Y, flip, tall, lit); }
+/* one arm of the Climber: how it lies goes by where it is in its blow; its end is at the height that hurts */
+static void arm_draw(uint16_t *fb, Item *m, int s, int hurt) {
+    float t = s_g.up.on[s] ? s_g.up.t[s] : -1, r = s_g.up.reach[s]; static const uint8_t IDLE[4] = { A_IDLE0, A_IDLE1, A_IDLE2, A_IDLE1 }; int k = IDLE[(int)(s_time * 3.6f + s * 1.7f) & 3];
+    if (s_boss.hp <= 0) k = A_LIMP; else if (t >= 0 && t < .75f) k = t < .2f ? A_WIND0 : A_WIND1; else if (t >= .75f) k = r < 66 && t < 1 ? A_SHOOT : t < .98f ? A_REACH : t < 1.35f ? A_SNAP : A_LIMP; else if (r > 38) k = A_LIMP;
+    int X = (int)(s ? s_lw * T - 25 : 25) - s_cx, Y = (int)floorf(m->y - r + .5f) - s_cy; if (t >= 0 && t < .75f) X += ((int)(s_time * 34) & 1) * 2 - 1; if (Y < 128) runs_draw(fb, &ARMS[k], ARMS_RUN, arms_pal, X, Y, s, 256, hurt); if (k == A_REACH) glow(fb, X, Y + 14, 12, RGB(255, 110, 120), 8);
 }
 static void two_draw(uint16_t *fb, Item *m) {
     float F = FLOORY; int st = m->state, dead = s_boss.hp <= 0; for (int y = 0; y < (int)F - s_cy; y += 5) { int Y = (y + (int)(s_time * 14)) % 128; if (Y < F - s_cy) mix(fb, (int)MIDX - s_cx, Y, RGB(208, 112, 208), 13); }
@@ -47,8 +67,8 @@ static void bee_draw(uint16_t *fb, Item *m) {
     if (open) stars(fb, m->x, m->y - 15, 13);
 }
 static void up_draw(uint16_t *fb, Item *m) {
-    int dead = s_boss.hp <= 0, st = m->state; float sh = dead ? ((int)(s_time * 34) & 1) * 2 - 1 : 0, W = s_lw * T, bite = st == 2 ? m->t > 1.1f ? 13 : 3 : 2.5f + 2.5f * sinf(s_time * 4.4f); int hurt = s_bosshurt > 0; float x = m->x - 84 + sh, y = m->y - 40;
-    for (int s = 0; s < 2; s++) cel(fb, &big9_img, C9_CLAW, (s ? W - 25 : 25) - 13, m->y - s_g.up.reach[s], s, 256, hurt); cel(fb, &big9_img, C9_BACK, x, y + bite * .5f, 0, 256, hurt); if (st != 2) glow(fb, (int)m->x - s_cx, (int)m->y + 6 - s_cy, 30, RGB(200, 40, 60), 6 + (int)(4 * sinf(s_time * 4.4f)));
+    int dead = s_boss.hp <= 0, st = m->state; float sh = dead ? ((int)(s_time * 34) & 1) * 2 - 1 : 0, bite = st == 2 ? m->t > 1.1f ? 13 : 3 : 2.5f + 2.5f * sinf(s_time * 4.4f); int hurt = s_bosshurt > 0; float x = m->x - 84 + sh, y = m->y - 40;
+    for (int s = 0; s < 2; s++) arm_draw(fb, m, s, hurt); cel(fb, &big9_img, C9_BACK, x, y + bite * .5f, 0, 256, hurt); if (st != 2) glow(fb, (int)m->x - s_cx, (int)m->y + 6 - s_cy, 30, RGB(200, 40, 60), 6 + (int)(4 * sinf(s_time * 4.4f)));
     cel(fb, &big9_img, C9_FRONT, x, y - bite, 0, 256, hurt); int y1 = (int)(y - bite) + C9_FRONT[3] - s_cy; for (int Y = y1 < 0 ? 0 : y1; Y < 128; Y++) for (int X = 0; X < 128; X++) fb[Y * 128 + X] = ((X + s_cx + (Y >> 2)) & 15) < 2 ? RGB(20, 64, 60) : RGB(12, 32, 36);
 }
 static void ship_draw(uint16_t *fb, Item *m) {

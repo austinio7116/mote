@@ -6,7 +6,7 @@
  * design/sound_check.c compares the two. */
 static float s_sin[257]; static inline float fsin(float a) { a *= 40.743665f; float f = floorf(a); int i = (int)f; f = a - f; const float *p = s_sin + (i & 255); return p[0] + (p[1] - p[0]) * f; } static inline float fcos(float a) { return fsin(a + 1.5707963f); }
 static void sines(void) { for (int i = 0; i < 257; i++) s_sin[i] = sinf(i * .024543693f); }
-#define SYN 5
+#define SYN 3
 #define ECHO 128      /* 512 of the engine's steps */
 typedef struct { const MoteSfx *p; float gain; volatile uint8_t on; uint8_t stage, plain; float fperiod, fmax, fslide, fdslide, arp, duty, dslide, fltp, fltdp, fltw, fltwd, dmp, php, hp, hpd, vph, vsp, vam, punch, fph, fdph, vol, phf; int arpt, arpl, et, len[3], ipp, phase, period; uint32_t rng; } Syn;
 static Syn s_syn[SYN]; static float s_echo[SYN][ECHO];
@@ -57,6 +57,7 @@ static HOT_(syn_full) void syn_full(Syn *g, float *echo, int32_t *out, int n) {
 static struct { const MoteSfx *p; float gain, up; } s_ask[ASK]; static volatile uint8_t s_asked, s_begun;
 static void syn_note(const MoteSfx *p, float gain, float up) { uint8_t h = s_asked; if ((uint8_t)(h - s_begun) >= ASK) return; s_ask[h % ASK].p = p; s_ask[h % ASK].gain = gain; s_ask[h % ASK].up = up; __sync_synchronize(); s_asked = (uint8_t)(h + 1); }
 static void syn_play(const MoteSfx *p, float gain) { syn_note(p, gain, 1); }
+#include "amb.inc"
 static int syn_fill(int16_t *out, int n) { while (s_begun != s_asked) { __sync_synchronize(); int a = s_begun % ASK; syn_begin(s_ask[a].p, s_ask[a].gain, s_ask[a].up); __sync_synchronize(); s_begun++; }
-    int32_t m[64]; for (int o = 0; o < n; o += 64) { int c = n - o > 64 ? 64 : n - o; memset(m, 0, c * 4); for (int i = 0; i < SYN; i++) if (s_syn[i].on) { if (s_syn[i].plain) syn_plain(&s_syn[i], m, c); else syn_full(&s_syn[i], s_echo[i], m, c); } for (int i = 0; i < c; i++) { int v = m[i], a = v < 0 ? -v : v; if (a > 22000) { a = 22000 + (a - 22000) / 3; if (a > 32000) a = 32000; v = v < 0 ? -a : a; } out[o + i] = (int16_t)v; }      /* many at once are pressed together, never cut off */ } return n;
+    int32_t m[64]; for (int o = 0; o < n; o += 64) { int c = n - o > 64 ? 64 : n - o; memset(m, 0, c * 4); for (int i = 0; i < SYN; i++) if (s_syn[i].on) { if (s_syn[i].plain) syn_plain(&s_syn[i], m, c); else syn_full(&s_syn[i], s_echo[i], m, c); } amb_add(m, c); for (int i = 0; i < c; i++) { int v = m[i], a = v < 0 ? -v : v; if (a > 22000) { a = 22000 + (a - 22000) / 3; if (a > 32000) a = 32000; v = v < 0 ? -a : a; } out[o + i] = (int16_t)v; }      /* many at once are pressed together, never cut off */ } return n;
 }

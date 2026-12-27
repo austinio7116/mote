@@ -14,6 +14,7 @@ MOTE_GAME_MODULE();
 MOTE_MODULE_HEADER();
 #endif
 #define NOINL __attribute__((noinline))
+#define SMALL __attribute__((noinline, optimize("Os", "fast-math")))      /* built to be small, not quick: only where there is time */
 #ifdef MOTE_HOST
 #include <stdio.h>
 #define HOT(n) __attribute__((noinline))
@@ -75,12 +76,12 @@ static uint32_t my_bag(void) { const uint32_t b = s_sv.bag; return b >> PUTTER =
 static void save(void) { if (s_prac) return; if (s_ev) { ev_save(); return; } { s_sv.x = s_x; s_sv.y = s_y; s_sv.tee = s_tee; s_sv.magic = MAGIC; } s_sv.look = s_look; mote->save(0, &s_sv, sizeof s_sv); }
 static void puff(float x, float y, float z, int n, float v, uint16_t c, uint16_t c2) { for (int i = 0; i < n; i++) { int k = s_nbits++ % 64; float a = rf() * 6.283f, q = v * (.3f + rf()); s_bits[k].x = x; s_bits[k].y = y; s_bits[k].z = z; s_bits[k].vx = cosf(a) * q; s_bits[k].vy = sinf(a) * q; s_bits[k].vz = v * (.6f + rf()); s_bits[k].t = .5f + rf() * .3f; s_bits[k].c = i & 1 ? c2 : c; } }
 static uint32_t mixup(uint32_t a) { a ^= a >> 16; a *= 0x7feb352du; a ^= a >> 15; a *= 0x846ca68bu; return a ^ a >> 16; }
-static NOINL void hole_paint(void) { if (H == &s_gh && !s_fresh) outline(); paint(s_map, H->far, 256, H->rows * 8, 1, 0, 0, s_work); s_fresh = 0; paint(s_close, H->near, CLOSE, CLOSE, 3, H->cx, H->cy, s_work); plant_all(); shadows(s_map, 256, H->rows * 8, 1, 0, 0); shadows(s_close, CLOSE, CLOSE, 3, H->cx, H->cy); }
+static NOINL void hole_paint(void) { if (H == &s_gh && !s_fresh) outline(); paint(s_map, H->far, 256, H->rows * 8, 1, 0, 0, s_work); s_fresh = 0; paint(s_close, H->near, CLOSE, CLOSE, 3, H->cx, H->cy, s_work); plant_all(); grow_all(); shadows(s_map, 256, H->rows * 8, 1, 0, 0); shadows(s_close, CLOSE, CLOSE, 3, H->cx, H->cy); }
 static int s_fixed;      /* desk: style and light chosen from outside */
 /* A hole is laid out and painted in small steps, so that a Thumby Color can show how far it is and still answer its buttons: load_begin, then load_step until it says 1. load_hole does it all at once. */
 static struct { int n, st, y, relit, style, real; uint8_t on, lies; } s_ld;      /* lies: a whole hole is there to be drawn */
  static void (*s_then)(void);      /* s_then: what to do when it lies there, while the state is ST_LOAD */
-enum { LD_PLAN, LD_LINES, LD_PLANTS, LD_FAR, LD_NEAR, LD_SHADOWS, LD_LIGHT, LD_DONE };
+enum { LD_PLAN, LD_LINES, LD_PLANTS, LD_FAR, LD_NEAR, LD_GROW, LD_SHADOWS, LD_LIGHT, LD_DONE };
 static void load_stop(void) { if (s_ld.on) { s_ld.on = 0; s_painted = -1; s_fresh = 0; } }      /* half a hole is no hole */
 static void load_begin(int n) { load_stop(); s_frontp = 0;
     uint32_t r = mixup(s_sv.seed + n * 977 + 5); if (s_prac) r = mixup(r + (uint32_t)(mote->micros() >> 10)); s_pin = r & 1; float a = (r >> 1 & 255) / 255.0f, b = (r >> 9 & 255) / 255.0f; s_wind.n = (uint8_t)(a * b * 9.99f + (r >> 17 & 1)); if (s_wind.n > 9) s_wind.n = 9; s_wind.dir = r >> 20 & 7;
@@ -97,11 +98,12 @@ static NOINL int load_step(void) {
     case LD_PLANTS: s_painted = s_ld.n; hole_load(s_ld.n, s_pin); plant_all(); if (s_ld.relit || s_ld.style != s_style || s_ld.real != (H->nreal > 0)) shades(); break;
     case LD_FAR: paint_band(s_ld.y, s_map, H->far, 256, rows, 1, 0, 0, s_work); s_ld.y += PBAND; if (s_ld.y < rows) return 0; s_fresh = 0; break;
     case LD_NEAR: if (s_frontp) break; paint_band(s_ld.y, s_close, H->near, CLOSE, CLOSE, 3, H->cx, H->cy, s_work); s_ld.y += PBAND; if (s_ld.y < CLOSE) return 0; break;
-    case LD_SHADOWS: plant_all(); shadows(s_map, 256, rows, 1, 0, 0); if (!s_frontp) shadows(s_close, CLOSE, CLOSE, 3, H->cx, H->cy); break;
+    case LD_GROW: if (!s_ld.y) plant_all(); if (grow_step(!s_ld.y++)) return 0; break;
+    case LD_SHADOWS: shadows(s_map, 256, rows, 1, 0, 0); if (!s_frontp) shadows(s_close, CLOSE, CLOSE, 3, H->cx, H->cy); break;
     default: find_bursts(); relief_all(); s_ld.on = 0; s_ld.lies = 1; if (s_frontp) s_painted = -1; s_frontp = 0; }
     s_ld.y = 0; s_ld.st++; return !s_ld.on; }
 static float load_part(void) {      /* how much is done, 0 to 1, by what each step takes: laying out a made-up hole takes as long as painting it */
-    static const float W[2][LD_DONE] = { { 2, 5, 2, 67, 15, 6, 3 }, { 10, 44, 1, 28, 12, 4, 1 } }; const float *w = W[s_ld.n >= NHOLE]; if (!s_ld.on) return 1; float d = 0; for (int i = 0; i < s_ld.st; i++) d += w[i]; const int all = s_ld.st == LD_NEAR ? CLOSE : H->rows * 8; return (d + w[s_ld.st] * CL((float)s_ld.y / all, 0, 1)) / 100; }
+    static const float W[2][LD_DONE] = { { 2, 5, 2, 62, 14, 7, 5, 3 }, { 9, 41, 1, 26, 11, 8, 3, 1 } }; const float *w = W[s_ld.n >= NHOLE]; if (!s_ld.on) return 1; float d = 0; for (int i = 0; i < s_ld.st; i++) d += w[i]; const int all = s_ld.st == LD_NEAR ? CLOSE : s_ld.st == LD_GROW ? 12 : H->rows * 8; return (d + w[s_ld.st] * CL((float)s_ld.y / all, 0, 1)) / 100; }
 static void load_all(void) { while (!load_step()) { } if (s_then) { void (*f)(void) = s_then; s_then = 0; f(); } }
 static void load_some(void) {      /* one frame's share: a fast machine is done at once, a Thumby Color does a step or two */
 #ifdef MOTE_HOST
@@ -165,7 +167,8 @@ static void next_shot(void) {      /* the ball lies: choose a place to aim at, a
 static int s_nexth, s_psel; static void start_on(void) { film_none(); s_sv.hole = s_nexth; s_sv.st = 0; s_tee = 1; s_x = H->tee[0]; s_y = H->tee[1]; if (s_sv.fwd) { s_x = H->fwd[0]; s_y = H->fwd[1]; } s_state = ST_INTRO; s_t = 0; view_whole(1); save(); }
 static void start_hole(int n) { s_nexth = n; load_begin(n); s_then = start_on; s_state = ST_LOAD; }
 static void new_round(void) { s_prac = 0; s_sv.golfer = s_golfer = s_sv.pick; s_sv.on = 1; memset(s_sv.card, 0, sizeof s_sv.card); memset(s_sv.card18, 0, sizeof s_sv.card18); s_sv.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)); start_hole(CRS->first); }
-static void made(int seed, const uint8_t *knob) { if (seed < 1 || seed > 2 * NMADE) seed = 1; for (int i = 0; i < NKNOB; i++) s_knob[i] = knob[i] > (i ? 5 : NLAND) ? 0 : knob[i]; if (GC.seed != (uint32_t)seed || memcmp(GC.knob, s_knob, NKNOB)) { gen_course((uint32_t)seed); s_made = -1; } }
+static void made(int seed, const uint8_t *knob) { if (seed < 1 || seed > 4 * NMADE) seed = 1; for (int i = 0; i < NKNOB; i++) s_knob[i] = knob[i] > (i ? 5 : NLAND) ? 0 : knob[i]; if (GC.seed != (uint32_t)seed || memcmp(GC.knob, s_knob, NKNOB)) { gen_course((uint32_t)seed); s_made = -1; } }
+#include "faves.inc"
 static void resume_on(void) { film_none(); s_tee = s_sv.tee; if (*card_at(s_sv.hole)) { s_state = ST_CARD; s_t = 0; s_cardlast = 0; view_whole(0); return; } if (!s_sv.st) { s_nexth = s_sv.hole; start_on(); return; } s_x = s_sv.x; s_y = s_sv.y; next_shot(); view_snap(); }
 static void resume(void) { s_prac = 0; if (s_sv.course == 2) made(s_sv.made, s_sv.knob); s_golfer = s_sv.golfer; load_begin(s_nexth = s_sv.hole); s_then = resume_on; s_state = ST_LOAD; }
 static int total(int *par) { int t = 0, p = 0; for (int i = CRS->first; i < CRS->first + CRS->n; i++) if (*card_at(i)) { t += *card_at(i); p += hole_par(i); } if (par) *par = p; return t; }
@@ -185,7 +188,7 @@ static void confetti(int strokes, float dt) {      /* round the flag while a sco
 static void finish_hole(int strokes) {
     if (!s_prac) *card_at(s_sv.hole) = (int8_t)strokes; s_state = ST_HOLED; s_psel = 0; s_t = 0; s_newbest = 0; int16_t *b = best_at(s_sv.hole); if (!*b || strokes < *b) *b = strokes;
     cheer(strokes); if (s_prac) return; aw_done(strokes);
-    if (s_ev && !(ev_last() && far18())) { save(); return; } if (s_ev || s_sv.hole == CRS->first + CRS->n - 1) { int t = total(0); int16_t *br = best_round(s_sv.course); s_sv.on = 0; if (!*br || t < *br) { s_newbest = *br != 0; if (s_sv.course == 2 && !*br) { const int k = s_sv.toplast++ % 24; s_sv.topof[k] = made_id(); br = &s_sv.top[k]; } *br = (int16_t)t; } } save();
+    if (s_ev && !(ev_last() && far18())) { save(); return; } if (s_ev || s_sv.hole == CRS->first + CRS->n - 1) { int t = total(0); int16_t *br = best_round(s_sv.course); s_sv.on = 0; if (!*br || t < *br) { s_newbest = *br != 0; if (s_sv.course == 2 && !*br) { int k = s_sv.toplast++ % 24; for (int q = 0; q < 24 && fv_kept(s_sv.topof[k]); q++) k = s_sv.toplast++ % 24; s_sv.topof[k] = made_id(); br = &s_sv.top[k]; } *br = (int16_t)t; } } save();
 #ifdef MOTE_HOST
     if (getenv("FW_LOG")) fprintf(stderr, "DONE hole %d in %d at %.1f s\n", s_sv.hole + 1, strokes, s_time);
 #endif
@@ -199,12 +202,12 @@ static NOINL void fly(float dt) {
     static int let_go; const int down = held(MOTE_BTN_A) || held(MOTE_BTN_B); if (s_flyt < .4f) let_go = 0; else if (!down) let_go = 1; const int fast = let_go && down;      /* the press that struck the ball does not count, nor one that came a moment too late: the button must be up once after that */ s_flyt += dt; if (s_tour) tour_fly(dt); s_acc += dt * (fast ? 4 : 1) * (s_tour ? s_who || s_mate ? 1.5f : s_slow && s_b.st == B_FLY ? .35f : 1 : 1); if (s_acc > .4f) s_acc = .4f; if (s_golf > 3 && s_golf < 5) s_golf += dt * 5;
     while (s_acc >= STEP) { s_acc -= STEP; if (s_tour) tour_step(); if (!ball_moving(&s_b)) continue; ball_step(&s_b); film_step(); s_trt += STEP; if (s_trt > .035f && s_s.club != PUTTER) { s_trt = 0; int k = s_ntrail++ % 14; s_trail[k].x = s_b.x; s_trail[k].y = s_b.y; s_trail[k].z = s_b.z - height(s_b.x, s_b.y, 0, 0); } }
     const int e = (int)s_b.ev; s_b.ev = 0; aw_events(e); if (s_tour) { if (e) tour_events(e); sparks(); }
-    if (e & (EV_TREE | EV_LEAF)) { const int hard = e & EV_TREE; sfx(S_LEAVES, hard ? 1 : .45f); puff(s_b.x, s_b.y, 4, hard ? 8 : 4, 5, RGB(104, 172, 76), RGB(44, 110, 54)); if (hard) { sfx(S_TRUNK, .5f); say("HIT A BRANCH", WHITE, 1); } }
+    if (e & (EV_TREE | EV_LEAF)) { const int hard = e & EV_TREE; leafy(.6f); puff(s_b.x, s_b.y, 4, hard ? 8 : 4, 5, RGB(104, 172, 76), RGB(44, 110, 54)); if (hard) { sfx(S_TRUNK, .5f); say("HIT A BRANCH", WHITE, 1); } }
     if (e & EV_TRUNK) { sfx(S_TRUNK, 1); mote->rumble(.4f, 60); puff(s_b.x, s_b.y, 1, 6, 5, RGB(150, 112, 74), RGB(104, 172, 76)); say("OFF THE TRUNK", WHITE, 1); }
     if (e & EV_LAND) { int k = s_b.evk; float v = s_b.evv / 30; if (v > .05f) { if (k == SAND) { sfx(S_SAND, 1); puff(s_b.x, s_b.y, 0, 8, 5, RGB(236, 214, 146), RGB(200, 170, 110)); } else { sfx(k == GREEN ? S_GREEN : S_LAND, .25f + v); puff(s_b.x, s_b.y, 0, (int)(1 + v * 4), 3, RGB(148, 218, 104), RGB(84, 146, 62)); } }
         if (s_view.v == V_MAIN && near_ok(s_b.x, s_b.y) && near_ok(s_pinx, s_piny)) { s_view.v = V_NEAR; s_wasnear = 1; s_golf = -1; s_ntrail = 0; view_goal((s_b.x + s_pinx) / 2, (s_b.y + s_piny) / 2); view_snap(); } }
     if (s_view.v == V_NEAR && !near_ok(s_b.x, s_b.y)) { s_view.v = V_MAIN; s_z = s_pdist < 60; view_goal(s_b.x, s_b.y); view_snap(); s_ntrail = 0; }
-    if (e & EV_LIP) { sfx(S_LIP, .7f); say("LIPPED OUT", WHITE, 1); } if (e & EV_IN) { s_sayt = 0; sfx(S_CUP, 1); mote->rumble(.5f, 120); puff(s_pinx, s_piny, 0, 16, 7, GOLD, WHITE); } if (e & EV_WET) { sfx(S_SPLASH, 1); puff(s_b.x, s_b.y, 0, 14, 7, RGB(150, 208, 244), WHITE); say("IN THE WATER  +1", RGB(150, 208, 244), 2); } if (e & EV_OUT) { sfx(S_NO, 1); say("OUT OF BOUNDS  +1", RGB(255, 150, 110), 2); }
+    if (e & EV_LIP) say("LIPPED OUT", WHITE, 1); if (e & EV_IN) { s_sayt = 0; sfx(S_CUP, 1); mote->rumble(.5f, 120); puff(s_pinx, s_piny, 0, 16, 7, GOLD, WHITE); } if (e & EV_WET) { sfx(S_SPLASH, 1); puff(s_b.x, s_b.y, 0, 14, 7, RGB(150, 208, 244), WHITE); say("IN THE WATER  +1", RGB(150, 208, 244), 2); } if (e & EV_OUT) { sfx(S_NO, 1); say("OUT OF BOUNDS  +1", RGB(255, 150, 110), 2); }
     if (s_view.v == V_NEAR) { view_goal(s_b.x * .6f + s_pinx * .4f, s_b.y * .6f + s_piny * .4f); } else { float k = s_b.st == B_FLY && !s_b.bounced ? .42f : .1f; view_goal(s_b.x + s_b.vx * k, s_b.y + s_b.vy * k); }
     if (!ball_moving(&s_b) && !(s_tour && more_moving())) { s_state = ST_AFTER; s_t = 0; s_balled = 0; film_end(); if (s_b.st == B_REST) { char *p = s_say; int k = lie_at(s_b.x, s_b.y), d = (int)(hypotf(s_b.x - s_x, s_b.y - s_y) + .5f); if (s_s.club != PUTTER) { p = add(p, k == TEE ? "ROUGH" : GNAME[k]); p = add(p, "  "); p = num(p, d); add(p, "Y"); s_sayc = k == GREEN || k == FAIR ? GOLD : WHITE; s_sayt = 1.2f; } } }
 }
@@ -235,7 +238,7 @@ static NOINL void swing(float dt) {      /* a press counts where the marker was 
         s_bar += (s_phase ? -1 : 1) * dt * (putt ? PUTTUP : UPSPEED) * s_calm; if (s_bar >= OVER) { s_bar = OVER - (s_bar - OVER); s_phase = 1; } if (s_bar <= 0) { s_state = ST_AIM; s_t = 0; s_golf = 0; unspin(); return; } s_golf = CL(s_bar * 3.2f, 0, 3);
     } else {
         int press = hit(MOTE_BTN_A) && s_t > .04f; if (!press) { const float was = s_bar / down_speed(s_power) / s_calm; if (was > .2f && was - dt <= .2f && !putt) sfx(S_SWISH, .25f + .75f * s_power); s_bar -= dt * down_speed(s_power) * s_calm; s_golf = CL(s_bar * 3.2f, 0, 3); } if (press || s_bar <= MISSED) { if (s_bar < MISSED) s_bar = MISSED; s_e = s_bar; swing_result(s_power, s_bar, &s_s.power, &s_s.err); s_s.power *= chip_k(); float a = fabsf(s_s.err); s_golf = 4;
-            say(s_bar <= MISSED ? "MISSED THE MARK" : a == 0 ? (s_power > 1.005f ? "HUGE!" : "PERFECT") : a < 2.5f ? (s_e > 0 ? "A TOUCH RIGHT" : "A TOUCH LEFT") : s_e > 0 ? "EARLY: RIGHT" : "LATE: LEFT", a == 0 ? GOLD : a < 2.5f ? WHITE : RGB(255, 150, 110), 1.1f); fire(); if (a == 0) sfx(S_PURE, .5f); }
+            say(s_bar <= MISSED ? "MISSED THE MARK" : a == 0 ? (s_power > 1.005f ? "HUGE!" : "PERFECT") : a < 2.5f ? (s_e > 0 ? "A TOUCH RIGHT" : "A TOUCH LEFT") : s_e > 0 ? "EARLY: RIGHT" : "LATE: LEFT", a == 0 ? GOLD : a < 2.5f ? WHITE : RGB(255, 150, 110), 1.1f); fire(); }
     }
 }
 #include "screens.inc"
@@ -244,11 +247,12 @@ static NOINL void swing(float dt) {      /* a press counts where the marker was 
 #include "robot.inc"
 #endif
 static void g_init(void) {
-    if (mote->load(0, &s_sv, sizeof s_sv) < (int)((char *)s_sv.best2 - (char *)&s_sv) || s_sv.magic != MAGIC) { memset(&s_sv, 0, sizeof s_sv); s_sv.look = s_look; } if (s_sv.course == 5) s_sv.on = 0; if (s_sv.course >= NCOURSE || s_sv.course == 5) s_sv.course = 0; if (s_sv.golfer >= NGOLFER) s_sv.golfer = 0; if (s_sv.pick >= NGOLFER) s_sv.pick = 0; s_golfer = s_sv.pick; set_bag(my_bag()); if (s_sv.course == 2 && s_sv.hole >= 30) s_sv.hole = (uint8_t)(NHOLE + (s_sv.hole - 12) % 18);      /* made-up holes come after the real ones, and move when a course is added */ if (s_sv.hole >= HOLES || course_of(s_sv.hole) != s_sv.course) s_sv.on = s_sv.hole = 0; s_look = 5; s_set = s_sv.shots < NSET ? s_sv.shots : 0;
-    s_map = mote->alloc(MAXROWS * 8 * 256); s_close = mote->alloc(CLOSE * CLOSE); s_tree = mote->alloc(MAXTREE * sizeof(Tree)); s_strip = mote->alloc(4 * 800); s_work = mote->alloc(SROWS * 256 * 3); paint_start();
+    if (mote->load(0, &s_sv, sizeof s_sv) < (int)((char *)s_sv.best2 - (char *)&s_sv) || s_sv.magic != MAGIC) { memset(&s_sv, 0, sizeof s_sv); s_sv.look = s_look; } if (s_sv.course == 5) s_sv.on = 0; if (s_sv.course >= NCOURSE || s_sv.course == 5) s_sv.course = 0; if (s_sv.golfer >= NGOLFER) s_sv.golfer = 0; if (s_sv.pick >= NGOLFER) s_sv.pick = 0; s_golfer = s_sv.pick; set_bag(my_bag()); if (s_sv.course == 2 && s_sv.hole >= 30) s_sv.hole = (uint8_t)(NHOLE + (s_sv.hole - 12) % 18);      /* made-up holes come after the real ones, and move when a course is added */ if (s_sv.hole >= HOLES || course_of(s_sv.hole) != s_sv.course) s_sv.on = s_sv.hole = 0; s_look = 5; s_set = s_sv.shots == OLDSET;
+    s_map = mote->alloc(MAXROWS * 8 * 256); s_close = mote->alloc(CLOSE * CLOSE); s_tree = mote->alloc(MAXTREE * sizeof(Tree)); s_strip = mote->alloc(4 * 800); s_prof = mote->alloc(96 * (PROF + 1)); memset(s_prof, 0, 96 * (PROF + 1)); s_work = mote->alloc(SROWS * 256 * 3); paint_start();
 #ifdef MOTE_HOST
     if (getenv("FW_SKY")) s_sv.light = (uint8_t)atoi(getenv("FW_SKY"));      /* 1 to 5: the light every hole is played in */
     if (getenv("FW_STYLE")) { s_fixed = 1; s_style = atoi(getenv("FW_STYLE")); if (getenv("FW_LIGHT")) s_light = atoi(getenv("FW_LIGHT")); }
+    if (getenv("FW_TREES")) trees_dump();
     if (getenv("FW_LOOK")) s_look = atoi(getenv("FW_LOOK")); if (getenv("FW_ROUNDS") || getenv("FW_CHECK") || getenv("FW_VALUES")) sim_main();
 #endif
 #ifdef MOTE_HOST
@@ -256,9 +260,11 @@ static void g_init(void) {
 #else
     gen_course(1);
 #endif
-    shades(); letters(); syn_start(); if (mote->load(2, &C, sizeof C) < (int)((char *)&C.g - (char *)&C) || C.magic != CMAGIC) memset(&C, 0, sizeof C); if (C.vers == 1 && C.game[0] == RU_MATCH) C.game[0] = RU_STROKE; stop_renew(); C.vers = 3;      /* 0.23 had put match play there by itself */ cup_renew(&C.e[L_CAREER]); cup_renew(&C.e[L_CUP]); if (mote->load(1, &R, sizeof R) != (int)sizeof R || R.magic != RMAGIC) memset(&R, 0, sizeof R); if (s_sv.on && s_sv.hole < 12) s_sv.on = 0; if (!s_sv.course) s_sv.course = 1; aw_load(); st_load(); front_load();
+    shades(); letters(); ring_start(); if (mote->load(2, &C, sizeof C) < (int)((char *)&C.g - (char *)&C) || C.magic != CMAGIC) memset(&C, 0, sizeof C); if (C.vers == 1 && C.game[0] == RU_MATCH) C.game[0] = RU_STROKE; stop_renew(); C.vers = 3;      /* 0.23 had put match play there by itself */ cup_renew(&C.e[L_CAREER]); cup_renew(&C.e[L_CUP]); if (mote->load(1, &R, sizeof R) != (int)sizeof R || R.magic != RMAGIC) memset(&R, 0, sizeof R); if (s_sv.on && s_sv.hole < 12) s_sv.on = 0; if (!s_sv.course) s_sv.course = 1; aw_load(); st_load(); fv_load(); front_load();
 #ifdef MOTE_HOST
-    if (getenv("FW_DUMP")) { const int from = atoi(getenv("FW_DUMP")) < 13 ? 12 : atoi(getenv("FW_DUMP")) - 1; static uint16_t fb[128 * 128]; for (int n = getenv("FW_GEN") ? NHOLE : from; n < (getenv("FW_GEN") ? HOLES : NHOLE); n++) { load_hole(n); static uint16_t all[256 * MAXROWS * 8]; s_view.v = V_MAIN; s_seen[0].x = s_seen[1].x = -999; for (int y = 0; y < H->rows * 8; y += 128) for (int x = 0; x < 256; x += 128) { s_view.ix = x; s_view.iy = y; course(fb, 0, 128); for (int j = 0; j < 128 && y + j < H->rows * 8; j++) memcpy(all + (y + j) * 256 + x, fb + j * 128, 256); } char f[64]; snprintf(f, sizeof f, "hole%d.raw", n + 1); FILE *o = fopen(f, "wb"); fwrite(all, 512, H->rows * 8, o); fclose(o); snprintf(f, sizeof f, "kind%d.raw", n + 1); o = fopen(f, "wb"); for (int i = 0; i < H->rows * 8 * 256; i++) fputc(kind_at(i % 256 + .5f, i / 256 + .5f), o); fclose(o); snprintf(f, sizeof f, "info%d.txt", n + 1); o = fopen(f, "w"); fprintf(o, "%d %d %d %d %d %d", H->par, H->tee[0], H->tee[1], H->pin[0][0], H->pin[0][1], H->nroute); for (int i = 0; i < H->nroute; i++) fprintf(o, " %d %d", H->route[i][0], H->route[i][1]); fprintf(o, "\n%d %d %d %d %s;%s;%s\n", H->fwd[0], H->fwd[1], H->pin[1][0], H->pin[1][1], H->name, n >= NHOLE ? GC.name : "", n >= NHOLE ? GC.land->name : ""); for (int j = 0; j < H->rows; j++) for (int i = 0; i < 32; i++) fprintf(o, "%.2f ", height(i * 8 + 4, j * 8 + 4, 0, 0)); fprintf(o, "\n"); for (int i = 0; i < H->nreal; i++) fprintf(o, "%d %d %d ", H->real[i].x, H->real[i].y, H->real[i].kind); fclose(o); } exit(0); }      /* every hole as one picture, a dot a yard */
+    if (getenv("FW_DUMP")) { const int from = atoi(getenv("FW_DUMP")) < 13 ? 12 : atoi(getenv("FW_DUMP")) - 1; static uint16_t fb[128 * 128]; for (int n = getenv("FW_GEN") ? NHOLE : from; n < (getenv("FW_GEN") ? HOLES : NHOLE); n++) { load_hole(n); static uint16_t all[256 * MAXROWS * 8]; s_view.v = V_MAIN; s_seen[0].x = s_seen[1].x = -999; for (int y = 0; y < H->rows * 8; y += 128) for (int x = 0; x < 256; x += 128) { s_view.ix = x; s_view.iy = y; course(fb, 0, 128); for (int j = 0; j < 128 && y + j < H->rows * 8; j++) memcpy(all + (y + j) * 256 + x, fb + j * 128, 256); } char f[64]; if (getenv("FW_CLOSE")) {      /* and as the close view paints it, three dots a yard */
+            static uint16_t big_[768 * MAXROWS * 24]; const int hh = H->rows * 24; s_lk = 3; s_lkok = 0; for (int y = 0; y < hh; y += 128) for (int x = 0; x < 768; x += 128) { s_view.ix = x; s_view.iy = y; lk_step(1); course(fb, 0, 128); for (int j = 0; j < 128 && y + j < hh; j++) memcpy(big_ + (y + j) * 768 + x, fb + j * 128, 256); } s_lk = 0; s_lkok = 0; s_nearis = 0; snprintf(f, sizeof f, "close%d.raw", n + 1); FILE *q = fopen(f, "wb"); fwrite(big_, 1536, hh, q); fclose(q); }
+        snprintf(f, sizeof f, "hole%d.raw", n + 1); FILE *o = fopen(f, "wb"); fwrite(all, 512, H->rows * 8, o); fclose(o); snprintf(f, sizeof f, "kind%d.raw", n + 1); o = fopen(f, "wb"); for (int i = 0; i < H->rows * 8 * 256; i++) fputc(kind_at(i % 256 + .5f, i / 256 + .5f), o); fclose(o); snprintf(f, sizeof f, "info%d.txt", n + 1); o = fopen(f, "w"); fprintf(o, "%d %d %d %d %d %d", H->par, H->tee[0], H->tee[1], H->pin[0][0], H->pin[0][1], H->nroute); for (int i = 0; i < H->nroute; i++) fprintf(o, " %d %d", H->route[i][0], H->route[i][1]); fprintf(o, "\n%d %d %d %d %s;%s;%s\n", H->fwd[0], H->fwd[1], H->pin[1][0], H->pin[1][1], H->name, n >= NHOLE ? GC.name : "", n >= NHOLE ? GC.land->name : ""); for (int j = 0; j < H->rows; j++) for (int i = 0; i < 32; i++) fprintf(o, "%.2f ", height(i * 8 + 4, j * 8 + 4, 0, 0)); fprintf(o, "\n"); for (int i = 0; i < H->nreal; i++) fprintf(o, "%d %d %d ", H->real[i].x, H->real[i].y, H->real[i].kind); fclose(o); } exit(0); }      /* every hole as one picture, a dot a yard */
     if (getenv("FW_RUNS")) { load_all(); run_sums(atoi(getenv("FW_RUNS"))); }
     if (getenv("FW_TOUR")) { load_all(); tour_new(); if (getenv("FW_FOE")) foe_scores(); }
     if (getenv("FW_COMP")) { load_all(); comp_test(getenv("FW_COMP")); }
@@ -272,12 +278,14 @@ static int lk_all(void) {      /* on the desk the look is painted at once when t
     return 0;
 #endif
 }
+/* a tune in the menus; from the moment a hole is being laid out, the birds and the sea of that kind of course (the place of each STYLE, in tools/ambience/calls.py). A page opened from the pause menu is still on the course; the MUSIC line of that menu lets the tune be heard */
+static void what_sounds(void) { static uint8_t on, paused; if (s_state == ST_LOAD) { on = s_nexth != MAPHOLE; paused = 0; } else if (s_state == ST_TITLE || s_state == ST_TMAP) on = paused = 0; else if (s_state == ST_PAUSE) paused = 1; else if (!PAGE(s_state)) paused = 0; music_want = (int8_t)(on && (paused || !PAGE(s_state)) && !(s_state == ST_PAUSE && s_sel == P_MUSIC) ? MU_PLACE + s_style : 0); }
 static void g_update(float dt) {
-    static int first = 1; if (first) { first = 0; if (mote->set_fps_limit) mote->set_fps_limit(60); } if (dt > .1f) dt = .1f; s_time += dt; s_t += dt; s_was = s_now; s_now = 0; const MoteInput *in = mote->input(); for (int b = 0; b < 9; b++) if (mote_pressed(in, b)) s_now |= 1 << b;
+    static int first = 1; if (first) { first = 0; if (mote->set_fps_limit) mote->set_fps_limit(60); } if (dt > .1f) dt = .1f; s_time += dt; s_t += dt; what_sounds(); s_was = s_now; s_now = 0; const MoteInput *in = mote->input(); for (int b = 0; b < 9; b++) if (mote_pressed(in, b)) s_now |= 1 << b;
 #ifdef MOTE_HOST
     if (getenv("FW_PLAY")) robot(dt); if (getenv("FW_MASH")) { static int keep, n; if (n-- <= 0) { n = (int)(dice() * 9); keep = dice() < .4f ? 0 : 1 << (int)(dice() * 9); if (dice() < .5f) keep = 1 << MOTE_BTN_A; } s_now = keep; if (atoi(getenv("FW_MASH")) == 2) { if (s_state == ST_INTRO || s_state == ST_AIM) front(); static int pg; if (s_state == ST_TITLE && ++pg % 40 == 0) { s_sel = pg / 40 % 3; s_now = 1 << MOTE_BTN_A; s_was = 0; } } }
 #endif
-    for (int b = 0; b < 4; b++) s_rep[b] = held(b) ? s_rep[b] + dt : 0; sounds_step(dt); if (s_sayt > 0) s_sayt -= dt; if (aw_step(dt)) { s_t -= dt; if (s_sayt > 0) s_sayt += dt; water_step(s_time); return; } if (AWCALL && aw_pending()) s_was = s_now;      /* no going on before they have been seen */
+    for (int b = 0; b < 4; b++) s_rep[b] = held(b) ? s_rep[b] + dt : 0; if (s_sayt > 0) s_sayt -= dt; if (aw_step(dt)) { s_t -= dt; if (s_sayt > 0) s_sayt += dt; water_step(s_time); return; } if (AWCALL && aw_pending()) s_was = s_now;      /* no going on before they have been seen */
     for (int i = 0; i < 64; i++) if (s_bits[i].t > 0) { s_bits[i].t -= dt; s_bits[i].x += s_bits[i].vx * dt; s_bits[i].y += s_bits[i].vy * dt; s_bits[i].z += s_bits[i].vz * dt; s_bits[i].vz -= 20 * dt; }
     water_step(s_time); if (s_ld.on) { load_some(); if (s_state == ST_LOAD) return; } if (s_state == ST_AIM) aim(dt); else if (s_state == ST_SWING) swing(dt); else if (s_state == ST_FLY) fly(dt); else if (s_state == ST_AFTER) { if (s_t > (s_b.st == B_REST ? s_s.club == PUTTER ? .35f : 1.0f : 1.2f) || (s_t > .2f && hit(MOTE_BTN_A))) after_shot(); } else menus(dt);
     if (s_view.v == V_WHOLE) return; if (PAGE(s_state)) return; if (s_shake > 0) s_shake -= dt; float k = 1 - expf(-dt * (s_look_on ? 9 : s_state == ST_FLY ? 7 : 5)); s_view.x += (s_vx - s_view.x) * k; s_view.y += (s_vy - s_view.y) * k; s_view.ix = (int)(s_view.x + .5f); s_view.iy = (int)(s_view.y + .5f);
@@ -292,4 +300,4 @@ static void g_band(uint16_t *fb, int y0, int y1) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .render_band = g_band, .overlay = g_overlay };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Fairway", "austinio7116");
-MOTE_GAME_VERSION("0.26.4");
+MOTE_GAME_VERSION("0.31.2");

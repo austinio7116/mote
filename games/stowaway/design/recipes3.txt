@@ -1,0 +1,9 @@
+# Footsteps, round three: struck things only, no moving air, no grit.
+@ fa | Soft metal deck | STEP .5 | -48 | Steps
+1 H 0 150 hull .035 .8 ; H .012 235 hull .02 .3
+@ fb | Light tap | STEP .5 | -48 | Steps
+1 H 0 480 hull .022 1
+@ fc | Tiny tick | STEP .5 | -50 | Steps
+1 H 0 1150 wood .010 1
+@ fd | Soft note | STEP .5 | -48 | Steps
+1 H 0 247 bell .05 1

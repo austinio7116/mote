@@ -1,6 +1,6 @@
 """the 21 places, painted: python3 gen_lands.py [number ...]  ->  ../landNN.png"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); os.chdir(os.path.dirname(os.path.abspath(__file__)))
-from st import *; from multiprocessing import Pool
+from st import *; from scipy.ndimage import gaussian_filter; from multiprocessing import Pool
 yy,xx=np.mgrid[0:W,0:W]; UX,UY=xx/S,yy/S
 arr=lambda im: np.asarray(im.convert('RGB')).astype(float)
 def img(a): return Image.fromarray(np.clip(a,0,255).astype(np.uint8)).convert('RGBA')
@@ -17,7 +17,7 @@ def nz(cx,cy,seed,octv=4):
 def clouds(im,y0,y1,c,seed,k=.8,lo=.52,sq=3.2):
     q=nz(3,3*sq,seed,5); m=np.clip((q-lo)*6,0,1)*np.clip((UY-y0)/6,0,1)*np.clip((y1-UY)/8,0,1); q2=np.roll(q,-int(1.6*S),0); l=np.clip(.5+(q-q2)*7,0,1); a=arr(im); C=np.asarray(c[0],float)*(1-l[...,None])+np.asarray(c[1],float)*l[...,None]; return img(a+(C-a)*(m*k)[...,None])
 def sun(im,x,y,r,c,g=1.,disc=1):
-    d=np.hypot(UX-x,UY-y); a=arr(im); a=a+np.asarray(c,float)*(np.exp(-(d/(r*3.2))**1.1)*.62*g)[...,None]; im=img(a); return bl(im,mix(c,(255,255,255),.6),np.clip((r-d)*3,0,1)) if disc else im
+    d=np.hypot(UX-x,UY-y); a=arr(im); w=np.exp(-(d/(r*3.0))**1.1)*.58*g; a=a+np.asarray(c,float)*w[...,None]*(1-np.clip(a/255,0,1)*.72); im=img(a); return bl(im,mix(c,(255,255,255),.86),np.clip((r-d)*3,0,1)) if disc else im
 def stars(im,n,seed,y1=60):
     r=random.Random(seed); d=ImageDraw.Draw(im)
     for _ in range(n): x,y=r.uniform(0,128),r.uniform(13,y1)*r.uniform(.4,1)+4; E(d,x,y,r.choice((.3,.35,.5)),fill=r.choice(((255,255,255),(200,220,255),(255,236,200))))
@@ -30,14 +30,25 @@ def ridge(im,y,amp,seed,lit,dark,cells=3,haze=None,snow=None,rough=.5,sl=.5,tex=
     if snow: sn=np.clip((snow-dep+w*16)*.45,0,1); c=c+(lerp((132,152,204),(255,255,255),np.clip(l*1.7-.25,0,1))-c)*sn[...,None]
     if haze is not None: c=c+(np.asarray(haze,float)-c)*np.clip(dep/26,0,.62)[...,None]
     m=np.clip((UY-H[None,:])*S*.8,0,1)[...,None]; a=arr(im); return img(a+(c-a)*m),H
+SNAP=[None]; LIT=[(64,40)]
+def persp(cx,cy,seed,octv,y0,k=26.):
+    """noise lying flat on the ground: fine far away, broad near by"""
+    d=np.clip(UY-y0,0,None); z=k/(d+5.); r=np.random.default_rng(seed); o=np.zeros((W,W)); a=1; s=0; u=(UX-64)*z*cx/64; v=z*cy*4
+    for _ in range(octv): g=r.random((64,64)); x=u*1.0; y=v; i=np.floor(x).astype(int); j=np.floor(y).astype(int); f=x-i; h=y-j; f=f*f*(3-2*f); h=h*h*(3-2*h); G=lambda p,q: g[p%64,q%64]; o+=a*((G(j,i)*(1-f)+G(j,i+1)*f)*(1-h)+(G(j+1,i)*(1-f)+G(j+1,i+1)*f)*h); s+=a; a*=.55; u=u*2; v=v*2
+    return o/s
 def ground(im,y,amp,seed,lit,dark,cells=2,tuft=None,cell=(20,34),near=1.2,shape=None):
-    H=y-(n1(seed,cells,3)-.5)*2*amp; H=H-shape if shape is not None else H; dep=np.clip((UY-H[None,:])/50,0,1); q=nz(cell[0]*.5,cell[1]*.6,seed+1,4)*.6+nz(4,10,seed+2,2)*.4; c=lerp(dark,lit,np.clip((q-.5)*2.6+.62-dep*.35,0,1)); m=np.clip((UY-H[None,:])*S*.8,0,1)[...,None]; a=arr(im); im=img(a+(c-a)*m); d=ImageDraw.Draw(im); r=random.Random(seed)
+    H=y-(n1(seed,cells,3)-.5)*2*amp; H=H-shape if shape is not None else H; hz=float(np.median(H))-2; dep=np.clip((UY-H[None,:])/48,0,1); q=persp(7.5,2.2,seed+1,3,hz); h=ndi_blur(q,5); gx=np.gradient(h,axis=1)*S; gy=np.gradient(h,axis=0)*S; sx=np.clip((LIT[0][0]-UX)/64,-1,1); l=np.clip(.56+np.tanh((gx*sx*-1.2+gy*-.55)*2.4)*.30-(dep-.35)*.30+(nz(cell[0],cell[1]*1.1,seed+2,4)-.5)*.50,0,1); deep=mix(dark,(16,10,50),.22); c=cr([(0,deep),(.38,dark),(.72,lit),(1,mix(lit,(255,250,205),.42))],l)
+    band=np.exp(-((UY-H[None,:]-3)/5)**2); c=c+(np.asarray(mix(lit,(255,246,210),.5),float)-c)*(band*.42)[...,None]; m=np.clip((UY-H[None,:])*S*.8,0,1)[...,None]; a=arr(im); im=img(a+(c-a)*m); d=ImageDraw.Draw(im); r=random.Random(seed)
     if tuft:
-        for _ in range(260):
-            x=r.uniform(0,128); v=H[int(x*S)%W]+2+r.random()**.7*60; 
-            if v>128: continue
-            k=.35+(v-H[int(x*S)%W])/50*near
-            for t in (-.8,0,.8): LN(d,[(x+t*k,v),(x+t*k*1.8+r.uniform(-.3,.3),v-1.9*k)],.45*min(1,k+.3),fill=r.choice(tuft))
+        P=[]
+        for _ in range(46):
+            x0=r.uniform(-4,132); v0=H[int(np.clip(x0,0,127)*S)]+2+r.random()**.8*58
+            for _ in range(r.randrange(3,9)): P.append((v0+r.gauss(0,1.2),x0+r.gauss(0,3.4)))
+        for v,x in sorted(P):
+            if v>127 or v<H[int(np.clip(x,0,127.9)*S)]+1.5: continue
+            k=(.30+(v-hz)/44*near); cc=r.choice(tuft)
+            for t in (-1,-.4,.3,1): LN(d,[(x+t*.5*k,v),(x+t*k*1.3+r.uniform(-.3,.3),v-r.uniform(1.6,2.5)*k)],max(.34,.42*k),fill=mix(cc,(10,10,50),.42) if t>0 else cc)
+            if sum(cc)>470 and r.random()<.6: E(d,x,v-2.1*k,.55*k+.1,fill=mix(cc,(255,255,255),.35))
     return im,H
 def water(im,y0,y1,top,bot,sx=64,gl=(255,250,220),seed=3,gk=.8,wave=1.):
     t=np.clip((UY-y0)/(y1-y0),0,1); q=nz(5,70,seed,3); q2=nz(9,46,seed+1,3); c=lerp(top,bot,t); c=c+((q-.5)*70*wave*(.4+t))[...,None]; w=5+t*20; g=np.exp(-((UX-sx)/w)**2)*np.clip((q2-.5+.10*np.exp(-((UX-sx)/w)**2))*13,0,1)*gk; c=c+(np.asarray(gl,float)-c)*g[...,None]; m=((UY>=y0)&(UY<=y1))[...,None]; a=arr(im); return img(np.where(m,c,a))
@@ -120,7 +131,41 @@ def curve(P,n=14):
         for k in range(n): t=k/n; p0,p1,p2,p3=[np.array(q,float) for q in Q[i-1:i+3]]; o.append(tuple(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3)))
     return o+[P[-1]]
 def trail(im,i,c,k=.7,w=1.9):
-    m=Image.new('L',(W,W),0); d=ImageDraw.Draw(m); Q=curve(NODES[i]); [LN(d,[a,b],w*(.55+(a[1]-66)/44),fill=255) for a,b in zip(Q,Q[1:])]; [E(d,x,y,w*(.55+(y-66)/44)/2,fill=255) for x,y in Q]; m=np.asarray(m.filter(ImageFilter.GaussianBlur(S*.35)),float)/255; m=np.clip(m+(nz(30,40,i+60,2)-.5)*.7*(m>.05),0,1); sh=np.roll(m,int(.8*S),0); im=bl(im,mix(c,(20,10,40),.75),np.clip(sh-m,0,1)*.6*k); return bl(im,c,m*k)
+    """the road: wide near us, narrow far away, worn in the middle. Over water it is a line of stepping stones"""
+    Q=curve(NODES[i]); wd=lambda y:1.0+max(0,(y-70))/38*3.1; r=random.Random(i+3)
+    if i in (5,8,9):
+        d=ImageDraw.Draw(im); L=[0]; T=0; o=[]
+        for p,q in zip(Q,Q[1:]):
+            T+=math.hypot(q[0]-p[0],(q[1]-p[1])*1.8)
+            if T>=(4.4 if q[1]>84 else 3.3): T=0; o.append(q)
+        for x,y in sorted(o,key=lambda p:p[1]):
+            q=wd(y)*.80+.25; x+=r.uniform(-.25,.25); g=mix(c,(90,86,120),.30+r.uniform(-.08,.08)); E(d,x+.3,y+q*.42,q*1.16,q*.60,fill=mix(c,(20,40,90),.80)); E(d,x,y+q*.24,q,q*.52,fill=mix(g,(20,16,60),.55)); E(d,x,y,q,q*.52,fill=g); E(d,x-q*.16,y-q*.09,q*.74,q*.34,fill=mix(g,(255,252,232),.50))
+        SNAP[0]=im.copy(); return im
+    m=Image.new('L',(W,W),0); d=ImageDraw.Draw(m); [E(d,x,y,wd(y),wd(y)*.56,fill=255) for x,y in curve(NODES[i],60)]; raw=m; e=nz(34,46,i+60,2)-.5; m=np.asarray(raw.filter(ImageFilter.GaussianBlur(S*.45)),float)/255; m=np.clip((m-.5+e*.5)*3+.5,0,1); core=np.asarray(raw.filter(ImageFilter.GaussianBlur(S*1.1)),float)/255; up=np.clip(np.roll(m,int(.9*S),0)-m,0,1); lo=np.clip(np.roll(m,-int(.8*S),0)-m,0,1)
+    im=bl(im,mix(c,(24,10,44),.78),up*.62); im=bl(im,mix(c,(255,255,235),.4),lo*.34); q=nz(50,84,i+80,3); t=np.clip(.10+core*.62+(q-.5)*1.0,0,1); C=cr([(0,mix(c,(70,30,50),.62)),(.45,mix(c,(120,70,60),.30)),(.8,c),(1,mix(c,(255,255,240),.5))],t); a=arr(im); im=img(a+(C-a)*(m*(.93 if i!=20 else .7))[...,None]); d=ImageDraw.Draw(im)
+    for x,y in curve(NODES[i],9):
+        if r.random()<.75: z=wd(y); a_=r.choice((-1,1))*r.uniform(.95,1.25); k_=.20+z*.15; X,Y=x+a_*z,y+r.uniform(-.5,.5)*z*.5; E(d,X+.1,Y+k_*.5,k_*1.2,k_*.75,fill=mix(c,(24,10,44),.7)); E(d,X,Y,k_,k_*.7,fill=mix(c,(180,170,170),.4)); E(d,X-k_*.2,Y-k_*.2,k_*.45,k_*.3,fill=mix(c,(255,255,255),.55))
+    SNAP[0]=im.copy(); return im
+def ndi_blur(a,px): return gaussian_filter(a,px)
+def finish(im,i):
+    """shadows under what stands on the ground, light along its edges, then the air: glow round what is bright, deep corners, grass right under our noses"""
+    a=arr(im)
+    if SNAP[0] is not None:
+        b=arr(SNAP[0]); m=(np.abs(a-b).sum(-1)>10)*1.; lx=LIT[0][0]; low=np.clip((UY-66)/14,0,1); sh=np.zeros_like(m)
+        for k in range(1,9): dx=(1 if lx<64 else -1)*k*.62; sh=np.maximum(sh,np.roll(np.roll(m,int(k*.42*S),0),int(dx*S),1)*(1-k*.085))
+        sh=gaussian_filter(sh,S*.45)*low*(1-m); a=a*(1-(sh*.50)[...,None])+np.array([22,10,56.])*(sh*.14)[...,None]; g=1 if lx<64 else -1; rim=np.clip(m-np.roll(np.roll(m,int(.55*S),0),g*int(.55*S),1),0,1); a=a+(255-a)*(rim*.34*np.array([1.,.94,.72])[:,None,None]).transpose(1,2,0)
+        dk=np.clip(m-np.roll(np.roll(m,-int(.8*S),0),-g*int(.8*S),1),0,1); a=a*(1-.28*dk[...,None])
+    f=FRONT[i]
+    if f:
+        im=img(a); d=ImageDraw.Draw(im); r=random.Random(i*7+1); cs,h=f
+        for j,(kk,yy) in enumerate(((.55,128.5),(.0,130.5))):
+            for x in np.arange(-3,131,.85 if j else 1.1):
+                e=(abs(x-64)/64)**2; L=(h*(.35+.9*e)*r.uniform(.6,1.25))*(1. if j else .85); w=r.uniform(-1.6,1.6)+(1 if x<64 else -1)*e*1.5; cc=mix(cs[r.randrange(len(cs))],(8,4,34),.40+.34*j*(r.random()<.8)); PG(d,[(x-.62,yy),(x+w*.45-.36,yy-L*.6),(x+w,yy-L),(x+w*.45+.34,yy-L*.6),(x+.62,yy)],fill=cc)
+        a=arr(im)
+    lum=a.max(-1); br=np.clip((lum-196)/59,0,1)[...,None]*a; gl=np.stack([gaussian_filter(br[...,c],S*3.2) for c in range(3)],-1); a=255-(255-a)*(1-np.clip(gl*.30,0,255)/255); g=a.mean(-1,keepdims=True); a=g+(a-g)*1.14; x=np.clip(a/255,0,1); a=255*(x+(x*x*(3-2*x)-x)*.42); r=np.hypot((UX-64)/80,(UY-54)/88); v=np.clip((r-.62)*.9,0,.42)[...,None]; a=a*(1-v)+np.array([16,8,48.])*v*.55; return img(a)
+_G=lambda *c:(c,6.5)
+FRONT=[((( 214,180,104),(170,150,80)),5),(((120,160,50),(170,190,70)),7),(((130,160,60),(90,110,40)),6),(((214,160,90),(180,120,70)),4),(((120,130,70),(160,160,90)),6),None,(((40,120,90),(30,90,90)),8),(((130,110,50),(90,90,50)),7),None,None,(((210,110,60),(170,80,50)),4),(((190,120,100),(150,90,90)),5),(((150,110,70),(80,120,70)),6),(((236,190,80),(200,150,60)),8),(((110,90,130),(80,70,110)),4),(((90,180,70),(50,140,70)),8),(((170,160,90),(120,130,70)),6),(((150,120,170),(110,90,140)),5),(((60,160,70),(30,120,70)),9),(((220,140,80),(180,100,70)),4),None]
+SUN={0:86,1:20,2:104,3:30,6:88,7:64,8:70,9:64,13:98,16:14,17:40,19:34}
 def L1():
     im=grad([(0,(112,142,206)),(.28,(246,190,190)),(.46,(255,226,178)),(1,(255,226,178))]); im=sun(im,86,50,5,(255,214,130)); im=clouds(im,10,48,((214,140,170),(255,240,214)),4,.85); im=water(im,55,86,(196,190,206),(58,112,150),86,(255,240,190),5); d=ImageDraw.Draw(im); boat(d,30,59,4); boat(d,49,57,2.4); im,H=ground(im,79,5,12,(255,232,176),(196,146,104),2,((150,150,84),(196,180,100),(110,120,74)),shape=np.clip((np.arange(W)/S-70)/58,0,1)**1.4*17+np.clip((26-np.arange(W)/S)/26,0,1)**2*8); im=trail(im,0,(255,246,212)); d=ImageDraw.Draw(im); r=random.Random(3)
     for x,y,h in ((120,66,30),(108,69,24),(127,72,34),(98,74,17),(4,76,19)): pine(d,x,y,h,(52,104,84))
@@ -145,7 +190,8 @@ def L4():
     tower(d,62,69,4,36,w,T_); tower(d,100,69,4,36,w,T_); box(d,66,51,96,69,w,.75); box(d,73,45,89,69,(252,226,178),.75); dome(d,81,45,8.5,T_,1.25); [PG(d,[(x-1.7,69),(x-1.7,60),(x,57),(x+1.7,60),(x+1.7,69)],fill=(40,100,150)) for x in (69.5,92.5)]; PG(d,[(77,69),(77,56),(81,51),(85,56),(85,69)],fill=(30,120,160)); PG(d,[(78.6,69),(78.6,58),(81,55),(83.4,58),(83.4,69)],fill=(60,30,70)); LN(d,[(73,48),(89,48)],1,fill=T_)
     im,H=ground(im,77,4,43,(255,210,132),(206,138,90),2,((220,170,90),(150,140,90))); im=trail(im,3,(255,238,186)); d=ImageDraw.Draw(im)
     for x,y,h in ((8,86,20),(16,83,15),(118,82,17),(125,87,22),(110,79,12)): cypress(d,x,y,h)
-    for i in range(4): x=20+i*9; E(d,x,117-i*.3,2,1.3,fill=(150,90,60)); E(d,x-.2,115.6-i*.3,1.2,1,fill=(176,110,70)); LN(d,[(x+1.7,116.5),(x+2.8,113.8)],.8,fill=(150,90,60)); E(d,x+3.2,113.6,.7,.5,fill=(150,90,60)); [LN(d,[(x+q,117.5),(x+q,120.5)],.5,fill=(120,70,56)) for q in (-1.3,1.2)]
+    for i in range(4):
+        x=18+i*10.5; y=119-i*.5; c=(104,54,58); E(d,x,y-4.4,2.7,1.5,fill=c); E(d,x-.3,y-6,1.5,1.2,fill=((214,60,70),(40,150,170),(236,170,50),(214,60,70))[i]); LN(d,[(x+2.2,y-4.6),(x+3.6,y-5),(x+4.2,y-7.8)],1.,fill=c); E(d,x+4.8,y-7.9,1.1,.65,fill=c); [LN(d,[(x+q,y-3.6),(x+q+.2,y)],.65,fill=c) for q in (-2,-1.1,1.1,2)]
     return im
 def L5():
     im=grad([(0,(40,92,190)),(.35,(140,190,236)),(1,(214,230,240))]); im=clouds(im,12,36,((170,196,232),(255,255,255)),28,.7,.55); im,_=ridge(im,60,42,58,(164,170,206),(92,104,164),3,peak=1,snow=26,rough=.58); im,_=ridge(im,68,30,64,(188,156,138),(90,76,112),4,peak=1,snow=7,rough=.58); im=mist(im,60,5,(226,236,246),6,.6); im,H=ground(im,74,5,66,(196,176,110),(122,110,92),2,((170,180,90),(120,150,80))); d=ImageDraw.Draw(im); Q=curve([(128,82),(96,78),(70,81),(30,77),(20,92),(66,97),(116,112),(100,128)],20)
@@ -252,9 +298,9 @@ def L21():
     for k,(c,o,h) in enumerate((((60,255,170),30,26),((70,200,255),42,22),((210,110,255),22,18))): b=o+(np.roll(q,k*170)-12)*1.3; r=n1(230+k,30,3); d_=b[None,:]-UY; g=np.where(d_>0,np.exp(-d_/h*(1.6-r[None,:])),np.exp(-(d_/1.6)**2))*(.35+.8*r[None,:]); a=a+np.asarray(c,float)*(g*.52)[...,None]
     im=img(a); im,_=ridge(im,60,5,223,(120,150,190),(50,76,130),3,snow=6); im=water(im,61,86,(40,110,130),(16,50,90),50,(140,255,210),15,.8); d=ImageDraw.Draw(im); berg(d,34,70,13,17,3); berg(d,74,66,8,8,5); berg(d,116,71,11,13,8); im,_=ground(im,82,4,225,(240,248,255),(130,164,214),2,((180,206,240),)); im=trail(im,20,(150,184,226),.75); d=ImageDraw.Draw(im); [pine(d,x,y,h,(40,96,100),(236,246,255)) for x,y,h in ((6,86,24),(16,83,16),(123,88,27),(127,122,30),(3,124,26),(112,83,13))]; return im
 def one(i):
-    im=globals()[f'L{i+1}'](); im=done(im); from gen_stones import pal
-    pal(im.convert('RGBA')).convert('RGB').save(f'../land{i:02d}.png')
+    SNAP[0]=None; LIT[0]=(SUN.get(i,30),40); im=globals()[f'L{i+1}'](); im=finish(im,i); im=done(im); from gen_stones import pal
+    pal(im.convert('RGBA')).convert('RGB').save(os.environ.get('LANDS','..')+f'/land{i:02d}.png')
 if __name__=='__main__':
     I=[int(a)-1 for a in sys.argv[1:]] or list(range(21))
-    with Pool(8) as p: p.map(one,I,1)
+    with Pool(10) as p: p.map(one,I,1)
     open('../../src/nodes.h','w').write('/* GENERATED by assets/art/gen_lands.py: where the ten levels sit in each place */\nstatic const uint8_t NODE[21][10][2] = {\n'+',\n'.join(' { '+', '.join('{ %d, %d }'%p for p in N)+' }' for N in NODES)+' };\n')

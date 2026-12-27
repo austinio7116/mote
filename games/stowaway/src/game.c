@@ -59,7 +59,7 @@ static char s_maps[2][MH][MW]; static int s_lay;
 #define s_item s_stuff.item
 #define s_bit s_stuff.bit
 #define s_world 3      /* the seed ship is where the hero comes from */
-static int s_layout, s_menu, s_row, s_bombs, s_ropes, s_coins, s_won, s_deck, s_course; static uint32_t s_seedrun = 1; static float s_iris = 1; static uint8_t s_go;      /* what waits behind the closing of the eye: 1 the other layer, 2 the next deck, 3 a new run */
+static int s_ambset, s_layout, s_menu, s_row, s_bombs, s_ropes, s_coins, s_won, s_deck, s_course; static uint32_t s_seedrun = 1; static float s_iris = 1; static uint8_t s_go;      /* what waits behind the closing of the eye: 1 the other layer, 2 the next deck, 3 a new run */
  static float s_time, s_acc, s_freeze, s_shake, s_camx, s_camy, s_lookx, s_looky, s_banner, s_doorx, s_doory, s_exitx, s_exity; static uint32_t s_seed = 77;
 static struct { int8_t mx, my; uint8_t jump, up; } in;
 static float rnd(float a, float b) { s_seed = s_seed * 1664525u + 1013904223u; return a + (b - a) * (float)(s_seed >> 8 & 0xffff) * (1 / 65536.f); }
@@ -109,7 +109,7 @@ static void scarf_reset(void);
 #include "front.inc"
 #pragma GCC pop_options
 #include "breach.inc"
-enum { M_BACK, M_HAVE, M_MAP, M_KEYS, M_NEW, M_AGAIN, NMENU }; static int s_maplay, s_havepage;
+enum { M_BACK, M_HAVE, M_MAP, M_KEYS, M_AMB, M_NEW, M_AGAIN, NMENU }; static int s_maplay, s_havepage;
 #include "draw.inc"
 #include "laser_draw.inc"
 #include "find_draw.inc"
@@ -153,7 +153,7 @@ static void eye(float dt) {      /* closes on the hero, and opens again somewher
     if (s_go) { if ((s_iris -= dt * 3.6f) <= 0) { s_iris = 0; int g = s_go; s_go = 0; if (g == 1) { s_lay ^= 1; if (h.carry >= 0) s_item[h.carry].lay = (uint8_t)s_lay; arrive(); } if (g == 2) { s_prev = s_log; s_prev.deck_ok = 1; s_prev.t = s_runt - s_log.t; s_prev.gems = s_coins - s_log.gems; s_deck++; if (is_boss(s_deck)) s_side = 0; if (SEC(SEC_HEART) && h.hearts + s_gift < 7) h.hearts++; note(); deck(); } if (g == 3) { s_seedrun = s_seedrun * 1664525u + (uint32_t)(s_time * 977) + 7u; restart(); } if (g == 4) restart(); if (g == 5) run_over(s_homely); } } else if (s_iris < 1) s_iris = fminf(1, s_iris + dt * 3);
 }
 static void g_init(void) {
-    sines(); uint8_t b[3]; s_layout = 1; if (mote->load(0, b, 3) == 3 && b[0] == 0xBA) s_layout = b[2] & 1;      /* A jumps unless you say otherwise */ s_seedrun = (uint32_t)mote->micros() | 1;
+    sines(); uint8_t b[3]; s_layout = 1; if (mote->load(0, b, 3) == 3 && b[0] == 0xBA) s_layout = b[2] & 1, s_ambset = (b[2] >> 1) % 3;      /* A jumps unless you say otherwise */ s_seedrun = (uint32_t)mote->micros() | 1;
 #ifdef MOTE_HOST
     s_seedrun = getenv("BW_SEED") ? (uint32_t)atoi(getenv("BW_SEED")) : 1; s_course = getenv("BW_COURSE") != 0; if (getenv("BW_LAYOUT")) s_layout = atoi(getenv("BW_LAYOUT")) & 1;
 #endif
@@ -164,17 +164,17 @@ static void g_init(void) {
 #ifdef MOTE_HOST
     if (!getenv("BW_AUTO") || getenv("MOTE_REC"))      /* a recording mixes on the game's thread, so the look-ahead robot can have sound */
 #endif
-    mote->audio_set_stream(syn_fill);
+    sound_start();
 #ifdef MOTE_HOST
     if (getenv("BW_BRANCH")) s_branch = atoi(getenv("BW_BRANCH")); if (getenv("BW_SIDE")) s_side = 1; if (getenv("BW_DEEP")) s_deep = 1; if (getenv("BW_DECK")) { s_deck = atoi(getenv("BW_DECK")); deck(); } if (getenv("BW_BACK") && s_ndoor) { int d = atoi(getenv("BW_BACK")) % s_ndoor; h.x = s_door[d].x * T + 6; h.y = s_door[d].y * T + T; s_lay = 1; arrive(); } if (getenv("BW_MENU")) { s_menu = 1; s_row = atoi(getenv("BW_MENU")); } if (getenv("BW_QUIET")) s_banner = 0; if (getenv("BW_GEAR")) for (const char *q = getenv("BW_GEAR"); *q; q++) { if (*q >= '0' && *q <= '9') s_secret |= 1 << (*q - '0'); else wear(*q - 'a'); } if (getenv("BW_HEARTS")) h.hearts = (int8_t)atoi(getenv("BW_HEARTS")); if (getenv("BW_COINS")) s_coins = atoi(getenv("BW_COINS"));
 #endif
 }
-static void keep(void) { uint8_t b[3] = { 0xBA, (uint8_t)s_world, (uint8_t)s_layout }; mote->save(0, b, 3); }
+static void keep(void) { uint8_t b[3] = { 0xBA, (uint8_t)s_world, (uint8_t)(s_layout | s_ambset << 1) }; mote->save(0, b, 3); }
 static const uint8_t KEY[2][4] = { { MOTE_BTN_RB, MOTE_BTN_LB, MOTE_BTN_A, MOTE_BTN_B }, { MOTE_BTN_A, MOTE_BTN_LB, MOTE_BTN_B, MOTE_BTN_RB } };      /* jump, rope, strike, bomb */
 static NOINL void menu(const MoteInput *i) {
-    if (mote_just_pressed(i, MOTE_BTN_UP)) { s_row = (s_row + NMENU - 1) % NMENU; sfx(S_MENU, 1); } if (mote_just_pressed(i, MOTE_BTN_DOWN)) { s_row = (s_row + 1) % NMENU; sfx(S_MENU, 1); }
+    if (mote_just_pressed(i, MOTE_BTN_UP)) { s_row = (s_row + NMENU - 1) % NMENU; sfx(S_MOVE, 1); } if (mote_just_pressed(i, MOTE_BTN_DOWN)) { s_row = (s_row + 1) % NMENU; sfx(S_MOVE, 1); }
     int d = mote_just_pressed(i, MOTE_BTN_RIGHT) - mote_just_pressed(i, MOTE_BTN_LEFT), a = mote_just_pressed(i, MOTE_BTN_A);
-    if (s_row == M_MAP && (d || a)) { s_maplay ^= 1; sfx(S_MENU, 1); } if (s_row == M_HAVE && (d || a)) { s_havepage += d < 0 ? -1 : 1; sfx(S_MENU, 1); } if (s_row == M_KEYS && (d || a)) { s_layout ^= 1; sfx(S_MENU, 1); keep(); }
+    if (s_row == M_MAP && (d || a)) { s_maplay ^= 1; sfx(S_MOVE, 1); } if (s_row == M_HAVE && (d || a)) { s_havepage += d < 0 ? -1 : 1; sfx(S_MOVE, 1); } if (s_row == M_KEYS && (d || a)) { s_layout ^= 1; sfx(S_MOVE, 1); keep(); } if (s_row == M_AMB && (d || a)) { s_ambset = (s_ambset + (d < 0 ? 2 : 1)) % 3; sfx(S_MOVE, 1); keep(); }
     if (a && (s_row == M_NEW || s_row == M_AGAIN)) { s_menu = 0; if (s_row == M_NEW && !s_course) { h.hearts = 0; s_by = -1; run_over(0); } else to_title(); return; }
     if ((s_row == M_BACK && a) || mote_just_pressed(i, MOTE_BTN_MENU) || mote_just_pressed(i, MOTE_BTN_B)) { s_menu = 0; in.jump = 0; h.want = 0; }
 }
@@ -199,17 +199,26 @@ static int told_enough(void) {
 #endif
     return 0;
 }
+/* which background the sound side is to play, and how loud: softer in the menu, when you are lost and when the hull is open */
+static void amb_where(void) {
+    int w = s_scene != PLAY || s_build ? A_WALK : s_homely ? A_HOME : boss_on() ? A_BOSS : is_boss(s_deck) && !s_course ? A_WALK : s_lay && s_theme < NTHEME ? A_BEHIND : s_theme; float v = s_ambset == 2 ? 0 : s_ambset ? 110 : 255;
+    if (s_scene == PLAY && !s_build) { if (h.state == OUT) v *= .4f; else if ((timed() && s_left <= 0)) v *= .4f; } if (s_menu) v *= s_row == M_AMB ? 1 : .5f; s_ambwant = (uint8_t)w; s_ambvol = (uint8_t)v;
+#ifdef MOTE_HOST
+    { static int a = -1, b = -1; if (getenv("BW_AMB") && (a != w || b != (int)v)) fprintf(stderr, "background %d at %d, deck %d time %.1f\n", a = w, b = (int)v, s_deck, s_time); }      /* BW_AMB=1: say what is played */
+#endif
+}
 static void g_update(float dt) {
 #ifdef MOTE_HOST
     { static int a3 = -1; if (a3 < 0) a3 = getenv("BW_AUTO") && atoi(getenv("BW_AUTO")) == 3; s_aut3 = a3; if (a3 && !s_sim) ahead(dt); if (a3 && s_homely && s_scene != PLAY && !s_sim) { static int n; if (++n == 260) exit(0); } }
     /* BW_DIE=n: the run ends n frames in; and every change of scene is said */
     if (getenv("BW_DIE")) { static int n, was = -1; n++; if (n == atoi(getenv("BW_DIE"))) { h.hearts = 0; h.state = OUT; h.t = 0; } if (was != s_scene) { fprintf(stderr, "scene %d at frame %d, runs %d\n", s_scene, n, s_book.runs); was = s_scene; } }
 #endif
-    const MoteInput *i = mote->input(); if (dt > .05f) dt = .05f; s_time += dt; sfx_tick(dt); if (s_build) { s_iris = fminf(1, s_iris + dt * 5); h.vx = 88; h.state = FREE; h.ground = 1; h.stride += 88 * dt; h.anim += dt; if (s_build == 1) s_walk = 0; float was = s_walk; s_walk += dt; if (s_prev.deck_ok && s_prev.saved) { if (was < HEART_UP && s_walk >= HEART_UP) sfx(S_CROAK, .5f), sfx(S_COIN, 1); if (s_prev.saved == 2 && was < HEART_IN && s_walk >= HEART_IN) gift(), sfx(S_BIG, 1); }
+    const MoteInput *i = mote->input(); if (dt > .05f) dt = .05f; s_time += dt; sfx_tick(dt); amb_where(); if (s_build) { s_iris = fminf(1, s_iris + dt * 5); h.vx = 88; h.state = FREE; h.ground = 1; h.stride += 88 * dt; h.anim += dt; if (s_build == 1) s_walk = 0; float was = s_walk; s_walk += dt; if (s_prev.deck_ok && s_prev.saved) { if (was < HEART_UP && s_walk >= HEART_UP) sfx(S_CROAK, .5f), sfx(S_COIN, 1); if (s_prev.saved == 2 && was < HEART_IN && s_walk >= HEART_IN) gift(), sfx(S_BIG, 1); }
         ++s_build; if (!s_ready) { if (!make_ready()) return; s_ready = 1; if (s_deck < LAST) run_keep(); }      /* the run is kept now, so it may be switched off while you read */
         if (s_ready && !(mote_just_pressed(i, MOTE_BTN_A) || mote_just_pressed(i, MOTE_BTN_B) || told_enough())) return; gift(); s_iris = 0; if (s_deck >= LAST) { s_build = s_ready = 0; h.x = s_doorx; h.y = s_doory; arrive(); s_banner = 0; h.safe = 1e9f; } else deck_done(); return; } if (s_scene != PLAY) { front(i, dt); return; } if (!s_menu) eye(dt); if (s_scene != PLAY || s_build) return;      /* the eye shut on this run or this deck: nothing more happens in it, or a fallen hero asks for the end twice and the next run gets it */
-    if (s_menu) { menu(i); return; } if (mote_just_pressed(i, MOTE_BTN_MENU)) { s_menu = 1; s_row = 0; s_maplay = s_lay; sfx(S_MENU, 1); return; }
-    s_toldt -= dt; const uint8_t *k = KEY[s_layout]; in.mx = (int8_t)(mote_pressed(i, MOTE_BTN_RIGHT) - mote_pressed(i, MOTE_BTN_LEFT)); in.my = (int8_t)(mote_pressed(i, MOTE_BTN_DOWN) - mote_pressed(i, MOTE_BTN_UP)); in.jump = mote_pressed(i, k[0]); in.up = mote_just_pressed(i, MOTE_BTN_UP); s_uptap -= dt; for (int q = 0; q < 4; q++) if (mote_just_pressed(i, k[q])) s_uptap = 0; if (in.up && up_twice()) in.up = 0;
+    if (s_menu) { menu(i); return; } if (mote_just_pressed(i, MOTE_BTN_MENU)) { s_menu = 1; s_row = 0; s_maplay = s_lay; sfx(S_CHOOSE, 1); return; }
+    s_toldt -= dt; const uint8_t *k = KEY[s_layout]; static int8_t lastx; if (mote_just_pressed(i, MOTE_BTN_LEFT)) lastx = -1; if (mote_just_pressed(i, MOTE_BTN_RIGHT)) lastx = 1; in.mx = (int8_t)(mote_pressed(i, MOTE_BTN_RIGHT) - mote_pressed(i, MOTE_BTN_LEFT)); if (!in.mx && mote_pressed(i, MOTE_BTN_LEFT)) in.mx = lastx;      /* both held: the one pressed last */
+    in.my = (int8_t)(mote_pressed(i, MOTE_BTN_DOWN) - mote_pressed(i, MOTE_BTN_UP)); in.jump = mote_pressed(i, k[0]); in.up = mote_just_pressed(i, MOTE_BTN_UP); s_uptap -= dt; for (int q = 0; q < 4; q++) if (mote_just_pressed(i, k[q])) s_uptap = 0; if (in.up && up_twice()) in.up = 0;
     if (mote_just_pressed(i, k[0])) h.want = .12f; if (h.state != OUT && h.hurt <= 0) { if (mote_just_pressed(i, k[1])) use_rope(); if (mote_just_pressed(i, k[2])) use_hand(); if (mote_just_pressed(i, k[3])) use_bomb(); }
 #ifdef MOTE_HOST
     /* BW_KILL=n: struck down n frames in, with BW_END=0..11 for the way it goes */
@@ -240,4 +249,4 @@ static void g_update(float dt) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Stowaway", "austinio7116");
-MOTE_GAME_VERSION("0.6.0");
+MOTE_GAME_VERSION("0.7.2");

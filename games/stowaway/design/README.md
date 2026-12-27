@@ -102,3 +102,10 @@ Option films for the boss fights and the narrow doors come from `design/options/
 - It must be dangerous: standing still anywhere in the arena has to kill you (about ten seconds with four hearts). It lies open only after an attack that missed. Landing on raised spikes hurts it.
 - Bosses are drawn however far off the screen their middle is (`things_draw`); small things are still skipped.
 - The hero's sheet is packed by `assets/pack_hero.py` into `src/hero_pack.h` (19 KB instead of 132). **Run it after every change to `hero3.png`.** `hero3.h` is no longer used.
+
+## Background sound (0.6.5)
+- `src/amb.inc`: twelve places (eight kinds of deck, behind the hull, great ones, home, the walk and title), each a row of numbers in `AMB[]`: four chords, a little moving air, and two kinds of far-off sound. It is made as it plays, on the sound side; the game only says which place and how loud (`amb_where` in `game.c`).
+- Every scale has E and B in it, because the coin sounds are E and B. No chord may hold two notes a half-note apart.
+- It goes down under loud game sounds, to 40% when you are lost or the hull is open, and to half in the menu. The menu row BACKGROUND SOUND is ON, QUIET or OFF, kept in slot 0 beside the jump button.
+- Cost: about 0.3 million steps a frame on average, of the 9.3 there are at 30 pictures a second; 0.8 KB of memory. About 690 bytes of module memory are left.
+- `ambbench.sh OUT` builds a player that writes the sounds to a file; `ambience_page.py` makes the page to choose from. `BW_AMB=1` says which place is played.

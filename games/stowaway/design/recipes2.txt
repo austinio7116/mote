@@ -1,0 +1,92 @@
+# Round two: only what was turned down in round one, or has to be split. No low knocks for anything a body does.
+# P at from to how-many fade-in fade loud : a cloud of bubbles    Y at from to roar|growl|creak|hiss fade-in fade loud size rough : a big throat, or a creak
+@ jump | You jump | JUMP 1 | -40 | You
+1 N 0 1905 2283 1.36 .03 .06 1 90 ; N .03 2337 2121 1.7 .02 .05 .35 140
+2 N 0 2283 1824 1.02 .012 .10 1
+3 Y 0 90 80 hiss .03 .07 1 1.25 .5
+4 G 0 330 494 .10 1
+@ land | You land | LAND .6 | -40 | You
+1 N 0 1608 1300 1.36 .003 .03 1 90 ; H 0 620 hull .025 .15
+2 N 0 2013 1743 1.36 .012 .06 1 110
+3 N 0 1743 1554 1.36 .004 .02 1 ; N .03 2229 1959 1.36 .02 .06 .4 90
+@ ledge | You catch a ledge | GRAB 1 | -39 | You
+1 N 0 1878 1608 1.53 .004 .035 1 200 ; N .03 2121 1905 1.7 .01 .04 .3 120
+2 H 0 1250 thin .035 .3 ; N 0 1905 1689 1.7 .003 .025 .7
+3 N 0 1824 2040 1.53 .014 .05 1 110
+@ line | You catch a rope with your hands | GRAB .7 | -39 | You
+1 Y 0 44 70 creak .03 .12 1 1.5 .6
+2 N 0 1608 1500 1.36 .02 .09 1 170
+3 Y .01 50 38 creak .03 .10 .6 1.9 .7 ; N 0 1770 1608 1.36 .012 .05 .8 130
+@ hurt | You are hurt | HURT 1 | -26 | You
+1 H 0 1750 glass .05 .5 ; N 0 1716 1500 1.7 .001 .02 .6 ; N .03 2256 2094 0.85 .03 .24 .45
+2 Y 0 100 70 hiss .05 .10 1 1.15 .4 ; N 0 1797 1581 1.53 .002 .03 .5
+3 H 0 880 warm .09 .6 ; H .11 622 warm .18 .6
+4 N 0 2013 1743 2.38 .001 .10 1 60 ; G 0 1400 500 .08 .25
+5 H 0 2350 glass .03 .4 ; H .02 3100 glass .03 .3 ; Y .02 82 60 hiss .04 .09 .8 1.1 .4
+@ hit | You hit a creature | HIT 1 | -28 | Fighting
+1 N 0 1608 900 1.36 .001 .035 1 ; H 0 430 wood .018 .25 ; P 0 500 1300 90 .003 .05 .4
+2 N 0 1959 1608 1.7 .001 .016 .8 ; H 0 880 stone .02 .5 ; H .014 1240 stone .015 .4 ; P .01 420 950 90 .002 .05 .4
+3 P 0 300 1000 190 .004 .06 1 ; N 0 1500 800 2.04 .004 .04 .7
+4 N 0 1851 1300 2.04 .001 .05 .7 120 ; G 0 640 260 .05 .4
+@ stomp | You jump on a creature | STOMP 1 | -28 | Fighting
+1 P 0 320 900 190 .004 .07 1 ; G .02 340 700 .05 .5
+2 G 0 420 880 .04 1 ; N 0 1662 1500 1.7 .002 .02 .4
+3 N 0 1554 900 1.53 .003 .05 1 60 ; H .01 760 stone .02 .3 ; G .03 300 560 .05 .35
+@ bolt | A shot from a turret or your blaster | SHOT 1 | -29 | Fighting
+1 N 0 2121 900 2.04 .001 .05 .7 ; G 0 1100 260 .05 .5
+2 G 0 494 165 .12 .8 ; N 0 1500 600 1.7 .004 .07 .5
+3 N 0 2283 1689 1.19 .002 .09 1 ; G 0 330 220 .07 .25
+@ splash | You fall into water | SPLASH 1 | -29 | Water
+1 N 0 1554 1824 1.19 .008 .07 .7 ; P .02 380 1500 160 .012 .20 1 ; N .05 2229 1959 1.19 .05 .20 .25 90
+2 N 0 1200 1959 1.02 .025 .15 .8 ; P .05 500 2600 260 .03 .28 .8 ; N .12 2337 2094 1.19 .08 .32 .35 150
+3 P 0 320 1100 110 .012 .30 1 ; N 0 1797 1608 1.36 .02 .08 .3
+4 N 0 1689 900 1.19 .01 .14 .8 ; P .06 220 700 90 .03 .45 1
+@ croak | A hopper leaps | CROAK 1 | -32 | Creatures
+1 Y 0 52 66 creak .02 .10 1 1.0 .3 ; Y .15 58 48 creak .02 .08 .8 1.0 .3
+2 G 0 900 1500 .03 1 ; G .07 1050 1900 .03 .8
+3 G 0 300 760 .045 1 ; P 0 400 1000 90 .003 .05 .4
+4 Y 0 27 36 creak .03 .16 1 2.1 .15
+5 Y 0 105 160 growl .015 .06 1 1.6 .2 ; Y .10 130 90 growl .015 .05 .7 1.7 .2
+6 Y 0 40 30 hiss .02 .10 1 1.9 .5
+@ friend | The friend you carry | CROAK .5 | -34 | Creatures
+1 G 0 392 494 .06 1 ; G .12 494 440 .09 .9
+2 G 0 1000 1500 .03 1 ; G .08 1250 1700 .03 .8 ; G .15 1500 1300 .05 .7
+3 Y 0 25 27 creak .08 .22 1 .9 .15
+@ flap | Wings beating | FLAP 1 | -38 | Creatures
+1 N 0 1100 1608 1.19 .035 .045 1 ; N .02 1851 1689 1.36 .03 .04 .4 90
+2 Y 0 36 31 hiss .03 .10 1 2.2 .3
+3 N 0 1689 1986 1.02 .05 .06 1
+@ cloth | Cloth opening: a cloak, your new glider | FLAP 1 | -36 | Creatures
+1 N 0 1716 2067 1.36 .06 .04 .7 120 ; N .09 1905 1608 1.36 .002 .035 1
+2 N 0 1797 2229 1.19 .09 .10 1 70
+3 N 0 1500 1797 1.19 .07 .09 1 ; N .05 2121 1905 1.53 .04 .06 .35 130
+@ growl | A creature growls | GROWL 1 | -30 | Creatures
+1 Y 0 36 27 growl .06 .28 1 .85 .7
+2 Y 0 74 52 growl .04 .22 1 1.3 .8 ; P .02 300 800 60 .05 .2 .3
+3 Y 0 42 30 hiss .05 .28 1 1.25 .8
+4 Y 0 19 31 creak .03 .24 1 2.2 .5 ; Y .013 24 17 creak .03 .24 .7 3.0 .5
+5 G 0 196 147 .32 .6 7 ; G 0 208 151 .32 .5 6 ; Y 0 30 22 creak .06 .28 .5 1.0 .5
+@ roar | A great creature roars | ROAR 1 | -22 | Creatures
+1 Y 0 58 30 roar .09 .55 1 .62 .9 ; N .02 1300 700 1.19 .09 .45 .25
+2 Y 0 66 34 roar .10 .55 1 .66 .8 ; Y .03 98 50 roar .12 .45 .6 1.05 .8
+3 Y 0 190 80 roar .05 .45 .7 1.5 .7 ; Y .02 40 25 growl .1 .6 .9 .6 .8
+4 G 0 98 165 .45 .8 3 ; G .05 147 247 .45 .4 4 ; Y .1 34 24 growl .15 .6 .7 .55 .7
+5 Y 0 44 26 creak .06 .6 1 1.2 .8 ; Y 0 88 52 hiss .08 .5 .8 .9 .7
+@ tool | Your tool, swung | SWING 1 | -34 | Tool
+1 N 0 650 1300 3.06 .06 .06 1 ; H .05 1480 thin .09 .05
+2 N 0 650 1300 3.06 .06 .06 1 ; G 0 220 262 .10 .25 14 ; N .02 2013 1851 2.72 .04 .06 .2 80
+3 N 0 950 1554 7 .06 .06 1 ; N 0 600 1100 3.06 .06 .05 .5
+4 N 0 650 1300 3.06 .06 .06 1 ; N .06 2067 1905 2.38 .004 .03 .3 200 ; H .07 1900 thin .03 .04
+@ win | A great find, or a boss beaten | WIN 1 | -25 | Treasure
+1 H 0 165 hull .5 .5 ; H 0 330 bell .8 .5 ; H .12 494 bell .8 .5 ; H .24 659 bell .8 .45 ; H .36 988 bell 1 .4 ; H .36 740 bell 1 .3
+2 G 0 165 165 .9 .5 ; H 0 330 warm 1 .5 ; H .16 494 warm 1 .45 ; H .32 659 warm 1.1 .45 ; H .48 740 warm 1.1 .35 ; H .64 988 warm 1.3 .4
+@ rope | You throw a rope: once, not twice | ROPE 1 | -36 | Check
+1 N 0 500 1500 1.4 .05 .12 1
+@ hook | The rope catches: one sound | HOOK 1 | -33 | Check
+1 H 0 1180 thin .1 .5 ; N 0 1800 1600 1.5 .001 .01 .3
+@ fuse | The fuse, burning without a break | FUSE 1 | -36 | Check
+1 N 0 1900 1800 1.4 .06 .13 1 120
+@ drop | A small drop, quieter | SPLASH .3 | -42 | Check
+1 G 0 494 988 .06 1
+@ pour | Water or sand running out, quieter | POUR 1 | -37 | Check
+1 N 0 900 700 .8 .08 .4 1 70 ; G .1 380 800 .05 .25 ; G .22 520 1000 .04 .2 ; G .37 430 860 .05 .2

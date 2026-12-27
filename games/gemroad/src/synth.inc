@@ -40,7 +40,11 @@ static struct { const MoteSfx *s; float gain, pitch; } s_ask[ASK]; static volati
 static void vo_ask(const MoteSfx *s, float gain, float pitch) { uint8_t h = s_asked; if ((uint8_t)(h - s_begun) >= ASK) return; int a = h % ASK; s_ask[a].s = s; s_ask[a].gain = gain; s_ask[a].pitch = pitch; __sync_synchronize(); s_asked = (uint8_t)(h + 1); }
 static int sound_fill(int16_t *out, int n) {
     while (s_begun != s_asked) { __sync_synchronize(); int a = s_begun % ASK; vo_start(s_ask[a].s, s_ask[a].gain, s_ask[a].pitch); __sync_synchronize(); s_begun++; }
-    static float mixb[256]; if (n > 256) n = 256; music_fill(out, n); int any = 0; for (int k = 0; k < NVO; k++) if (s_vo[k].on) { if (!any) { any = 1; memset(mixb, 0, (size_t)n * sizeof *mixb); } if (s_vo[k].noise) vo_hiss(&s_vo[k], mixb, n); else vo_sine(&s_vo[k], mixb, n); }
+    static float mixb[256]; if (n > 256) n = 256; memset(out, 0, (size_t)n * 2); int any = 0; for (int k = 0; k < NVO; k++) if (s_vo[k].on) { if (!any) { any = 1; memset(mixb, 0, (size_t)n * sizeof *mixb); } if (s_vo[k].noise) vo_hiss(&s_vo[k], mixb, n); else vo_sine(&s_vo[k], mixb, n); }
     if (any) for (int i = 0; i < n; i++) { float a = (float)out[i] + mixb[i], b = a < 0 ? -a : a; if (b > 26000) { float x = (b - 26000) / 6700; b = 26000 + 6700 * (x / (1 + x)); } out[i] = (int16_t)(a < 0 ? -b : b); }      /* very loud moments bend instead of breaking */
     return n;
 }
+#define MUSIC_LOUD .50f      /* against the game's sounds; 1 is as loud as they are */
+#define PLACE_LOUD .08f      /* the sounds of the place, against the same */
+#include "music.inc"
+static uint8_t s_mplace; static void sound_begin(void) { music_start(sound_fill); }

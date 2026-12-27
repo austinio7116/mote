@@ -9,9 +9,9 @@ static uint8_t s_lkdone[LKN][LKN];      /* s_lkx, s_lky: its corner, in its dots
 #define LKMAP (s_work + 16384)
 static void lk_shadows(uint8_t *map, int S, int ax, int ay) {      /* as shadows(), on one tile only */
     const Light *l = &LIGHT[s_light]; const float kx = l->sx * l->len / 14.0f, ky = l->sy * l->len / 14.0f + .12f; const int m = S == 2 ? 3 : 2;
-    for (int i = 0; i < s_ntree; i++) { const Tree *t = &s_tree[i]; const Leafpic *f = &PLANT[t->kind].near; const int h = f->h * 2 / m, w = f->w * 2 / m, fx = t->x * S - ax, fy = t->y * S - ay, dn = (int)(h * ky) + 1; if (PLANT[t->kind].far.h <= 9 || fy >= LKT + 20 || fy + dn < -20 || fx < -80 * S || fx > LKT + 80 * S) continue;
+    for (int i = 0; i < s_ntree; i++) { const Tree *t = &s_tree[i]; const Leafpic *f = leaves(t, 1); if (!f->px) continue; const int h = f->h * 2 / m, w = f->w * 2 / m, fx = t->x * S - ax, fy = t->y * S - ay, dn = (int)(h * ky) + 1; if (PLANT[t->kind].far.h <= 9 || fy >= LKT + 20 || fy + dn < -20 || fx < -80 * S || fx > LKT + 80 * S) continue;
         for (int v = fy < 0 ? -fy : 0; v <= dn && fy + v < LKT; v++) { const float up = v / ky; const int r = h - 1 - (int)up; if (r < 0) break; const int ox = fx - w / 2 + (int)(up * kx); if (ox >= LKT || ox + w <= 0) continue; int ea, eb; const uint8_t *px = leafrow(f, r * m >> 1, &ea, &eb);
-            for (int x = ox < 0 ? -ox : 0; x < w && ox + x < LKT; x++) { int q = x * m >> 1; if (t->flip) q = f->w - 1 - q; if (q >= ea * 2 && q < eb * 2 && px[q >> 1] >> ((q & 1) * 4) & 15) shade_dot(&map[(fy + v) * LKW + ox + x]); } }
+            for (int x = ox < 0 ? -ox : 0; x < w && ox + x < LKT; x++) { int q = x * m >> 1; if (t->flip & 1) q = f->w - 1 - q; if (q >= ea * 2 && q < eb * 2 && px[q >> 1] >> ((q & 1) * 4) & 15) shade_dot(&map[(fy + v) * LKW + ox + x]); } }
         const int rx = w / 4, ry = w / 9 + 1; for (int v = -ry; v <= ry; v++) for (int u = -rx; u <= rx; u++) if (u * u * ry * ry + v * v * rx * rx < rx * rx * ry * ry && (unsigned)(fx + u) < LKT && (unsigned)(fy + v) < LKT) shade_dot(&map[(fy + v) * LKW + fx + u]); }
 }
 static NOINL void lk_tile(int tx, int ty) {

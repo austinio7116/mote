@@ -11,7 +11,7 @@ static void leave(void) { if (s_prac || s_ev) { s_ev = 0; static __typeof__(s_sv
 #define KEEP(f) memcpy(&s_sv.f, &now.f, sizeof now.f)
     KEEP(bestat); KEEP(best2); KEEP(best18); KEEP(more); KEEP(hole2); KEEP(hole3); KEEP(hole4); KEEP(light); KEEP(bestall18); KEEP(round2); KEEP(round3); KEEP(round4); KEEP(topof); KEEP(top); KEEP(toplast);
 #undef KEEP
-    s_sv.look = s_look; s_sv.shots = s_set; s_prac = 0; mote->save(0, &s_sv, sizeof s_sv); } front(); }
+    s_sv.look = s_look; s_sv.shots = s_set ? OLDSET : 0; s_prac = 0; mote->save(0, &s_sv, sizeof s_sv); } front(); }
 static void y_name(uint16_t *fb, const char *q) { char w[12]; int n = 0, y = 98; for (const char *c = q; *c; c++) if (*c == ' ') y -= 8; if (y > 90) y = 90; for (;; q++) { if (*q == ' ' || !*q) { w[n] = 0; small(fb, w, 4, y, RGB(255, 255, 255)); y += 8; n = 0; if (!*q) break; } else if (n < 11) w[n++] = *q; } }
 static const char *score_name(int s, int par) { static char t[8]; if (s == 1) return "HOLE IN ONE!"; int d = s - par; if (d == -3) return "ALBATROSS!"; if (d == -2) return "EAGLE!"; if (d == -1) return "BIRDIE!"; if (d == 0) return "PAR"; if (d == 1) return "BOGEY"; if (d == 2) return "DOUBLE BOGEY"; if (d == 3) return "TRIPLE BOGEY"; t[0] = '+'; num(t + 1, d); return t; }
 static const uint16_t BLUE = RGB(120, 190, 255), WARM = RGB(255, 176, 84);
@@ -48,7 +48,7 @@ static void menus(float dt) {
     else if (s_state == ST_HELP) { if (a || hit(MOTE_BTN_RIGHT)) { if (++s_page >= NHELP) { s_page = NHELP - 1; if (a) s_state = s_back; } sfx(S_TICK, 1); } if (hit(MOTE_BTN_LEFT) && s_page) { s_page--; sfx(S_TICK, 1); } if (hit(MOTE_BTN_B)) s_state = s_back; }
     else if (s_state == ST_INTRO) { if (s_tour) { if (hit(MOTE_BTN_RB) && have(I_BETTER) && R.game == G_MATCH && !s_bet && R.money >= 20) { earn(-20); s_bet = 1; sfx(S_SET, 1); } if (a) { turn_now(); if (!s_who && !s_mate) { const float x = s_vx, y = s_vy; view_goal(s_pinx, s_piny); view_snap(); s_vx = x; s_vy = y; } } return; } if (up || dn) { sfx(S_TICK, 1); set_light(up ? 1 : -1); return; } if (a || hit(MOTE_BTN_B)) { sfx(S_TICK, 1); next_shot(); float x = s_vx, y = s_vy; view_goal(s_pinx, s_piny); view_snap(); s_vx = x; s_vy = y; } }
     else if (s_state == ST_HOLED) { confetti(s_sv.st, dt); if (s_t > .5f && hit(MOTE_BTN_RB) && film_on()) { pg_open(PG_REPLAY); return; } if (s_prac) { if (hit(MOTE_BTN_DOWN) || hit(MOTE_BTN_UP)) { s_psel = (s_psel + (hit(MOTE_BTN_DOWN) ? 1 : 2)) % 3; sfx(S_TICK, 1); } if (hit(MOTE_BTN_B) || (s_t > .5f && a && s_psel == 2)) leave(); else if (s_t > .5f && a) { const int n = s_sv.hole + s_psel; start_hole(n < CRS->first + CRS->n ? n : CRS->first); } return; } if (s_t > .5f && a) { if (s_ev) { board(); s_state = ST_BOARD; s_bk = 0; s_t = 0; return; } s_state = ST_CARD; s_t = 0; s_cardlast = s_sv.hole == CRS->first + CRS->n - 1; } }
-    else if (s_state == ST_CARD) { if (hit(MOTE_BTN_RB) && S.rd[S.last].holes) st_open(SP_ROUND); else if (s_t > .2f && (a || hit(MOTE_BTN_B))) { sfx(S_TICK, 1); if (s_back == ST_PAUSE) { s_state = ST_PAUSE; s_back = ST_AIM; } else if (s_cardlast) front(); else start_hole(s_sv.hole + 1); } }
+    else if (s_state == ST_CARD) { if (s_sv.course == 2 && hit(MOTE_BTN_LB)) { fv_flip(); return; } if (hit(MOTE_BTN_RB) && S.rd[S.last].holes) st_open(SP_ROUND); else if (s_t > .2f && (a || hit(MOTE_BTN_B))) { sfx(S_TICK, 1); if (s_back == ST_PAUSE) { s_state = ST_PAUSE; s_back = ST_AIM; } else if (s_cardlast) front(); else start_hole(s_sv.hole + 1); } }
     else if (s_state == ST_PAUSE) pause_menus(); else if (s_state == ST_INFO) info_menus(dt); else if (s_state == ST_CINFO) course_menus(dt);
 }
 static void flag(uint16_t *fb, float x, float y) {
@@ -107,6 +107,7 @@ static void card(uint16_t *fb) {
         for (int i = 0; i < 9; i++) { const int x = 30 + i * 19 / 2, g = CRS->first + k * 9 + i, s = *card_at(g); int d = hole_par(g); pt += d; num(t, k * 9 + i + 1); csmall(fb, t, x, y, g == s_sv.hole ? GOLD : PALE); num(t, d); csmall(fb, t, x, y + 10, PALE); if (!s) continue; d = s - d; st += s; if (d < 0) box(fb, x - 4, y + 18, 9, 9, RGB(120, 92, 20)); num(t, s); csmall(fb, t, x, y + 20, d > 0 ? WARM : WHITE); }
         num(t, pt); csmall(fb, t, 120, y + 10, PALE); if (st) { num(t, st); csmall(fb, t, 120, y + 20, WHITE); } }
     p = add(t, "TOTAL "); p = num(p, tot); p = add(p, "  "); par_txt(p, tot - par); mid(fb, t, 86, WHITE, MOTE_FONT_MED); if (s_cardlast && s_newbest) mid(fb, "BEST ROUND YET!", 101, GOLD, MOTE_FONT_MED); else if (*best_round(s_sv.course)) { p = add(t, "BEST ROUND "); num(p, *best_round(s_sv.course)); mid(fb, t, 101, PALE, MOTE_FONT_MED); }
+    if (s_sv.course == 2 && s_state == ST_CARD) smid(fb, fv_word(1), 64, 112, fv_at() < 0 ? GOLD : PALE);
     smid(fb, s_state == ST_INFO ? "RB: MORE     B: BACK" : "A: GO ON    RB: STATISTICS", 64, 119, PALE);
 }
 #pragma GCC push_options

@@ -10,7 +10,7 @@ static uint8_t s_liq[LH][LW]; static int s_flown; static float s_hiss, s_pour;
 static int liq(float x, float y) { int X = (int)(x * .25f), Y = (int)(y * .25f); if (s_lay || (unsigned)X >= LW || (unsigned)Y >= LH) return 0; int v = s_liq[Y][X]; if (!v) return 0; int top = Y * 4 + 4 - ((v & 15) + 2) / 3; if (y < top && !(Y && s_liq[Y - 1][X])) return 0; return v & 0x30; }
 static NOINL void meet(int x, int y, int x2, int y2) {      /* water against lava */
     if ((s_liq[y][x] & 0x30) != LAVA) { int t = x; x = x2; x2 = t; t = y; y = y2; y2 = t; } int tx = x / 3, ty = y / 3, n = 0; for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) n += (s_liq[ty * 3 + j][tx * 3 + i] & 0x30) == LAVA;
-    s_liq[y2][x2] = 0; if (rnd(0, 1) < .5f) bit(1, x * 4 + 2, y * 4, rnd(-12, 12), rnd(-60, -25), rnd(.4f, .9f), RGB(216, 232, 240), 3); if (s_hiss <= 0) { sfx(S_HISS, 1); s_hiss = .22f; }
+    s_liq[y2][x2] = 0; if (rnd(0, 1) < .5f) bit(1, x * 4 + 2, y * 4, rnd(-12, 12), rnd(-60, -25), rnd(.4f, .9f), RGB(216, 232, 240), 3); if (s_hiss <= 0) { sfx(S_STEAM, 1); s_hiss = .22f; }
     int free = fabsf(h.x - tx * T - 6) > 10 || fabsf(h.y - 6 - ty * T - 6) > 13; if (n >= 5 && s_maps[0][ty][tx] == '.' && free && !doorway(tx, ty)) { for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) s_liq[ty * 3 + j][tx * 3 + i] = 0; s_maps[0][ty][tx] = '#'; dug(tx, ty); } else s_liq[y][x] = 0;
 }
 /* a fall that comes down on something throws up drops of itself; lava also sparks and smokes */
@@ -26,7 +26,7 @@ static HOT(flow) void flow(void) {
     if (moved > 90 && s_pour <= 0) { sfx(S_POUR, clampf(moved / 400.f, .3f, 1)); s_pour = .13f; }
 }
 static void pour(int tx, int ty, int kind, int brim) { for (int j = brim; j < 3; j++) for (int i = 0; i < 3; i++) s_liq[ty * 3 + j][tx * 3 + i] = (uint8_t)(kind | FULL | 0x80); }      /* 0x80: not proved yet, see dress */
-static NOINL void splash(float x, float y, float v) { int k = liq(x, y + 3); uint16_t c = k == LAVA ? RGB(255, 190, 70) : RGB(170, 232, 255); for (int i = 0; i < 4 + (int)(v / 25); i++) bit(3, x + rnd(-4, 4), y, rnd(-55, 55), -rnd(.4f, 1.1f) * (40 + v * .6f), rnd(.3f, .6f), c, 1); sfx(S_SPLASH, clampf(v / 160, .25f, 1)); }
+static NOINL void splash(float x, float y, float v) { int k = liq(x, y + 3); uint16_t c = k == LAVA ? RGB(255, 190, 70) : RGB(170, 232, 255); for (int i = 0; i < 4 + (int)(v / 25); i++) bit(3, x + rnd(-4, 4), y, rnd(-55, 55), -rnd(.4f, 1.1f) * (40 + v * .6f), rnd(.3f, .6f), c, 1); if (v < 60) sfx(S_DROP, 1); else sfx(S_SPLASH, clampf(v / 160, .4f, 1)); }
 /* ------------------------------------------------ things that happen a moment later: how one breakage leads to the next */
 enum { E_GLASS = 1, E_CRUMB, E_BOOM }; typedef struct { float t, x, y; uint8_t k; } Event;
 #if defined(MOTE_HOST) && !defined(SHARED)

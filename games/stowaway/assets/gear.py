@@ -268,16 +268,16 @@ lsyslllsssTl
 ...nsln.....
 ...ssn......'''
 A[4, 2] = '''
-.....yy.....
-...yyOOyy...
-.yyOOooOOyy.
-yOOoRRRRoOOy
-yOoRrrrrRoOy
-.yoRr..rRoy.
-..yR....Ry..
-...l....l...
-....l..l....
-.....ll.....'''
+....YYYYY....
+..OOrCCCrOO..
+.OoorCCCrooO.
+OoorcccccrooO
+oorr.....rroo
+rr.s.....s.rr
+.s..s...s..s.
+..s.s...s.s..
+...ss...ss...
+...ww...ww...'''
 A[5, 2] = '''
 .llll..llll.
 ..ww....ww..

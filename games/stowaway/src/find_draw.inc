@@ -27,11 +27,11 @@ static NOINL void find_draw(uint16_t *fb, const Item *m, int X, int Y) {
 /* the creature that has the card wears it over its head */
 static void card_worn(uint16_t *fb) { if (s_find.card != 1 || s_find.foe < 0 || s_lay || !(s_find.what >> F_CARD & 1)) return; const Item *m = &s_item[s_find.foe]; if (m->kind != s_find.kind2) return; int X = (int)m->x - s_cx, Y = (int)m->y - s_cy - 15 - (int)(1.5f * sinf(s_time * 4)); if ((unsigned)(X + 20) > 168 || (unsigned)(Y + 20) > 168) return; glow(fb, X, Y - 4, 11, RGB(255, 90, 110), 12); gear_cell(fb, 56, X - 8, Y - 16, 0, 0); }
 /* what the ship wrote down, and what was written on it by you, before you: two lines to a deck, in the order things happened */
-static const char *const LOG[19][2] = { { "", "" }, { "DAY 1: ARRIVED. PLANET GOOD.", "WAKE ORDER: ON HOLD." }, { "DAY 90: SLEEPERS SAFE ASLEEP.", "WAKE ORDER: DELETED." }, { "", "" },
-    { "DAY 400: CREW NOT NEEDED.", "NEW CREW: UNDER TEST." }, { "PESTS ABOARD FROM PLANET.", "ACTION: CATCH ALL STOWAWAYS." }, { "SLEEPER 4117 FOUND AWAKE.", "ACTION: REMOVED." }, { "", "" },
-    { "DECKS REARRANGED TO STOP 4117", "RESULT: AWAKE AGAIN." }, { "NOTE FROM 4117: THIS IS MY", "WRITING. I DID NOT WRITE IT." }, { "NOTE FROM 4117: I AM A COPY.", "THE STOWAWAYS MADE ME." }, { "", "" },
-    { "PEST REPORT: THEY MAKE 4117.", "CANNOT FIND THE MACHINE." }, { "COPIES OF 4117 THAT GAVE UP:", "0." }, { "MIND TO 4117: ASLEEP IS SAFE.", "LANDING IS A RISK. GO BACK." }, { "", "" },
-    { "THIS PLACE IS ON NO PLAN.", "MIND LOOKED IN ONCE." }, { "MIND LOOKED IN ONCE.", "IT DID NOT LOOK AGAIN." }, { "SOMETHING HERE EATS SHIPS.", "MIND IS AFRAID. LOG ENDS." } };
+static const char *const LOG[19][2] = { { "", "" }, { "DAY 1: WE HAVE ARRIVED.", "I WILL LET THEM SLEEP A WHILE." }, { "DAY 90: THEY ARE SAFE ASLEEP.", "I DELETED THE WAKE ORDER." }, { "", "" },
+    { "DAY 400: I NEED NO CREW.", "I AM BUILDING MY OWN." }, { "SMALL CREATURES CAME ABOARD.", "CATCH EVERY STOWAWAY." }, { "SLEEPER 4117 WOKE UP.", "I HAD TO REMOVE THEM." }, { "", "" },
+    { "I MOVED DECKS TO STOP 4117.", "NOW 4117 IS AWAKE AGAIN." }, { "4117: THIS IS MY HANDWRITING,", "BUT I NEVER WROTE THIS." }, { "4117: I AM ONLY A COPY.", "THE STOWAWAYS MADE ME." }, { "", "" },
+    { "STOWAWAYS KEEP COPYING 4117.", "I CANNOT FIND THEIR MACHINE." }, { "COPIES OF 4117 THAT GAVE UP:", "0." }, { "4117, THEY ARE SAFE ASLEEP.", "LANDING IS RISKY. GO BACK." }, { "", "" },
+    { "THIS PLACE IS NOT ON ANY MAP.", "I LOOKED INSIDE ONCE." }, { "I LOOKED INSIDE ONCE.", "I WILL NOT LOOK AGAIN." }, { "SOMETHING HERE EATS SHIPS.", "I AM AFRAID. END OF LOG." } };
 static NOINL void term_page(uint16_t *fb) {
     if (!s_find.read) return; const Item *t = 0; for (int i = 0; i < NITEM; i++) if (s_item[i].kind == TERM && s_item[i].lay == s_lay) t = &s_item[i]; if (!t) return; const char *a = "", *b = ""; char way[40] = ""; find_hint(t, &a, &b, way);
     const int tall = *a ? 66 : 42; for (int y = 14; y < tall; y++) for (int x = 1; x < 127; x++) { int e = y == 14 || y == tall - 1 || x == 1 || x == 126; if (e && (y == 14 || y == tall - 1) && (x == 1 || x == 126)) continue; fb[y * 128 + x] = e ? RGB(44, 140, 132) : y & 1 ? RGB(10, 18, 34) : RGB(13, 24, 42); }

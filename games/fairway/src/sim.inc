@@ -71,3 +71,10 @@ static void sim_main(void) {
         for (int n = 0; n < HOLES; n++) if ((n >= 12 && n < 30 && !only) || n == only - 1 || (only == 100 && n >= NHOLE)) { printf(" %d par %d %+.2f |", n + 1, hole_par(n), sum[n] / N); for (int k = 0; k < 8; k++) printf(" %3.0f%%", 100.0 * dist[n][k] / N); printf("   (-2 -1 par +1 +2 +3 +4 +5up)\n"); } exit(0); }
 #include "checks.inc"
 }
+/* FW_TREES=file: every kind of tree the game can grow, its picture and seven grown ones, near and far, as raw 16-bit rows of 1200 */
+static void trees_dump(void) {
+    enum { W = 1240, RH = 170 }; int n = 0; for (int k = 0; k < NPLANT; k++) n += SPROUTOF[k] != 0; uint16_t *o = calloc(W * RH * n, 2); uint8_t *mem = malloc(20000); int row = 0; int made = 0, bytes = 0;
+    for (int k = 0; k < NPLANT; k++) if (SPROUTOF[k]) { for (int v = 0; v < 8; v++) { Grown g = { PLANT[k].far, PLANT[k].near }; if (v || !g.far.px) { const int b = grow_one(k, k * 131 + v * 7919 + (getenv("FW_GEN") ? atoi(getenv("FW_GEN")) : 0), &g, mem, 20000); made++; bytes += b; }
+            for (int m = 0; m < 2; m++) { const Leafpic *f = m ? &g.far : &g.near; for (int r = 0; r < f->h; r++) { int a, z; const uint8_t *q = leafrow(f, r, &a, &z); for (int x = a * 2; x < z * 2; x++) { const int c = q[x >> 1] >> ((x & 1) * 4) & 15, X = v * 155 + (m ? 110 : 0) + x, Y = row * RH + RH - 4 - f->h + r; if (c && X < W && Y >= 0) o[Y * W + X] = PLANT[k].col[c]; } } } } row++; }
+    FILE *f = fopen(getenv("FW_TREES"), "wb"); fwrite(o, 2, W * RH * n, f); fclose(f); fprintf(stderr, "%d trees grown, %d bytes each\n", made, bytes / made); exit(0);
+}

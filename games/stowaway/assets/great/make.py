@@ -86,7 +86,7 @@ def plug10(q):      # on the left wall; the cable goes in from the right
 def cable10(q): return [(disc(q, (4.5, 4.5, 0), 4, 5, 1, 2), 'dark'), (ring(q, (4.5, 4.5, 2), 3.2, 1), 'steel')]
 B = {6: (dict(steel=ST, dark=DK, orange=OR, red=RD), 128, [('BODY', body6, 68, 60), ('SAW', saw6, 30, 30), ('GUN', gun6, 32, 22), ('RAM', ram6, 30, 27), ('EYE', eye6, 16, 16), ('HOOK', hook6, 10, 14), ('LINK', link6, 9, 9)]),
      8: (dict(pur=PU, teal=TL, wing=['c078e8', 'f0c8ff'], gold=GO), 64, [('CORE', core8(0), 24, 24), ('CORE2', core8(1), 24, 24), ('BUG', bug8(0), 8, 7), ('BUG2', bug8(1), 8, 7)]),
-     9: (dict(green=GR, flesh=FL, tooth=TH, void=['0c2024']), 196, [('BACK', back9, 168, 58), ('FRONT', front9, 168, 100), ('CLAW', claw9, 27, 90)]),
+     9: (dict(green=GR, flesh=FL, tooth=TH, void=['0c2024']), 168, [('BACK', back9, 168, 58), ('FRONT', front9, 168, 100)]),
      10: (dict(steel=ST, dark=DK, orange=OR, red=RD, pit=['12142a']), 134, [('CORE', core10, 100, 96), ('EYE', eye10, 34, 34), ('PLUG', plug10, 27, 26), ('CABLE', cable10, 9, 9)])}
 def near(a, R):      # nothing but the colours it was given
     P = np.array(sorted({tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for r in R.values() for c in r})); m = a[..., 3] > 0; q = a[m][:, :3].astype(int); a[m, :3] = P[((q[:, None] - P[None]) ** 2 * np.array([3, 5, 2])).sum(-1).argmin(1)]; return a
