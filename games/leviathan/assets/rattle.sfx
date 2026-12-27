@@ -1,0 +1,10 @@
+# leviathan: rattle
+wave 3
+freq 0.42474 0 0 0
+duty 0 0
+vib 1.2 0.52029
+env 0 0.21 0 0.23004
+lpf 0.30562 0 0.6
+hpf 0.37746 0
+pha 0.045374 0
+arp 0 0

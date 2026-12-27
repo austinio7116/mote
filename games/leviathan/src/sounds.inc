@@ -41,8 +41,24 @@
 #include "clack.sfx.h"
 #include "land.sfx.h"
 #include "quake.sfx.h"
+#include "heave.sfx.h"
+#include "slither.sfx.h"
+#include "throb.sfx.h"
+#include "ripple.sfx.h"
+#include "breath.sfx.h"
+#include "toll.sfx.h"
+#include "toll2.sfx.h"
+#include "toll3.sfx.h"
+#include "pipe.sfx.h"
+#include "blade.sfx.h"
+#include "rattle.sfx.h"
+#include "snap.sfx.h"
+#include "netting.sfx.h"
+#include "whistle.sfx.h"
+#include "bellow.sfx.h"
+#include "lap.sfx.h"
 typedef struct { const MoteSfx *s; float v, at; int8_t semi; } Layer;
-enum { S_MOVE, S_PICK, S_UNDO, S_NO, S_STEP, S_HARPOON, S_HOLD, S_ANCHOR, S_GUARD, S_DRUM, S_STARTLE, S_KNIFE, S_DRAG, S_GROW, S_THORNS, S_SONG, S_SLEEP, S_WIND, S_CARRY, S_BOOM, S_ROCKET, S_CLAW, S_BRUTE, S_SPIT, S_GNAW, S_LURE, S_HIT, S_HURT, S_DIE, S_BUMP, S_BLOCK, S_SPLASH, S_WAVE, S_RISE, S_HOOK, S_FREE, S_GIFT, S_WON, S_HEAL, S_ANGER, S_UNDER, S_WHALE, S_STAG, S_TORTOISE, S_MANTA, S_CRAB, S_LAND, NSND };
+enum { S_MOVE, S_PICK, S_UNDO, S_NO, S_STEP, S_HARPOON, S_HOLD, S_ANCHOR, S_GUARD, S_DRUM, S_STARTLE, S_KNIFE, S_DRAG, S_GROW, S_THORNS, S_SONG, S_SLEEP, S_WIND, S_CARRY, S_BOOM, S_ROCKET, S_CLAW, S_BRUTE, S_SPIT, S_GNAW, S_LURE, S_HIT, S_HURT, S_DIE, S_BUMP, S_BLOCK, S_SPLASH, S_WAVE, S_RISE, S_HOOK, S_FREE, S_GIFT, S_WON, S_HEAL, S_ANGER, S_UNDER, S_WHALE, S_STAG, S_TORTOISE, S_MANTA, S_CRAB, S_LAND, S_TILT, S_SHAKE, S_SHED, S_RIPPLE, S_PINCH, S_SIGH, S_TOLL, S_PIPE, S_NET, S_BOMBS, S_BLADE, S_BONES, S_SNAP, S_BITE, S_LEADER, S_ROAR, S_STUCK, S_ABOARD, S_STAMP, S_LAP, NSND };
 static const Layer SND[NSND][6] = {
     [S_MOVE] = {{ &tick_sfx, 0.53f, 0.00f, 0 }},
     [S_PICK] = {{ &peg_sfx, 0.47f, 0.00f, 7 }, { &peg_sfx, 0.47f, 0.06f, 12 }, { &tick_sfx, 0.34f, 0.00f, 0 }},
@@ -91,6 +107,26 @@ static const Layer SND[NSND][6] = {
     [S_MANTA] = {{ &manta_sfx, 0.42f, 0.00f, 0 }, { &manta_sfx, 0.27f, 0.16f, 7 }},
     [S_CRAB] = {{ &clack_sfx, 0.85f, 0.00f, 0 }, { &clack_sfx, 0.85f, 0.09f, 0 }, { &clack_sfx, 0.85f, 0.18f, 3 }, { &quake_sfx, 0.47f, 0.00f, 5 }},
     [S_LAND] = {{ &land_sfx, 0.83f, 0.00f, 0 }, { &land_sfx, 0.83f, 0.10f, 12 }, { &land_sfx, 0.62f, 0.20f, 19 }, { &quake_sfx, 0.73f, 0.00f, 3 }},
+    [S_TILT] = {{ &heave_sfx, 0.90f, 0.00f, 0 }, { &slither_sfx, 0.50f, 0.18f, 0 }, { &creak_sfx, 0.45f, 0.30f, -5 }},
+    [S_SHAKE] = {{ &throb_sfx, 0.80f, 0.00f, 3 }, { &throb_sfx, 0.80f, 0.13f, 0 }, { &throb_sfx, 0.80f, 0.26f, 3 }, { &rubble_sfx, 0.40f, 0.08f, 0 }},
+    [S_SHED] = {{ &heave_sfx, 0.60f, 0.00f, 3 }, { &crack_sfx, 0.60f, 0.14f, -4 }, { &rubble_sfx, 0.60f, 0.22f, 0 }, { &throb_sfx, 0.70f, 0.34f, 0 }},
+    [S_RIPPLE] = {{ &ripple_sfx, 0.80f, 0.00f, 0 }, { &ripple_sfx, 0.80f, 0.16f, 4 }, { &slither_sfx, 0.40f, 0.10f, 3 }},
+    [S_PINCH] = {{ &snap_sfx, 0.90f, 0.00f, -3 }, { &snap_sfx, 1.00f, 0.12f, -3 }, { &swish_sfx, 0.60f, 0.00f, -6 }, { &throb_sfx, 0.90f, 0.26f, 2 }},
+    [S_SIGH] = {{ &breath_sfx, 2.20f, 0.00f, 0 }},
+    [S_TOLL] = {{ &toll_sfx, 0.80f, 0.00f, 0 }, { &toll2_sfx, 0.40f, 0.00f, 0 }, { &toll3_sfx, 0.30f, 0.00f, 0 }, { &throb_sfx, 0.50f, 0.00f, 0 }},
+    [S_PIPE] = {{ &pipe_sfx, 0.40f, 0.00f, 0 }, { &pipe_sfx, 0.40f, 0.20f, 3 }, { &pipe_sfx, 0.40f, 0.40f, -2 }},
+    [S_NET] = {{ &swish_sfx, 0.60f, 0.00f, -2 }, { &netting_sfx, 0.75f, 0.06f, 0 }, { &thump_sfx, 0.45f, 0.24f, 3 }},
+    [S_BOMBS] = {{ &whistle_sfx, 0.32f, 0.00f, 0 }, { &blast_sfx, 0.75f, 0.36f, 0 }, { &boom_sfx, 0.45f, 0.36f, 0 }, { &rubble_sfx, 0.35f, 0.50f, 0 }},
+    [S_BLADE] = {{ &blade_sfx, 0.60f, 0.00f, 0 }, { &blade_sfx, 0.50f, 0.12f, 5 }, { &smack_sfx, 0.70f, 0.14f, 0 }},
+    [S_BONES] = {{ &rattle_sfx, 0.60f, 0.00f, 0 }, { &claw_sfx, 0.70f, 0.10f, 2 }, { &knock_sfx, 0.40f, 0.10f, 7 }},
+    [S_SNAP] = {{ &snarl_sfx, 0.40f, 0.00f, 7 }, { &snap_sfx, 0.90f, 0.10f, 0 }, { &knock_sfx, 0.60f, 0.10f, -4 }},
+    [S_BITE] = {{ &gulp_sfx, 0.40f, 0.00f, 7 }, { &snap_sfx, 0.80f, 0.09f, 5 }, { &smack_sfx, 0.60f, 0.10f, 3 }},
+    [S_LEADER] = {{ &bellow_sfx, 0.80f, 0.00f, 3 }, { &iron_sfx, 0.35f, 0.20f, -7 }, { &smack_sfx, 0.80f, 0.22f, -4 }, { &thump_sfx, 0.70f, 0.22f, 0 }},
+    [S_ROAR] = {{ &bellow_sfx, 0.72f, 0.00f, 0 }, { &bellow_sfx, 0.45f, 0.10f, -5 }, { &toll_sfx, 0.50f, 0.30f, -2 }, { &throb_sfx, 0.80f, 0.30f, 0 }},
+    [S_STUCK] = {{ &netting_sfx, 0.50f, 0.00f, 3 }, { &knock_sfx, 0.40f, 0.10f, -3 }},
+    [S_ABOARD] = {{ &knock_sfx, 0.50f, 0.00f, 3 }, { &knock_sfx, 0.50f, 0.10f, 0 }, { &bell_sfx, 0.42f, 0.18f, 7 }, { &bell_sfx, 0.42f, 0.28f, 12 }},
+    [S_STAMP] = {{ &thump_sfx, 0.80f, 0.00f, 0 }, { &plop_sfx, 0.50f, 0.05f, -5 }},
+    [S_LAP] = {{ &lap_sfx, 1.60f, 0.00f, 0 }},
 };
 static struct { const MoteSfx *s; float v, t; int8_t semi; } s_wait[24];                         /* layers whose moment has not come */
 static float semis(int n) { return powf(2, n / 12.0f); }

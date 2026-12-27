@@ -67,3 +67,20 @@ if __name__ == '__main__':
     make('clack', SQ, 300, 0, .008, .05, lp=2200, q=.6, hp=500, slide=-6)
     make('land', SAW, 87, .3, .9, .9, slide=.12, lp=700, q=.35, hp=220, wob=.01, wobhz=3)
     make('quake', NOISE, 420, .1, .4, .8, lp=520, hp=110)
+    # what a giant's back does under your feet
+    make('heave', SAW, 38, .25, .45, .45, slide=.5, lp=620, lpmove=.8, q=.55, hp=170, wob=.05, wobhz=11)      # a hull-sized body leaning over
+    make('slither', NOISE, 3000, .12, .3, .3, lp=1300, lpmove=1.2, hp=500, wob=.5, wobhz=17)                  # everything loose sliding across it
+    make('throb', SINE, 150, 0, .05, .2, slide=-3, stop=62, hp=90)
+    make('ripple', NOISE, 5200, .1, .1, .3, lp=900, lpmove=3, q=.6, hp=300)
+    make('breath', NOISE, 5000, .3, .15, .7, lp=1500, lpmove=-2, hp=600)                                       # a blowhole, a sigh
+    # the drowned and their leaders
+    make('toll', SINE, 146.83, .002, .06, 1.5); make('toll2', SINE, 146.83 * 2.4, .001, .02, .7); make('toll3', SINE, 146.83 * 4.1, .001, 0, .25)      # a great cracked bell: its parts do not quite agree
+    make('pipe', SINE, 698.46, .05, .16, .2, wob=.03, wobhz=8, hp=250, echo=0)
+    make('blade', NOISE, 8800, .01, .03, .2, lp=5600, lpmove=-3, q=.75, hp=1900)
+    make('rattle', NOISE, 640, 0, .1, .12, lp=3000, q=.6, hp=800, wob=.6, wobhz=19)
+    make('snap', NOISE, 1800, 0, .006, .045, lp=2600, q=.7, hp=600, punch=.6)
+    make('netting', NOISE, 6800, .07, .05, .14, lp=2300, lpmove=2, hp=700, wob=.4, wobhz=29)
+    make('whistle', SINE, 1500, .02, .3, .05, slide=-2.6, stop=420, hp=200)                                    # something falling
+    make('bellow', SAW, 92, .06, .22, .4, slide=-.7, lp=1000, lpmove=-1, q=.5, hp=220, wob=.09, wobhz=21)
+    # the sea when nothing else is happening
+    make('lap', NOISE, 5600, .55, .1, .9, lp=760, lpmove=.5, hp=240)

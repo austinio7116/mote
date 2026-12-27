@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-27T21:03:22+00:00",
+ "generated": "2026-12-27T21:09:39+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -177,10 +177,10 @@
    "id": "leviathan",
    "name": "Leviathan",
    "author": "austinio7116",
-   "version": "0.7.1",
+   "version": "0.9.0",
    "abi": 47,
-   "size": 796324,
-   "sha256": "8a09820486f2185498c9a59893bffd698ed127f9a043d4c0d2d9f8cff3425659",
+   "size": 812528,
+   "sha256": "69da217cc5f2341b9f7e43154597a17513622258b0fc1e538f0beefad6a51ce7",
    "file": "games/Leviathan.mote",
    "icon": "img/gallery/leviathan-icon.png",
    "thumb": "img/gallery/leviathan-1.png",
@@ -193,26 +193,26 @@
     "img/gallery/leviathan-6.png"
    ],
    "tag": "Tactics on the backs of living giants",
-   "desc": "The drowned have put hooks in the giants and are pulling them under. Three of you have a boat. Climb onto a whale, a stag, a crab, a tortoise or a manta and pull out every hook before it sinks, while the giant tilts, shakes and rolls under everybody. Nothing is hidden: you see where every enemy will strike and what the giant will do next, you can look ahead to exactly how the round will end, and take back any move. Throw them at each other, slide them into the sea, and mind the giant's temper. Eight crew with two abilities each, 32 ways to improve them, 40 relics, elites, people to save, storms, boarders on your own deck, and three acts that each end with one of the leaders of the drowned. Controls: D-pad move the pointer, A choose, B take back, LB tell me more, RB look ahead, MENU call a giant you have freed.",
+   "desc": "The drowned have put hooks in the giants and are pulling them under, and you have a boat and a crew of three. Climb onto a whale, a stag, a crab, a tortoise or a manta and pull out every hook before it sinks, while the giant tilts, shakes and rolls under everybody. Nothing is hidden: you see where every enemy will strike and what the giant will do next, you can look ahead to exactly how the round will end, and take back any move. Throw them at each other, slide them into the sea, and mind the giant's temper. Eight crew with two abilities each, 32 ways to improve them, 40 relics, elites, people to save, storms, boarders on your own deck, and three acts that each end with one of the leaders of the drowned. New in 0.9: music, twenty new sounds, a better whale, hooks that pull from below, and clearer text on every screen. Controls: D-pad move the pointer, A choose, B take back, LB tell me more, RB look ahead, MENU call a giant you have freed.",
    "guide": "leviathan-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_leviathan.so",
-     "size": 928272,
-     "sha256": "57f5b8056afd23f9dbdcb1a460c3963f362cd8f54ee566e38b6a3df792884d51"
+     "size": 938368,
+     "sha256": "f19db25ba79dce1c5b915582a24ba6bcd36b0dc1d334cc80432861f02b2316b3"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_leviathan.so",
-     "size": 934388,
-     "sha256": "6978323093a10772bbd623644965e3bd40f3000937af07f96e173965f9a7b65f"
+     "size": 937068,
+     "sha256": "96d3351bbb965fb0f7249dd3ec162a6a53014ab85ef45d9b54e2018d2dab423c"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_leviathan.so",
-     "size": 875016,
-     "sha256": "84f015d9ef784a7e880ca7456a86909d39188944d2de968ef84d9615f382bb5d"
+     "size": 912216,
+     "sha256": "96e17ad99419fc66fd0b250ac267cd0a0a5e11b0d9e8bf41d17bdd1a125ac006"
     }
    }
   },

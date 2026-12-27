@@ -1,0 +1,10 @@
+# leviathan: netting
+wave 3
+freq 1.388 0 0 0
+duty 0 0
+vib 0.8 0.64279
+env 0.1757 0.14849 0 0.24847
+lpf 0.25601 0.078583 0
+hpf 0.35308 0
+pha 0.045374 0
+arp 0 0

@@ -280,7 +280,7 @@ HOOK = R("""
 ....kk4443kk4433k.
 .....k34444433kk..
 ......k333322k....
-.......kkkkkk.....""")
+.......kkkkkk.....""")[::-1]      # upside down: the rope pulls from below, so the bend goes over the top
 PATCH = R("""
 ...1111..1111...
 .11222211222211.

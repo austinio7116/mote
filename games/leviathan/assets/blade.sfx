@@ -1,0 +1,10 @@
+# leviathan: blade
+wave 3
+freq 1.579 0 0 0
+duty 0 0
+vib 0 0
+env 0.066407 0.11502 0 0.29698
+lpf 0.46333 -0.11787 0.75
+hpf 0.5817 0
+pha 0.045374 0
+arp 0 0

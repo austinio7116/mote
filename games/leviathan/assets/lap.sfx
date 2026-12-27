@@ -1,0 +1,10 @@
+# leviathan: lap
+wave 3
+freq 1.2595 0 0 0
+duty 0 0
+vib 0 0
+env 0.49249 0.21 0 0.63
+lpf 0.12236 0.019646 0
+hpf 0.20674 0
+pha 0.045374 0
+arp 0 0

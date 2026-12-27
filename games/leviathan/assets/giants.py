@@ -21,27 +21,39 @@ def crown(s, x, y, r, col, seed, trunk=True, h=9):                              
         L = .5 - .3 * u - .42 * v; q = r * R.uniform(.26, .38); i = len(col) - 1; f = ramp(*col); c = lambda t, L=L: f((np.asarray(t) * .75 + L * .5 - .18).clip(0, 1)); s.I.blob(x + u * r * .75, y + v * r * .75, q, q * .8, c)
     for _ in range(int(r * 5)): u, v = R.gauss(0, .42), R.gauss(-.12, .34); s.st([(x + u * r, y + v * r), (x + u * r + .9, y + v * r + .5)], lambda t: .5 * (1 - t) + .1, col[-2:] if u + v < .1 else col[1:3], None, round_=0)
 AUT = [('541420', 'b03018', 'f88028', 'ffd070'), ('5c2c10', 'c07810', 'ffc830', 'fff8a0'), ('480c28', 'a01c30', 'f05848', 'ffb088')]; PINE = ('0c2830', '1c6048', '50b060', 'd0ff90')
+def fluke(s, x, y, w, stock, col, rim, wide=(1, 1), lift=0., turn=0., wet=14, seed=5):      # a whale's tail held up out of the sea, one body from the water to the tips. x, y: the notch; w: half its span; stock: (x, y, half width) from the water up to the waist; wide: how far each half reaches; lift: how high the tips are held
+    I = s.I; X, Y = I.x, I.y; edge = [(.0, .50), (.10, .37), (.24, .25), (.46, .13), (.72, .02), (1.0, -.17), (.88, -.20), (.68, -.17), (.46, -.20), (.24, -.27), (.08, -.24), (0, -.12)]
+    at = lambda u, v, q: (x + u * wide[q > 0] * q * w * cos(turn) - (v - lift * u * u) * w * sin(turn), y + (v - lift * u * u) * w + u * wide[q > 0] * q * w * sin(turn))
+    P = np.array(stock, float); d = np.gradient(P[:, :2], axis=0); d /= np.hypot(d[:, 0], d[:, 1])[:, None]; nrm = np.stack([-d[:, 1], d[:, 0]], 1); L, R_ = P[:, :2] - nrm * P[:, 2:], P[:, :2] + nrm * P[:, 2:]
+    body = s.mask([tuple(p) for p in path([tuple(p) for p in L], 60)] + [tuple(p) for p in path([tuple(p) for p in R_], 60)[::-1]], False); F = [s.mask([at(u, v, q) for u, v in edge]) for q in (-1, 1)]
+    r = np.hypot(X - x, Y - y - .35 * w); an = np.arctan2(X - x, y + .6 * w - Y); fl = F[0] | F[1]; ribs = .5 * np.sin(an * 13) * (r / w - .25).clip(0, 1) * fl
+    s.mass(body | fl, col, w * .30, ribs + .5 * field(seed, ((9, 1), (3, .5))), rim, rk=.7, amb=.2, gain=.8)
+    s.st([tuple(p) for p in P[1:, :2] + nrm[1:] * -.25 * P[1:, 2:]] + [(x, y + .1 * w)], lambda t: 1.3 * (1 - t) + .4, col[2:4], None, round_=.5, light=(-.6, -.6))      # the keel along the back of it
+    for q in (-1, 1): s.st([at(u, v, q) for u, v in ((.10, .36), (.24, .24), (.46, .12), (.72, .01), (.98, -.16))], lambda t: .75 * (1 - t * .6), col[2:], None, round_=.4)      # the thick front edge catches the light
+    s.st([at(0, v, 1) for v in (-.14, .0, .12)], lambda t: .6 * (1 - t) + .1, col[:2], None, round_=0)      # the notch
+    R = random.Random(seed)
+    for _ in range(wet): q = R.choice((-1, 1)); u = R.uniform(.2, .95); a, b = at(u, float(np.interp(u, [0, .1, .24, .46, .72, 1], [.5, .37, .25, .13, .02, -.17])), q); h = R.uniform(2, 7) * w / 24; s.st([(a, b), (a, b + h)], lambda t: .36 * (1 - t) + .08, ('a8e0f0', 'f4ffff'), None, round_=0)      # the sea runs off it
+def tail0(s, BL): fluke(s, 18, 46, 23, [(-3, 106, 18), (2, 92, 14), (8, 79, 9.6), (13.4, 68, 6.2), (16.6, 60, 4.4), (17.6, 54, 4)], BL, '80d0f0', wide=(.86, 1), lift=.12, turn=-.14)
+def tail6(s, BL): fluke(s, 19, 52, 21, [(27, 106, 16), (24.4, 94, 12.6), (21.6, 82, 8.6), (19.8, 72, 5.6), (19.1, 64, 4), (19, 59, 3.7)], BL, 'ffc090', wide=(1, .9), lift=.12, turn=.1)      # the title whale faces left: this is another one, going down beside it
 # ------------------------------------------------------------------ the whale
 def whale(s=None):
     s = F(); I = s.I; x, y = I.x, I.y; n = field(3, ((15, 1), (6, .55))); BL = ('080c28', '182c64', '2c5c98', '60a4cc', 'c0f0f4')
-    for P, k in (([(24, 104), (19, 80), (13, 62), (9, 52)], 7.5),): s.st(P, lambda t: k * (1 - t * .55), BL, ('80c8f0', 'e0ffff'), round_=.8, tex=lambda t, v, w: 1 - .16 * (np.sin(t * 60 + v * 2) > .5))
-    for q, P in ((0, [(9, 53), (4, 44), (-6, 38), (-10, 42), (-4, 50), (4, 58), (10, 59)]), (1, [(8, 54), (13, 42), (22, 35), (31, 35), (27, 42), (20, 47), (16, 54), (11, 60)])):
-        m = s.mass(P, BL, 5, .5 * np.sin(((x - 9) * (.6 if q else -.3) + (y - 56) * .9) * 1.9), 'a0e8ff')
-    body = [(-6, 108), (-4, 92), (8, 77), (24, 63), (46, 54), (72, 50.5), (96, 53), (113, 61), (123, 71), (126.5, 82), (124, 94), (118, 108)]
+    tail0(s, BL)
+    body = [(8, 112), (12, 97), (19, 82), (30, 67), (46, 55.5), (72, 50.5), (96, 53), (113, 61), (123, 71), (126.5, 82), (124, 94), (118, 108)]
     jaw = np.interp(x, [60, 72, 86, 100, 114, 127], [76, 79.5, 82.4, 82.6, 79.6, 74]); pl = (y > jaw + .8) & (x > 58 + 9 * np.sin((y - 76) * .13) ** 2 - (y - 80) * .5); g = np.where(pl, 1.1 * np.abs(np.sin((y - jaw) * 1.25)) ** .6, 0)
     folds = 1.0 * s.near([(84, 62), (92, 58), (102, 58), (112, 63)], 2.4) + .8 * s.near([(80, 66), (82, 74), (90, 79)], 1.8) + .6 * s.near([(116, 66), (118, 72), (116, 78)], 1.6)
     m = s.mass(body, BL, 25, n * 3.4 + g + folds * 1.6 - 1.6 * s.near([(127, 74), (114, 79.6), (100, 82.6), (86, 82.4), (72, 79.5), (62, 76)], 1.3), '70d8f0', fall=(56, 104, .34), tint=(('283050', '6878a0', 'b8c4cc', 'f4f0dc'), pl * .82))
     s.on(m, '081028', s.near([(127, 74), (114, 79.6), (100, 82.6), (86, 82.4), (72, 79.5), (62, 76)], .8) * .95); s.on(m, 'b0e8f0', (n > .17) * .22 * (y < jaw)); R = random.Random(9)
     for P in ([(40, 66), (50, 72), (58, 82)], [(44, 64), (54, 70), (63, 81)], [(48, 63), (58, 69), (66, 77)]): s.st(P, tap(.55, .3, .4), ('90c0d8', 'e0f8f8'), None, round_=.2)                      # old scars
     for i in range(90): u = R.uniform(4, 82); v = R.uniform(66, 90); m[int(v * 8), int(u * 8)] and s.bl(u, v, R.uniform(.25, .6), .3, ('78b8d8', 'd8f8ff'))
-    top = lambda q: float(np.interp(q, *zip(*[(p[0], p[1]) for p in body[1:9]]))) - 1.6 * (24 < q < 112); s.orb(103, 70, 5.4, 4.2, 1, lid=('101c44', '3870a8', 'a0dcf0'), tilt=.1, hood=.34, brow=2); barnacles(s, 122, 74, 12, 4, 4, 2); barnacles(s, 90, 60, 7, 5, 2, 3); barnacles(s, 70, 73, 9, 5, 4, 4); barnacles(s, 30, 74, 10, 6, 6, 5)
-    turf(s, 22, 104, top, 7, n=230, hang=6)
-    for X, c in ((24, ('541038', 'c03060', 'ff90a0', 'ffe0d0')), (108, ('5c280c', 'd07820', 'ffd060', 'fff8c0'))): [s.st([(X, top(X) + 3), (X + d * .6, top(X) - 3), (X + d, top(X) - 7 + abs(d) * .5)], lambda t: 1.1 - .4 * t, c) for d in (-5, 4.6, -2.4, 2.2, 0)]
+    top = lambda q: float(np.interp(q, *zip(*[(p[0], p[1]) for p in body[1:9]]))) - 1.6 * (24 < q < 112); s.orb(103, 70, 5.4, 4.2, 1, lid=('101c44', '3870a8', 'a0dcf0'), tilt=.1, hood=.34, brow=2); barnacles(s, 122, 74, 12, 4, 4, 2); barnacles(s, 90, 60, 7, 5, 2, 3); barnacles(s, 70, 73, 9, 5, 4, 4); barnacles(s, 34, 76, 10, 5, 5, 5)
+    turf(s, 31, 104, top, 7, n=215, hang=6)
+    for X, c in ((32, ('541038', 'c03060', 'ff90a0', 'ffe0d0')), (108, ('5c280c', 'd07820', 'ffd060', 'fff8c0'))): [s.st([(X, top(X) + 3), (X + d * .6, top(X) - 3), (X + d, top(X) - 7 + abs(d) * .5)], lambda t: 1.1 - .4 * t, c) for d in (-5, 4.6, -2.4, 2.2, 0)]
     a, m = s.out(); g = {q: int(top(q)) + 1 for q in range(128)}
     def t(p):
         y = lambda q: g[q]; V.hull(p, 36, y(43) + 1, 16, 8, V.RUST, V.BONE, 5, 1); V.port(p, 44, y(43) - 8); p.r(42, y(43) - 3, 3, 4, '40263a')
         V.hull(p, 56, y(64) - 9, 15, 8, V.TEAL, V.WOOD, 6, 2, 1); V.port(p, 63, y(64) - 19); p.win(60, y(64) - 13, 2, 2); p.win(66, y(64) - 13, 2, 2); V.hull(p, 53, y(62) + 1, 20, 1, V.WOOD, V.BONE, 9, 3); [p.r(56 + i * 6, y(62) - 5, 3, 6, '40263a') for i in range(3)]; p.r(56, y(62) - 5, 3, 1, 'ffc850'); p.r(62, y(62) - 4, 3, 3, 'ffc850')
-        V.hull(p, 85, y(91) + 2, 15, 7, V.OCHRE, V.BONE, 5, 4); V.port(p, 92, y(91) - 7); V.door(p, 88, y(91) + 2); [V.rib(p, q, y(q) + 2, h, 7, d) for q, h, d in ((31, 26, 1), (53, 14, -1), (74, 20, -1), (83, 24, 1), (103, 24, -1))]; V.shell(p, 79, y(79) + 1)
+        V.hull(p, 85, y(91) + 2, 15, 7, V.OCHRE, V.BONE, 5, 4); V.port(p, 92, y(91) - 7); V.door(p, 88, y(91) + 2); [V.rib(p, q, y(q) + 2, h, 7, d) for q, h, d in ((38, 22, 1), (53, 14, -1), (74, 20, -1), (83, 24, 1), (103, 24, -1))]; V.shell(p, 79, y(79) + 1)
     town(a, m, t); return a, m
 # ------------------------------------------------------------------ the stag
 def stag():
@@ -158,8 +170,7 @@ def land():
 # ------------------------------------------------------------------ the title: one of them, close to, coming up beside the boat
 def hero():
     s = F(); I = s.I; x, y = I.x, I.y; n = field(31, ((17, 1), (6, .55))); fine = field(32, ((3, 1), (1.2, .6))); BL = ('060820', '142458', '285090', '58a0c8', 'c8f4f0')
-    s.st([(20, 104), (16, 84), (9, 70), (5, 60)], lambda t: 7.4 * (1 - t * .55), BL, ('ffc090', 'ffe0b0'), round_=.8)      # the fluke, far off
-    for q, P in ((0, [(5, 61), (0, 52), (-10, 47), (-14, 50), (-6, 57), (0, 66), (6, 67)]), (1, [(4, 62), (8, 50), (16, 43), (25, 42), (21, 49), (15, 54), (12, 62), (7, 68)])): s.mass(P, BL, 5, .5 * np.sin(((x - 6) * (.6 if q else -.3) + (y - 63) * .9) * 1.9), 'ffb080')
+    tail6(s, BL)
     body = [(8, 112), (16, 94), (25, 78), (38, 64), (54, 55.5), (72, 51.5), (92, 51), (110, 54), (124, 60), (140, 72), (140, 112)]
     J = ([20, 34, 48, 62, 78, 94, 112, 128], [92, 83.5, 79.6, 79.4, 81.4, 82.6, 80.6, 76]); jaw = np.interp(x, *J); JP = [(a, b) for a, b in zip(*J)]; pl = y > jaw + 2.4
     g = np.where(pl, 1.7 * np.abs(np.sin((y - jaw - .12 * (x - 60)) * .92)) ** .55, 0); fold = 1.9 * s.near([(44, 64), (52, 60), (62, 60), (70, 64)], 3) + 1.4 * s.near([(72, 68), (74, 75), (70, 79)], 2.2) + 1.3 * s.near([(78, 62), (84, 70), (84, 78)], 2.6) + 1.1 * s.near([(92, 60), (99, 69), (98, 79)], 2.6) + .9 * s.near([(108, 60), (114, 69), (113, 78)], 2.4)

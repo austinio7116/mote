@@ -1,0 +1,10 @@
+# leviathan: toll3
+wave 2
+freq 0.41187 0 0 0
+duty 0 0
+vib 0 0
+env 0.021 0 0 0.33204
+lpf 1 0 0
+hpf 0 0
+pha 0.49993 0
+arp 0 0
