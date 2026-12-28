@@ -299,4 +299,4 @@ static void g_overlay(uint16_t *fb) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Sepia", "austinio7116");
-MOTE_GAME_VERSION("0.4.1");
+MOTE_GAME_VERSION("0.4.2");

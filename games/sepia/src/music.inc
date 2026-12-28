@@ -1,6 +1,7 @@
 /* The music, made by tools/music/make_sea.py (change it there): notes, and the instruments that play them live, heard through moving water.
  * The game says music_want (which piece, -1 none), music_level (0 off to 255) and music_hush (how far to go down for the sound just made); everything else belongs to the sound side. */
 #include "music_notes.h"
+static float mv_out[32], mv_send[32]; static void mv_run(void);      /* the cuttlefish swimming: swim.inc */
 enum { mu_SWELL, mu_SOFTKEY, mu_PAN, mu_LAMP, mu_WHALE, mu_BUB, mu_DEEP, mu_NSEA };
 #define mu_FS 22050.f
 #define mu_SV 26
@@ -24,7 +25,7 @@ static __attribute__((noinline)) void mu_sea_run(float *o) {      /* 32 samples 
         case mu_BUB: { const float D = .045f + .03f * v->w; e0 = t < 0 ? 0 : expf(-t / D) * (t < .004f ? t / .004f : 1); e1 = expf(-t1 / D); if (e1 < .003f) { v->on = 0; break; } v->e = e1; f = v->f * (1 + t * (7 + 5 * v->w)); float a = v->g * e0, d = (v->g * e1 - a) / 32; for (int n = 0; n < 32; n++) { v->p += f; dry[n] += a * mu_si(v->p); a += d; } break; }
         } }
     const float cut = mu_S.dark * powf(mu_S.light / mu_S.dark, .5f + .5f * sinf(T * .23f - 1.2f) * .7f + .3f * (lap - .5f)), k = 1 - expf(-6.2831853f * cut / mu_FS), sa = mu_S.surf * (.25f + .75f * lap * lap), sk = .02f + .05f * lap;
-    for (int n = 0; n < 32; n++) { const float x = mu_rnd() * 2 - 1; mu_S.n1 += sk * (x - mu_S.n1); mu_S.n2 += sk * (mu_S.n1 - mu_S.n2); mu_S.n3 += .006f * (mu_S.n2 - mu_S.n3); const float s = (mu_S.n2 - mu_S.n3) * sa * 9; mu_S.lo1 += k * (wet[n] - mu_S.lo1); mu_S.lo2 += k * (mu_S.lo1 - mu_S.lo2); o[n] = mu_S.lo2 * .55f + wet[n] * .12f + dry[n] * .6f + s; dry[n] = mu_S.lo2 + dry[n] * 1.2f; }
+    for (int n = 0; n < 32; n++) { const float x = mu_rnd() * 2 - 1; mu_S.n1 += sk * (x - mu_S.n1); mu_S.n2 += sk * (mu_S.n1 - mu_S.n2); mu_S.n3 += .006f * (mu_S.n2 - mu_S.n3); const float s = (mu_S.n2 - mu_S.n3) * sa * 9; mu_S.lo1 += k * (wet[n] - mu_S.lo1); mu_S.lo2 += k * (mu_S.lo1 - mu_S.lo2); o[n] = mu_S.lo2 * .55f + wet[n] * .12f + dry[n] * .6f + s; dry[n] = mu_S.lo2 + dry[n] * 1.2f + mv_send[n]; }
     const int el = (int)(mu_S.echoT * 5512.5f);       /* the echo at a quarter of the rate, the room at half */
     for (int n = 0; n < 8; n++) { const float x = (dry[n * 4] + dry[n * 4 + 1] + dry[n * 4 + 2] + dry[n * 4 + 3]) * .25f; const float q = mu_S.echo[(mu_S.ep + 5000 - el) % 5000] * (1 / 12000.f); mu_S.el += .55f * (q - mu_S.el); float z = (x + mu_S.el * mu_S.echoB) * 12000; mu_S.echo[mu_S.ep] = (int16_t)(z > 32000 ? 32000 : z < -32000 ? -32000 : z); if (++mu_S.ep == 5000) mu_S.ep = 0; mu_er[n + 1] = mu_S.el; }
     for (int n = 0; n < 32; n++) { const float u = mu_er[n / 4] + (mu_er[n / 4 + 1] - mu_er[n / 4]) * ((n & 3) + 1) * .25f; o[n] += u * .5f; dry[n] += u * .6f; } mu_er[0] = mu_er[8];
@@ -56,9 +57,9 @@ static void mu_block(void) {      /* 32 samples */
 }
 static int music_fill(int16_t *out, int n) {
     for (int o = 0; o < n;) {
-        if (!MU.have) { mu_block(); MU.have = 32; } const int c = n - o < MU.have ? n - o : MU.have; const float d0 = MU.g, want = 1 - music_hush; MU.dip += (want - MU.dip) * (want < MU.dip ? .06f : .003f) * c * (1 / 32.f);
+        if (!MU.have) { mv_run(); mu_block(); MU.have = 32; } const int c = n - o < MU.have ? n - o : MU.have; const float d0 = MU.g, want = 1 - music_hush; MU.dip += (want - MU.dip) * (want < MU.dip ? .06f : .003f) * c * (1 / 32.f);
         MU.g = MU.piece >= 0 ? MU.dip * MU.vol * MU.vol * MU_PIECE[MU.piece].gain * 32768 * MUSIC_LOUD : 0; float g = d0; const float dg = (MU.g - d0) / c;
-        for (int i = 0; i < c; i++, g += dg) { const int v = (int)(MU.b[32 - MU.have + i] * g); out[o + i] = (int16_t)(v > 32500 ? 32500 : v < -32500 ? -32500 : v); }
+        for (int i = 0; i < c; i++, g += dg) { const int v = (int)(MU.b[32 - MU.have + i] * g + mv_out[32 - MU.have + i] * 32768); out[o + i] = (int16_t)(v > 32500 ? 32500 : v < -32500 ? -32500 : v); }
         o += c; MU.have -= c; }
     return n;
 }

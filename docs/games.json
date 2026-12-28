@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-27T21:09:39+00:00",
+ "generated": "2026-12-28T11:22:22+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -306,10 +306,10 @@
    "id": "sepia",
    "name": "Sepia",
    "author": "austinio7116",
-   "version": "0.4.1",
+   "version": "0.4.2",
    "abi": 47,
-   "size": 742448,
-   "sha256": "7d8ab5cfa02340837bc384a775ce25d096b7e7f2504fc95b20d355f7a4df7249",
+   "size": 745032,
+   "sha256": "23a7d77416221a7641c264ee21e6d286accca6fceca2f59469d7e21964b1efd6",
    "file": "games/Sepia.mote",
    "icon": "img/gallery/sepia-icon.png",
    "thumb": "img/gallery/sepia-1.png",
@@ -322,26 +322,26 @@
     "img/gallery/sepia-6.png"
    ],
    "tag": "A puzzle game about camouflage",
-   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.4: calm underwater music that stays in the background, and clearer hints and menus. Finish the first thirty levels and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU restart, solution, map, music.",
+   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.4: calm underwater music that stays in the background, soft drops of water as you swim, and clearer hints and menus. Finish the first thirty levels and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU restart, solution, map, music.",
    "guide": "sepia-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_sepia.so",
-     "size": 788792,
-     "sha256": "dc235cd455a48e4573d8b98257f3bbfdf0991edc3c3a7cda0e5091cb3734cc3d"
+     "size": 792736,
+     "sha256": "dc3ac4a8f374b0a9af39706f92d828b8a59ec5199a1ac870925560e467a7da0c"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_sepia.so",
-     "size": 793936,
-     "sha256": "2e3eb9de8131bff0de19160469f52a5edeaf5bb4df89e02a0de2c572126bda98"
+     "size": 798496,
+     "sha256": "14e60621d2bc4ca2c8ac64dedec0694896e8517f073699e8bd6a25cc01845737"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_sepia.so",
-     "size": 797672,
-     "sha256": "9016c72ac70e9280724e39977252bddf277ddd2e5c2d042e24a9a4ae2f881cde"
+     "size": 802184,
+     "sha256": "0c81df0f45b62cdfed07eed29898158aba927b3f5f8ec0c0e1ed91d3c0ce6e04"
     }
    }
   },
