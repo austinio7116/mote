@@ -1,0 +1,10 @@
+# zap
+wave 0
+freq 0.55 0 -0.3 0
+duty 0.4 0
+vib 0.3 0.8
+env 0 0.03 0.4 0.2
+lpf 0.62 0 0.5
+hpf 0.12 0
+pha 0 0
+arp 0 0

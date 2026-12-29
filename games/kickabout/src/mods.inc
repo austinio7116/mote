@@ -1,0 +1,7 @@
+/* What the roguelike can bend: the size of the pitch, the rules, the weather, what a side is good at. Neutral in every other match. */
+typedef struct { float shot, aim, pass, speed, stam, poke, reach, dive, glue; uint8_t nofoul, horseshoe, bend, air2, far2, trip, up; } Mod;      /* 1 or 0: as always. air2, far2: goals out of the air, from far, count two */
+static const Mod MOD0 = { 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0 }; static Mod MOD_[2];
+static struct { float slip, grip, bounce, windx, windy; uint8_t cage, nooff, nokeep, sure; } W;      /* the pitch: how far a ball rolls, how well boots hold; cage: boards all round, the ball never goes out */
+static float s_froze[2], s_ghost[2], s_slow[2], s_wall[2], s_firet[2], s_size[22]; static uint8_t s_gift[22];      /* 1 shoots harder, 2 better in the air, 3 longer arms */
+static int s_fireb, s_firen, s_worth[2], s_shotair, s_steals[2], s_drill, s_golden, s_target, s_one, s_mag; static int s_dn, s_dpts; static float s_shotd;      /* s_firet: the next shot burns; s_worth: the next goal counts so many more */
+static void mods_clear(void) { MOD_[0] = MOD_[1] = MOD0; memset(&W, 0, sizeof W); W.slip = W.grip = 1; W.bounce = .52f; for (int t = 0; t < 2; t++) { s_froze[t] = s_ghost[t] = s_slow[t] = s_wall[t] = s_firet[t] = 0; s_worth[t] = s_steals[t] = 0; s_gw[t] = 1; } for (int i = 0; i < 22; i++) { s_size[i] = 1; s_gift[i] = 0; } s_fireb = s_firen = s_shotair = s_drill = s_golden = s_target = s_one = s_mag = 0; }

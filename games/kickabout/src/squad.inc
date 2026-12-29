@@ -1,0 +1,13 @@
+/* ---- the players of a side: always the same eleven, each with a kind and strengths that stay his; a star or two in every side */
+enum { Y_KEEPER, Y_ALL, Y_SPEED, Y_DRIB, Y_MAKER, Y_FINISH, Y_WINNER, Y_ROCK, Y_ENGINE, Y_N };
+typedef struct { const char *name; int8_t d[5]; } Kind;      /* of 100, on top of what his side and his place give him: pace, skill, shot, pass, tackle */
+static const Kind KIND[Y_N] = { { "KEEPER", { 0, 0, 0, 0, 0 } }, { "ALL ROUND", { 2, 2, 2, 2, 2 } }, { "SPEEDSTER", { 30, 6, -6, -12, -8 } }, { "DRIBBLER", { 8, 26, 0, -8, -16 } }, { "PLAYMAKER", { -14, 14, -2, 24, -12 } }, { "FINISHER", { 2, 2, 26, -10, -10 } }, { "TACKLER", { 2, -12, -8, 2, 24 } }, { "ROCK", { -18, -8, -8, 2, 26 } }, { "BIG SHOT", { -8, -4, 26, 2, -4 } } };
+static uint32_t hash_(uint32_t a) { a *= 2654435761u; a ^= a >> 15; a *= 2246822519u; return a ^ a >> 13; }
+static int star_of(int team, int k, int n) {      /* k: 0 the keeper, 1 to 10; n: how many stars the side has */
+    if (k < 5) return 0; const int a = 5 + hash_(team * 7 + 3) % 6, b = 5 + (a - 5 + 1 + hash_(team * 7 + 4) % 5) % 6; return k == a || (n > 1 && k == b); }
+static int man_make(Man *m, int team, int k, int formation, int att, int mid, int def, int gk) {      /* gives back his kind */
+    const int8_t *p = k ? SHAPE[formation].p[k - 1] : 0; const int deep = p ? p[1] : 0, wide = p && (p[0] > 6 || p[0] < -6); const uint32_t h = hash_(team * 11 + k + 77); const int c = h % 100;
+    int y = !k ? Y_KEEPER : deep <= 5 ? wide ? c < 45 ? Y_SPEED : c < 75 ? Y_WINNER : Y_ALL : c < 60 ? Y_ROCK : c < 80 ? Y_WINNER : Y_MAKER : deep < 14 ? wide ? c < 45 ? Y_SPEED : c < 80 ? Y_DRIB : Y_MAKER : c < 35 ? Y_MAKER : c < 60 ? Y_WINNER : c < 80 ? Y_ENGINE : Y_ALL : wide ? c < 50 ? Y_SPEED : Y_DRIB : c < 50 ? Y_FINISH : c < 70 ? Y_SPEED : c < 90 ? Y_DRIB : Y_ENGINE;
+    m->star = (uint8_t)star_of(team, k, att + mid >= 16 ? 2 : 1); if (m->star && (y == Y_ALL || y == Y_WINNER)) y = c & 1 ? Y_DRIB : Y_MAKER; m->kind = (uint8_t)y;
+    const float q = (!k ? gk : deep <= 5 ? def : deep < 14 ? mid : att) / 9.f, b[5] = { q * .7f + .15f, k ? q * .8f + .1f - (deep <= 5 ? .1f : 0) : q, att / 9.f * (deep <= 5 ? .55f : deep < 14 ? .8f : 1) + .05f, mid / 9.f * .6f + q * .4f, def / 9.f * (deep >= 14 ? .5f : deep > 5 ? .8f : 1) + .05f };
+    float v[5]; for (int n = 0; n < 5; n++) { const float d = KIND[y].d[n] * .01f; v[n] = cl(b[n] + d * (m->star && d > 0 ? 1.2f : 1) + (m->star ? n == 4 ? .02f : n == 1 ? .16f : .09f : 0) + (k ? ((int)(hash_(h + n * 31) % 100) - 50) * .0014f : 0), .08f, 1); } m->pace = v[0]; m->skill = v[1]; m->shoot = v[2]; m->pass = v[3]; m->tackle = v[4]; return y; }

@@ -1,0 +1,17 @@
+{"dir":"/home/maustin/thumby-color/football_work/rogue","screen":512,"size":[1720,1088],"mb":10.2,"cuts":[
+["home",5,65,"UNDERDOGS","The roguelike mode in Football. Lose a match and the run is over."],
+["club",15,145,"Choose your club","Each club starts with a different strength."],
+["post",15,185,"Choose the next match","Every poster has a different rule and prize."],
+["m2_1",40,166,"Ice Rink","Nobody can stop or turn."],
+["sign",40,170,"Sign new players","The new player stands beside yours. Green is the higher number."],
+["m8_3",225,410,"Power Cut, with the Lightning power","The pitch is dark, and lightning knocks down the nearest opponents."],
+["d2_2",20,130,"Challenges","Free kicks, penalties, volleys and more, for medals and prizes."],
+["market",25,160,"The market","Spend your coins on charms, powers and training."],
+["tale0",40,160,"Stories on the road","Each choice can help or hurt your team."],
+["m15_3",285,530,"Dog on the Pitch, with the Freeze power","The dog chases whoever has the ball."],
+["bp5",5,60,"Boss: The Giants","A boss waits at the end of each league."],
+["b5_1",262,420,"Boss: The Giants","They are twice your size."],
+["bp6",5,60,"Boss: The Mirror","Your team plays against a copy of itself."],
+["b6_3",1385,1515,"Boss: The Mirror","Your team plays against a copy of itself."],
+["bp7",5,65,"The final boss: The Immortals","They use powers too."],
+["won",5,110,"Champions","Win all four leagues to win the season."]]}

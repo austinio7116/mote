@@ -1,0 +1,10 @@
+# crack
+wave 3
+freq 0.92 0 -0.1 0
+duty 0.4 0
+vib 0 0
+env 0 0.02 0.7 0.16
+lpf 1 0 0
+hpf 0.28 0
+pha 0 0
+arp 0 0

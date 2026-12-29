@@ -1,0 +1,10 @@
+# zing
+wave 1
+freq 0.8 0 -0.4 0
+duty 0.4 0
+vib 0 0
+env 0 0.05 0.3 0.26
+lpf 0.7 -0.2 0.45
+hpf 0.1 0
+pha 0 0
+arp 0 0

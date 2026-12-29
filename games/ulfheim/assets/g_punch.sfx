@@ -1,0 +1,10 @@
+# punch
+wave 2
+freq 0.46 0 -0.42 0
+duty 0.4 0
+vib 0 0
+env 0 0.05 0.6 0.24
+lpf 1 0 0
+hpf 0 0
+pha 0 0
+arp 0 0
