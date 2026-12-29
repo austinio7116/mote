@@ -69,4 +69,4 @@ static void g_overlay(uint16_t *fb) { if (s_page == PG_MATCH) { if (s_rpon) { rp
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .render_band = band_, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Kickabout", "austinio7116");
-MOTE_GAME_VERSION("0.11.0");
+MOTE_GAME_VERSION("0.11.1");

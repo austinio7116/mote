@@ -1,5 +1,7 @@
 **0.11.0: the game is called KICKABOUT (the user's choice, 29 December 2026; before that Football, and Underdogs for an hour). UNDERDOGS is the roguelike mode inside.**
 
+**0.11.1:** a pass back to the goalkeeper no longer rolls past him into the goal (he ignored any loose ball meant for his own side, even one meant for him; `design/passback.c`, before: a third of straight passes back). A shot that was going in when the goalkeeper or a defender touched it is the shooter's goal, not an own goal (`s_tip`, `going_in()`, `design/owngoal.c`).
+
 # Football (working title)
 
 Seen from above, 11 a side, 32 nations. All positions are in pixels; team 0 attacks up.

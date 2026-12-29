@@ -144,7 +144,9 @@ static float to_reach(float d) { return 78 + .8f * d; }      /* how fast a ball 
 static float roll_time(float d) { return logf(to_reach(d) / 70) * 1.25f + .05f; }
 /* ---- kicks */
 static void trail_add(int t, float x, float y);
+static int s_tip = -1;      /* whose shot was going in when the other side touched it: if it goes in now, it is his goal and not an own goal */
 static void owner_set(int i) {
+    s_tip = -1;
     if (G.owner == i) return; G.owner = i; if (i < 0) return; const int t = TEAM(i); trail_add(t, B.x, B.y);
     if (G.lastkick >= 0 && G.lastkick != i && G.passer >= 0) { if (TEAM(G.passer) == t) ST[t].good++; } G.assist = G.passer >= 0 && TEAM(G.passer) == t && G.passer != i ? G.passer : -1; G.passer = -1; G.last = i; G.recv = -1; G.shotlive = 0; G.after = 0; B.vz = 0; B.spin = 0; G.hold = G.held = 0; P[i].think = SETTLE * (.8f + .4f * rnd()) * (D_[t].cpu ? 1.45f - .15f * D_[t].level : 1); if (D_[t].cpu && G.assist >= 0 && rnd() < ONETWO * (.4f + .15f * D_[t].level) * P[i].pass) P[i].think = .02f; if (!D_[t].cpu) G.ctl[t] = i;
 }
@@ -157,6 +159,7 @@ static int offside_hit(int i) {      /* he touches it: was he offside when it wa
     if (!(G.offside >> i & 1)) { G.offside = 0; return 0; } const Man *m = &P[i]; G.offside = 0; G.offs = 1; G.state = ST_DEAD; G.t = 0; G.kind = K_FREE; G.team = 1 - TEAM(i); G.ox = cl(m->x, -HX + 6, HX - 6); G.oy = cl(m->y, -HY + 20, HY - 20); G.owner = -1; G.passer = -1; G.recv = -1; G.shotlive = 0; B.vx *= .2f; B.vy *= .2f; event(E_WHISTLE, 1); return 1; }
 static float shot_v(int i) { const int t = TEAM(i); s_firen = s_firet[t] > 0; if (s_firen) s_firet[t] = 0; return MOD_[t].shot * (s_firen ? 1.35f : 1) * (s_gift[i] == 1 ? 1.25f : 1) * (s_size[i] > 1.95f ? 1.3f : 1); }      /* how much harder this shot is; it may burn */
 static void kick(int i, float vx, float vy, float vz, float spin) {
+    s_tip = -1;
     offside_look(i); s_fireb = s_firen; s_firen = 0;
     Man *m = &P[i]; const float v = len2(vx, vy); B.vx = vx; B.vy = vy; B.vz = vz; B.spin = spin; B.dip = 0; if (v > 1) { m->fx = vx / v; m->fy = vy / v; } if (B.z < 1 && G.owner == i && !KEEPER(i)) { B.x = m->x + m->fx * 5; B.y = m->y + m->fy * 4; } m->cool = .35f; m->kick = .30f; m->pose_kick = G.state == ST_TAKE && G.kind == K_THROW ? 2 : v < 175 && vz < 20 ? 1 : 0; m->q = 0; G.owner = -1; G.last = G.lastkick = i; G.kicked = 0; G.chip = 0; G.luck = rnd(); G.recv = -1; G.charge[TEAM(i)] = 0; if (G.state == ST_TAKE) { G.state = ST_PLAY; G.taken = 1; m->cool = .6f; } }
 static float tired(int i) { return P[i].stam < .25f ? 1.25f : 1; }
@@ -222,7 +225,7 @@ static void foul(int by, int on) {
     if (r < (last ? .10f : .02f)) { P[by].st = OFF; ST[1 - t].red++; event(E_RED, by); } else if (r < (box || last ? .6f : .3f)) { ST[1 - t].yellow++; if (P[by].yellow) { P[by].st = OFF; ST[1 - t].red++; event(E_RED, by); } else event(E_YELLOW, by); P[by].yellow = 1; }
     G.state = ST_DEAD; G.t = 0; G.kind = box ? K_PEN : K_FREE; G.team = t; G.ox = box ? 0 : x; G.oy = box ? FWD(t) * (HY - SPOT) : cl(y, -HY + 20, HY - 20); G.owner = -1; }
 static void out_(int kind, int team, float x, float y) { G.state = ST_DEAD; G.t = 0; G.kind = kind; G.team = team; G.ox = x; G.oy = y; G.owner = -1; if (kind == K_CORNER) ST[team].corners++; event(E_OUT, kind); }
-static void goal(int t) { G.score[t] += 1 + s_worth[t] + ((MOD_[t].air2 && s_shotair) || (MOD_[t].far2 && s_shotd > 100)); s_worth[t] = 0; G.state = ST_GOAL; G.t = 0; G.team = 1 - t; G.scorer = G.lastkick; G.own = G.lastkick >= 0 && TEAM(G.lastkick) != t; if (G.own && G.lastshot >= 0 && G.shotlive && TEAM(G.lastshot) == t) { G.scorer = G.lastshot; G.own = 0; } if (G.shotlive || !G.own) ST[t].target++; G.owner = -1; event(E_GOAL, t); }
+static void goal(int t) { G.score[t] += 1 + s_worth[t] + ((MOD_[t].air2 && s_shotair) || (MOD_[t].far2 && s_shotd > 100)); s_worth[t] = 0; G.state = ST_GOAL; G.t = 0; G.team = 1 - t; G.scorer = G.lastkick; G.own = G.lastkick >= 0 && TEAM(G.lastkick) != t; if (G.own && G.lastshot >= 0 && G.shotlive && TEAM(G.lastshot) == t) { G.scorer = G.lastshot; G.own = 0; } const int tip = G.own && s_tip >= 0 && TEAM(s_tip) == t; if (tip) { G.scorer = s_tip; G.own = 0; } s_tip = -1; if (G.shotlive || (!G.own && !(tip && KEEPER(G.lastkick)))) ST[t].target++; G.owner = -1; event(E_GOAL, t); }
 /* ---- the ball and the men meet */
 static int air_way(int i, float z, int want) {      /* the ball comes through the air at this height and he means to shoot: how */
     const Man *m = &P[i]; const int t = TEAM(i); const float gx = -m->x, gy = FWD(t) * HY - m->y, gl = fmaxf(1, len2(gx, gy)), face = (m->fx * gx + m->fy * gy) / gl, v = len2(m->vx, m->vy); if (gl > 105 || KEEPER(i)) return A_NONE;
@@ -250,8 +253,11 @@ static int off_body(int i, float v) {      /* a shot hits a man who did not mean
     float nx = B.x - m->x, ny = B.y - m->y, l = len2(nx, ny); if (l < .1f) { nx = -B.vx; ny = -B.vy; l = v; } nx /= l; ny /= l; const float a = .35f * gauss(), c = cosf(a), z = sinf(a), x = nx * c - ny * z, y = nx * z + ny * c, in = B.vx * x + B.vy * y, keep = .45f + .3f * rnd();      /* a leg is not a flat wall */
     if (in < 0) { B.vx -= 1.45f * in * x; B.vy -= 1.45f * in * y; } B.vx *= keep; B.vy *= keep; B.vz = B.z > 9 ? 10 + 30 * rnd() : rnd() < .45f ? 22 + 45 * rnd() : 6; B.spin = 0; B.dip = 0; s_fireb = 0;
     const int t = TEAM(G.lastshot), on = B.vy * FWD(t) > 45; n_shuton += on; m->cool = .3f; m->vx *= .5f; m->vy *= .5f; G.last = i; G.passer = -1; G.recv = -1; G.offside = 0; if (on) { G.kicked = 0; Man *k = &P[(1 - t) * 11]; if (k->st == RUN) k->mark = -1; } else { G.shotlive = 0; G.lastkick = i; } event(E_TOUCH, 1); return 1; }      /* on target still: the keeper has to read it again */
+static int going_in(int t) {      /* the ball as it flies now: a goal for team t? */
+    Path p; path_of(B, &p); for (int k = 0; k < PN; k++) if (FWD(t) * p.y[k] >= HY) { float x = p.x[k], z = p.z[k]; if (k) { const float w = cl((HY - FWD(t) * p.y[k - 1]) / fmaxf(.1f, FWD(t) * (p.y[k] - p.y[k - 1])), 0, 1); x = p.x[k - 1] + (x - p.x[k - 1]) * w; z = p.z[k - 1] + (z - p.z[k - 1]) * w; } return fabsf(x) < GW && z < GH; } return 0; }
 static void touch(int i) {
     if (offside_hit(i)) return;
+    if (G.shotlive && G.lastshot >= 0 && TEAM(G.lastshot) != TEAM(i)) s_tip = going_in(TEAM(G.lastshot)) ? G.lastshot : -1;
     Man *m = &P[i]; const int t = TEAM(i); const float v = len2(B.vx, B.vy); const int high = B.z > 9; if (s_fireb && v > 90 && t != TEAM(G.last)) { if (m->st != DIVE) { m->st = DOWN; m->t = 0; } m->cool = .7f; event(E_SAVE, 1); return; }      /* a burning ball goes through anybody */
     if (KEEPER(i) && fabsf(m->x) < BOXW && FWD(t) * m->y < -HY + BOXD) {      /* hands */
         G.offside = 0; const int shot = G.shotlive && TEAM(G.lastshot) != t; const float pc = .95f - fmaxf(0, v - 110) / 190 - (m->st == DIVE ? .16f : 0) + .1f * m->skill; if (shot && TEAM(G.lastshot) != t) { ST[1 - t].target++; ST[t].saves++; event(E_SAVE, v / 250); } if (m->st != DIVE && B.z > 10.5f) { dive_(i, 0, B.z, .07f, 0); m->t = .06f; } if (rnd() < pc) { B.vx = B.vy = B.vz = 0; owner_set(i); G.hold = .001f; return; }

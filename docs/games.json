@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-29T09:44:01+00:00",
+ "generated": "2026-12-29T09:51:00+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -177,10 +177,10 @@
    "id": "kickabout",
    "name": "Kickabout",
    "author": "austinio7116",
-   "version": "0.11.0",
+   "version": "0.11.1",
    "abi": 47,
-   "size": 606864,
-   "sha256": "d0a26b05cf02cda75ea66ef482e8c3279e9646b979543ecfa5cd4ee8d2cce6f9",
+   "size": 608128,
+   "sha256": "3e406029440e6c407d712e70d283c952675a2c9be70275560c3ebff2c8ed8185",
    "file": "games/Kickabout.mote",
    "icon": "img/gallery/kickabout-icon.png",
    "thumb": "img/gallery/kickabout-1.png",
@@ -199,20 +199,20 @@
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_kickabout.so",
-     "size": 769376,
-     "sha256": "620e1b1a4bf3e3157cc113b60a2d2a5b821f70e5cbef7d0163b7621d04333fe4"
+     "size": 770264,
+     "sha256": "789fcbe67fabc2e72696dd7278abb414d671bf23d039beca2bcbd46c7c05f4a0"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_kickabout.so",
-     "size": 819660,
-     "sha256": "73d2dd4e74f86bc82a6a8925ceb27c312809b25fae80015c6ac5803055921bd6"
+     "size": 820864,
+     "sha256": "ef2e1011894d263a8e1afc2fd9eb8f65be8811333d492b202a6a4d029e9cf735"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_kickabout.so",
-     "size": 702880,
-     "sha256": "68c913a17022b54909d03f9f44e7931ef0659bd6ac5dc19a0045855c4e41021b"
+     "size": 702888,
+     "sha256": "e406a37b82a508a99b8a0c63e04bb8e127d66a53772cab3fc2d3ec6b204dc500"
     }
    }
   },
