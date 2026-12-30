@@ -1,0 +1,1043 @@
+"""HOODED: the hooded figures of the first game, printed flat on clean paper. Hidden faces, glowing eyes, one strong colour each."""
+from kit import *
+PA='f6eed9'; ED='cbbd9f'; INK=['c8203c','23392f','d3601a','3d3f86']; NI='1d1a2e'; GO='e8a82c'; CR='fffaf0'
+TITLE='Hooded'; PAPERS=[PA]; EDGE=ED; PATTERN=1; PACK=('8c1f45',GO,NI)
+TINT=[PA,'c4dcf6','f8c8c4',PA,'c4ced6','f6d67c',PA]; RARE=['f8ccd8','cfe8c0','c4dcf6','f8e4a4']
+LOOK=dict(table='2f7a50',mark='36855a',panel='174a3a',sel='2f55b8',base='2f55b8',mult='c8203c',gold='ffd23c',dim='a8d4b4',night='123a2e',white='fffaf0',blue='a4d8ff',red='ffb0a8')
+def index(c,r,s): c.glyph(RANKS[r],2,3,INK[s]); c.glyph(S7[s],2,14,INK[s])
+# a robe, p its pattern, h hood, k the dark in the hood, y eyes, g gold, w white, b brown, s steel, r red, n leather
+P=[dict(a='c8203c',p='f2b1a4',h='23392f',y='ffd84a'),dict(a='23392f',p='7fa08a',h='4a5f78',y='a8ffc0'),dict(a='d3601a',p='ffc98a',h='7a2050',y='7fe6ff'),dict(a='3d3f86',p='9aa4e0',h='6a3f22',y='ffb0d0')]
+for q in P: q.update(k=NI,g=GO,w=CR,b='7a4a1c',s='8fa3b4',r='c8203c',n='4a2c1c',l='4f8a4a')
+C={}
+C['K',0]='''
+.g...g...
+.gg.ggg.g
+.gggggggg
+.gggggggr
+.gggggggg
+.hhhhhhhh
+.hkkkkkkk
+.hkkyykkk
+.hkkyykkk
+.hkkkkkkk
+.hwwwkkkw
+.wwwwwwww
+.wwwwwwww
+.wwwwwwww
+..wwwwwww
+..wwwwwww
+...wwwwww
+...wwwwww
+..aawwwww
+.aaaawwww
+aaaaaawww
+aapaaaaww
+apppaaaaw
+aapaaaaag
+aaaaaapag
+aaaaappag
+aaaaaapag
+aapaaaaag
+apppaaaag
+aapaaaaag
+aaaaaapag
+aaaaapppg
+aaaaaapag
+aapaaaaag
+aaaaaaagg
+aaa.aaag.
+aa...aag.
+a.....a..'''
+C['Q',0]='''
+.......gg
+....g..gg
+....gg.gg
+....ggggg
+....ggrgg
+...hhhhhh
+..hhhhhhh
+.hhkkkkkk
+.hhkkkkkk
+.hhkyykkk
+.hhkyykkk
+.hhkkkkkk
+.hhkkkkkk
+.hhhkkkkk
+hhhhhkkkk
+hhhhhhkkk
+hhhhhhhhh
+hhhwwhhhh
+hhwwwwwwh
+.w.wwwwww
+...aaaaaa
+..aaaaaaa
+...aaaaaa
+....ggggg
+...aaaaaa
+...aapaap
+..aaaaaaa
+..aapaapa
+.aaaaaaaa
+.aapaapaa
+.aaaaaaaa
+aaapaapaa
+aaaaaaaaa
+ppppppppp
+aaaaaaaaa
+aaaaaaaaa
+a.aa.aa.a'''
+C['J',0]='''
+.........
+...rrrrrr
+.rrrrrrrr
+rrrrrrrrr
+ggggggggg
+..hkkkkkk
+..hkkkkkk
+..hkkyykk
+..hkkyykk
+..hkkkkkk
+..hkkkkkk
+..hhkkkkk
+.hhhhkkkk
+.hhhhhhhh
+...gggggg
+..ggwggwg
+..aaaaaaa
+.aaapaaap
+aaaapaaap
+aaaapaaap
+aaaapaaap
+aa.apaaap
+aa.apaaap
+hh.ggggga
+hh.aapaag
+...apaaap
+...apaaap
+...apaaap
+...a.aa.a
+....hhh..
+....hhh..
+....hhh..
+....hhh..
+....hhh..
+...nnnn..
+..nnnnn..'''
+C['K',1]='''
+s.......s
+ss......s
+.s...s.ss
+.ss.sssss
+.ssssssss
+.ssgssgss
+..hhhhhhh
+.hhhhhhhh
+.hhkkkkkk
+.hhkkkkkk
+.hhkyykkk
+.hhkkyykk
+.hhkkkkkk
+.hhkkkkkk
+..hssskkk
+..hssssss
+...ssssss
+.sssss.ss
+sssssss.s
+ssgssss.s
+ssssssa.s
+.sssaaa.s
+.aaaaaass
+aapaaaass
+aaaaapaag
+aapaaaass
+aaaaapaas
+aapaaaaas
+aaaaapaas
+gggggggaa
+aaaaaaagg
+aapaapaaa
+aaaaaaaaa
+aapaapaaa
+aaaaaaaaa
+aaaaaaaaa
+aaaaaaaaa'''
+C['Q',1]='''
+........h
+........h
+.......hh
+.......hh
+......hhh
+......hhp
+.....hhhp
+.....hhpp
+....hhhhh
+....ggggg
+...hhhhhh
+..phkkkkk
+..phkkkkk
+..phkyykk
+..phkyykk
+..phkkkkk
+.pphkkkkk
+.pp.hkkkk
+.pp..hhkk
+.pp.gg.gg
+.pp.aaggg
+.ppaaaaaa
+.paaaaaaa
+.paaaaaaa
+ppaa.aaaa
+ppaa.ggga
+ppkk.aaag
+pp...aaag
+pp...aaag
+pp..aaaag
+p...aaaag
+p...aaaag
+p..aaaaag
+...aaaaag
+..aaaaaag
+.aaaaaaag
+aaaaaaaag'''
+C['J',1]='''
+.........
+......sss
+....sssss
+...ssssss
+...ssssgg
+..sssssgg
+..sssssss
+..ggggggg
+..skkkkkk
+..skkyykk
+..skkyykk
+..skkkkkk
+..sskkkkk
+..ssskkkk
+...sssskk
+.ss.sssss
+sssss.sss
+ssssss.ss
+sspsss.aa
+.sss.aaaa
+.aa.saaaa
+.aa.aaasa
+.aa.asaaa
+.ss.aaasa
+.ss.ggggg
+....aasaa
+....saaas
+....aaaaa
+....ss.ss
+....sss..
+....sss..
+....pss..
+....sss..
+....sss..
+...ssss..
+..sssss..'''
+C['K',2]='''
+........g
+.......gg
+....ppppr
+..ppppppg
+.pppppwpp
+.ppwwwppp
+.wwpppppw
+.ppppwwwp
+..wwwpppp
+..ggggggg
+..hkkkkkk
+..hkkkkkk
+..hkyyykk
+..hkkyykk
+..hkkkkkk
+..hhhhhhh
+..hhhhhhh
+.ghhhhhhh
+.g.hhhhhh
+..a.hhhhh
+.aaa.hhhh
+aaaaa.hhh
+aaaaaa.hh
+aapaaaa.h
+apapaaaag
+aapaaaaaa
+aaaaaaaaa
+aaaaaaaaa
+hhhhhhhhh
+hhhhhhggg
+aaaaaaggg
+aaaaaaahh
+apaaapahh
+aaaaaaahh
+gggggggaa
+.aaaaaaaa
+...hh....
+..hhhh...'''
+C['Q',2]='''
+.....g..g
+..g..gg.g
+..gg.gggg
+g..gggggg
+gg.ggpgpg
+.gggggggg
+.hhhhhhhh
+.hhkkkkkk
+.hhkkkkkk
+.hhkkyykk
+.hhkyykkk
+.hhkkkkkk
+.hhhkkkkk
+g.hhhkkkk
+gg.hhhhhh
+wgg.ggggg
+wwg.pwpwp
+.www.wwww
+..wwaawww
+...aaaaww
+....aaaaa
+....aaaaa
+.....hhhh
+....aaaaa
+...aaaaap
+..aaaaapp
+.aaaaappw
+.aaaapppw
+aaaappwww
+aaapppwww
+aaappwwww
+aapppwwgw
+aappwwggg
+aapwwwwgw
+appwwwwww
+appwwwwww
+ppppppppp'''
+C['J',2]='''
+.........
+.....aaaa
+....aaaaa
+....aaaaa
+....ggggg
+aaaaaaaaa
+aaaaaaaaa
+..hkkkkkk
+..hkkkkkk
+..hkyykkk
+..hkyykkk
+..hkkkkkk
+..hkkkkkk
+..hhkkkkk
+...hhhkkk
+....hhhhh
+.aa.hhhhh
+aaaa.hhhg
+aaaaaahgg
+apaaaaagg
+apaaaaaaa
+aaaaaaaaa
+haaaaaaaa
+haahaaaaa
+haahhaaaa
+h.ahhhaaa
+..ahhhhaa
+...hhhhha
+...hhhhhh
+...ggggga
+...hhhhhg
+...hhhhh.
+....hhh..
+....www..
+....www..
+...nnnn..
+..nnnnn..'''
+C['K',3]='''
+g...g...g
+gg.gg..gg
+ggggggggg
+gpggpggpg
+bbbbbbbbb
+bwbbwbbwb
+bbbbbbbbb
+.hkkkkkkk
+.hkkkkkkk
+.hkyykkkk
+.hkyyykkk
+.hkkkkkkk
+.bbkkkkkb
+bbbbbkkbb
+bbbbbbbbb
+bbbbbbbbb
+bbbbbbbbb
+bbbbbbbbb
+bbbbbbbbb
+.bbbbbbbb
+w.bbbbbbb
+www.bbbbb
+wkwww.bbb
+wwwwwww..
+awwkwwwww
+aaawwwwkw
+aapaawwww
+aaaaaaaww
+aaaapaaww
+aapaaaakw
+aaaaaaaww
+aaaapaaww
+aapaaaakw
+aaaaaaaww
+aaaapaaww
+wwwwwwwww
+wkwwkwwkw'''
+C['Q',3]='''
+.........
+..ll..l..
+.lppl.lll
+..lllllpp
+.lwllpllp
+llllwlwll
+.hhhhhhhh
+.hhkkkkkk
+.hhkkkkkk
+.hhkyykkk
+.hhkyykkk
+.hhkkkkkk
+.hhkkkkkk
+hh.hkkkkk
+hhh.hhkkk
+.hhh..hhh
+.hhh.wwww
+hhh.wwwww
+hhhaawwww
+.hhhaaaaa
+.hhh.aaaa
+hhh.aaaaa
+hhh.llppl
+.gg.aaaaa
+.hh.aawww
+...aawwww
+...aawwpw
+..aaawppp
+..aaawwpw
+.aaaawwww
+.aaaawwww
+.aaaapwpw
+aaaaaaaaa
+aaaaaaaaa
+appappapp
+aaaaaaaaa
+aaaaaaaaa'''
+C['J',3]='''
+.........
+.........
+........l
+......lll
+....lllll
+..lllllll
+.llllllll
+lllllllll
+..bkkkkkk
+.bbkkkkkk
+.bbkyykkk
+.bbkyykkk
+.bbkkkkkk
+.bbkkkkkk
+..bbkkkkk
+....hhhhh
+.aaaa.hhh
+aaaaaa.hh
+aapaaaa.a
+aaaaaaaaa
+aa.aaaaaa
+aa.aaaaaa
+aa.aaaaaa
+kk.hhhhhg
+kk.aaaaaa
+...aaaaaa
+...pppppp
+...aaaa.a
+....hh...
+....hh...
+....hhh..
+....ppp..
+....hhh..
+....hhh..
+...hhhh..
+..hhhhhh.'''
+HELD={('K',0):'...s... ..sss.. ..sss.. ..sss.. ..sss.. ..sss.. ..sss.. ..sss.. ..sss.. ..sss.. ggggggg ...n... ...n... ..ggg..',
+('Q',0):'..rrr.. .rrrrr. .rprrr. .rrppr. ..rrr.. ...h... .h.h... .hhh.h. ..hhhh. ...hh.. ...h... ...h... ...h... ...h...',
+('J',0):'...g... ..ggg.. ..ghg.. h..h... hh.hhh. hhhhhhh hhhhhhh hh.hhh. h..h... ...h... ...h... ...h... ...h... ...h... ...h... ...h...',
+('K',1):'..ggg.. ..g.g.. ..ggg.. ...n... ...n... ..sss.. .sssss. .s.s.s. .sssss. .s.s.s. .sssss. ..sss.. ...s...',
+('Q',1):'...g... ..gyg.. ..gyg.. ...g... ..www.. ..www.. ..www.. ..www.. ..www.. ..www.. ...n... .ggggg. ...g... ..ggg..',
+('J',1):'...s... ..sss.. ..sss.. ..sss.. ...n... ..rnr.. .rrnrr. ..rnr.. ...n... ...n... ...n... ...n... ...n... ...n... ...n... ...n...',
+('K',2):'..ggg.. .g...g. g...... g...... .g..... ..g.... ...g... ...n... ...n... ...n... ...n... ...n... ...n... ...n... ...n...',
+('Q',2):'.a.a.a. aapapaa apapapa aapapaa .apapa. .aapaa. ..aga.. ...g... ...g... ...n... ...n... ...n... ..g.g.. ...g...',
+('J',2):'....g.. ...g... ..nnn.. ...g... ..ggg.. .ggggg. ggpgpgg gpppppg ggpgpgg .ggggg. ..ggg..',
+('K',3):'...g... ..ggg.. ...g... ..ggg.. .aaaaa. aapaaaa ggggggg aaaaaaa .aaaaa. ..aaa..',
+('Q',3):'..aaa.. .aapaa. .apgpa. .aapaa. ..aaa.. ...l... .l.l... .lll.l. ..llll. ...ll.. ...l... ...l... ...l...',
+('J',3):'nnn.... g..n... g...n.. g...n.. g....n. g....n. nssssss g....n. g....n. g...n.. g...n.. g..n... nnn....'}
+for k,t in C.items(): check(t,9)
+def court(r,s=0):
+    c=Card(PA,ED); index(c,r,s); c.g(10,2,C[r,s],P[s],P[s]); c.g(2,23,HELD[r,s],P[s])
+    if (r,s)==('J',0): c.g(19,2,'......bb. ...bbbbbb .bbbbbbbb bbbbbbb.. bbbb..... bb.......',dict(b='2f5a8c'))
+    if (r,s)==('J',2): c.g(20,1,'.....ww. ...wwww. ..wwwww. .wwwww.. .wwww... .ww.....',dict(w='7a2050'))
+    if (r,s)==('J',3): c.g(17,1,'......r. .....rr. ....rr.. ...rr... ..rr....',P[3])
+    if (r,s)==('J',1): c.g(17,1,'rr....... rrrrr.... .rrrrrr.. ...rrrrr. .....rrrr ......rrr .......rr .......rr'[:0] or 'rr rr rr',P[1])
+    return c.done()
+def number(r,s):
+    c=Card(PA,ED); index(c,r,s); k=INK[s]
+    if r!='A': c.glyph(S13[s],12,19,k); return c.done()
+    q=P[s]; e=dict(q,a=k)          # the ace: the sign wears the hat and has the eyes
+    c.g(10,9,'''
+...aaa...
+.aaaaaaa.
+aaaaaaaaa
+aa..aaaaa
+aa...aaaa
+gg...gggg
+gg.......''',e,e); 0
+    c.R(PA,10,16,18,22)
+    Z=ACE[s]; c.g(10,17,Z,e,e); return c.done()
+ACE=['''
+...aaaa..
+.aaaaaaa.
+.aaaaaaaa
+aaaaaaaaa
+aaayyaaaa
+aaayyaaaa
+aaaaaaaaa
+aaaaaaaaa
+.aaaaaaaa
+.aaaaaaaa
+..aaaaaaa
+...aaaaaa
+....aaaaa
+.....aaaa
+......aaa
+.......aa
+........a''','''
+........a
+.......aa
+......aaa
+.....aaaa
+....aaaaa
+...aaaaaa
+..aaaaaaa
+.aaaaaaaa
+aaaayyaaa
+aaaayyaaa
+aaaaaaaaa
+aaaaaaaaa
+aaaaaaa.a
+.aaaaa..a
+.......aa
+......aaa
+.....aaaa''','''
+........a
+.......aa
+......aaa
+.....aaaa
+....aaaaa
+...aaaaaa
+..aaaaaaa
+.aaayyaaa
+aaaayyaaa
+.aaaaaaaa
+..aaaaaaa
+...aaaaaa
+....aaaaa
+.....aaaa
+......aaa
+.......aa
+........a''','''
+......aaa
+.....aaaa
+....aaaaa
+....aaaaa
+....aaaaa
+.....aaaa
+.aaaaaaaa
+aaaaayyaa
+aaaaayyaa
+aaaaaaaaa
+aaaaaaa.a
+.aaaaa..a
+.......aa
+......aaa
+.....aaaa''']
+def eyes(c,x,y,k,w=3,gap=4): c.R(k,x,y,w,2); c.R(k,x+w+gap,y,w,2)
+def joker(k):
+    c=Card(PA,ED); T=dict(g=GO,k=NI,w=CR)
+    if k=='mult':
+        A=dict(T,b='2f55b8',y='6fe0ff',a=GO); B=dict(A,b='5b83d8')
+        c.g(2,2,'''
+.....bbb.....
+...bbbbbbb...
+..bbbbbbbbbb.
+.bbbb.bbbbbbb
+.bbb...bbbbbb
+.bb....bbbbbb
+.bb...bbbbbbb
+gggg..bbbbbbb
+gggg..bbbbbbb
+gggg.gggggggg
+.gg..kkkkkkkk
+.....kkkkkkkk
+.....kkyyykkk
+.....kkyyykkk
+.....kkkkkkkk
+.....kkkkkkkk
+......kkkkkkk
+...ww.wwkkkkk
+..wwwwwwwwwww
+..w.wwww.wwww
+.....aa...aaa
+...aaaaaaaaaa
+..aaaaaaaaaaa
+..aaaaaaaaaaa
+.aaaaaaaaaaaa
+.aaaaaaaaaaaa
+.aaaaaaaaaaaa
+aaaaaaaaaaaaa
+aaaaaaaaaaaaa
+aaaaaaaaaaaaa
+aaaaaaaaaaaaa
+aaaaaaaaaaaaa
+aaaaaaaaaaaaa
+aaa.aaaaa.aaa
+aa...aaa...aa
+a.....a.....a''',A,B)
+        for m in(0,1):
+            f=(lambda x:29-x) if m else (lambda x:x)
+            for i in range(17):
+                for q in(0,1,2): c.px(f(5+i+q),21+i,'c8203c')
+            for x,y in((4,20),(22,37)):
+                for b,(u,w) in enumerate(((1,2),(0,4),(0,4),(1,2))):
+                    for a in range(w): c.px(f(x+u+a),y-1+b,'2f55b8')
+    if k=='ace':           # orange, a tall straight hat with a card in its band
+        A=dict(T,o='d3601a',y='ffd23c',e='7dff9a',t='7a2050',r='c8203c')
+        c.g(6,1,'''
+..oooooooooooo....
+..oooooooooooo....
+..oooooooooooo....
+..oooooooowwww....
+..oooooooowrrw....
+..oooooooowrrw....
+..oooooooowwww....
+..ttttttttwwww....
+..ttttttttwwww....
+oooooooooooooooo..
+oooooooooooooooo..
+.kkkkkkkkkkkkkk...
+.kkkkkkkkkkkkkk...
+.kkeeekkkkeeekk...
+.kkeeekkkkeeekk...
+.kkkkkkkkkkkkkk...
+.kkkkkkkkkkkkkk...''',A)
+        c.P('d3601a',(3,27),(6,22),(23,22),(26,27)); c.R('d3601a',3,27,24,12); c.where(lambda x,y:y>=37 and (x//3)%2==0,PA,'d3601a')
+        c.R('2c7a50',6,18,17,21); c.R(CR,7,19,15,19); c.R('2c7a50',8,20,13,17); c.glyph(RANKS['A'],9,21,CR); c.glyph(S7[3],13,29,CR)
+        for x in(4,20):
+            for y in(22,25,28): c.R(NI,x,y,5,2)
+    if k=='face':
+        A=dict(T,r='8c1f45',y='ffcf3a',p='c8506a'); B=dict(T,w='fff6e4',r='2f5a8c',p='7fa6cc',m='c8203c',h='7a4a1c',n='d9b98c')
+        c.g(2,3,'''
+.....rrr.....
+...rrrrrrrrr.
+..rrrrrrrrrrr
+.rrrr.rrrrrrr
+.rrr...rrrrrr
+.rr...rrrrrrr
+gggg..rrrrrrr
+gggg.gggggggg
+.gg..kkkkkkkk
+.....kkyyykkk
+.....kkyyykkk
+.....kkkkkkkk
+.....kkkkkkkk
+.....kkkkkkkk
+......kkkkkkk
+.......kkkkkk
+...ww.wwwkkkk
+..wwwwwwwwwww
+..w.wwww.wwww
+...rrrrrrrrrr
+..rrrrrrrrrrr
+.rrrrrrrrrrrr
+.rrrprrrprrrr
+rrrpppRpppRrr
+rrrrprrrprrrr
+rrrrrrrrrrrrr
+rrrrrrrrrrrrr
+rrrprrrprrrrr
+rrpppRpppRrrr
+rrrprrrprrrrr
+rrrrrrrrrrrrr
+rrrrrrrrrrrrr
+rrr.rrrrr.rrr
+rr...rrr...rr
+r.....r.....r'''.replace('R','r'),A)
+        c.g(15,3,'''
+...g...g.....
+g.ggg.gg.....
+gggggggg.....
+gggggggg.....
+gggggggg.....
+gggggggg.....
+hhhhhhhhh....
+hhhhhhhhh....
+wwwwwwwwh....
+wwkkkkwwh....
+nwwkkwwwh....
+nwwwwwwwh....
+nwwwwwwwh....
+nwwwwwwwh....
+hhhhwwhhh....
+mmhhhhhhh....
+hhhhhhhhh....
+hhhhhhhh.....
+.hhhhhhh.....
+.hhhhhh......
+..hhhh.......
+rrrrrrrrrr...
+rrrrrrrrrrr..
+rrrrrrrrrrrr.
+rrrrprrrprrr.
+rrrpppRpppRrr
+rrrrprrrprrrr
+rrrrrrrrrrrrr
+rrrrrrrrrrrrr
+rrrrrprrrprrr
+rrrrpppRpppRr
+rrrrrprrrprrr
+rrrrrrrrrrrrr
+rrrrrrrrrrrrr
+wwwwwwwwwwwww
+rrrrrrrrrrrrr
+rrrrrrrrrrrrr'''.replace('R','r'),B)
+    if k=='base':          # teal, a broad hat turned up at both ends; carries a tower of chips
+        A=dict(T,r='2a9d8f',d='1c6f68',y='ffe95a',q='8fe0d0')
+        c.g(2,2,'''
+gg..........gg
+gg..........gg
+rrr........rrr
+rrrr..rr..rrrr
+.rrrrrrrrrrrr.
+.rrrrrqqrrrrr.
+..rrrqqqqrrr..
+..dddddddddd..
+..kkkkkkkkkk..
+..kkkkkkkkkk..
+..kyykkkyykk..
+..kyykkkyykk..
+..kkkkkkkkkk..
+..kkkkkkkkkk..
+...kkkkkkkk...
+wwwwwwwwwwww..
+w.ww.ww.ww.w..
+.rrrrrrrrrr...
+rrrrrrrrrrrr..
+rrrrrrrrrrrrr.
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
+rrrrrrrrrrrrrr
+rrrdrrrdrrrdrr
+rrrdrrrdrrrdrr
+rrrdrrrdrrrdrr
+rrrdrrrdrrrdrr
+rrrdrrrdrrrdrr
+rrrdrrrdrrrdrr
+rrrdrrrdrrrdrr
+rr.drr.drr.drr
+r...r...r...r.''',A)
+        for i in range(8):
+            y=36-i*3; q=['2f55b8','23392f','c8203c'][i%3]; x=17+[0,1,0,0,1,0,1,0][i]
+            c.R(PA,x-1,y-1,1,3); c.R(q,x,y,9,3); c.R(CR,x+2,y+1,1,1); c.R(CR,x+6,y+1,1,1)
+        c.R(PA,14,27,4,1); c.R(NI,14,28,4,3)
+    if k=='rare':          # blue, three horns, a crown of rays; both hands full: a chip and a cross
+        A=dict(T,b='3f7ae0',B='7fb0ff',y='ffe95a',r='c8203c')
+        c.g(2,1,'''
+.......bbbbbb
+..ggbbbbbbbbb
+.gggbbbb.bbbb
+.gg.bbb...bbb
+...bbb..BBBbb
+.gg...BBBBBBb
+.gggBBBBBBBBB
+..g.BBB.BBBBB
+....BB..BBBBB
+....BB.gggggg
+....gg.kkkkkk
+...ggg.kkkkkk
+....g..kyyykk
+.......kyyykk
+.......kkkkkk
+.......kkkkkk
+........kkkkk
+....wwwwwwwww
+.....w.ww.www
+...bbbbbbbbbb
+..bbbbbbbbbbb
+.bbbbbbbbbbbb
+.bbb.bbbbbbbb
+bbb..bbbBbbbb
+.kk..bbBBBbbb
+.kk..bbbBbbbB
+.....bbbbbbBB
+.....bbbbbbbB
+.....bbbBbbbb
+....bbbBBBbbb
+....bbbbBbbbB
+....bbbbbbbBB
+...bbbbbbbbbB
+...bbbbbbbbbb
+...bb.bbb.bbb
+...b...b...b.''',A,A)
+        c.R(PA,1,26,9,11); c.R(PA,20,26,9,11); c.E('c8203c',5,31,4.3); c.R(CR,4,28,3,7); c.R(CR,2,30,7,3)
+        c.g(20,27,'rr....rr rrr..rrr .rrrrrr. ..rrrr.. ..rrrr.. .rrrrrr. rrr..rrr rr....rr',A)
+    if k=='odd':           # lime and violet, three eyes, three dice in the air
+        A=dict(T,v='6a3fb0',l='9ccc3c',y='d8ff6a'); 
+        c.g(2,9,'''
+.....vvv.....
+...vvvvvvv.vv
+..vvvvvvvvvvv
+.vvv..vvvvvvv
+.vv....vvvvvv
+lll....vvvvvv
+lll...lllllll
+.l....kkkkkkk
+......kkkkkyy
+......kkkkkyy
+......kyyykkk
+......kyyykkk
+......kkkkkkk
+......kkkkkkk
+.......kkkkkk
+...lllllllll.
+..ll.ll.ll.ll
+kk..lllllllll
+.kkllllllllll
+.llllllllllll
+..lllllvlllll
+..llllvvvlllv
+...llllvlllvv
+...llllllllvv
+...lllllllllv
+...llvlllllll
+...lvvvllllll
+...llvlllvlll
+...lllllvvvll
+...ll.lll.lll
+...l...l...l.''',A,A)
+        die(c,1,2,3,'7aa428',CR); die(c,3,11,1,'7aa428',CR); die(c,5,21,3,'7aa428',CR)
+    if k=='even':          # two of them back to back under one hat, a die in each hand
+        A=dict(T,v='5a3fc0',l='b8e05a',y='c8ff5a',V='8f78e6'); B=dict(A,v='8f78e6',V='5a3fc0')
+        c.g(2,2,'''
+.......vvvv..
+.....vvvvvvv.
+....vvvvvvvvv
+...vvvv.vvvvv
+...vvv...vvvv
+..lll....vvvv
+..lll.lllllll
+...l.kkkkkkkk
+.....kkkkkkkk
+.....yyykkkkk
+.....yyykkkkk
+.....kkkkkkkk
+.....kkkkkkkk
+......kkkkkkk
+.......kkkkkk
+....lllllllll
+...ll.lll.lll
+...vvvvvvvvvv
+..vvvvvvvvvvv
+..vvvvvvvvvvv
+.vvv.vvvVvvvv
+.vv..vvVVVvvv
+.kk..vvvVvvvv
+.....vvvvvvvv
+.....vvvvvvVv
+.....vvvvvVVV
+....vvvVvvvVv
+....vvVVVvvvv
+....vvvVvvvvv
+...vvvvvvvvvv
+...vvvvvvvvVv
+...vvvvvvvVVV
+...vvvvvvvvVv
+...vv.vvv.vvv
+...v...v...v.''',A,B)
+        c.R(PA,1,26,8,12); c.R(PA,21,26,8,12); die(c,2,1,27,'b8d84a' and '7aa428',CR); die(c,4,22,27,'7aa428',CR)
+    if k=='number':        # brown, a scholar's flat cap; one card in each hand, the lowest and the highest
+        A=dict(T,o='3d3f86',O='2a2c66',y='6fc8ff')
+        c.g(4,1,'''
+..........oo..........
+.......oooooooo.......
+....oooooooooooooo....
+.oooooooooooooooooooo.
+ooooooooooooooooooooog
+.oooooooooooooooooooog
+....OOOOOOOOOOOOOO...g
+....OOOOOOOOOOOOOO...g
+....kkkkkkkkkkkkkk..gg
+....kkkkkkkkkkkkkk..gg
+....kkyyykkkkyyykk....
+....kkyyykkkkyyykk....
+....kkkkkkkkkkkkkk....
+....kkkkkkkkkkkkkk....
+.....kkkkkkkkkkkk.....
+...wwwwwwwwwwwwwwww...
+....ww.ww..ww.ww......''',A)
+        c.P('c4703c',(8,19),(21,19),(26,24),(26,38),(3,38),(3,24)); c.R('8c4420',14,19,2,20); c.where(lambda x,y:y>=37 and (x//3)%2==0,PA,'c4703c')
+        for x,w,n,q in((2,11,'2','c8203c'),(15,13,'10','23392f')):
+            c.R('8c4420',x-1 if x>2 else x+w,20,1,15); c.R(CR,x,20,w,15); c.R(q,x,20,w,1); c.R(q,x,34,w,1); c.glyph(RANKS[n],x+2,23,q)
+        for x in(4,18): c.R(NI,x,33,7,4); c.R(CR,x+2,33,1,2); c.R(CR,x+4,33,1,2)
+    if k=='fib':           # many colours; the hat winds up like a shell
+        A=dict(T,a='2a9d8f',b='e8a82c',c='c8203c',d='6a3fb0',e='3f7ae0',y='ffffff')
+        c.g(4,1,'''
+......bbbbbbb.........
+....bbbbbbbbbbb.......
+...bbbb.....bbbb......
+..bbb..ccccc..bbb.....
+..bbb.cc...cc..bbb....
+..bb..c..c..cc.bbb....
+..bb..c..cc..c..bbb...
+..bbb..cccc.cc..bbb...
+...bbb......cc..bbb...
+...bbbbb..ccc..bbbb...
+....bbbbbbbbbbbbbbb...
+.....dddddddddddddd...'''.replace('.....dddd','....ddddd'),A)
+        c.g(7,13,'''
+kkkkkkkk
+kkkkkkkk
+kkyyykkk
+kkyyykkk
+kkkkkkkk
+.kkkkkkk
+..kkkkkk''',A,A); c.g(5,20,'eeaaeeaaee .ee.aa.ee.',A,A)
+        c.g(3,22,'''
+...dddddcccc
+..ddddddcccc
+.dddddddcccc
+ddddddddcccc
+dddddddccccc
+dddddddccccc
+dddddddccccc
+dddddddccccc
+dddddddccccc
+dddddddccccc
+ddddddcccccc
+ddddddcccccc
+ddddddcccccc
+ddddddcccccc
+ddd.dd.cccc.
+.d...d..cc..''',A,dict(A,d='3f7ae0',c='2a9d8f'))
+        c.R(PA,4,25,22,9); [c.glyph(D47[q],5+i*5+i//2,26,['c8203c','6a3fb0','2a9d8f','3f7ae0'][i]) for i,q in enumerate('2358')]
+    return c.done()
+TB='6b3a22'; TL='e8b45a'; TD='4a2416'
+def tarot(k):
+    c=Card(TB,TL); A=dict(b=TB,g=TL,d=TD,k=NI,y='ffd84a',w='fbe7b8')
+    if k=='gambler':
+        c.g(3,3,'''
+.....ggggggg
+....gggggggg
+....gggggggg
+....dddddddd
+gggggggggggg
+.ggggggggggg
+....kkkkkkkk
+....kkkkkkkk
+....kkyyykkk
+....kkkkkkkk
+....kkkkkkkk
+....gggggkkg
+...ggggggggg
+....g..ggggg
+......kkkkkk
+..dddddddddd
+.ddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd
+dddddddddddd''',A,A)
+        for i,(x,y) in enumerate(((4,20),(11,18),(18,20))): c.R(TD,x-1,y-1,9,11); c.R('fbe7b8',x,y,7,10); c.glyph(S5[i],x+1,y+2,TB)
+    if k=='angel':
+        c.g(3,3,'''
+......gggggg
+......g.....
+......gggggg
+............
+........dddd
+.......ddddd
+gg....ddkkkk
+ggg...ddkkkk
+gggg..ddkyyk
+.gggg.ddkkkk
+g.gggg.ddkkk
+gg.gggg.dddd
+ggg.gggg.ddd
+.ggg.ggg.www
+g.ggg.g.wwww
+gg.ggg.wwwww
+ggg.gg.wwwww
+.ggg.g.wwwww
+..ggg..wwwdd
+...gg..wwwdd
+....g.wwwwdd
+......wwwwdd
+......wwwwww
+.....wwwwwww
+.....wwwwwww
+.....www.www''',A,A)
+    if k=='sun':
+        for i in range(16):
+            t=i*math.pi/8; a,b=(10,13.5) if i%2==0 else (10,12); 
+            for q in range(30):
+                z=a+(b-a)*q/29
+                for v in((-.09,0,.09) if i%2==0 else (0,)): c.px(round(14.5+z*math.cos(t+v)),round(15.5+z*math.sin(t+v)),TL)
+        c.E(TL,14.5,15.5,9); c.E(NI,14.5,15.5,6.6); c.R('ffd84a',10,14,3,2); c.R('ffd84a',17,14,3,2); c.R(TB,1,29,28,4)
+    c.R(TL,2,30,26,1); return c.done()
+def upgrade():
+    c=Card('1f6a72','9fe0d8'); A=dict(k=NI,w=CR,g='9fe0d8',r='c8203c')
+    for i,(x,y) in enumerate(((3,10),(9,6),(15,6),(21,10))): c.R('1f6a72',x-1,y-1,8,12); c.R(CR,x,y,6 if x==21 else 7,14); c.glyph(S5[i],x+1,y+1,INK[i])
+    c.g(8,17,'''
+.kk.kk.kk.kk..
+.kk.kk.kk.kk..
+.kk.kk.kk.kk..
+.kk.kk.kk.kk.k
+.kkkkkkkkkkkkk
+.kkkkkkkkkkkk.
+..kkkkkkkkkk..
+...kkkkkkkk...
+...gggggggg...
+...rrrrrrrr...
+..rrrrrrrrrr..
+..rrrrrrrrrr..
+.rrrrrrrrrrrr.''',A); c.R('9fe0d8',2,30,26,1); return c.done()
+def back():
+    c=Card(PA,ED); c.R('8c1f45',2,2,26,38); c.where(lambda x,y:2<=x<28 and 2<=y<40 and ((x+y-3)%8==0 or (x-y)%8==0),'c8506a')
+    c.P('8c1f45',(14,7),(15,7),(26,20),(26,21),(15,34),(14,34),(3,21),(3,20)); A=dict(b=GO,g=PA,k=NI,y='6fe0ff')
+    c.g(5,13,'''
+...bbb....
+..bbbbbbb.
+.bb.bbbbbb
+.b...bbbbb
+gg...bbbbb
+gg..gggggg
+....kkkkkk
+....kkyykk
+....kkyykk
+....kkkkkk
+.....kkkkk
+..gg.ggkkk
+...ggggggg
+....gg.ggg''',A,A); return c.done()
+if __name__=='__main__': import hooded; look(hooded,sys.argv[1])

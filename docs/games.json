@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-30T19:24:27+00:00",
+ "generated": "2026-12-30T20:59:58+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -170,6 +170,47 @@
      "file": "games/linux/x86_64/libmg_wolfmote2.so",
      "size": 1132856,
      "sha256": "85a40cf6a163647228010bb1448aec3c903cc161d0410dbd7da55b5733af6652"
+    }
+   }
+  },
+  {
+   "id": "thumbatro2",
+   "name": "ThumbAtro 2",
+   "author": "austinio7116",
+   "version": "2.6.0",
+   "abi": 47,
+   "size": 635208,
+   "sha256": "b5abce7f4e1c446faec0391a46ea2279cad7f9927c928fe8b29745f0a019f251",
+   "file": "games/ThumbAtro2.mote",
+   "icon": "img/gallery/thumbatro2-icon.png",
+   "thumb": "img/gallery/thumbatro2-1.png",
+   "screenshots": [
+    "img/gallery/thumbatro2-1.png",
+    "img/gallery/thumbatro2-2.png",
+    "img/gallery/thumbatro2-3.png",
+    "img/gallery/thumbatro2-4.png"
+   ],
+   "tag": "Poker roguelike with opponents",
+   "desc": "Play poker hands to reach the target of each round, then spend your coins on packs of better cards and jokers. In every third round one of five opponents plays against you, with nine moves to spoil your hand. Twelve table rules change how the cards score, and there is no last round, so see how far one deck can take you. You do not need to know poker: the game names every hand and counts it out card by card. Five complete card styles, and four suit colours that make a Flush easy to see. ThumbAtro 2 is the follow-up to ThumbAtro, with coins and a shop, opponents, table rules, new pictures and new sounds. You can leave a run and continue it later. Controls: LEFT and RIGHT move, UP picks a card, DOWN puts it back, A plays the hand, B discards, LB shows your jokers, RB shows the table rule, MENU opens your deck and options.",
+   "guide": "thumbatro2-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_thumbatro2.so",
+     "size": 765656,
+     "sha256": "636dabe36c9ceaf11fb05fb5a16e35490adfea3ddf0403d67c269468ca0b7ec2"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_thumbatro2.so",
+     "size": 767272,
+     "sha256": "ed5b641c9e15ffdd5aede360fb3eba06f83f49f2220bb9ef11796eb0ee0336b2"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_thumbatro2.so",
+     "size": 694560,
+     "sha256": "af14f95bbc9197f58b2b8d8a8d763ccf548023a99803377294e87ef8d12c261c"
     }
    }
   },
