@@ -49,6 +49,14 @@ int rules_look(const Level *l, const State *s, int c, int *d) {
 }
 int rules_seer(const Level *l, const State *s, int c) {
     if (l->ni && rules_inked(l, s, c)) return -1;
+#ifdef QUICK      /* the level search only: the same answer sooner where no look can bend. design/same.c compares the two */
+    int bent = 0; for (int i = 0; i < l->nb; i++) bent |= l->bkind[i]; if (!bent || WO(WO_MIRROR)) {
+        const int cx = c % GW, cy = c / GW; for (int i = 0; i < l->nc; i++) { const int k = l->kind[i]; if (k == C_PARROT || k == C_MIMIC) continue; const int p = s->cpos[i], x = p % GW, y = p / GW, d = s->cdir[i]; int st;
+            if (d == D_UP) { if (x != cx || y <= cy) continue; st = -GW; } else if (d == D_DOWN) { if (x != cx || y >= cy) continue; st = GW; } else if (d == D_LEFT) { if (y != cy || x <= cx) continue; st = -1; } else { if (y != cy || x >= cx) continue; st = 1; }
+            if (l->ni && rules_inked(l, s, p)) continue; int q = p + st; while (q != c && rules_creature(l, s, q) < 0 && !rules_opaque(l, s, q)) q += st; if (q == c) return i;
+            if (WO(WO_FISHSHADE | WO_MIMICSHADE)) goto slow; }
+        return -1; } slow:
+#endif
     for (int k = 0; k < 4; k++) { int d = k, n = 0; for (int q = rules_look(l, s, c, &d); q >= 0 && n < 99; q = rules_look(l, s, q, &d), n++) {       /* outwards from the cell: the first creature that way, if it looks back */
         if (l->ni && rules_inked(l, s, q)) break; int i = rules_creature(l, s, q); if (i >= 0 && l->kind[i] != C_PARROT && l->kind[i] != C_MIMIC && s->cdir[i] == (d ^ 2)) return i; if (rules_opaque(l, s, q)) break; } }
     return -1;

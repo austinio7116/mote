@@ -19,8 +19,8 @@ static void fol_memory(void) { char *m = mote->alloc(sizeof(Fol) * FOLS + sizeof
 static float f_rnd(void) { s_frng = s_frng * 1664525u + 1013904223u; return (float)(s_frng >> 16) * (1 / 65536.f); }
 static uint32_t f_inc(float hz) { return (uint32_t)(hz * 194783.6f); }
 static inline float f_sin(uint32_t p) { const float *s = s_sin + (p >> 24); return s[0] + (s[1] - s[0]) * ((float)(p >> 8 & 0xffff) * (1 / 65536.f)); }
-static void fol_begin(const Stk *k, int n, float gain, float vary) {      /* one sound: its parts, how loud, and how far apart two of them may be in pitch */
-    float up = 1 + (f_rnd() * 2 - 1) * vary;
+static void fol_begin(const Stk *k, int n, float gain, float vary, float up0) {      /* one sound: its parts, how loud, and how far apart two of them may be in pitch */
+    float up = up0 * (1 + (f_rnd() * 2 - 1) * vary);
     for (; n--; k++) { int b = 0; float w = 1e9f; for (int i = 0; i < FOLS; i++) { if (!s_fol[i].on) { b = i; break; } float q = s_fol[i].gain * s_fol[i].e; if (s_fol[i].wait <= 0 && q < w) { w = q; b = i; } } Fol *v = &s_fol[b]; memset(v, 0, sizeof *v); v->k = k; v->gain = gain * k->amp * (vary > 0 ? .88f + .24f * f_rnd() : 1); v->up = up; v->wait = k->at; v->e = 1; v->rng = s_frng ^ (uint32_t)(b * 7919); v->jit = 1; f_rnd();
         if (k->kind == K_BODY) for (int i = 0; i < NP; i++) { v->a[i] = k->f0 * up * MR[k->mat][i] < 9500 ? MA[k->mat][i] * (vary > 0 && i ? .5f + f_rnd() : 1) : 0; v->d[i] = MD[k->mat][i] > 0 ? expf(-(32 / 22050.f) / (k->dec * MD[k->mat][i])) : 0; } v->on = 1; }
 }

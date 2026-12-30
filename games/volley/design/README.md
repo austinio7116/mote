@@ -102,3 +102,7 @@ NOT tested: on a Thumby Color, by a person, and nobody has heard the sound.
 - Awards: `awards.inc`, 28, saved as "awards"; four open characters (WHO in rogue.h has 8, `lock`). Rogue: 8 bosses, two a world (`R.alt`, `bossn()`), 5 harder levels (`HEAT_`), 16 events, 11 strange courts, 12 goals. Ordinary opponents have habits (`QUIRK`, world.inc; foe.inc).
 - Test switches: VOLLEY_AW=hex awards owned, VOLLEY_PICK character, VOLLEY_ALT=1 the second bosses, VOLLEY_HEAT, VOLLEY_FACE, VOLLEY_STAY seconds the test player waits at the end, VOLLEY_FLOW=1. roguetest: alt=0/1, heat=0..5.
 - Work on a Thumby Color: mean .75 million instructions a picture, worst 2.2 million, of 9.3 at 30 a second (sound is half of the mean).
+
+## 0.12.1: no birdsong
+The recorded bird calls are gone from every court, by day and by night: they did not suit a tennis court. The crowd, church bells, cow bells and night crickets stay (tools/ambience/calls.py), and so do the Seagull, Parrot and Bat trick sounds.
+The paper on the bosses' networks is made in design/paper (build.sh, exam.c, stats.py, paper.py).

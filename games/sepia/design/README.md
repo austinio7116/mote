@@ -22,6 +22,11 @@ not be possible to do without. `sketch2` works a layout out from that line, `pol
     gcc -O3 -march=native -DDESIGN -w -o /tmp/sketch2 design/sketch2.c src/rules.c -lm
     /tmp/sketch2 1 75 e=4 i=1 g=.wc need=ink w=2 lo=14 hi=26 F=40 > h1.txt
 
+## The third chapter
+Sixty levels, 61 to 120, easy to hard; open once all thirty pearls of the first chapter are found. `ideas3.txt` -> `sketch2` (many seeds, and `INIT=` to carry on from a good try;
+build it with `-DQUICK`, which `same.c` proves gives the same answers) -> `rank.py`, `sheet.py` to compare -> `polish2` -> `names3.txt`, `assemble3.py`. `guide3.py` writes its part of the guide.
+`M=` in ideas3.txt is the most thinking moves a level may take, `d=` the fewest.
+
 `hard levels/levels.txt` counts the thinking in every level. Swimming is free; a new coat, a creature turned, a push, a patch
 dyed, a sac burst and a wait each count as one (one long push counts once). `d=` in ideas2.txt asks sketch2 for at least so many.
 

@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated": "2026-12-30T18:54:44+00:00",
+ "generated": "2026-12-30T19:24:27+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
    "id": "stowaway",
    "name": "Stowaway",
    "author": "austinio7116",
-   "version": "0.7.2",
+   "version": "0.8.1",
    "abi": 47,
-   "size": 1008424,
-   "sha256": "005eaa581272ded5b0957128d7b824146b5562b954a6479c88d0e01721a8f57b",
+   "size": 1041936,
+   "sha256": "ddf53364934f75f6e36bfe1f17cdcb8802c6149d2b6d40f0a7a6d8e9f1f9c12b",
    "file": "games/Stowaway.mote",
    "icon": "img/gallery/stowaway-icon.png",
    "thumb": "img/gallery/stowaway-1.png",
@@ -20,29 +20,31 @@
     "img/gallery/stowaway-3.png",
     "img/gallery/stowaway-4.png",
     "img/gallery/stowaway-5.png",
-    "img/gallery/stowaway-6.png"
+    "img/gallery/stowaway-6.png",
+    "img/gallery/stowaway-7.png",
+    "img/gallery/stowaway-8.png"
    ],
    "tag": "A roguelike platformer on a colony ship",
-   "desc": "You are a passenger on a colony ship that has reached its planet, but the computer running it refuses to land. The stowaways, small creatures from the planet below, have woken you up. Fight your way down 16 decks, switch the computer off and take them home. The decks are different every time you play, and nothing carries over between runs. Strike, bomb and climb your way through overgrown, flooded, burning and infested decks, with three minutes to finish each one before the hull breaks open. Break tanks to flood a room or spill lava, blow holes in the walls, and rescue stowaways for extra hearts. There are 28 gadgets to find, including a jetpack, a freeze ray, a grapple and two linked portals, about 25 kinds of creature, laser traps, secrets on the decks, five bosses and a hidden route with a different ending. New in 0.7: a background sound for every kind of deck, new sound effects, tools and weapons that can be aimed up and down and used on ladders, a new glider, and boss fixes. If you quit, you carry on from the start of the deck you were on. Controls: D-pad run, climb and crouch · A jump · B strike or use your tool · RB bomb · LB rope · UP doors, buy and swap · MENU pause and map.",
+   "desc": "You are a passenger on a colony ship that has reached its planet, but the computer running it refuses to land. The stowaways, small creatures from the planet below, have woken you up. Fight your way down 16 decks, switch the computer off and take them home. The decks are different every time you play, and nothing carries over between runs. Strike, bomb and climb your way through overgrown, flooded, burning and infested decks, with three minutes to finish each one before the hull breaks open. Break tanks to flood a room or spill lava, blow holes in the walls, and rescue stowaways for extra hearts. There are 28 gadgets to find, including a jetpack, a freeze ray, a grapple and two linked portals, about 25 kinds of creature, laser traps, secrets on the decks, five bosses and a hidden route with a different ending. New in 0.8: the dust machine, a projector you may find on your way down. It builds a path of dust blocks in the air, and walking that path is the only way to its prize. If you quit, you carry on from the start of the deck you were on. Controls: D-pad run, climb and crouch · A jump · B strike or use your tool · RB bomb · LB rope · UP doors, buy and swap · MENU pause and map.",
    "guide": "stowaway-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_stowaway.so",
-     "size": 1244896,
-     "sha256": "e29b25c9a25e1e731451505d79feabd756973a4b8be3d46adc71de3f2359d107"
+     "size": 1304856,
+     "sha256": "1b2533a346e070bcd3a5028f60cc84ae93cbebfda9c91f947c563ffbeaeb78ba"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_stowaway.so",
-     "size": 1304740,
-     "sha256": "89b6f907a03c68d3429373fe046c77241e233cec118a2b945767e460bc7f6eaf"
+     "size": 1368468,
+     "sha256": "990f449b12ed7982131e03ffb4a374f49e097d2885d0b409389da4a8bf17b664"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_stowaway.so",
-     "size": 1179656,
-     "sha256": "fd6a1fef0ebb36c0f7e6402f0acdae2e2926d372280474ae0f197a2ee90b0e4a"
+     "size": 1228848,
+     "sha256": "b660bc3eb68253f0ccdbf02f774874c4da436e7a8a6c129db56b8ae061cda89c"
     }
    }
   },
@@ -131,6 +133,47 @@
    }
   },
   {
+   "id": "wolfmote2",
+   "name": "Grimhold 3D",
+   "author": "austinio7116",
+   "version": "2.2.2",
+   "abi": 47,
+   "size": 1016292,
+   "sha256": "efc7e9d36b93b39713911c5415c3d73369d5b763d651fd569fa7f7f090792da1",
+   "file": "games/Grimhold3D.mote",
+   "icon": "img/gallery/wolfmote2-icon.png",
+   "thumb": "img/gallery/wolfmote2-1.png",
+   "screenshots": [
+    "img/gallery/wolfmote2-1.png",
+    "img/gallery/wolfmote2-2.png",
+    "img/gallery/wolfmote2-3.png",
+    "img/gallery/wolfmote2-4.png"
+   ],
+   "tag": "First-person shooter, 8 floors",
+   "desc": "Fight your way out of a fortress in this first-person shooter. Eight floors in four areas are built new for every game, with nine weapons, four kinds of enemy, keys, treasure and secret rooms, and a boss on every second floor. Three difficulties, and a 2-player fight to 10 kills. Grimhold 3D is a remake of WolfMote with other places, enemies and bosses. Controls: up/down walk, left/right turn, LB/RB step sideways, A attack, B open doors and push secret walls, MENU map and change weapon.",
+   "guide": "grimhold-guide.html",
+   "multiplayer": true,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_wolfmote2.so",
+     "size": 1101488,
+     "sha256": "742fda6749f2622538c1cbcccd33bf547e9bbca7246d2914e9688a6f9c0bc385"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_wolfmote2.so",
+     "size": 1085088,
+     "sha256": "24edb6c347095de0b7ec297a90c2f08dad29b42efff80223a358c118cfe01cf6"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_wolfmote2.so",
+     "size": 1132856,
+     "sha256": "85a40cf6a163647228010bb1448aec3c903cc161d0410dbd7da55b5733af6652"
+    }
+   }
+  },
+  {
    "id": "fairway",
    "name": "Fairway",
    "author": "austinio7116",
@@ -177,10 +220,10 @@
    "id": "volley",
    "name": "Volley",
    "author": "austinio7116",
-   "version": "0.12.0",
+   "version": "0.12.1",
    "abi": 47,
-   "size": 871856,
-   "sha256": "9b1a46aea01b8294a0fbd25de1623c56eaaf8b9756b4d7d79cb48f3041ee7722",
+   "size": 868936,
+   "sha256": "f78cb7ee479d1ab7f0454613c0d9d0665421045a92c01284d1fb2335420d47cf",
    "file": "games/Volley.mote",
    "icon": "img/gallery/volley-icon.png",
    "thumb": "img/gallery/volley-1.png",
@@ -197,20 +240,20 @@
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_volley.so",
-     "size": 1103208,
-     "sha256": "660e78d321a3f56b9b8fa19a73f5df98bd4de565dfb3d23677c39e5fcc5c36b3"
+     "size": 1099704,
+     "sha256": "0e571ae2b57e8fa36c93209f422213e12a30365b53da6fefb241e491bddeb145"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_volley.so",
-     "size": 1126244,
-     "sha256": "936319b91acf6cff91d7ee7b8ac346aa076658fd25747237e6bfc332485f50fa"
+     "size": 1123076,
+     "sha256": "7eda17fa7542eb6e6c197ec58b43fe941646851bac1909da37661aa50038c5cd"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_volley.so",
-     "size": 993984,
-     "sha256": "f80859438c397cc20fbee47f9ed06061fea8544c418bcd38ff7913e3577978c7"
+     "size": 989888,
+     "sha256": "5cc5e8501e72c18d035d0fd1188e20f3ffd651152f7ce1e5c64eddcdc8c5c729"
     }
    }
   },
@@ -218,10 +261,10 @@
    "id": "kickabout",
    "name": "Kickabout",
    "author": "austinio7116",
-   "version": "0.11.1",
+   "version": "0.11.2",
    "abi": 47,
-   "size": 608128,
-   "sha256": "3e406029440e6c407d712e70d283c952675a2c9be70275560c3ebff2c8ed8185",
+   "size": 608176,
+   "sha256": "bd3ee99719488b96a3dc04ecef8abf0f10c9bb38b9e453b8d6922d180784e526",
    "file": "games/Kickabout.mote",
    "icon": "img/gallery/kickabout-icon.png",
    "thumb": "img/gallery/kickabout-1.png",
@@ -240,20 +283,20 @@
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_kickabout.so",
-     "size": 770264,
-     "sha256": "789fcbe67fabc2e72696dd7278abb414d671bf23d039beca2bcbd46c7c05f4a0"
+     "size": 770296,
+     "sha256": "3c8a243ec971910822513cc161e3fd3bc9b5d69e4b347be974c3d1245e28e645"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_kickabout.so",
-     "size": 820864,
-     "sha256": "ef2e1011894d263a8e1afc2fd9eb8f65be8811333d492b202a6a4d029e9cf735"
+     "size": 820896,
+     "sha256": "5659a7b6b2d21fc40eab608ee0a85c330e5e83a8064fe59a284b58db50c587d7"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_kickabout.so",
      "size": 702888,
-     "sha256": "e406a37b82a508a99b8a0c63e04bb8e127d66a53772cab3fc2d3ec6b204dc500"
+     "sha256": "a6288e0008b7f70a02f5331876187dd7884a69bb3ba6d4a97e9d319594edb9ec"
     }
    }
   },
@@ -433,10 +476,10 @@
    "id": "sepia",
    "name": "Sepia",
    "author": "austinio7116",
-   "version": "0.4.2",
+   "version": "0.5.0",
    "abi": 47,
-   "size": 745032,
-   "sha256": "23a7d77416221a7641c264ee21e6d286accca6fceca2f59469d7e21964b1efd6",
+   "size": 764588,
+   "sha256": "d3bdf882fb3cedfa0e5057bf2adfd4073237a2c3dbd0321a497a0fa5de9d6872",
    "file": "games/Sepia.mote",
    "icon": "img/gallery/sepia-icon.png",
    "thumb": "img/gallery/sepia-1.png",
@@ -449,26 +492,26 @@
     "img/gallery/sepia-6.png"
    ],
    "tag": "A puzzle game about camouflage",
-   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. Sixty levels in twelve waters, each with a pearl that takes a cleverer way round. New in 0.4: calm underwater music that stays in the background, soft drops of water as you swim, and clearer hints and menus. Finish the first thirty levels and a second, harder chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU restart, solution, map, music.",
+   "desc": "You are a cuttlefish, and the way home is watched. Wear the ground you are lying on (sand, weed, coral or slate) and nothing can see you, but you can only wear one at a time. Nothing moves until you do. Slip past staring eels, get in the way of barracuda, flash to make heads turn, let parrotfish eat a path through the coral, push boulders to hide behind or to fill a trench, and find your way through dark water by the light of lanternfish. There are 120 levels in 24 waters, each with a pearl that takes a cleverer way round. New in 0.5: a third chapter with sixty more levels, from easy to very hard. It opens once you have found all thirty pearls of the first chapter. Finish the first thirty levels and the second chapter opens, with sand that keeps the first colour to touch it, clouds of ink, currents, a garden that opens and closes, mirror shells that bend a look round a corner, and an octopus that copies every move you make. Your old save carries on. Take back as many turns as you like, look ahead to where everyone will be, or ask to be shown the way. Controls: D-pad swim · A wear the ground, or wait · B flash (once learnt) · LB take a turn back · RB hold to look ahead · MENU restart, solution, map, music.",
    "guide": "sepia-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_sepia.so",
-     "size": 792736,
-     "sha256": "dc3ac4a8f374b0a9af39706f92d828b8a59ec5199a1ac870925560e467a7da0c"
+     "size": 821728,
+     "sha256": "4818f21c406a69e76f64a9e0b62c349b1dc3372f1da66aa80da6750cc9bddd6a"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_sepia.so",
-     "size": 798496,
-     "sha256": "14e60621d2bc4ca2c8ac64dedec0694896e8517f073699e8bd6a25cc01845737"
+     "size": 821680,
+     "sha256": "db55790d5daa0b7317e6377909e21f2bd4534429e5ffed77d55c1d9e0c26decf"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_sepia.so",
-     "size": 802184,
-     "sha256": "0c81df0f45b62cdfed07eed29898158aba927b3f5f8ec0c0e1ed91d3c0ce6e04"
+     "size": 826792,
+     "sha256": "9f5954b8a598c069a0b7d51c29fd75f5267bceb216a2f8d01a659e11954bc490"
     }
    }
   },

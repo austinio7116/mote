@@ -1,0 +1,10 @@
+# Mote SFX recipe: a slide or pump going home
+wave 3
+freq 0.5 0 0 0
+duty 0 0
+vib 0 0
+env 0 0.02 0.6 0.1
+lpf 0.8 0 0.55
+hpf 0.24 0
+pha 0.0455 0
+arp 0 0

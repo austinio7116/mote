@@ -1,0 +1,10 @@
+# Mote SFX recipe: locked
+wave 0
+freq 0.235 0 0 0
+duty 0.2 0
+vib 0 0
+env 0 0.08 0.2 0.12
+lpf 0.42 0 0.3
+hpf 0 0
+pha 0 0
+arp 0 0

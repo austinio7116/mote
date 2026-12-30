@@ -8,7 +8,7 @@ o coin  O great treasure  p pot  b bombs  r ropes  ? one of those or nothing    
 lasers: ! a gate and % a sweeper, both under a ceiling   + the middle of a trip wire   < > a sniper   { } a lamp, / ` a mirror that turns, , ' one that does not, ; the thick glass door it melts
 secrets: S hull that is never cut, f over : a door for the red card, f over " a door on a clock, ] its plate, [ four lights, T a thin wall, Y a gadget"""
 import os, sys, collections
-H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); KIND = ['start', 'exit', 'side', 'drop', 'land', 'shaft', 'pocket', 'big', 'hall', 'hulk', 'ice', 'hole', 'card', 'hollow', 'lights', 'race', 'back', 'shop', 'vat', 'seal', 'gate', 'relic', 'forge', 'boss']; OK = set('STf:"][Y()!%+<>{}/`;,\'#=H^.123oOpbr?whmlDE@_vM$GB~&gkcxXjNZazRqQVwyUWn*-|')
+H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); KIND = ['start', 'exit', 'side', 'drop', 'land', 'shaft', 'pocket', 'big', 'hall', 'hulk', 'ice', 'hole', 'card', 'hollow', 'lights', 'race', 'back', 'shop', 'vat', 'seal', 'gate', 'relic', 'forge', 'boss', 'dust']; OK = set('STf:"][Y()!%+<>{}/`;,\'#=H^.123oOpbr?whmlDE@_vM$GB~&gkcxXjNZazRqQVwyUWn*-|')
 def load():
     out = []; bad = []; seen = {}
     for k in KIND:
@@ -20,11 +20,11 @@ def load():
             if not cur: continue
             n += 1; w, h = len(cur[0]), len(cur); where = f'{k} {n} (line {no - h})'
             if any(len(r) != w for r in cur): bad.append(f'{where}: rows of {[len(r) for r in cur]}'); cur = []; continue
-            if k not in ('back', 'shop', 'vat', 'seal', 'gate', 'relic', 'forge', 'boss') and (w % 10 or h % 8 or (w * h == 80) == (k in ('big', 'hall')) and k not in ('card', 'hollow', 'lights', 'race')): bad.append(f'{where}: is {w} x {h}')
+            if k not in ('back', 'shop', 'vat', 'seal', 'gate', 'relic', 'forge', 'boss') and (w % 10 or h % 8 or (w * h == 80) == (k in ('big', 'hall')) and k not in ('card', 'hollow', 'lights', 'race', 'dust')): bad.append(f'{where}: is {w} x {h}')
             if set(''.join(cur)) - OK: bad.append(f'{where}: {set("".join(cur)) - OK}')
             s = '/'.join(cur); m = '/'.join(r[::-1] for r in cur)
             for q in (s, m):
-                if q in seen and k != 'boss': bad.append(f'{where}: the same as {seen[q]}'); break
+                if q in seen and k not in ('boss', 'dust'): bad.append(f'{where}: the same as {seen[q]}'); break
             seen[s] = where; out.append((k, n, cur)); cur = []
     return out, bad
 def mv(r): t = ''.join(r); return (64 if set(t) & set('!%+<>') else 0) + (128 if '{' in t else 0) + ''.join(r).count('(') * 16 + sum(len(__import__('re').findall('-+', q)) for q in r) + sum(len(__import__('re').findall('[|]+', ''.join(q[i] for q in r))) for i in range(len(r[0])))      # sliders and lifts in it

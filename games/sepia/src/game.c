@@ -25,8 +25,10 @@ MOTE_MODULE_HEADER();
 #endif
 #ifdef MOTE_HOST
 #define FILM (getenv("SEPIA_FILM") != 0)   /* no banner over the shown answer, for the demo video */
+#define PACE (FILM && atoi(getenv("SEPIA_FILM")) > 1 ? 0.24f : 0.36f)      /* 2: a little quicker */
 #else
 #define FILM 0
+#define PACE 0.36f
 #endif
 #include "rules.h"
 #include "levels.h"
@@ -55,13 +57,16 @@ static void big_text(uint16_t *fb, int font, int cx, int y, uint16_t col, const 
 static char *num(char *b, int v) { char t[8]; int n = 0; if (v < 0) v = 0; do t[n++] = (char)('0' + v % 10); while ((v /= 10) && n < 7); char *p = b; while (n) *p++ = t[--n]; *p = 0; return b; }
 static void dim(uint16_t *fb, int x, int y, int w, int h, int k) { for (int j = y; j < y + h; j++) for (int i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < 128 && j < 128) fb[j * 128 + i] = mix(fb[j * 128 + i], RGB(10, 14, 40), k); }
 /* ------------------------------------------------------------ what is kept */
-#define MAGIC 0x53455033u
+#define MAGIC 0x53455034u
+#define MAGIC2 0x53455033u          /* 0.2 to 0.4: room for 64 levels */
 #define MAGIC1 0x53455032u          /* 0.1: room for 48 levels */
-static struct { uint32_t magic; uint8_t done[64], best[64]; uint8_t at, seenend; } s_sv;      /* done: 1 home, 2 with the pearl; best: fewest turns with the pearl */
+static struct { uint32_t magic; uint8_t done[128], best[128]; uint8_t at, seenend; } s_sv;      /* done: 1 home, 2 with the pearl; best: fewest turns with the pearl */
 static void load(void) {
-    struct { uint32_t magic; uint8_t done[48], best[48]; uint8_t at, seenend; } o; memset(&s_sv, 0, sizeof s_sv); if (!mote->load) return; if (mote->load(0, &s_sv, sizeof s_sv) >= (int)sizeof s_sv && s_sv.magic == MAGIC) return; memset(&s_sv, 0, sizeof s_sv);
+    struct { uint32_t magic; uint8_t done[48], best[48]; uint8_t at, seenend; } o; struct { uint32_t magic; uint8_t done[64], best[64]; uint8_t at, seenend; } o2; memset(&s_sv, 0, sizeof s_sv); if (!mote->load) return; if (mote->load(0, &s_sv, sizeof s_sv) >= (int)sizeof s_sv && s_sv.magic == MAGIC) return; memset(&s_sv, 0, sizeof s_sv);
+    if (mote->load(0, &o2, sizeof o2) >= (int)sizeof o2 && o2.magic == MAGIC2) { memcpy(s_sv.done, o2.done, 60); memcpy(s_sv.best, o2.best, 60); s_sv.at = o2.at; s_sv.seenend = o2.seenend; return; }      /* and one from before the third */
     if (mote->load(0, &o, sizeof o) >= (int)sizeof o && o.magic == MAGIC1) { memcpy(s_sv.done, o.done, 30); memcpy(s_sv.best, o.best, 30); s_sv.at = o.at; s_sv.seenend = o.seenend; }      /* a game from before the second chapter carries on */
 }
+static int pearls(int from, int n) { int k = 0; while (n--) k += s_sv.done[from++] >> 1 & 1; return k; }
 static void save(void) { s_sv.magic = MAGIC; if (mote->save) mote->save(0, &s_sv, sizeof s_sv); }
 /* ------------------------------------------------------------ the level in hand */
 enum { ST_TITLE, ST_MAP, ST_CARD, ST_PLAY, ST_HOME, ST_END };
@@ -70,14 +75,19 @@ static Level L; static State S, P; static State s_undo[300]; static int s_nun, s
 static float s_mv;                  /* the turn being shown, 1 to 0 */
 static int s_face, s_oldface, s_oldskin, s_queue, s_caught, s_pause, s_psel, s_show, s_shown; static float s_skt, s_fl, s_ct, s_bump, s_hold; static int s_bumpd;
 #define PER 5                       /* levels to a chapter */
-#define CHL 30                      /* levels in a chapter, in six waters */
+#define CHL 30                      /* levels on a map, in six waters: the first two chapters are a map each, the third is two */
+#define CH3 60                      /* where the third chapter starts */
 #define NCH 6
-static const char *const CHAP[12] = { "THE TIDE POOL", "THE KELP FOREST", "THE SIGNAL", "THE HUNGRY REEF", "THE FALLEN STONES", "THE DARK WATER",
-    "THE PALE SANDS", "THE INK BEDS", "THE MILL RACE", "THE BREATHING GARDEN", "THE HALL OF SHELLS", "THE MIMIC" };
-static const uint8_t TINT[12][3] = { { 33, 33, 32 }, { 28, 33, 30 }, { 32, 30, 34 }, { 34, 32, 31 }, { 27, 30, 33 }, { 21, 24, 32 }, { 33, 32, 34 }, { 28, 28, 35 }, { 27, 33, 34 }, { 34, 34, 28 }, { 33, 28, 35 }, { 28, 29, 36 } };
+static const char *const CHAP[24] = { "THE TIDE POOL", "THE KELP FOREST", "THE SIGNAL", "THE HUNGRY REEF", "THE FALLEN STONES", "THE DARK WATER",
+    "THE PALE SANDS", "THE INK BEDS", "THE MILL RACE", "THE BREATHING GARDEN", "THE HALL OF SHELLS", "THE MIMIC",
+    "THE SHALLOWS", "THE EDDIES", "THE WHITE BANK", "THE INKWELLS", "THE WILD GARDEN", "THE CROOKED SHELLS",
+    "THE COPYCATS", "THE GRAZING GROUNDS", "THE LAMP FIELD", "THE BROKEN REEF", "THE UNDERTOW", "THE LAST DEEP" };
+static const uint8_t TINT[24][3] = { { 33, 33, 32 }, { 28, 33, 30 }, { 32, 30, 34 }, { 34, 32, 31 }, { 27, 30, 33 }, { 21, 24, 32 }, { 33, 32, 34 }, { 28, 28, 35 }, { 27, 33, 34 }, { 34, 34, 28 }, { 33, 28, 35 }, { 28, 29, 36 },
+    { 34, 34, 31 }, { 32, 33, 35 }, { 34, 32, 33 }, { 29, 30, 34 }, { 34, 33, 30 }, { 34, 30, 33 }, { 30, 31, 35 }, { 34, 32, 30 }, { 28, 27, 33 }, { 32, 31, 32 }, { 31, 31, 36 }, { 29, 27, 35 } };
 static int chap(void) { return s_lv / PER; }
-static const uint8_t TUNE[12] = { M_TIDE, M_DRIFT, M_WHALES, M_REEF, M_TIDE, M_WHALES,    M_REEF, M_WHALES, M_TIDE, M_DRIFT, M_REEF, M_DRIFT };      /* each water has its music */
-static int dark(void) { return chap() == 5; }
+static const uint8_t TUNE[24] = { M_TIDE, M_DRIFT, M_WHALES, M_REEF, M_TIDE, M_WHALES,    M_REEF, M_WHALES, M_TIDE, M_DRIFT, M_REEF, M_DRIFT,
+    M_REEF, M_TIDE, M_REEF, M_WHALES, M_DRIFT, M_TIDE, M_DRIFT, M_REEF, M_WHALES, M_TIDE, M_DRIFT, M_WHALES };      /* each water has its music */
+static int dark(void) { return chap() == 5 || chap() == 20; }
 static void parse(int n) {
     const LevelDef *d = &LEVELS[n]; rules_parse(&L, d->map, d->skin); L.noflash = d->noflash;
 }
@@ -95,7 +105,7 @@ static float s_dt;                  /* how long the last frame took, for what on
 static inline uint16_t swatch(int t, int x, int y) { return tile(t == T_PALE ? 5 : t, x, y); }
 static uint16_t rock_px(int x, int y);
 static NOINL void paint(int x0, int y0, int x1, int y1) {
-    for (int c = 0; c < NC; c++) s_now[c] = (uint8_t)rules_ter(&L, &S, c); const uint8_t *tn = TINT[chap() % 12]; if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0; if (x1 > FW) x1 = FW; if (y1 > FH) y1 = FH; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) s_gmap[y * FW + x] = (uint8_t)find_ground(x, y);
+    for (int c = 0; c < NC; c++) s_now[c] = (uint8_t)rules_ter(&L, &S, c); const uint8_t *tn = TINT[chap() % 24]; if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0; if (x1 > FW) x1 = FW; if (y1 > FH) y1 = FH; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) s_gmap[y * FW + x] = (uint8_t)find_ground(x, y);
     for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) { int t = ground_at(x, y); uint16_t c;
         if (t == T_DEN) t = T_WALL;
         if (t == T_WALL) c = rock_px(x, y);
@@ -181,7 +191,7 @@ static NOINL void sea(uint16_t *fb, float dt) {
     /* you: a shadow, a skin, two eyes */
     { you_xy(t, &x, &y); if (s_bump > 0) { float q = sinf(s_bump / 0.14f * PI) * 2; x += (s_bumpd == 1) * q - (s_bumpd == 3) * q; y += (s_bumpd == 2) * q - (s_bumpd == 0) * q; } float a = turn(s_oldface * PI / 2, s_face * PI / 2, clampf(t * 1.8f, 0, 1)), sc = 1; int st = 0; s_dive.pic = 0; if (s_st == ST_HOME) { int dr = (s_did.ev & E_DRIFT) != 0; float u, v, hx, hy, q = s_tt - dr * 0.14f; cell_xy(P.pos, &x, &y); cell_xy(dr ? s_did.mid : P.pos, &u, &v); cell_xy(S.pos, &hx, &hy); if (q < 0) { x = lerpf(u, x, -q / 0.14f); y = lerpf(v, y, -q / 0.14f); } else { int k = (int)(q / 0.05f), w = fabsf(hx - u) > fabsf(hy - v) ? (hx > u ? 1 : 3) : hy > v ? 2 : 0; if (k >= DIVEN) sc = 0; else { s_dive.pic = N_dive + (w * DIVEN + k) * 576; s_dive.hx = (int)floorf(hx + 0.5f); s_dive.hy = (int)floorf(hy + 0.5f); x = hx + (w == 1 ? N_diveP[k] : w == 3 ? -N_diveP[k] : 0); y = hy + (w == 2 ? N_diveP[k] : w == 0 ? -N_diveP[k] : 0); }
         if (q > 1.32f) for (int i = 0; i < 4; i++) { int px = (int)hx - 2 + (i & 1) * 2, py = (int)hy - 4 + (i >> 1); if (q > 1.4f || i > 1) if (py >= 0) fb[py * 128 + px] = RGB(255, 244, 184); } } }
-      int lies = rules_ter(&L, &S, S.pos) == S.skin && s_st != ST_HOME; s_hid = lies; s_tint = TINT[chap() % 12]; s_wear = S.skin; s_was = s_oldskin; s_weart = s_skt; s_glow = clampf(s_fl * 2, 0, 1); st = s_mv > 0 ? (int)(s_time * 22) & 7 : (int)(s_time * 6) & 7; if (sc > 0.05f) { cuttle(fb, st, x + 2, y + 2, a, sc, Q_SHADE); s_lit = s_here > 0 ? (int)(26 * clampf(s_here * 3, 0, 1)) : 0; { static float still, gap, q = -1; still = s_mv > 0 || s_skt < 1 ? 0 : still + s_dt; gap += s_dt;      /* the rings: every ten seconds, and when you rest, after four and then every six, to show where you are */
+      int lies = rules_ter(&L, &S, S.pos) == S.skin && s_st != ST_HOME; s_hid = lies; s_tint = TINT[chap() % 24]; s_wear = S.skin; s_was = s_oldskin; s_weart = s_skt; s_glow = clampf(s_fl * 2, 0, 1); st = s_mv > 0 ? (int)(s_time * 22) & 7 : (int)(s_time * 6) & 7; if (sc > 0.05f) { cuttle(fb, st, x + 2, y + 2, a, sc, Q_SHADE); s_lit = s_here > 0 ? (int)(26 * clampf(s_here * 3, 0, 1)) : 0; { static float still, gap, q = -1; still = s_mv > 0 || s_skt < 1 ? 0 : still + s_dt; gap += s_dt;      /* the rings: every ten seconds, and when you rest, after four and then every six, to show where you are */
         if (q >= 0) { q += s_dt; if (q > 1.3f) q = -1; } else if (gap > 10 || (still > 4 && gap > 6)) { q = 0; gap = 0; } s_rings = q >= 0 && s_st != ST_HOME ? q / 1.3f : -1; } cuttle(fb, st, x, y, a, sc, Q_PLAIN); s_rings = -1; if (lies && s_wear == T_WEED) weeds(fb, S.pos, 14, 16); if (sc == 1) eyes(fb, s_dive.pic ? s_dive.pic : N_cuttle + (way8(a) * 8 + st) * 576, (int)floorf(x + 0.5f), (int)floorf(y + 0.5f), a, Q_PLAIN); s_lit = 0; } s_tint = 0; s_dive.pic = 0; }
     for (int i = 0; i < L.nc; i++) { int k = L.kind[i], h = k == C_PIKE ? 24 : 20; cell_xy(P.cpos[i], &u, &v); cell_xy(S.cpos[i], &x, &y); x = lerpf(u, x, e); y = lerpf(v, y, e); float a = k == C_MIMIC ? turn(s_moldface * PI / 2, s_mface * PI / 2, clampf(t * 1.8f, 0, 1)) : turn(P.cdir[i] * PI / 2, S.cdir[i] * PI / 2 + 0.001f, e); (void)h; crit(fb, k, i, x + (k == C_EEL ? 1 : 2), y + (k == C_EEL ? 2 : 4), a, Q_SHADE); crit(fb, k, i, x, y, a, Q_PLAIN);
         if (s_caught && s_did.seer == i) { int by = (int)y - 16 - (int)(2 * fabsf(sinf(s_time * 12))); if (by < 0) by = (int)y + 9; dim(fb, (int)x - 2, by, 5, 9, 26); for (int q = 1; q < 8; q++) if (q != 5) for (int p = -1; p < 1; p++) if (by + q < 128) fb[(by + q) * 128 + (int)x + p + 1] = RGB(255, 90, 80); } }
@@ -200,7 +210,7 @@ static NOINL void strip(uint16_t *fb) {
 }
 /* ------------------------------------------------------------ playing */
 static void level_begin(int n) { s_lv = n; s_sv.at = (uint8_t)n; parse(n); rules_start(&L, &S); P = S; s_nun = 0; s_turns = 0; s_mv = 0; s_skt = 1; s_fl = 0; s_caught = 0; s_ct = 0; s_queue = -1; s_pause = 0; s_show = 0; s_bump = 0; s_oldskin = S.skin; s_face = 0; for (int d = 0; d < 4; d++) { int q = rules_next(S.pos, d); if (q >= 0 && L.ter[q] < T_WALL) { s_face = d; break; } } s_oldface = s_face; s_mface = s_moldface = 0; s_here = HERE; memset(s_bit, 0, sizeof s_bit); paint(0, 0, FW, FH); }
-static int s_unsaved;
+static int s_unsaved, s_new3;      /* new3: this was the last pearl of the first chapter */
 static void repaint_from(const State *a, const State *b) {      /* only the blocks of cells that changed: a garden is spread all over the board */
     uint8_t ch[NC]; for (int c = 0; c < NC; c++) ch[c] = rules_ter(&L, a, c) != rules_ter(&L, b, c);
     for (int c = 0; c < NC; c++) if (ch[c]) { int x0 = c % GW, y0 = c / GW, x1 = x0, y1 = y0, ok = 1; while (x1 + 1 < GW && ch[y0 * GW + x1 + 1]) x1++;
@@ -218,16 +228,16 @@ static void act(int a) {
       if (s_did.ev & E_PUSH) { cell_xy(S.pos, &x, &y); for (int i = 0; i < 12; i++) bit(4, x + rf() * 12 - 6, y + 3 + rf() * 5, rf() * 34 - 17, rf() * 20 - 10, 0.4f + rf() * 0.4f, RGB(236, 220, 190)); } }
     s_moldface = s_mface; if (s_did.ev & E_MIMIC) s_mface = a; if (s_did.ev & E_INK) sfx(S_BURST, 0.8f); if (s_did.ev & (E_DRIFT | E_CARRY)) sfx(S_GUSH, 0.5f); if (s_did.ev & E_DYE) sfx(S_DYE, 0.7f);
     if (s_did.ev & E_PUSH) sfx(S_PUSH, 0.7f); if (s_did.ev & E_PEARL) { sfx(S_PEARL, 0.8f); burst(S.pos, RGB(255, 236, 250), 14); } if (s_did.ev & E_EAT) sfx(S_MUNCH, 0.6f);
-    if (r == R_WIN) { s_st = ST_HOME; s_tt = 0; sfx(S_HOME, 0.9f); int f = 1 | (S.pearl ? 2 : 0); if (!s_show) s_sv.done[s_lv] |= f; s_unsaved = !s_show; if (!s_show && S.pearl && (!s_sv.best[s_lv] || s_turns < s_sv.best[s_lv])) s_sv.best[s_lv] = (uint8_t)(s_turns > 250 ? 250 : s_turns); }
+    if (r == R_WIN) { s_st = ST_HOME; s_tt = 0; sfx(S_HOME, 0.9f); int f = 1 | (S.pearl ? 2 : 0), had = pearls(0, CHL); if (!s_show) s_sv.done[s_lv] |= f; s_new3 = had < CHL && pearls(0, CHL) == CHL; s_unsaved = !s_show; if (!s_show && S.pearl && (!s_sv.best[s_lv] || s_turns < s_sv.best[s_lv])) s_sv.best[s_lv] = (uint8_t)(s_turns > 250 ? 250 : s_turns); }
     else if (r == R_SEEN) { s_caught = 1; s_ct = 0; float x, y; cell_xy(S.pos, &x, &y); for (int i = 0; i < 46; i++) { float q = rf() * 6.283f, v = 8 + rf() * 40; bit(3, x + cosf(q) * 3, y + sinf(q) * 3, cosf(q) * v, sinf(q) * v, 0.55f + rf() * 0.6f, i % 3 ? RGB(22, 12, 46) : RGB(78, 48, 130)); } }
 }
-static int open_level(int n) { if (n < PER) return 1; int c = n / PER, k = 0; if (n >= CHL) { for (int i = 0; i < CHL; i++) if (!(s_sv.done[i] & 1)) return 0; if (n < CHL + PER) return 1; }      /* the second chapter: once all of the first is done */ for (int i = (c - 1) * PER; i < c * PER; i++) k += s_sv.done[i] & 1; return k >= 3; }      /* three of a chapter open the next */
+static int open_level(int n) { if (n < PER) return 1; int c = n / PER, k = 0; if (n >= CH3) { if (pearls(0, CHL) < CHL) return 0; if (n < CH3 + PER) return 1; }      /* the third: once every pearl of the first is found */ else if (n >= CHL) { for (int i = 0; i < CHL; i++) if (!(s_sv.done[i] & 1)) return 0; if (n < CHL + PER) return 1; }      /* the second chapter: once all of the first is done */ for (int i = (c - 1) * PER; i < c * PER; i++) k += s_sv.done[i] & 1; return k >= 3; }      /* three of a chapter open the next */
 static void play(const MoteInput *in, float dt) {
     if (s_here > 0) s_here -= dt;
     if (s_bump > 0) s_bump -= dt; if (s_fl > 0) s_fl -= dt; if (s_skt < 1) s_skt = fminf(1, s_skt + dt * 3.4f);
     if (s_mv > 0) { float o = s_mv; s_mv -= dt / (s_did.ev & E_FLASH ? 0.34f : s_did.ev & E_DRIFT ? 0.27f : 0.15f); if (s_mv <= 0) { s_mv = 0; repaint_from(&P, &S); if (s_did.ev & E_EAT) for (int c = 0; c < NC; c++) if (rules_ter(&L, &P, c) == T_CORAL && rules_ter(&L, &S, c) == T_SAND) burst(c, RGB(250, 120, 130), 8); if (s_did.ev & E_BREATH) sfx(S_BREATH, 0.5f); if (s_did.ev & E_DYE) { static const uint16_t G[4] = { RGB(250, 226, 170), RGB(120, 210, 120), RGB(255, 140, 140), RGB(150, 160, 210) }; for (int c = 0; c < NC; c++) if (L.ter[c] == T_PALE && P.dye[L.patch[c]] != S.dye[L.patch[c]]) burst(c, G[S.skin & 3], 4); } if (s_did.ev & E_FILL) { sfx(S_DROP, 0.8f); for (int i = 0; i < L.nb; i++) if (S.b[i] != P.b[i]) burst(S.b[i] & 0x7F, RGB(150, 170, 220), 12); } if (s_caught) sfx(S_SEEN, 0.8f); P = S; s_oldface = s_face; } (void)o; }
     if (s_caught) { if (s_mv <= 0) { s_ct += dt; if (s_ct > 0.75f) { back(); s_queue = -1; } } return; }
-    if (s_show) { if (mote_just_pressed(in, MOTE_BTN_A) || mote_just_pressed(in, MOTE_BTN_B) || mote_just_pressed(in, MOTE_BTN_MENU)) { level_begin(s_lv); return; } s_hold += dt; const char *w = s_sv.done[s_lv] & 2 || !LEVELS[s_lv].way[0] ? LEVELS[s_lv].pearlway : LEVELS[s_lv].way; if (s_mv <= 0 && s_hold > 0.36f && w[s_shown]) { s_hold = 0; act((int)(strchr("urdlAB", w[s_shown++]) - "urdlAB")); if (s_st == ST_HOME) {
+    if (s_show) { if (mote_just_pressed(in, MOTE_BTN_A) || mote_just_pressed(in, MOTE_BTN_B) || mote_just_pressed(in, MOTE_BTN_MENU)) { level_begin(s_lv); return; } s_hold += dt; const char *w = s_sv.done[s_lv] & 2 || !LEVELS[s_lv].way[0] ? LEVELS[s_lv].pearlway : LEVELS[s_lv].way; if (s_mv <= 0 && s_hold > PACE && w[s_shown]) { s_hold = 0; act((int)(strchr("urdlAB", w[s_shown++]) - "urdlAB")); if (s_st == ST_HOME) {
 #ifdef MOTE_HOST
             if (getenv("SEPIA_SHOW")) fprintf(stderr, "SEPIA_HOME level %d turns %d pearl %d par %d\n", s_lv + 1, s_turns, S.pearl, (int)strlen(w));
 #endif
@@ -247,12 +257,15 @@ static void pause_menu(const MoteInput *in) {
 static int s_cur; static float s_scroll;
 #define BAND 74
 #define PAGE (s_cur / CHL)
-#define DEPTH (NCH * BAND + (PAGE ? 14 : 34))      /* the first map ends at the way down to the second */
+#define FOOT (PAGE == 0 ? 52 : PAGE == 1 ? 34 : 14)      /* the first two maps end with the way to the next chapter */
+#define DEPTH (NCH * BAND + FOOT)
+static int turn_page(int d) { int g = PAGE + d; if (g < 0 || g * CHL >= NLEVEL || !open_level(g * CHL)) return 0; s_cur = g * CHL; for (int i = 0; i < CHL; i++) if (open_level(g * CHL + i) && !(s_sv.done[g * CHL + i] & 1)) { s_cur += i; break; } return 1; }      /* to the first level there still to do */
 static void node_xy(int i, float *x, float *y) { i %= CHL; int c = i / PER, k = i % PER; *x = 16 + (c & 1 ? PER - 1 - k : k) * 24; *y = c * BAND + 44 + 9 * sinf(k * 1.5f + c * 2.1f); }
 static void map_update(const MoteInput *in, float dt) {
-    int o = s_cur, c = o / PER, back_ = (c % NCH) & 1; if (mote_just_pressed(in, MOTE_BTN_RIGHT)) s_cur += back_ ? -1 : 1; if (mote_just_pressed(in, MOTE_BTN_LEFT)) s_cur += back_ ? 1 : -1; if (mote_just_pressed(in, MOTE_BTN_DOWN)) s_cur = (c + 1) * PER + PER - 1 - o % PER; if (mote_just_pressed(in, MOTE_BTN_UP)) s_cur = (c - 1) * PER + PER - 1 - o % PER; if (c == NCH - 1 && s_cur >= CHL) s_cur = CHL;
-    if (s_cur < 0 || s_cur >= NLEVEL || !open_level(s_cur)) { if (s_cur != o) sfx(S_BUMP, 0.5f); s_cur = o; } if (s_cur != o) sfx(S_SWIM, 0.5f); float x, y; node_xy(s_cur, &x, &y); if (s_cur / CHL != o / CHL) { s_scroll = PAGE ? -40 : DEPTH - 128; sfx(S_GUSH, 0.6f); }
-    int foot = !PAGE && c == NCH - 1; s_scroll = lerpf(s_scroll, foot ? DEPTH - 128 : clampf(y - 64, 0, NCH * BAND + 14 - 128), fminf(1, 7 * dt));
+    int o = s_cur, c = o / PER, back_ = (c % NCH) & 1; if (mote_just_pressed(in, MOTE_BTN_RIGHT)) s_cur += back_ ? -1 : 1; if (mote_just_pressed(in, MOTE_BTN_LEFT)) s_cur += back_ ? 1 : -1; if (mote_just_pressed(in, MOTE_BTN_DOWN)) s_cur = (c + 1) * PER + PER - 1 - o % PER; if (mote_just_pressed(in, MOTE_BTN_UP)) s_cur = (c - 1) * PER + PER - 1 - o % PER; if (s_cur / CHL > o / CHL) s_cur = (o / CHL + 1) * CHL;
+    { const int d = mote_just_pressed(in, MOTE_BTN_RB) - mote_just_pressed(in, MOTE_BTN_LB); if (d) { s_cur = o; if (!turn_page(d)) sfx(S_BUMP, 0.5f); } }
+    if (s_cur < 0 || s_cur >= NLEVEL || !open_level(s_cur)) { if (s_cur != o) sfx(S_BUMP, 0.5f); s_cur = o; } if (s_cur != o) sfx(S_SWIM, 0.5f); float x, y; node_xy(s_cur, &x, &y); if (s_cur / CHL != o / CHL) { s_scroll = s_cur > o ? y - 104 : y - 24; sfx(S_GUSH, 0.6f); }
+    int foot = PAGE < 2 && s_cur / PER % NCH == NCH - 1; s_scroll = lerpf(s_scroll, foot ? DEPTH - 128 : clampf(y - 64, 0, NCH * BAND + 14 - 128), fminf(1, 7 * dt));
     if (mote_just_pressed(in, MOTE_BTN_A) && s_tt > 0.2f) { sfx(S_SKIN, 0.7f); level_begin(s_cur); s_st = ST_CARD; s_tt = 0; save(); } if (mote_just_pressed(in, MOTE_BTN_B) || mote_just_pressed(in, MOTE_BTN_MENU)) { s_st = ST_TITLE; s_tt = 0; }
 }
 #include "scenes.inc"
@@ -264,12 +277,12 @@ static int wrap(uint16_t *fb, const char *s, int y, int draw) {      /* the teac
     int most = 28; const int n = wrap_(fb, s, 0, 0, 28); while (most > 16 && wrap_(fb, s, 0, 0, most - 1) == n) most--; return wrap_(fb, s, y, draw, most);
 }
 static void card(uint16_t *fb) {
-    const LevelDef *d = &LEVELS[s_lv]; int n = d->text[0] ? wrap(fb, d->text, 0, 0) : 0, h = 34 + n * 8 + (n ? 6 : 0), y = 56 - h / 2, first = s_lv % PER == 0; if (first) { h += 9; y -= 4; } if (s_lv == CHL) { h += 9; y -= 4; } int k = (int)(clampf(s_tt * 5, 0, 1) * 27); dim(fb, 0, y, 128, h, k); if (s_tt < 0.15f) return; for (int x = 0; x < 128; x++) { fb[y * 128 + x] = RGB(150, 130, 206); fb[(y + h - 1) * 128 + x] = RGB(150, 130, 206); }
-    y += 5; if (s_lv == CHL) { small(fb, 64 - 22, y, 3, "CHAPTER TWO"); y += 9; } if (first) { small(fb, 64 - (int)strlen(CHAP[chap() % 12]) * 2, y, 1, CHAP[chap() % 12]); y += 9; } big_text(fb, MOTE_FONT_MED, 64, y, RGB(255, 236, 190), d->name); y += 16; if (n) { wrap(fb, d->text, y, 1); y += n * 8 + 4; } small(fb, 64 - 14, y, 4, "A: BEGIN");
+    const LevelDef *d = &LEVELS[s_lv]; int n = d->text[0] ? wrap(fb, d->text, 0, 0) : 0, h = 34 + n * 8 + (n ? 6 : 0), y = 56 - h / 2, first = s_lv % PER == 0; if (first) { h += 9; y -= 4; } if (s_lv == CHL || s_lv == CH3) { h += 9; y -= 4; } int k = (int)(clampf(s_tt * 5, 0, 1) * 27); dim(fb, 0, y, 128, h, k); if (s_tt < 0.15f) return; for (int x = 0; x < 128; x++) { fb[y * 128 + x] = RGB(150, 130, 206); fb[(y + h - 1) * 128 + x] = RGB(150, 130, 206); }
+    y += 5; if (s_lv == CHL || s_lv == CH3) { const char *w = s_lv == CHL ? "CHAPTER TWO" : "CHAPTER THREE"; small(fb, 64 - (int)strlen(w) * 2, y, 3, w); y += 9; } if (first) { small(fb, 64 - (int)strlen(CHAP[chap() % 24]) * 2, y, 1, CHAP[chap() % 24]); y += 9; } big_text(fb, MOTE_FONT_MED, 64, y, RGB(255, 236, 190), d->name); y += 16; if (n) { wrap(fb, d->text, y, 1); y += n * 8 + 4; } small(fb, 64 - 14, y, 4, "A: BEGIN");
 }
 static void home_card(uint16_t *fb) {
     if (s_tt < 1.75f) return; dim(fb, 0, 26, 128, 62, (int)(clampf((s_tt - 1.75f) * 5, 0, 1) * 27)); if (s_tt < 1.95f) return; char b[40], n[8]; int par = (int)strlen(LEVELS[s_lv].pearlway); big_text(fb, MOTE_FONT_LARGE, 64, 31, RGB(255, 206, 110), "HOME"); strcpy(b, "IN "); strcat(b, num(n, s_turns)); strcat(b, " TURNS"); small(fb, 64 - (int)strlen(b) * 2, 50, 3, b);
-    if (S.pearl) { if (s_turns <= par) strcpy(b, "PEARL FOUND. FEWEST TURNS!"); else { strcpy(b, "PEARL FOUND. FEWEST TURNS: "); strcat(b, num(n, par)); } small(fb, 64 - (int)strlen(b) * 2, 60, s_turns <= par ? 1 : 4, b); } else small(fb, 64 - 50, 60, 4, "YOU LEFT THE PEARL BEHIND"); small(fb, 64 - 60, 76, 4, "A: NEXT   B: AGAIN   MENU: MAP");
+    if (S.pearl) { if (s_turns <= par) strcpy(b, "PEARL FOUND. FEWEST TURNS!"); else { strcpy(b, "PEARL FOUND. FEWEST TURNS: "); strcat(b, num(n, par)); } small(fb, 64 - (int)strlen(b) * 2, 60, s_turns <= par ? 1 : 4, b); } else small(fb, 64 - 50, 60, 4, "YOU LEFT THE PEARL BEHIND"); if (s_new3) small(fb, 64 - 48, 68, 1, "YOU OPENED CHAPTER THREE"); small(fb, 64 - 60, s_new3 ? 78 : 76, 4, "A: NEXT   B: AGAIN   MENU: MAP");
 }
 /* ------------------------------------------------------------ */
 static void g_init(void) {
@@ -278,18 +291,18 @@ static void g_init(void) {
     load(); s_cur = s_sv.at < NLEVEL && open_level(s_sv.at) ? s_sv.at : 0; s_st = ST_TITLE; level_begin(s_cur);
 #ifdef MOTE_HOST
     if (getenv("SEPIA_CHECK")) { int bad = 0; for (int i = 0; i < NLEVEL; i++) for (int w = 0; w < 2; w++) { parse(i); State s; Did d; rules_start(&L, &s); const char *p = w ? LEVELS[i].pearlway : LEVELS[i].way; int r = R_OK; for (; *p && r == R_OK; p++) r = rules_step(&L, &s, (int)(strchr("urdlAB", *p) - "urdlAB"), &d); if (r != R_WIN || *p || (w && !s.pearl)) { bad++; fprintf(stderr, "level %d way %d fails\n", i + 1, w); } } fprintf(stderr, "SEPIA_CHECK %d levels, %d bad\n", NLEVEL, bad); level_begin(s_cur); }
-    if (getenv("SEPIA_OPEN")) for (int i = 0; i < (atoi(getenv("SEPIA_OPEN")) > 1 ? atoi(getenv("SEPIA_OPEN")) : NLEVEL); i++) s_sv.done[i] = (uint8_t)(1 | (i % 3 ? 2 : 0)); if (getenv("SEPIA_LEVEL")) { s_cur = atoi(getenv("SEPIA_LEVEL")) - 1; level_begin(s_cur); s_st = getenv("SEPIA_CARD") ? ST_CARD : ST_PLAY; if (getenv("SEPIA_SHOW")) { s_show = 1; s_shown = 0; if (atoi(getenv("SEPIA_SHOW")) == 2) s_sv.done[s_cur] |= 2; } } if (getenv("SEPIA_MAP")) { s_cur = atoi(getenv("SEPIA_MAP")) - 1; s_st = ST_MAP; } if (getenv("SEPIA_HOME")) { const int k = atoi(getenv("SEPIA_HOME")); s_st = ST_HOME; s_tt = 0; S.pearl = k > 1; s_turns = k > 2 ? 3 : 123; } if (getenv("SEPIA_END")) { s_st = ST_END; s_cur = atoi(getenv("SEPIA_END")) == 2 ? CHL : 0; }
+    if (getenv("SEPIA_OPEN")) for (int i = 0; i < (atoi(getenv("SEPIA_OPEN")) > 1 ? atoi(getenv("SEPIA_OPEN")) : NLEVEL); i++) s_sv.done[i] = (uint8_t)(1 | (i % 3 || getenv("SEPIA_PEARLS") ? 2 : 0)); if (getenv("SEPIA_LEVEL")) { s_cur = atoi(getenv("SEPIA_LEVEL")) - 1; level_begin(s_cur); s_st = getenv("SEPIA_CARD") ? ST_CARD : ST_PLAY; if (getenv("SEPIA_SHOW")) { s_show = 1; s_shown = 0; if (atoi(getenv("SEPIA_SHOW")) == 2) s_sv.done[s_cur] |= 2; } } if (getenv("SEPIA_MAP")) { s_cur = atoi(getenv("SEPIA_MAP")) - 1; s_st = ST_MAP; } if (getenv("SEPIA_HOME")) { const int k = atoi(getenv("SEPIA_HOME")); s_st = ST_HOME; s_tt = 0; S.pearl = k > 1; s_turns = k > 2 ? 3 : 123; } if (getenv("SEPIA_END")) { s_st = ST_END; s_cur = (atoi(getenv("SEPIA_END")) - 1) * CHL; }
 #endif
 }
-static void g_update(float dt) { sfx_tick(dt); music_want = (int8_t)TUNE[s_cur / PER % 12]; if (music_hush > 0 && (s_hush -= dt) <= 0) music_hush = 0;
+static void g_update(float dt) { sfx_tick(dt); music_want = (int8_t)TUNE[s_cur / PER % 24]; if (music_hush > 0 && (s_hush -= dt) <= 0) music_hush = 0;
     if (dt > 0.05f) dt = 0.05f; s_dt = dt; s_time += dt; s_tt += dt; const MoteInput *in = mote->input(); int A = mote_just_pressed(in, MOTE_BTN_A), B = mote_just_pressed(in, MOTE_BTN_B);
     switch (s_st) {
     case ST_TITLE: if (A && s_tt > 0.3f) { sfx(S_SKIN, 0.8f); s_st = ST_MAP; s_tt = 0; float x, y; node_xy(s_cur, &x, &y); s_scroll = clampf(y - 64, 0, NCH * BAND + 14 - 128); } break;
     case ST_MAP: map_update(in, dt); break;
     case ST_CARD: if (A && s_tt > 0.3f) { s_st = ST_PLAY; sfx(S_PICK, 0.6f); } if (B) { s_st = ST_MAP; s_tt = 0; } break;
     case ST_PLAY: if (s_pause) pause_menu(in); else play(in, dt); break;
-    case ST_HOME: { static float was; if (was < 1.18f && s_tt >= 1.18f) { float x, y; cell_xy(S.pos, &x, &y); for (int i = 0; i < 16; i++) { float q = rf() * 6.283f, v = 5 + rf() * 15; bit(i & 1, x + cosf(q) * 3, y + sinf(q) * 3, cosf(q) * v, sinf(q) * v, 0.5f + rf() * 0.8f, i % 3 ? RGB(150, 236, 240) : RGB(255, 255, 240)); } } was = s_tt; } if (s_mv > 0) s_mv = fmaxf(0, s_mv - dt / 0.15f); if (s_tt > 1.6f) { if (s_unsaved) { s_unsaved = 0; save(); } if (B) { level_begin(s_lv); s_st = ST_PLAY; } else if (A || mote_just_pressed(in, MOTE_BTN_MENU)) { int two = s_lv / CHL, all = 1; for (int i = two * CHL; i < two * CHL + CHL; i++) all &= s_sv.done[i]; if (all && !(s_sv.seenend >> two & 1)) { s_sv.seenend |= (uint8_t)(1 << two); s_cur = s_lv; save(); s_st = ST_END; s_tt = 0; break; } int n = s_lv + 1; if (A && n < NLEVEL && n % CHL && open_level(n)) { s_cur = n; level_begin(n); s_st = ST_CARD; } else s_st = ST_MAP; s_tt = 0; } } break;
-    case ST_END: if (A && s_tt > 1) { if (!PAGE) s_cur = CHL - 1; s_st = ST_MAP; s_tt = 0; } break; }
+    case ST_HOME: { static float was; if (was < 1.18f && s_tt >= 1.18f) { float x, y; cell_xy(S.pos, &x, &y); for (int i = 0; i < 16; i++) { float q = rf() * 6.283f, v = 5 + rf() * 15; bit(i & 1, x + cosf(q) * 3, y + sinf(q) * 3, cosf(q) * v, sinf(q) * v, 0.5f + rf() * 0.8f, i % 3 ? RGB(150, 236, 240) : RGB(255, 255, 240)); } } was = s_tt; } if (s_mv > 0) s_mv = fmaxf(0, s_mv - dt / 0.15f); if (s_tt > 1.6f) { if (s_unsaved) { s_unsaved = 0; save(); } if (B) { level_begin(s_lv); s_st = ST_PLAY; } else if (A || mote_just_pressed(in, MOTE_BTN_MENU)) { int two = s_lv < CH3 ? s_lv / CHL : 2, all = 1; for (int i = two * CHL; i < (two < 2 ? two * CHL + CHL : NLEVEL); i++) all &= s_sv.done[i]; if (all && !(s_sv.seenend >> two & 1)) { s_sv.seenend |= (uint8_t)(1 << two); s_cur = s_lv; save(); s_st = ST_END; s_tt = 0; break; } int n = s_lv + 1; if (A && n < NLEVEL && n != CHL && n != CH3 && open_level(n)) { s_cur = n; level_begin(n); s_st = ST_CARD; } else s_st = ST_MAP; s_tt = 0; } } break;
+    case ST_END: if (A && s_tt > 1) { if (PAGE < 2) s_cur = PAGE * CHL + CHL - 1; s_st = ST_MAP; s_tt = 0; } break; }
 }
 static void g_overlay(uint16_t *fb) {
     if (s_st == ST_TITLE) { title_new(fb); return; } if (s_st == ST_MAP) { map_draw(fb); return; } if (s_st == ST_END) { ending(fb); return; }
@@ -299,4 +312,4 @@ static void g_overlay(uint16_t *fb) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Sepia", "austinio7116");
-MOTE_GAME_VERSION("0.4.2");
+MOTE_GAME_VERSION("0.5.0");

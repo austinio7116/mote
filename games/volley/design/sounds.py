@@ -28,7 +28,6 @@ if __name__ == '__main__':
     # people
     make('murmur', NOISE, 5000, .9, .5, 1.1, lp=560, q=.35, hp=190)
     # the world between points
-    make('bird', SINE, 2500, .006, .02, .05, slide=9)
     make('cricket', SQ, 3600, .01, .05, .03, lp=5200, hp=2600, wob=.25, wobhz=38)
     make('breeze', NOISE, 6000, .7, .4, 1.1, lp=700, lpmove=.8, q=.4, hp=240)
     # tricks

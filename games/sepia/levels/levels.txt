@@ -750,3 +750,733 @@ rr_ccc...  @i------<
 __c##c#.D  --<##-#-D
 #cccc####  #----####
 
+# ---- chapter three: easy to hard, everything from both chapters
+
+name WARM WATER
+skin c
+text THESE SIXTY LEVELS START EASY AND END VERY HARD. ANYTHING FROM CHAPTER TWO IS EXPLAINED AGAIN.
+#########  #########
+#cc######  #--######
+Dccc#..ww  Dv--#----
+..ccc..w#  -------<#
+##ccc..cc  ##-v----@
+###..####  ###--####
+##ww#####  ##--#####
+##www####  ##*--####
+
+name LUNCH BREAK
+skin w
+need eat
+####wwww#  ####@---#
+##wwwwwww  ##-------
+##ww#wwww  ##--#----
+#.c##wwww  #N-##----
+w.c###www  --v###---
+wcwww#www  v---*#---
+Dc.###ww#  Du-###--#
+##.###ww#  ##-###--#
+
+name STEPPING STONE
+skin .
+need push
+##wwwww##  ##-*---##
+wwww#####  ----#####
+ww###rrrD  --###---D
+ww#.rr#r#  --#-o-#-#
+ww..rr#r#  -----<#-#
+#w...r#r#  #-->--#-#
+##r...rr#  ##-->---#
+..r###rr#  -@-###--#
+
+name LOOK AWAY NOW
+skin r
+need flasheel
+#########  #########
+###..####  ###--####
+##..##rrr  ##--##--@
+##.###r##  ##-###-##
+...#w#r.#  ---#-#--#
+....wrr.#  >---*---#
+#.......#  #-----<-#
+####D..cc  ####D^---
+
+name RIGHT OF WAY
+skin c
+need body
+cc###w###  --###v###
+#c###w#..  #-###-#--
+#c###....  #-###--*-
+#cc##.ww#  #--##---#
+#c###.###  #-###-###
+Dccccc###  D-----###
+###c#wwcc  ###-#--<-
+#####w..c  #####--d@
+
+name GO WITH THE FLOW
+skin .
+text A CURRENT MOVES YOU ONE SPACE EVERY TURN. YOU CANNOT HIDE IN IT.
+#Dwwwwww#  #D-v----#
+##<<<<##.  ##----##-
+###ww<<..  ###------
+##www^^#.  ##-----#-
+wwwww^^#.  -------#-
+#w##w^^cc  #-##^----
+#w##^^^ww  #-##----^
+#www^#..#  #--*-#@-#
+
+name BUSY RIVER
+skin w
+need body
+###..cc##  ###v---##
+###.>^###  ###---###
+##..#cc##  ##-*#-l##
+rrrr>vc##  -------##
+rrrr#>..#  ----#-lv#
+##rr#<>ww  ##--#----
+wrrr####w  @---####-
+w####Dwww  -####D---
+
+name LIGHTHOUSE
+skin c
+##.wwwcrr  ##>---@--
+##.wwwcrr  ##-----n-
+ccc##w#rr  >-*##-#--
+...##w#v#  ---##-#-#
+##.#..#v#  ##-#-v#-#
+#.....#v#  #-----#-#
+##.##.#vw  ##-##-#--
+#..#D.www  #--#D----
+
+name PARCEL POST
+skin c
+need carry
+text CURRENTS MOVE BOULDERS TOO.
+###^^^###  ###---###
+..##^#..#  --##-#*-#
+..ww^#...  -----#---
+ccc#wv...  @--#----<
+vcc#wv#..  -o-#--#--
+vcccww##.  ----^-##-
+..###wwww  --###----
+..#Dwwwww  ^-#D-----
+
+name FAST FOOD
+skin .
+need eat
+c<<<#<#..  W---#-#@-
+cccww<...  v--------
+ccc###...  --^###---
+#cc###...  #--###---
+##cc#####  ##--#####
+##c######  ##-######
+##^^ww###  ##----###
+##Dwww###  ##D*<-###
+
+name PICK A COLOUR
+skin w
+need pale
+text PALE SAND TAKES ON YOUR COLOUR THE FIRST TIME YOU TOUCH IT, AND KEEPS IT FOR GOOD.
+#_######_  #-######-
+__######_  --######-
+#_.##wcc_  #-v##----
+cc.#www#D  ---#v-^#D
+#..#.ww##  #--#---##
+wwww.#w##  @----#-##
+#_####w##  #-####-##
+#__ww#www  #---*#---
+
+name WHITEWASH
+skin c
+need pale body
+#D___#.__  #D---#---
+c###...cc  ^###---*<
+c##wwwwc#  -##>----#
+__wwww###  ------###
+_###www##  -###---##
+c##.www##  l##----##
+c##.#www#  @##-#---#
+#####www#  #####---#
+
+name PAVING STONES
+skin c
+need pale fill
+.#..__#ww  -#----#--
+.#.#~~ccc  -#-#----@
+...##ccc#  ---##^--#
+##.###ccc  ##-###---
+D..##cccc  D--##----
+#w###cccc  #-###----
+www.##_.c  >---##-o-
+#ww.ww_.#  #>-*----#
+
+name COLOURS RUN
+skin r
+need pale
+__rr#ww##  --@-#*-##
+#ww_cvw##  #---<--##
+_^v_cv_##  -------##
+_^>>>v___  ---------
+_###cw###  -###--###
+....cwcc#  --->----#
+...##cc##  ---##^-##
+...#cccD#  ---#---D#
+
+name NIGHT PAINTING
+skin .
+need pale
+##ww#_###  ##-*#-###
+##w_r_###  ##s---###
+#__rr....  #--->----
+..#rr..cc  --#^----<
+.###r##cc  @###-##--
+__##r###D  --##-###D
+#cccc####  #----####
+#c##c####  #-##-####
+
+name SMOKE SCREEN
+skin c
+need ink
+text TOUCH AN INK SAC TO BURST IT. NOTHING CAN SEE INTO OR THROUGH THE INK. THE DOTS SHOW HOW MANY TURNS IT LASTS.
+#ccccccw#  #*----@-#
+#c####cw.  #-####---
+cc##..cc.  --##----i
+cc.......  ------<-v
+c#.....c.  -#-------
+#####.#cc  #####-#^-
+#####w##c  #####-##-
+#####w##D  #####-##D
+
+name DROP IT IN
+skin w
+need ink fill
+text BOULDERS CAN BURST INK SACS TOO.
+wwwww~..#  -@o-----#
+wwww#~..#  ----#-v-#
+wwww##..#  ----##--#
+#www#ww##  #-*-#--##
+##wwwww##  ##----i##
+c#c.##r##  -#v-##-##
+ccc..rr##  -----<-##
+#D#######  #D#######
+
+name MESSY EATER
+skin w
+need ink eat
+#####www#  #####@--#
+######www  ######---
+########c  ########-
+w##cc#ccc  *##--#---
+ww##c.ccc  --##---v-
+#ccc..#cc  #----<#--
+#c#c...w#  #-#-^-i-#
+Dccc###w#  D--N###-#
+
+name INKY STREAM
+skin w
+need ink
+##D#####w  ##D#####@
+##ccc###w  ##---###-
+#cccc###w  #----###-
+#cccc#ccw  #----#---
+####c#ww.  ####-#-^-
+#..>>wcc.  #>---*--i
+#...^wrr#  #----vv-#
+##.#^wrr#  ##-#----#
+
+name DOUBLE BLOT
+skin w
+need ink flashfish
+#rrD.....  #--D-<---
+#rrr...#.  #-*u---#-
+####...#r  ####---#-
+#####..#r  #####--#-
+#####..wr  #####->--
+##c####ww  ##v####--
+##c####cw  ##-####--
+#www..ww#  #i@-u-i-#
+
+name SPRING
+skin w
+need breath
+text THE GARDEN CHANGES EVERY THREE TURNS. BUDS COUNT AS WEED. OPEN FLOWERS COUNT AS CORAL.
+######D##  ######D##
+#####BBB#  #####---#
+######.B#  ######v-#
+bb#c##.B#  --#-##*-#
+#b#ccwww#  #-#-----#
+bb#cc##.#  --#--##^#
+bb##ccb.w  --##----<
+bbwwc#b.w  ---@-#---
+
+name WATER GARDEN
+skin c
+need breath
+www##cc##  *--##--##
+##wccccc#  ##---<--#
+###cc##cc  ###--##--
+D<<ccwB^v  D----<---
+###ccww^c  ###-----@
+####c#w^c  ####-#---
+####c#...  ####^#^--
+#####....  #####----
+
+name SALAD DAYS
+skin .
+need breath
+#......#.  #-----v#@
+##..#bbbc  ##--#----
+###.#bbb#  ###-#---#
+###.##wbw  ###-##v--
+#c#.#wwww  #-#-#----
+ccc###ww.  ---###-^-
+ccccBB.#.  >------#-
+ccc#D#.##  -*S#D#-##
+
+name GARDEN PATH
+skin r
+need breath fill
+bbc##ww..  --v##v---
+bbc##w#..  ---##-#--
+#rc#cw##r  #--#v-##-
+rr~~c.brr  -------o@
+#rr...b##  #---*<-##
+#rr#.###r  #--#-###-
+##B#rrrrr  ##-#-----
+##BBrD#rr  ##---D#--
+
+name EVENING SCENT
+skin c
+need breath ink
+#rrrrr.##  #-v*---##
+ccc###...  ---###---
+w#BB##r#D  -#--##i#D
+w#wwwwr##  -#->---##
+wwwwww..#  v-------#
+####w#..c  ####-#--@
+###ww#.#c  ###--#^#-
+###w#####  ###-#####
+
+name SIDEWAYS GLANCE
+skin c
+need flashbend
+text MIRROR SHELLS TURN A CREATURE'S VIEW ROUND A CORNER, AND YOUR FLASH TOO. YOU CAN PUSH THEM.
+www#ccc##  ---#--@##
+#ww..#cc#  #----#--#
+ccww##cc#  --`<##-v#
+##wwwwwcD  ##>-----D
+###wwwww#  ###-----#
+######www  ######-*-
+######www  ######---
+######ww#  ######--#
+
+name WINDOW SEAT
+skin r
+need flashbend
+#########  #########
+Dww###..#  D--###--#
+#www#...r  #--*#v-v-
+##w##...r  ##E##----
+##w##c#rr  ##-##-#--
+rrrcccrrc  --->-----
+##ccc##cc  ##---##-`
+#####r..c  #####@---
+
+name MOVING MIRRORS
+skin c
+need flashbend carry
+text CURRENTS MOVE MIRROR SHELLS TOO.
+wwwcccvvv  --/-@----
+#wwv#w##.  #---#v##-
+#wwv.wc#.  #------#-
+vww#..^^r  ---#-----
+v#r##rrrr  -#*##^/--
+>>rr##rrD  ----##--D
+#rrr#rrr#  #---#---#
+#rrr#r###  #-^-#-###
+
+name SHELL BRIDGE
+skin c
+need fill
+text A MIRROR SHELL FILLS A TRENCH AS WELL AS A BOULDER DOES.
+#w..~cccc  #------/@
+ww~#~###c  ---#-###-
+#w~#~##..  #v-#-##--
+r~wwww#..  --`-<-#--
+rcwwww..r  >--------
+Dc##www#r  D-##---#*
+######w#w  ######-#-
+######www  ######---
+
+name HALL OF FLOWERS
+skin c
+need flashbend breath
+##w####w#  ##-####-#
+##w#c#wwD  ##-#-#--D
+#ww#ccww#  #--#----#
+#w###c#.#  #-###-#-#
+rr#####..  --#####/<
+rr.cccBBr  -`---v---
+b#.ccrrcr  -#>------
+bc.ccrrc#  -@----*<#
+
+name FOLLOW THE LEADER
+skin r
+need mimic mimicshade
+text THE MIMIC COPIES EVERY MOVE YOU MAKE. IT BLOCKS THE VIEW, SO USE IT AS A SHIELD.
+#rrccc#c#  #@----#-#
+#ww#cccc#  #--#----#
+##www####  ##->-####
+##wcccc##  ##^---<##
+w###c####  -###-####
+wwccwww##  ------<##
+ww#wwwccc  -*#------
+w##wD####  -##mD####
+
+name DRIFTING APART
+skin r
+need mimicshade
+..#######  --#######
+r.#######  --#######
+rccw#####  @---#####
+cccw^ww##  -----v-##
+#ww>^^>>D  #-------D
+#.^.^<...  #--^--m--
+#.......#  #-------#
+#rrr.....  #^*-^----
+
+name PLUS ONE
+skin c
+need mimicshade
+wwwDr####  ---Dv####
+www#rr###  -*-#--###
+##w#rrrrr  ##W#---m-
+cc.#rr###  >--#--###
+c#..rrr##  -#---<-##
+c#r#crr##  -#v#---##
+crrccrr##  -------##
+c##c#rr##  @##-#--##
+
+name MATCHING OUTFITS
+skin c
+need mimicshade pale
+#__###rr#  #--###v-#
+c__###rrr  @--###---
+c#####rr#  -#####--#
+_#####r##  -#####-##
+_r####rr#  --####-m#
+#r##cc.rr  #-##v---*
+cc_.__.rr  ---<-----
+cc..rrrD#  ------<D#
+
+name HEAVY LIFTING
+skin .
+need mimicshade push
+.########  @########
+.wrrw####  m----####
+wwwwwwww#  ---<----#
+www####w#  ---####-#
+w......##  *---<--##
+#..##...w  #--##----
+#cccc.##w  #-^>--##-
+#cccc.Dww  #-o---D--
+
+name FUSSY EATER
+skin r
+need eat pale
+#r___####  #@---####
+#r##ww###  #-##--###
+#r##wwvvr  #-##<----
+#rcccc#rr  #-^->-#-N
+###cv_##.  ###---##-
+c##cv_w_.  -##*----<
+c<<<vvw_w  ---------
+D#######w  D#######-
+
+name INK SOUP
+skin .
+need ink
+##....#..  ##----#@-
+##...rrww  ##->i--Ni
+#..##r#ww  #--##-#--
+.##wwww.#  -##>----#
+...#ww..#  ---#-^*<#
+...#ww###  ---#--###
+....wwwww  ---------
+#.###D###  #-###D###
+
+name ALL YOU CAN EAT
+skin .
+need fill
+~#www####  -#---####
+~ww##..##  ---##--##
+.#cc..##c  -#----##-
+.wccc##cc  -o-^-##--
+.wcccccc#  @-<-----#
+r.~ww##c#  o---^##-#
+r.#www#cc  --#-S-#--
+rrrrDww##  --<-D-*##
+
+name DINNER THEATRE
+skin c
+need flashbend
+#####wwww  #####----
+#####www#  #####---#
+#####www#  #####-vv#
+##r#..ww#  ##v#E-*-#
+c#rr#.cc#  @#--#---#
+c..ww#ccD  ----/#--D
+#..ww#cc#  #---v#--#
+rrrwccrrr  ----/----
+
+name COPY THE MENU
+skin w
+need eat mimicshade breath
+###rrrr##  ###----##
+##rrrrr##  ##----N##
+##rrrrrr#  ##----mv#
+##rrrrrrc  ##>--*---
+##rrrrr.B  ##>------
+#rrrrrr.w  #-----^-@
+###rrrr##  ###----##
+#####D###  #####D###
+
+name PAINTED LANTERN
+skin r
+need pale
+#wrrrrr##  #------##
+Dw##_ccc.  Dv##-s---
+_ww__cc..  --------<
+_###.#rrr  -###-#s-*
+###..###.  ###--###-
+#.##.....  #-##--<--
+#.#___##.  #-#---##-
+__ww#rrr.  ----#@-<-
+
+name SHADOW PUPPET
+skin r
+need mimicshade
+###.D...#  ###-D---#
+##..###.#  ##--###*#
+###.##ww#  ###-##--#
+.##.###cc  v##-###--
+..#.#cccc  --#-#----
+.rw...ccc  ------<e-
+.wwc##ccc  ---<##>--
+#rrc##ccc  #-@-##--m
+
+name ROADWORKS
+skin .
+need fill
+###.#####  ###@#####
+rr#.#cc##  --#-#--##
+rrr..cc#D  o-----<#D
+c###..#rr  -###--#--
+c##ccc.rr  -##s-o---
+~~cccc.#r  ----<^-#-
+wwccccccr  ------^*-
+##cc####r  ##--####-
+
+name POWER CUT
+skin r
+need ink
+wwwrr#w##  ---v-#*##
+w#^.wwww#  -#-----s#
+w#^.wwww#  -#->----#
+v^^#ww##D  ---#--##D
+vcc##w#ww  --^##-#--
+..cccrrww  --------<
+..###ww##  -i###i-##
+..rr##ww#  --@-##--#
+
+name SPOTLIGHTS
+skin w
+need flashbend
+##D##rrr#  ##D##---#
+ccc.#rrrr  ----#>---
+#ww.www#r  #s/--<-#-
+#..##ww#r  #*-##--#-
+##.##w##r  ##-##-##-
+##www#.#c  ##---#s#-
+####w#..c  ####-#---
+###wwrr..  ###@`---^
+
+name SINK OR SWIM
+skin w
+need fill ink
+#cccrw##.  #-i-o@##-
+#cccrw...  #>-------
+ccr###..#  >*-###v-#
+crr~~rrr#  ^-------#
+c#r##rr##  -#-##o-##
+..r#ww~~#  ---#----#
+###www..D  ###-----D
+###w##..#  ###-##--#
+
+name GARDEN WALL
+skin r
+need fill breath
+rr..##cc#  ----##--#
+ww..bbcc#  -^v-----#
+cc~~..#cr  -o---^#-@
+#ccr####r  #---####>
+##rrwwwww  ##-o-----
+##r#wwwww  ##-#-----
+#####wwww  #####----
+#####Dww#  #####D-*#
+
+name BRIDGE BUILDERS
+skin w
+need fill mimicshade
+####cc~rr  ####-----
+D###cc#rr  D###*-#--
+w~~#~c#rr  ---#--#o-
+wr##~c#rr  --##--#--
+wr...r##r  >-----##-
+#cccrr#..  #---m<#--
+##www##..  ##--<##--
+###wwww.#  ###^--@-#
+
+name CROOKED BRIDGE
+skin c
+need fill flashbend
+##~#D#rrr  ##-#D#---
+..~cccrrr  -*--o----
+#.#ccc#rr  #-#--<#--
+###~~####  ###--####
+##r....#c  ##v----#-
+#cr....#c  #v-`---#-
+.crrrr##c  >-----##-
+.cr##rwwc  ---##---@
+
+name CANAL WORKS
+skin .
+need fill pale carry
+###^^#Drr  ###--#D--
+#^^^^###_  #----###-
+#^cc##~r_  #--o##---
+wwccww~rr  -^------<
+wwc##wcc.  ---##---v
+www###__.  -o-###---
+#w####>>.  #-####--*
+.___rrrr#  @--->---#
+
+name STORM DRAIN
+skin c
+need ink pale
+cc#__#.r.  -@#--#*--
+rr#__..r.  --#---^--
+#__^v##.D  #----##iD
+ww#^vrrc#  --#-----#
+#__v>wcc#  #-----<-#
+#..##w#c#  #^-##-#^#
+##wwww###  ##---^###
+##wwww###  ##----###
+
+name THREE OF A KIND
+skin r
+need mimicshade
+#rrrv..rr  #--@---mm
+ccwww^rrr  ----^----
+###v##r#r  ###-##^#-
+###vv###r  ###--###-
+Dvvv.####  D----####
+v##..####  -##^-####
+^^^....##  ----*--##
+##^#....#  ##-#^---#
+
+name FLOOD PLAIN
+skin .
+need breath carry
+#rcc..###  #v----###
+.r#v#BB##  @-#-#--##
+..>v>BB##  -------##
+Bwvv.r^^#  ----o---#
+Bwvv.r#cc  ----^^#--
+#www####D  #---####D
+ccww#####  ---^#####
+#cwww####  #*---####
+
+name WASHED COLOURS
+skin c
+need breath pale
+##c#.rr..  ##@#-----
+#cc_...B^  #----^---
+#c#_...B^  #-#-^-^--
+#ww....##  #---<--##
+__###.##.  --###-##-
+vvv>b....  -----*---
+v###b####  -###-####
+D__....##  D--d---##
+
+name TURNING TIDE
+skin r
+need flashbend carry ink
+cc######c  --######-
+cccc###cc  --/i###v-
+>c>ww##cc  ----<##--
+<<<c##wwr  ----##---
+cvrr<ww#r  >----/-#@
+#wwr##w##  #---##-##
+..<>ccwww  ->---*---
+###D###ww  ###D###--
+
+name DARK REFLECTION
+skin r
+need breath ink flashbend
+#wwD#..##  #-vD#--##
+##b......  ##-------
+#rbr#....  #--^#----
+#rrr##...  #---##---
+#rrr####.  #-<-####*
+..r#b###.  --/#-###-
+..ccbrr##  ->-----##
+...##wrr#  ---##-i@#
+
+name LAST SUPPER
+skin w
+need eat ink pale
+.#_wwww##  -#-@---##
+.__##_###  ---##-###
+#__#__c##  #--#---##
+####_#c##  ####-#-##
+######_c#  ######--#
+c_rrcc_c#  -------<#
+ccc....c#  -------<#
+cDrrrrrr#  ^DE^*-i<#
+
+name MASTER BUILDER
+skin c
+need mimicshade pale fill
+#_##c####  #-##*####
+#_cccccc#  #-------#
+Dcc#####~  D-<#####-
+#..#c###~  #--#-###-
+ww__cc##c  ----m-##@
+__###c_cc  --###--o-
+rr###~_rr  -^###----
+###rr~ww#  ###->--^#
+
+name TRICK MIRRORS
+skin c
+need mimicshade
+.ww#####r  ---#####-
+.www###rr  ---<###*-
+..####rrr  --####---
+.#####rrr  -#####---
+rrrr##rr#  ---<##--#
+r#c####rD  -#-####-D
+rwcccccr.  --/m/---<
+#wc###cc.  #^@###---
+
+name THE GREAT DISGUISE
+skin c
+need mimicshade pale breath
+####>>>rr  ####-----
+###._wwww  ###---<>-
+__#.#w#ww  --#-#*#--
+cc_www#w#  ----<-#-#
+cbbwwww_D  @---<m--D
+.bbw###_#  ---<###-#
+.b#####__  --#####--
+#######_#  #######-#
+

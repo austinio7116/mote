@@ -17,6 +17,8 @@ T={
 'jump off ladder':('31,19','up:10-60 right:55-90 rb:60-80',62+60,lambda L:f"max x{max(q['x'] for q in L)/12:.1f} hearts{L[-1]['he']:.0f}"),
 'gap of 4':('19,7','right:5-140 rb:36-60',100,lambda L:f"end x{L[-1]['x']/12:.1f} y{L[-1]['y']/12:.1f} (want 8) hearts{L[-1]['he']:.0f}"),
 'crawl':('30,19','left:20-300 down:10-300',300,lambda L:f"end x{L[-1]['x']/12:.1f} (want <24) crouched frames {sum(q['cr'] for q in L):.0f}"),
+'crawl, one thumb':('34,19','left:20-300',300,lambda L:f"end x{L[-1]['x']/12:.1f} (want <24) crouched frames {sum(q['cr'] for q in L):.0f}"),
+'down at an edge':('19,7','right:5-34 down:70-120',130,lambda L:f"x{L[66]['x']/12:.2f} -> x{L[-1]['x']/12:.2f} y{L[-1]['y']/12:.2f} states {sorted(set(int(q['st']) for q in L))}"),
 'bomb wall':('17,19','left:5-60 down:62-72 b:66-68 right:75-150 left:200-300',330,lambda L:f"end x{L[-1]['x']/12:.1f} (want <13) hearts{L[-1]['he']:.0f} bombs{L[-1]['bo']:.0f}"),
 'rope up':('52,19','lb:10-12 up:40-190 rb:192-215 left:196-260',270,lambda L:f"top y{min(q['y'] for q in L)/12:.1f} end x{L[-1]['x']/12:.1f} y{L[-1]['y']/12:.1f} (want 11) ropes{L[-1]['ro']:.0f}"),
 'rope down':('30,7','down:10-20 lb:14-16 right:40-46 down:60-170',200,lambda L:f"ropes{L[-1]['ro']:.0f} end x{L[-1]['x']/12:.1f} y{L[-1]['y']/12:.1f} states {sorted(set(int(q['st']) for q in L))}"),

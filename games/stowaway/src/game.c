@@ -98,6 +98,7 @@ static int doorway(int x, int y) { return by_door(x, y, 0, 1); }
 static int room(float x, float y, float tall) { return !hits(x - HALF, y - tall, x + HALF, y); }
 static void leave(int go); static void turn_over(int show); static int walk_x(float d); static Item *put(int kind, float x, float y);
 #include "movers.inc"
+static void dust_step(void), dust_pilot(void); static void dust_sign(int asked); static int block_under(float x, float y0, float y1, float *top), fire_begin(void), fire_at(void);      /* dust.inc */
 #include "things.inc"
 static void turn_over(int show); static void ring_step(void); static int slick(void);
 #include "move.inc"
@@ -109,6 +110,10 @@ static void scarf_reset(void);
 #include "front.inc"
 #pragma GCC pop_options
 #include "breach.inc"
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+#include "dust.inc"
+#pragma GCC pop_options
 enum { M_BACK, M_HAVE, M_MAP, M_KEYS, M_AMB, M_NEW, M_AGAIN, NMENU }; static int s_maplay, s_havepage;
 #include "draw.inc"
 #include "laser_draw.inc"
@@ -140,11 +145,16 @@ static NOINL void deck_done(void) {
         for (int l = 0; l < 2; l++) for (int y = 0; y < s_lh; y++) for (int x = 0; x < s_lw; x++) { char c = s_mark[l][y][x]; if (!c) continue; int Y = y;
             if (c == 'p' || c == 'w' || c == 'b' || c == 'r' || c == 'O' || c == 'l' || c == 'x' || c == 'e' || c == 'K' || c == 'A' || c == 'P' || c == 'y' || c == 'Y' || c == 'V' || c == 'Q' || c == 'W' || c == '4' || c == '8') { while (Y < s_lh - 1 && !g_foot(l, x, Y)) Y++; char q = g_at(l, x, Y); if (q == '^' || q == '#') continue; } if (c == 'h') { while (Y > 1 && g_open(l, x, Y - 1)) Y--; if (y - Y > 3) continue; }
             if ((c == 'w' || c == 'h') && !l && abs(x * T - (int)s_doorx) < 84 && abs(y * T - (int)s_doory) < 60) continue; furnish(l, c, x, Y); } }
-    movers_begin(); trail_reset(); s_small = 0; breach_reset(); memset(&s_log, 0, sizeof s_log); s_log.t = s_runt; s_log.gems = s_coins; s_log.deck = s_deck; for (int i = 0; i < NITEM; i++) s_log.here |= s_item[i].kind == PET;
+    dust_begin(); movers_begin();
+   trail_reset(); s_small = 0; breach_reset(); memset(&s_log, 0, sizeof s_log); s_log.t = s_runt; s_log.gems = s_coins; s_log.deck = s_deck; for (int i = 0; i < NITEM; i++) s_log.here |= s_item[i].kind == PET;
     h.x = s_doorx; h.y = s_doory; arrive(); s_banner = 2.2f;
+#ifdef MOTE_HOST
+    if (getenv("BW_DGO") && s_dust.what) { float X, Y; lamp_at(&X, &Y); h.x = h.px = X + (s_dust.mir ? -1 : 1) * atof(getenv("BW_DGO")); h.y = h.py = Y + LENS; h.face = s_dust.mir ? -1 : 1; arrive(); scarf_reset(); s_banner = 0; }      /* start so far before the machine */
+#endif
 #ifdef MOTE_HOST
     /* BW_POS=x,y,layer: start there and not at the door */
     { int x, y, l = 0; if (getenv("BW_POS") && s_deck == (getenv("BW_DECK") ? atoi(getenv("BW_DECK")) : 0) && sscanf(getenv("BW_POS"), "%d,%d,%d", &x, &y, &l) >= 2) { s_lay = l; h.x = x * T + 6; h.y = y * T + T; arrive(); scarf_reset(); if (getenv("BW_QUIET")) s_banner = 0; } }
+    if (getenv("BW_HOLD") && h.carry < 0) { Item *m = put(atoi(getenv("BW_HOLD")) ? BOMB : POT, h.x, h.y); if (m) { m->t = 9; h.carry = (int16_t)(m - s_item); } }      /* BW_HOLD=0 a pot, 1 a bomb in the hands */
 #endif
 }
 static NOINL void restart(void) { memset(&h, 0, sizeof h); h.hearts = 4; s_bombs = 4; s_ropes = 4; s_coins = 0; s_deck = 0; s_branch = 0; s_secret = s_side = s_deep = 0; gear_reset(); if (s_course) s_bombs = s_ropes = 8; deck(); }
@@ -213,20 +223,21 @@ static void g_update(float dt) {
     /* BW_DIE=n: the run ends n frames in; and every change of scene is said */
     if (getenv("BW_DIE")) { static int n, was = -1; n++; if (n == atoi(getenv("BW_DIE"))) { h.hearts = 0; h.state = OUT; h.t = 0; } if (was != s_scene) { fprintf(stderr, "scene %d at frame %d, runs %d\n", s_scene, n, s_book.runs); was = s_scene; } }
 #endif
-    const MoteInput *i = mote->input(); if (dt > .05f) dt = .05f; s_time += dt; sfx_tick(dt); amb_where(); if (s_build) { s_iris = fminf(1, s_iris + dt * 5); h.vx = 88; h.state = FREE; h.ground = 1; h.stride += 88 * dt; h.anim += dt; if (s_build == 1) s_walk = 0; float was = s_walk; s_walk += dt; if (s_prev.deck_ok && s_prev.saved) { if (was < HEART_UP && s_walk >= HEART_UP) sfx(S_CROAK, .5f), sfx(S_COIN, 1); if (s_prev.saved == 2 && was < HEART_IN && s_walk >= HEART_IN) gift(), sfx(S_BIG, 1); }
+    const MoteInput *i = mote->input(); if (dt > .05f) dt = .05f; s_time += dt; sfx_tick(dt); amb_where(); if (s_build) { s_iris = fminf(1, s_iris + dt * 5); h.vx = 88; h.state = FREE; h.ground = 1; h.stride += 88 * dt; h.anim += dt; breeze(dt, 88); if (s_build == 1) s_walk = 0; float was = s_walk; s_walk += dt; if (s_prev.deck_ok && s_prev.saved) { if (was < HEART_UP && s_walk >= HEART_UP) sfx(S_CROAK, .5f), sfx(S_COIN, 1); if (s_prev.saved == 2 && was < HEART_IN && s_walk >= HEART_IN) gift(), sfx(S_BIG, 1); }
         ++s_build; if (!s_ready) { if (!make_ready()) return; s_ready = 1; if (s_deck < LAST) run_keep(); }      /* the run is kept now, so it may be switched off while you read */
         if (s_ready && !(mote_just_pressed(i, MOTE_BTN_A) || mote_just_pressed(i, MOTE_BTN_B) || told_enough())) return; gift(); s_iris = 0; if (s_deck >= LAST) { s_build = s_ready = 0; h.x = s_doorx; h.y = s_doory; arrive(); s_banner = 0; h.safe = 1e9f; } else deck_done(); return; } if (s_scene != PLAY) { front(i, dt); return; } if (!s_menu) eye(dt); if (s_scene != PLAY || s_build) return;      /* the eye shut on this run or this deck: nothing more happens in it, or a fallen hero asks for the end twice and the next run gets it */
     if (s_menu) { menu(i); return; } if (mote_just_pressed(i, MOTE_BTN_MENU)) { s_menu = 1; s_row = 0; s_maplay = s_lay; sfx(S_CHOOSE, 1); return; }
     s_toldt -= dt; const uint8_t *k = KEY[s_layout]; static int8_t lastx; if (mote_just_pressed(i, MOTE_BTN_LEFT)) lastx = -1; if (mote_just_pressed(i, MOTE_BTN_RIGHT)) lastx = 1; in.mx = (int8_t)(mote_pressed(i, MOTE_BTN_RIGHT) - mote_pressed(i, MOTE_BTN_LEFT)); if (!in.mx && mote_pressed(i, MOTE_BTN_LEFT)) in.mx = lastx;      /* both held: the one pressed last */
-    in.my = (int8_t)(mote_pressed(i, MOTE_BTN_DOWN) - mote_pressed(i, MOTE_BTN_UP)); in.jump = mote_pressed(i, k[0]); in.up = mote_just_pressed(i, MOTE_BTN_UP); s_uptap -= dt; for (int q = 0; q < 4; q++) if (mote_just_pressed(i, k[q])) s_uptap = 0; if (in.up && up_twice()) in.up = 0;
+    in.my = (int8_t)(mote_pressed(i, MOTE_BTN_DOWN) - mote_pressed(i, MOTE_BTN_UP)); in.jump = mote_pressed(i, k[0]); in.up = mote_just_pressed(i, MOTE_BTN_UP); s_uptap -= dt; for (int q = 0; q < 4; q++) if (mote_just_pressed(i, k[q])) s_uptap = 0; if (fire_keys(i)) goto played; if (in.up && up_twice()) in.up = 0;
     if (mote_just_pressed(i, k[0])) h.want = .12f; if (h.state != OUT && h.hurt <= 0) { if (mote_just_pressed(i, k[1])) use_rope(); if (mote_just_pressed(i, k[2])) use_hand(); if (mote_just_pressed(i, k[3])) use_bomb(); }
+    played:;
 #ifdef MOTE_HOST
     /* BW_KILL=n: struck down n frames in, with BW_END=0..11 for the way it goes */
     if (getenv("BW_KILL") && !s_build && s_scene == PLAY) { static int n; if (++n == atoi(getenv("BW_KILL"))) { h.hearts = 1; h.safe = 0; hero_hurt(h.x + 4, 1); } }
     /* BW_SLAY=n: the great one of this deck is beaten n frames in, to see and to count how it goes */
     if (getenv("BW_SLAY") && !s_build && s_scene == PLAY && boss_on()) { static int n; if (++n == atoi(getenv("BW_SLAY"))) { s_boss.hp = 0; s_boss.die = 2.2f; } }
     /* BW_SUM: what is on this deck, as one number, to compare a run gone on with against the one that was left */
-    if (getenv("BW_SUM") && !s_build && !s_go && s_scene == PLAY) { static int said = -1; if (said != s_deck) { said = s_deck; uint32_t c = 5381; for (int i = 0; i < NITEM; i++) if (s_item[i].kind) c = c * 33 + (uint32_t)(s_item[i].kind * 7919 + s_item[i].lay * 31 + (s_item[i].kind == WARE ? s_item[i].dir * 101 + (int)s_item[i].vx : 0)); uint32_t e = 5381, f = 5381; for (int i = 0; i < (int)sizeof s_maps; i++) e = e * 33 + ((const uint8_t *)s_maps)[i]; for (int i = 0; i < (int)sizeof s_before; i++) f = f * 33 + s_before[i]; fprintf(stderr, "sum deck %d things %08x map %08x lately %08x pool %x have %x hearts %d gems %d seed %u branch %d wanted %d pets %d cases %d fresh %x\n", s_deck, (unsigned)c, (unsigned)e, (unsigned)f, s_pool, s_have, h.hearts, s_coins, (unsigned)s_seedrun, s_branch, s_wanted, s_petsnow, s_casesnow, 0); } }
+    if (getenv("BW_SUM") && !s_build && !s_go && s_scene == PLAY) { static int said = -1; if (said != s_deck) { said = s_deck; uint32_t c = 5381; for (int i = 0; i < NITEM; i++) if (s_item[i].kind) c = c * 33 + (uint32_t)(s_item[i].kind * 7919 + s_item[i].lay * 31 + (s_item[i].kind == WARE ? s_item[i].dir * 101 + (int)s_item[i].vx : 0)); uint32_t e = 5381, f = 5381; for (int i = 0; i < (int)sizeof s_maps; i++) e = e * 33 + ((const uint8_t *)s_maps)[i]; for (int i = 0; i < (int)sizeof s_before; i++) f = f * 33 + s_before[i]; fprintf(stderr, "sum deck %d things %08x map %08x lately %08x pool %x have %x hearts %d gems %d seed %u branch %d wanted %d pets %d cases %d machine %d room %d holds %d %d lens %d\n", s_deck, (unsigned)c, (unsigned)e, (unsigned)f, s_pool, s_have, h.hearts, s_coins, (unsigned)s_seedrun, s_branch, s_wanted, s_petsnow, s_casesnow, s_dust.what, s_dust.room, s_dust.prize, s_dust.gear, s_dust.mir); } }
     /* BW_SKIP=0|1: from deck to deck to the very end, by the first way out or the second */
     if (getenv("BW_SKIP")) { static int w; int busy = 0; if (getenv("BW_HIDDEN") && !s_go && !s_won) { static int wait; for (int i = 0; i < NITEM; i++) { int k = s_item[i].kind; if (k == RELIC || (k == SEALED && SEC(SEC_KEY)) || k == GATE || (k == FORGE && !s_item[i].state && SEC(SEC_LENS) && s_secret & 12)) { busy = 1; if (++wait % 30) break; h.safe = 9; h.state = FREE; h.ground = 1; h.vx = h.vy = 0; s_lay = s_item[i].lay; h.x = s_item[i].x; h.y = s_item[i].y; fprintf(stderr, "hidden deck %d kind %d what %d\n", s_deck, k, s_item[i].dir); if (k >= GATE) { in.up = 1; hero_step(); in.up = 0; } break; } } }      /* BW_HIDDEN: and by the hidden way */
         if (!busy && ++w % 40 == 0 && !s_go && !s_won) { fprintf(stderr, "skip deck %d theme %d boss %d hearts %d pool %x\n", s_deck, s_theme, is_boss(s_deck) ? s_boss.kind : -1, h.hearts, s_book.pool); if (s_deck >= LAST) { if (!getenv("BW_STAY")) leave(5); } else { s_boss.hp = 0; h.state = FREE; h.x = s_x2 && atoi(getenv("BW_SKIP")) ? s_x2 * T + 6 : s_exitx; h.y = s_exity; h.ground = 1; h.vx = h.vy = 0; h.safe = 9; s_lay = 0; s_pet = 1; in.up = 1; hero_step(); in.up = 0; } } }
@@ -244,9 +255,10 @@ static void g_update(float dt) {
     camera(dt); for (int y = cellof(s_camy - 50) >> 2; y <= cellof(s_camy + 50) >> 2; y++) for (int x = cellof(s_camx - 50) >> 2; x <= cellof(s_camx + 50) >> 2; x++) if (x >= 0 && (unsigned)y < 16) s_been[s_lay][s_flip ? ((s_lh - 1 >> 2) - y) & 15 : y] |= 1u << x; if (!s_menu && s_scene == PLAY) s_runt += dt; if (h.state == OUT && (s_still > 1.9f || h.t > 5 || (s_still > .5f && (mote_just_pressed(i, MOTE_BTN_A) || mote_just_pressed(i, MOTE_BTN_B))))) { if (s_course) leave(4); else leave(5); } 
 #ifdef MOTE_HOST
     if (getenv("BW_LOG") && !s_sim) fprintf(stderr, "%.2f x %.1f y %.1f vx %.0f vy %.0f st %d gr %d cr %d hearts %d coins %d bombs %d ropes %d deck %d lay %d flip %d\n", s_time, h.x, h.y, h.vx, h.vy, h.state, h.ground, h.crouch, h.hearts, s_coins, s_bombs, s_ropes, s_deck, s_lay, s_flip);
+    if (getenv("BW_HOLD") && !s_sim) for (int i = 0; i < NITEM; i++) if ((s_item[i].kind == POT || s_item[i].kind == BOMB) && s_item[i].state == 1) fprintf(stderr, "HELD %.1f %.1f %.0f %.0f from %.1f %.1f\n", s_item[i].x, s_item[i].y, s_item[i].vx, s_item[i].vy, h.x, h.y);
 #endif
 }
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Stowaway", "austinio7116");
-MOTE_GAME_VERSION("0.7.2");
+MOTE_GAME_VERSION("0.8.1");

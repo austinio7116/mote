@@ -15,8 +15,8 @@ static void find_stamp(char c, int x, int y, int mir, char below) {
     if (c == '[') { if (!(s_find.what >> F_LIGHTS & 1) || x < s_find.sx) s_find.sx = (uint8_t)x; s_find.sy = (uint8_t)y; s_find.what |= 1 << F_LIGHTS; }
 }
 /* can all of it be got to? (after reach) */
-static int finds_seen(void) {
+static int dust_seen(void); static int finds_seen(void) {
 #define SEEN(x, y) BIT(s_seen, (y) * MW + (x))
-    int w = s_find.what; if (w >> F_HOLLOW & 1 && !SEEN(s_find.hx - s_find.hs, s_find.hy)) return 0; for (int k = 0; k < 2; k++) if (w >> (k ? F_RACE : F_CARD) & 1 && !SEEN(s_find.dx[k] - s_find.side[k], s_find.dy[k])) return 0; if (w >> F_RACE & 1 && !SEEN(s_find.dx[2], s_find.dy[2])) return 0;
+    if (!dust_seen()) return 0; int w = s_find.what; if (w >> F_HOLLOW & 1 && !SEEN(s_find.hx - s_find.hs, s_find.hy)) return 0; for (int k = 0; k < 2; k++) if (w >> (k ? F_RACE : F_CARD) & 1 && !SEEN(s_find.dx[k] - s_find.side[k], s_find.dy[k])) return 0; if (w >> F_RACE & 1 && !SEEN(s_find.dx[2], s_find.dy[2])) return 0;
     if (w >> F_LIGHTS & 1) for (int i = 0; i < 4; i++) if (!SEEN(s_find.sx + i * 2, s_find.sy)) return 0; return 1;
 }

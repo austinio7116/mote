@@ -147,7 +147,7 @@ static void g_init(void) {
     if (getenv("VOLLEY_BOT") && env("VOLLEY_KIND", 0) < ROGUE) match_new(env("VOLLEY_KIND", 0), env("VOLLEY_FOE", 7), env("VOLLEY_VENUE", 0), env("VOLLEY_LIGHT", 0), env("VOLLEY_GAMES", 3), env("VOLLEY_BEST", 1), env("VOLLEY_LEVEL", 2)); if (getenv("VOLLEY_PAGE")) front_env(getenv("VOLLEY_PAGE")); rogue_env(); s_pany = s_page == PG_COURT ? -40 : -72;
 #endif
 }
-static void what_sounds(void) {      /* a tune in the menus; at a court, the place itself: its birds, its bells, the stands (tools/ambience/calls.py: ten by day, ten by night). They go quiet while a ball is in play */
+static void what_sounds(void) {      /* a tune in the menus; at a court, the place itself: its bells, its crickets at night, the stands (tools/ambience/calls.py: ten by day, ten by night; no birds). They go quiet while a ball is in play */
     const int here = s_page == PG_COURT && !(s_pause && s_sel == 4); music_want = (int8_t)(here ? MU_PLACE + s_venue + (s_light == NIGHT ? 10 : 0) : 0); place_empty = M.kind == PRACTICE; place_hush = s_state == PLAY && !s_pause ? 165 : 255; }
 static void g_update(float dt) {
 #ifdef MOTE_HOST
@@ -163,4 +163,4 @@ static void g_overlay(uint16_t *fb) { if (s_page != PG_COURT) front_draw(fb); el
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .render_band = band_, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Volley", "austinio7116");
-MOTE_GAME_VERSION("0.12.0");
+MOTE_GAME_VERSION("0.12.1");

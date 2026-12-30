@@ -1,7 +1,7 @@
 #include "rings.inc"
 /* What the gadgets do in the hero's hands. B uses the tool, jump in the air the jetpack; the rest work by themselves. */
 static void fire_tool(void) {
-    if (s_toolt > s_time && s_toolt < s_time + 2) return; int g = s_tool, up = in.my < 0, dn = in.my > 0; float x = h.x + h.face * 5, y = h.y - (h.crouch ? 4 : 7); if (g == G_BLAST) { Item *m = put(BOLT, x, y); if (!m) return; int v = up ? -1 : dn && aloft(); m->vx = v ? 0 : h.face * 270; m->vy = v * 270; if (v) { m->x = x = h.x; m->y = y += v * 6; } else h.vx -= h.face * 26; m->t = .42f; m->dir = h.face; s_toolt = s_time + .38f; sfx(S_BOLT, .9f); sparks(v ? x : x + h.face * 6, y, 4, 60, RGB(176, 255, 232)); }
+    if (s_inl) { dust_sign(1); return; }    if (s_toolt > s_time && s_toolt < s_time + 2) return; int g = s_tool, up = in.my < 0, dn = in.my > 0; float x = h.x + h.face * 5, y = h.y - (h.crouch ? 4 : 7); if (g == G_BLAST) { Item *m = put(BOLT, x, y); if (!m) return; int v = up ? -1 : dn && aloft(); m->vx = v ? 0 : h.face * 270; m->vy = v * 270; if (v) { m->x = x = h.x; m->y = y += v * 6; } else h.vx -= h.face * 26; m->t = .42f; m->dir = h.face; s_toolt = s_time + .38f; sfx(S_BOLT, .9f); sparks(v ? x : x + h.face * 6, y, 4, 60, RGB(176, 255, 232)); }
     if (g == G_FROST) { Item *m = put(FROST, x, y); if (!m) return; m->vx = h.face * (dn ? 90 : up ? 130 : 200); m->vy = dn ? 170 : up ? -150 : 0; m->t = .5f; m->dir = h.face; s_toolt = s_time + .5f; sfx(S_STEAM, .8f); }
     if (g == G_HOOK) { for (int i = 0; i < NITEM; i++) if (s_item[i].kind == HOOK) return; Item *m = put(HOOK, x, y - 3); if (!m) return; m->vx = up ? 0 : h.face * (dn ? 420 : 300); m->vy = up ? -420 : dn ? 0 : -300; m->t = up || dn ? .3f : .42f; if (up) m->x = h.x; s_toolt = s_time + .3f; sfx(S_ROPE, .8f); }
     if (g == G_RINGS) ring_throw(); if (g == G_SHRINK) { if (s_small && !grown()) { sfx(S_NO, 1); return; } s_small = !s_small; s_toolt = s_time + .35f; sfx(s_small ? S_GULP : S_BOING, 1); for (int k = 0; k < 14; k++) bit(0, h.x + rnd(-4, 4), h.y - rnd(0, 12), rnd(-40, 40), rnd(-50, 20), .4f, k & 1 ? RGB(240, 168, 232) : RGB(184, 104, 192), 2); }
@@ -14,7 +14,7 @@ static void fire_tool(void) {
 }
 /* the little drone keeps to your shoulder */
 static float s_dronet; static void drone_step(void) {
-    if (s_pack != G_DRONE || h.state == OUT || (s_dronet -= STEP) > 0 || (s_tick & 7)) return; Item *best = 0; float bd = 76 * 76; for (int i = 0; i < NITEM; i++) { Item *e = &s_item[i]; if (!FOE(e->kind) || e->kind == TRADER || e->lay != s_lay || (e->kind == FLYER && e->state < 2) || (e->kind == EMBER && !e->state) || (e->kind == SHADE && e->state) || buried(e)) continue; float dx = e->x - h.x, dy = e->y - (e->kind == BOSS ? 18 : 5) - h.y + 16, d = dx * dx + dy * dy; if (d >= bd) continue; int ok = 1; for (int k = 1; k < 8 && ok; k++) if (solid(cellof(h.x + dx * k / 8), cellof(h.y - 16 + dy * k / 8))) ok = 0; if (ok) { bd = d; best = e; } }
+    if (s_pack != G_DRONE || s_inl || h.state == OUT || (s_dronet -= STEP) > 0 || (s_tick & 7)) return; Item *best = 0; float bd = 76 * 76; for (int i = 0; i < NITEM; i++) { Item *e = &s_item[i]; if (!FOE(e->kind) || e->kind == TRADER || e->lay != s_lay || (e->kind == FLYER && e->state < 2) || (e->kind == EMBER && !e->state) || (e->kind == SHADE && e->state) || buried(e)) continue; float dx = e->x - h.x, dy = e->y - (e->kind == BOSS ? 18 : 5) - h.y + 16, d = dx * dx + dy * dy; if (d >= bd) continue; int ok = 1; for (int k = 1; k < 8 && ok; k++) if (solid(cellof(h.x + dx * k / 8), cellof(h.y - 16 + dy * k / 8))) ok = 0; if (ok) { bd = d; best = e; } }
     if (!best) return; if (best->kind == BOSS && !boss_open()) return; Item *m = put(BOLT, h.x - h.face * 7, h.y - 18); if (!m) return; float dx = best->x - m->x, dy = best->y - (best->kind == BOSS ? 18 : 5) - m->y, l = sqrtf(dx * dx + dy * dy) + 1; m->vx = dx / l * 220; m->vy = dy / l * 220; m->t = .5f; m->dir = dx < 0 ? -1 : 1; s_dronet = 1.5f; sfx(S_BOLT, .5f);
 }
 /* reeled in to where the hook holds */
@@ -23,16 +23,16 @@ static void step_zip(void) {
     int go = l > 9 && h.t < .8f && solid(cellof(h.rx), cellof(h.stride)); if (go) { h.vx = dx / l * 245; h.vy = dy / l * 245; if (fabsf(h.vx) > 20) h.face = h.vx > 0 ? 1 : -1; float ox = h.x, oy = h.y; h.drop = .05f; walk_x(h.vx * STEP); fall_y(h.vy * STEP); if (fabsf(h.x - ox) + fabsf(h.y - oy) < .4f) go = 0; } if (!go) { h.state = FREE; h.vy = h.vy < 0 ? -90 : 0; h.vx *= .4f; h.coyote = .12f; h.cool = 0; }
 }
 static void hammer(void) {      /* one square of hull to a blow */
-    if (h.struck) return; int up = in.my < 0, dn = in.my > 0; for (int k = 0; k < 3; k++) { int tx = cellof(up || dn ? h.x : h.x + h.face * 9), ty = dn ? cellof(h.y + 4) : up ? cellof(h.y - 16 - k * 3) : cellof(h.y - (k ? k == 2 ? 12 : 11 : 4)); char c = at(tx, ty); if (hollow_hit(tx, ty, 3)) { h.struck = 1; return; } if (c != '#' && c != 'c') continue; h.struck = 1; sfx(S_THUD, .7f); s_shake = fmaxf(s_shake, .08f); if (steel(tx, ty) || tx < 2 || ty < 2 || tx > s_lw - 3 || ty > s_lh - 3) { sparks(tx * T + 6, ty * T + 6, 8, 90, RGB(255, 236, 170)); return; }
+    if (h.struck) return; if (s_inl) { h.struck = 1; dust_sign(1); return; } int up = in.my < 0, dn = in.my > 0; for (int k = 0; k < 3; k++) { int tx = cellof(up || dn ? h.x : h.x + h.face * 9), ty = dn ? cellof(h.y + 4) : up ? cellof(h.y - 16 - k * 3) : cellof(h.y - (k ? k == 2 ? 12 : 11 : 4)); char c = at(tx, ty); if (hollow_hit(tx, ty, 3)) { h.struck = 1; return; } if (c != '#' && c != 'c') continue; h.struck = 1; sfx(S_THUD, .7f); s_shake = fmaxf(s_shake, .08f); if (steel(tx, ty) || tx < 2 || ty < 2 || tx > s_lw - 3 || ty > s_lh - 3) { sparks(tx * T + 6, ty * T + 6, 8, 90, RGB(255, 236, 170)); return; }
         put_tile(tx, ty, '.'); chips(tx * T + 6, ty * T + 6, 9, 90); sfx(S_BREAK, .5f); for (int d = 0; d < 4; d++) unhold(tx + (d == 0) - (d == 1), ty + (d == 2) - (d == 3)); return; }
 }
-static int s_jeton; static void jet_start(void) { if (s_pack == G_JET && s_jet > .06f && h.coyote <= 0 && h.want > .1f) { s_jeton = 1; h.want = 0; } }
+static int s_jeton; static void jet_start(void) { if (s_inl && s_pack == G_JET && h.coyote <= 0 && h.want > .1f) { dust_sign(1); return; } if (s_pack == G_JET && s_jet > .06f && h.coyote <= 0 && h.want > .1f) { s_jeton = 1; h.want = 0; } }
 static void jet_run(int mx) {
-    (void)mx; if (s_pack == G_BUB && s_bub > 0 && (s_bub -= STEP) <= 0) sfx(S_BOING, .4f); if (s_pack != G_JET) return; if (h.ground) { s_jeton = 0; s_jet = fminf(1, s_jet + 2.2f * STEP); return; } if (!in.jump || s_jet <= 0) { s_jeton = 0; return; } if (!s_jeton) return; s_jet -= STEP / 1.25f; h.vy = toward(h.vy, -96, 2500 * STEP); h.rising = 0;
+    (void)mx; if (s_pack == G_BUB && s_bub > 0 && (s_bub -= STEP) <= 0) sfx(S_BOING, .4f); if (s_pack != G_JET) return; if (s_inl) { s_jeton = 0; return; } if (h.ground) { s_jeton = 0; s_jet = fminf(1, s_jet + 2.2f * STEP); return; } if (!in.jump || s_jet <= 0) { s_jeton = 0; return; } if (!s_jeton) return; s_jet -= STEP / 1.25f; h.vy = toward(h.vy, -96, 2500 * STEP); h.rising = 0;
     if (!(s_tick & 7)) { sfx(S_FLAME, .35f); crush(h.x - 4, h.y, h.x + 4, h.y + 13, 0, 0, 0); } for (int k = -1; k <= 1; k += 2) if (rnd(0, 1) < .5f) bit(0, h.x - h.face * 4 + k * 2, h.y - 3, rnd(-12, 12), rnd(60, 130), .18f, rnd(0, 1) < .5f ? RGB(255, 216, 96) : RGB(255, 140, 48), 1);
 }
 static int beside(int d, float far) { float x = h.x + d * (HALF + far); return hits(fminf(h.x, x), h.y - 10, fmaxf(h.x, x), h.y - 2); }
-static int s_gliding; static void grip_slide(int mx) { s_gliding = s_pack == G_GLIDE && in.jump && !h.rising && h.vy > 20 && !h.ground; if (s_gliding) h.vy = fminf(h.vy, 36); if (h.vy > 70 && have(G_KICK) && mx && !h.ground && beside(mx, .6f)) { h.vy = 70; if (rnd(0, 1) < .06f) dust(h.x + mx * 4, h.y - 2, 1, 6, 6); } }
+static int s_gliding; static void grip_slide(int mx) { s_gliding = s_pack == G_GLIDE && !s_inl && in.jump && !h.rising && h.vy > 20 && !h.ground; if (s_gliding) h.vy = fminf(h.vy, 36); if (h.vy > 70 && have(G_KICK) && mx && !h.ground && beside(mx, .6f)) { h.vy = 70; if (rnd(0, 1) < .06f) dust(h.x + mx * 4, h.y - 2, 1, 6, 6); } }
 /* off a wall: any wall within reach of a foot, whichever way you hold; harder in the boots made for it */
 static void kick(int d, float up, float out) { h.face = (int8_t)-d; jump(up, S_LEAP); h.vx = -d * out; h.cool = .1f; s_push_off = .13f; dust(h.x + d * 4, h.y - 4, 5, 16, 14); }
 static int grip_jump(void) { if (!have(G_KICK) || h.ground) return 0; int d = beside(h.face, 3) ? h.face : beside(-h.face, 3) ? -h.face : 0; if (!d) return 0; kick(d, 218, 100); return 1; }
@@ -48,14 +48,14 @@ static NOINL void step_cling(void) {
 /* UP twice on open floor puts the tool down. By anything UP is for it does nothing, and any other button in between calls it off */
 static float s_uptap; static int by_me(float x, float y) { return fabsf(x - h.x) < 12 && fabsf(y - h.y) < 8; }
 static NOINL int up_twice(void) {
-    float was = s_uptap; s_uptap = 0; if (s_tool < 0 || h.state != FREE || !h.ground || h.carry >= 0 || at(cellof(h.x), cellof(h.y - 4)) == 'H' || by_me(s_exitx, s_exity) || (s_x2 && by_me(s_x2 * T + 6, s_exity))) return 0;
+    float was = s_uptap; s_uptap = 0; if (s_tool < 0 || h.state != FREE || !h.ground || h.carry >= 0 || fire_at() || at(cellof(h.x), cellof(h.y - 4)) == 'H' || by_me(s_exitx, s_exity) || (s_x2 && by_me(s_x2 * T + 6, s_exity))) return 0;
     for (int i = 0; i < NITEM; i++) { int k = s_item[i].kind; if ((k == TERM || k == GEAR || k == WARE || k == VAT || k == GATE || k == FORGE) && by_me(s_item[i].x, s_item[i].y)) return 0; }
     for (int i = 0; i < s_ndoor; i++) if (by_me(s_door[i].x * T + 6, s_door[i].y * T + T)) return 0;
     if (was > 0) return put_down(); s_uptap = .3f; return 0;
 }
 /* UP beside something: buy it, change over, or put a hand in the vat */
 static int gear_up(void) {
-    for (int i = 0; i < NITEM; i++) { Item *m = &s_item[i]; if (m->kind == TERM && m->lay == s_lay && fabsf(m->x - h.x) < 9 && fabsf(m->y - h.y) < 4) { s_find.read ^= 1; sfx(S_CHOOSE, 1); return 1; } }
+    if (fire_begin()) return 1;     for (int i = 0; i < NITEM; i++) { Item *m = &s_item[i]; if (m->kind == TERM && m->lay == s_lay && fabsf(m->x - h.x) < 9 && fabsf(m->y - h.y) < 4) { s_find.read ^= 1; sfx(S_CHOOSE, 1); return 1; } }
     Item *b = 0; float bd = 9; for (int i = 0; i < NITEM; i++) { Item *m = &s_item[i]; if ((m->kind != GEAR && m->kind != WARE && m->kind != VAT && m->kind != GATE && m->kind != FORGE) || m->lay != s_lay || m->state % 2 || fabsf(m->y - h.y) > 4 || fabsf(m->x - h.x) >= bd) continue; bd = fabsf(m->x - h.x); b = m; } if (!b) return 0; float x = b->x, y = b->y; int w = b->dir;
     if (b->kind == VAT) { if (h.hearts < 2) { sfx(S_NO, 1); return 1; } h.hearts--; h.hurt = .3f; s_shake = .2f; b->state = 1; sfx(S_HURT, .8f); sfx(S_SPLASH, 1); sparks(x, y - 9, 18, 100, RGB(120, 255, 216)); give(w, x + h.face * -14, y - 6); return 1; }
     if (b->kind == GATE) { h.vx = 0; h.x = x; s_side = 1; s_found |= 256 << (s_branch ? 1 : 0); sfx(S_WIN, 1); sparks(x, y - 9, 30, 130, RGB(240, 168, 232)); leave(2); return 1; }

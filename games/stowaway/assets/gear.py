@@ -141,12 +141,12 @@ A[12, 0] = '''
 ....ss....
 ...s..s...
 wwwwwwwwwl
-wwwwrrwwwl
-wwwwrrwwwl
-wwrrrrrrwl
-wwrrrrrrwl
-wwwwrrwwwl
-wwwwrrwwwl
+wwrrwrrwwl
+wrRrrrrrwl
+wrrrrrrrwl
+wwrrrrrwwl
+wwwrrrwwwl
+wwwwrwwwwl
 llllllllls'''
 PET = '''
 .t......t.

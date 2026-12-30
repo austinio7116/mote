@@ -206,9 +206,11 @@ static void finesse(int i, float ax, float power) {      /* placed and curled: i
     for (int k = 0; k < 4; k++) { Ball b = B; b.vx = cosf(a) * v; b.vy = sinf(a) * v; b.vz = vz; b.spin = spin; b.z = fmaxf(b.z, .1f); int n = 0; while ((gy - b.y) * FWD(t) > 0 && n++ < 90) ball_step(&b, 1 / 60.f); a += atan2f(gy - B.y, gx - B.x) - atan2f(b.y - B.y, b.x - B.x); }
     s_shotair = 0; s_shotd = d; const float e = (.016f + .040f * (1 - m->shoot)) * tired(i) * gauss() / MOD_[t].aim; kick(i, cosf(a + e) * v, sinf(a + e) * v, vz, spin); G.after = .45f; G.fresh = -1; G.lastshot = i; G.shotlive = 1; G.passer = -1; ST[t].shots++; event(E_SHOT, .4f); }
 enum { S_LOW, S_HIGH, S_CHIP, S_FINE };
+#define SIDESHOT 130
 static void shoot(int i, float dx, float dy, float power, int how) {      /* a person's shot: at the goal if it is anywhere in front, else a long ball that way */
     const int t = TEAM(i); const float gx = -P[i].x, gy = FWD(t) * HY - P[i].y, d = len2(gx, gy); float l = len2(dx, dy); float ux = l > .1f ? dx / l : P[i].fx, uy = l > .1f ? dy / l : P[i].fy; const int pen = G.state == ST_TAKE && G.kind == K_PEN;
-    if (!pen && (d > 175 || ((gx * ux + gy * uy) / fmaxf(1, d) < .1f && !(d < 60 && uy * FWD(t) > .1f)))) {      /* close in, anything towards that end is a shot */ clear_(i, ux, uy, power); return; }
+    const int side = d < SIDESHOT && fabsf(uy) < .3f;      /* the d-pad gives one direction at a time: near the goal, LEFT or RIGHT alone is that corner */
+    if (!pen && !side && (d > 175 || ((gx * ux + gy * uy) / fmaxf(1, d) < .1f && !(d < 60 && uy * FWD(t) > .1f)))) {      /* close in, anything towards that end is a shot */ clear_(i, ux, uy, power); return; }
     float ax; if (l > .1f && fabsf(ux) > .3f) ax = ux > 0 ? .95f : -.95f; else { ax = uy * FWD(t) > .3f && !pen ? (P[i].x + ux / fmaxf(.3f, fabsf(uy)) * fabsf(gy)) / GW : 0; ax = cl(ax, -.9f, .9f); } if (how == S_LOW && MOD_[t].bend && !s_air && !pen) { how = S_FINE; power = .25f; } if (how == S_FINE) finesse(i, fabsf(ax) > .3f ? ax : P[(1 - t) * 11].x > 0 ? -1 : 1, power); else if (how == S_CHIP) chip(i, ax); else if (how == S_LOW) shot_(i, ax, .55f, 0); else shot_(i, ax, .45f + .5f * power, power); }
 static void do_slide(int i, float dx, float dy) { Man *m = &P[i]; if (m->st != RUN || m->cool > 0) return; m->poke = 0; n_slide++; const float l = len2(dx, dy); if (l > .1f) { m->fx = dx / l; m->fy = dy / l; } m->st = SLIDE; m->t = 0; m->hot = 0; m->vx = m->fx * 100; m->vy = m->fy * 100; event(E_SLIDE, 1); }
 /* ---- starting again */

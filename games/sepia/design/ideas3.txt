@@ -1,0 +1,60 @@
+a1 e=3 g=.wc w=2 d=3 M=4 lo=12 hi=24 F=30
+a2 e=2 p=1 g=.wc need=body w=2 d=3 M=5 lo=12 hi=26 F=30
+a3 e=3 g=.wcr need=flasheel w=2 k=1 d=4 M=5 lo=14 hi=26 F=32
+a4 e=3 b=1 g=.wr need=push w=2 d=4 M=6 lo=14 hi=28 F=32
+a5 e=2 p=1 n=1 g=.wc need=eat w=2 d=5 M=6 lo=16 hi=30 F=34
+b1 e=3 C=4 D=1 g=.wc w=2 d=4 M=5 lo=14 hi=26 F=34
+b2 e=3 n=1 C=4 D=1 g=.wc need=eat w=2 d=4 M=6 lo=15 hi=30 F=36
+b3 e=3 b=1 C=4 g=.wc need=carry w=2 d=5 M=7 lo=16 hi=32 F=36
+b4 e=3 t=1 C=5 D=1 g=.wcr w=2 d=5 M=7 lo=16 hi=32 F=38
+b5 e=2 p=2 C=5 D=2 g=.wcr need=body w=2 d=6 M=8 lo=18 hi=36 F=40
+c1 e=3 P=4 g=.wc need=pale w=2 d=5 M=7 lo=14 hi=28 F=36
+c2 e=3 t=1 P=4 g=.wcr need=pale w=2 d=5 M=8 lo=16 hi=32 F=38
+c3 e=3 b=1 T=1 P=4 g=.wc need=pale,fill w=2 d=6 M=8 lo=18 hi=36 F=38
+c4 e=3 C=4 D=1 P=4 g=.wcr need=pale w=2 d=6 M=8 lo=18 hi=36 F=40
+c5 e=3 p=1 P=5 g=.wcr need=pale,body w=2 d=7 M=9 lo=20 hi=38 F=40
+d1 e=3 i=1 g=.wc need=ink w=2 k=1 d=6 M=8 lo=16 hi=30 F=38
+d2 e=3 n=1 i=1 g=.wc need=ink,eat w=2 d=6 M=9 lo=18 hi=36 F=40
+d3 e=3 b=1 T=1 i=1 g=.wcr need=ink,fill w=2 d=7 M=9 lo=20 hi=38 F=40
+d4 e=4 C=5 D=1 i=1 g=.wcr need=ink w=3 d=7 M=9 lo=20 hi=38 F=42
+d5 e=3 p=2 i=2 g=.wcr need=ink,flashfish w=3 k=2 d=8 M=10 lo=22 hi=42 F=42
+e1 e=3 G=6 g=.wc need=breath w=2 k=1 d=6 M=8 lo=16 hi=32 F=40
+e2 e=4 C=4 D=1 G=6 g=.wc need=breath w=3 k=1 d=7 M=10 lo=20 hi=38 F=42
+e3 e=4 i=1 G=6 g=.wcr need=breath,ink w=3 k=1 d=8 M=11 lo=22 hi=42 F=42
+e4 e=4 n=1 G=6 g=.wc need=breath w=3 k=1 d=8 M=11 lo=22 hi=42 F=44
+e5 e=4 b=1 T=1 G=6 g=.wcr need=breath,fill w=3 k=1 d=9 M=12 lo=24 hi=46 F=44
+f1 e=3 r=1 g=.wc need=flashbend w=2 k=1 d=7 M=9 lo=16 hi=34 F=40
+f2 e=3 n=1 r=1 g=.wcr need=flashbend w=3 k=2 d=8 M=11 lo=22 hi=42 F=42
+f3 e=3 r=2 C=4 g=.wcr need=flashbend,carry w=3 k=2 d=9 M=12 lo=22 hi=46 F=42
+f4 e=3 r=2 T=1 g=.wcr need=fill w=3 k=2 d=9 M=12 lo=24 hi=46 F=44
+f5 e=4 r=2 G=6 g=.wcr need=flashbend,breath w=3 k=2 d=10 M=13 lo=26 hi=50 F=44
+g1 e=4 m=1 g=.wcr need=mimic,mimicshade w=3 k=1 d=8 M=10 lo=18 hi=38 F=42
+g2 e=4 n=1 m=1 g=.wcr need=mimicshade w=3 k=2 d=9 M=12 lo=24 hi=46 F=44
+g3 e=4 m=1 C=5 D=1 g=.wcr need=mimicshade w=3 k=2 d=10 M=13 lo=26 hi=48 F=45
+g4 e=4 m=1 P=4 g=.wcr need=mimicshade,pale w=3 k=2 d=10 M=14 lo=26 hi=50 F=45
+g5 e=4 m=1 b=1 g=.wcr need=mimicshade,push w=3 k=2 d=11 M=14 lo=26 hi=52 F=45
+h1 e=4 n=1 P=4 C=4 g=.wcr need=eat,pale w=3 k=2 d=10 M=14 lo=26 hi=50 F=45
+h2 e=4 n=1 b=2 T=1 g=.wcr need=fill w=3 k=2 d=11 M=15 lo=26 hi=54 F=45
+h3 e=4 n=1 i=2 g=.wcr need=ink w=3 k=2 d=11 M=15 lo=26 hi=54 F=45
+h4 e=4 n=1 r=2 g=.wcr need=flashbend w=3 k=2 d=12 M=15 lo=28 hi=56 F=45
+h5 e=4 n=1 m=1 G=6 g=.wcr need=eat,mimicshade,breath w=3 k=2 d=12 M=16 lo=28 hi=56 F=45
+i1 e=4 t=2 P=4 g=.wcr need=pale w=4 k=2 d=11 M=15 lo=28 hi=54 F=45
+i2 e=3 t=2 r=2 g=.wcr need=flashbend w=4 k=3 d=12 M=16 lo=28 hi=56 F=45
+i3 e=4 t=1 m=1 g=.wcr need=mimicshade w=4 k=3 d=12 M=16 lo=28 hi=56 F=45
+i4 e=4 t=1 b=2 T=2 g=.wcr need=fill w=4 k=2 d=12 M=16 lo=28 hi=58 F=45
+i5 e=4 t=1 i=2 C=5 D=1 g=.wcr need=ink w=4 k=3 d=13 M=17 lo=30 hi=60 F=45
+j1 e=4 b=2 T=2 i=1 g=.wcr need=fill,ink w=4 k=2 d=12 M=17 lo=28 hi=60 F=45
+j2 e=4 b=1 r=1 T=1 g=.wcr need=fill,flashbend w=4 k=2 d=13 M=17 lo=30 hi=60 F=45
+j3 e=4 b=2 T=2 G=6 g=.wcr need=fill,breath w=4 k=2 d=13 M=17 lo=30 hi=60 F=45
+j4 e=4 b=1 T=1 m=1 g=.wcr need=fill,mimicshade w=4 k=2 d=13 M=17 lo=30 hi=60 F=45
+j5 e=4 b=2 T=1 P=4 C=4 g=.wcr need=fill,pale,carry w=4 k=2 d=14 M=18 lo=30 hi=62 F=45
+k1 e=5 i=1 P=5 C=5 D=1 g=.wcr need=ink,pale w=4 k=3 d=13 M=18 lo=30 hi=60 F=45
+k2 e=4 r=2 i=1 C=5 g=.wcr need=flashbend,carry,ink w=4 k=3 d=14 M=18 lo=30 hi=62 F=45
+k3 e=4 m=2 C=5 D=1 g=.wcr need=mimicshade w=4 k=3 d=14 M=18 lo=30 hi=62 F=45
+k4 e=4 b=1 G=6 C=5 g=.wcr need=breath,carry w=4 k=3 d=14 M=18 lo=30 hi=62 F=45
+k5 e=4 p=1 P=4 G=6 C=4 D=1 g=.wcr need=breath,pale w=4 k=3 d=14 M=19 lo=32 hi=64 F=45
+l1 e=4 m=1 r=2 g=.wcr need=mimicshade w=4 k=3 d=13 M=19 lo=32 hi=64 F=45
+l2 e=5 n=1 i=1 P=5 g=.wcr need=eat,ink,pale w=4 k=3 d=15 M=20 lo=32 hi=66 F=45
+l3 e=4 i=1 r=1 G=6 g=.wcr need=breath,ink,flashbend w=4 k=3 d=15 M=20 lo=32 hi=66 F=45
+l4 e=4 m=1 b=1 P=4 T=1 g=.wcr need=mimicshade,pale,fill w=4 k=3 d=15 M=20 lo=32 hi=68 F=45
+l5 e=5 m=1 P=4 G=6 C=4 g=.wcr need=mimicshade,pale,breath w=4 k=3 d=16 M=22 lo=34 hi=70 F=45

@@ -123,11 +123,12 @@ static NOINL int rescue(void) {
 /* ------------------------------------------------ choosing rooms */
 static uint32_t s_ship;
 #include "vault.inc"
+#include "dust_put.inc"
 static char r_at(int r, int mir, int x, int y) { const Room *m = &ROOM[r]; return room_sq(m->at + y * m->w + (mir ? m->w - 1 - x : x)); }
 static int16_t s_put[36]; static uint8_t s_sub[36];      /* room + 1, times 2, and mirrored; which square of it */
 static int fits(int r, int gx, int gy) {
     const Room *m = &ROOM[r]; int w = m->w / RW, h_ = m->h / RH; if (m->mv && (TWO || s_nmover + (m->mv & 15) > NMOVER || s_nhoop + (m->mv >> 4 & 3) * 2 > NHOOP)) return 0; if (gx + w > s_plan.gw || gy + h_ > s_plan.gh || (w > 1 && s_plan.off[gx] != s_plan.off[gx + 1])) return 0;
-    for (int j = 0; j < h_; j++) for (int i = 0; i < w; i++) { int c = (gy + j) * 6 + gx + i; if (s_put[c] || (w * h_ > 1 && (c == s_plan.start || c == s_plan.exit))) return 0; } return 1;
+    for (int j = 0; j < h_; j++) for (int i = 0; i < w; i++) { int c = (gy + j) * 6 + gx + i; if (m->kind == K_DUST && s_plan.need[c] & (j == h_ - 1 ? 12 : 15)) return 0; if (s_put[c] || (w * h_ > 1 && (c == s_plan.start || c == s_plan.exit))) return 0; } return 1;
 }
 static void place(int r, int mir, int gx, int gy) { const Room *m = &ROOM[r]; SET(s_used, r); s_nmover += m->mv & 15; s_nhoop += (m->mv >> 4 & 3) * 2; for (int j = 0; j < m->h / RH; j++) for (int i = 0; i < m->w / RW; i++) { int c = (gy + j) * 6 + gx + i; s_put[c] = (int16_t)(r * 2 + 2 + mir); s_sub[c] = (uint8_t)(j << 4 | i); } }
 /* any room of these kinds that fits, not used on this deck, and rather one not seen for a while */
@@ -143,13 +144,15 @@ static void slide(int gw) {      /* floors that never run on level for long */
     for (int x = 0; x < gw; x++) if (o[x] < lo) lo = o[x]; int hi = 0; for (int x = 0; x < gw; x++) { o[x] = (int8_t)(o[x] - lo); if (o[x] > hi) hi = o[x]; } if (hi > 6) for (int x = 0; x < gw; x++) o[x] = (int8_t)(o[x] * 6 / hi);
 }
 static NOINL int plan(int gw, int gh) {
-    memset(s_put, 0, sizeof s_put); memset(s_used, 0, sizeof s_used); Plan *p = &s_plan; memset(p->need, 0, sizeof p->need); memset(p->up, 0, sizeof p->up); p->gw = (int8_t)gw; p->gh = (int8_t)gh; slide(gw);
+    memset(s_put, 0, sizeof s_put); memset(s_used, 0, sizeof s_used); Plan *p = &s_plan; memset(p->need, 0, sizeof p->need); memset(p->up, 0, sizeof p->up); p->gw = (int8_t)gw; p->gh = (int8_t)gh; slide(gw); if (s_dustw && gw > 1) { int x = g_in(gw - 1); if (g_in(2)) p->off[x] = p->off[x + 1]; else p->off[x + 1] = p->off[x]; }
     int st = p->style, sx = g_in(gw), flip = g_in(2); if (st == DOWN || st == UP) { int s = st == DOWN ? 1 : -1, y = s > 0 ? 0 : gh - 1; s_pc = y * 6 + sx; p->start = (int8_t)s_pc; for (int k = 0; k < gh; k++, y += s) { int to = g_in(gw), x = s_pc % 6; if ((!k || k == gh - 1) && to == x) to = x ? x - 1 : 1; go_x(to); if (k < gh - 1) go_y(y + s); } }
     if (st == ACROSS) { int x = flip ? gw - 1 : 0, s = flip ? -1 : 1; s_pc = g_in(gh) * 6 + x; p->start = (int8_t)s_pc; for (int k = 1; k < gw; k++) { go_x(x + k * s); go_y(g_in(gh)); } }
     if (st == SPIRAL) { int x0 = flip ? gw - 1 : 0, x1 = gw - 1 - x0, top = g_in(3) > 0, y0 = top ? 0 : gh - 1, y1 = gh - 1 - y0, mx = 1 + g_in(gw - 2); s_pc = y0 * 6 + x0; p->start = (int8_t)s_pc; go_x(x1); go_y(y1); go_x(mx); go_y(1 + g_in(gh - 2)); }
     if (st == CHASM) { int c = 1 + g_in(gw - 2), s = flip ? 1 : -1; s_pc = c + s; p->start = (int8_t)s_pc; go_x(c); go_y(gh - 1); go_x(c + (g_in(3) ? -s : s)); }
     p->exit = (int8_t)s_pc; if (p->start == p->exit) return 0;
     if (!choose(1u << K_START, p->start % 6, p->start / 6) || !choose(1u << K_EXIT, p->exit % 6, p->exit / 6)) return 0;
+    if (s_dustw && p->tries < 150) {      /* the copying machine's room first, it is the hardest to place: any of its rooms, anywhere beside the way, closed above and below. -1: draw another plan */
+        int nr = 0, got = -1, at_ = 0; for (int r = K_AT[K_DUST]; r < K_AT[K_DUST + 1]; r++) { int n = 0, a = 0; if (!dust_fits(r - K_AT[K_DUST]) || (p->tries < 90 && r - K_AT[K_DUST] != dust_pick())) continue; for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++) { int k = 0; for (int i = -1; i < 3; i++) if (x + i >= 0 && x + i < gw) k |= p->need[y * 6 + x + i] | p->need[(y + (y < gh - 1)) * 6 + x + i]; if (k && fits(r, x, y) && g_in(++n) == 0) a = y * 6 + x; } if (n && g_in(++nr) == 0) { got = r; at_ = a; } } if (got < 0) return -1; place(got, g_in(2), at_ % 6, at_ / 6); }
     if (p->tries < 150) for (int f = 0; f < NFIND; f++) { static const uint8_t K[NFIND] = { K_HOLLOW, K_CARD, K_LIGHTS, 0, K_RACE }; if (!(s_findw >> f & 1) || !K[f]) continue; int got = 0; for (int k = 0; k < 40 && !got; k++) { int x = g_in(gw), y = g_in(gh); if (k < 28 && !p->need[y * 6 + x]) continue; got = choose(1u << K[f], x, y); } if (!got) return 0; }
     int hall = 1 + g_in(gw * gh > 15 ? 3 : 2); for (int k = 0; k < 24 && hall; k++) if (choose(1u << K_HALL, g_in(gw), g_in(gh))) hall--;
     if (!TWO && g_in(5) < 2 && p->tries < 150) { s_must = 48; for (int k = 0; k < 8 && !s_nhoop; k++) (void)choose(1u << K_BIG | 1u << K_HALL | 1u << K_SIDE, g_in(gw), g_in(gh)); s_must = 0; }      /* two decks in five are sure of a pair of rings */
@@ -160,9 +163,9 @@ static NOINL int plan(int gw, int gh) {
     return 1;
 }
 static void stamp(int l, int r, int mir, int X, int Y) {
-    const Room *m = &ROOM[r]; int once = g_in(2); (void)once; for (int y = 0; y < m->h; y++) for (int x = 0; x < m->w; x++) { char c = r_at(r, mir, x, y), t = '.', k = 0; int q = g_in(100); if (mir) c = c == '<' ? '>' : c == '>' ? '<' : c == '{' ? '}' : c == '}' ? '{' : c == '/' ? '`' : c == '`' ? '/' : c == ',' ? '\'' : c == '\'' ? ',' : c;
+    const Room *m = &ROOM[r]; if (m->kind == K_DUST) dust_stamp(r - K_AT[K_DUST], mir, X, Y); int once = g_in(2); (void)once; for (int y = 0; y < m->h; y++) for (int x = 0; x < m->w; x++) { char c = r_at(r, mir, x, y), t = '.', k = 0; int q = g_in(100); if (mir) c = c == '<' ? '>' : c == '>' ? '<' : c == '{' ? '}' : c == '}' ? '{' : c == '/' ? '`' : c == '`' ? '/' : c == ',' ? '\'' : c == '\'' ? ',' : c;
         switch (c) { case 'S': t = '#'; k = '#'; break; case 'f': t = 'f'; break; case 'T': t = 'w'; find_stamp(c, X + x, Y + y, mir, y + 1 < m->h ? r_at(r, mir, x, y + 1) : 0); break; case ':': case '"': t = 'f'; k = c; find_stamp(c, X + x, Y + y, mir, 0); break; case ']': case '[': k = c; find_stamp(c, X + x, Y + y, mir, 0); break; case 'Y': if (ROOM[r].kind >= K_CARD && ROOM[r].kind <= K_RACE) { k = '2'; break; } k = c; break; case ';': t = 's'; break; case '#': case '=': case 'H': case '^': case '_': case 'v': case '-': case '|': case '(': case ')': t = c; break; case 'n': case '*': t = c; break; case '1': t = q < 50 ? '#' : '.'; break; case '2': t = q < 55 ? '=' : '.'; break; case '3': t = q < 50 ? '^' : '.'; break; case '?': k = q < 45 ? 'o' : q < 66 ? 'p' : q < 71 ? 'b' : q < 76 ? 'r' : 0; break; case 'm': if (q < 62) k = 'w'; break; case 'h': if (q < 75) k = 'h'; break; case '.': case ' ': break; default: k = c; }
-        if (t == '.' && !k && (ROOM[r].kind == K_RACE || ROOM[r].kind == K_LIGHTS)) k = '-'; s_maps[l][Y + y][X + x] = t; s_mark[l][Y + y][X + x] = k; }      /* where time counts nothing is put in the way */
+        if (t == '.' && !k && (ROOM[r].kind == K_RACE || ROOM[r].kind == K_LIGHTS || ROOM[r].kind == K_DUST)) k = '-'; s_maps[l][Y + y][X + x] = t; s_mark[l][Y + y][X + x] = k; }      /* where time counts nothing is put in the way */
 }
 /* the back of a hatch: a place behind the hull whose own hatch lands on somewhere you can stand; a passage has two */
 static int s_wants, s_hid = -1;      /* 1 a trader, 2 a vat, 4 the sealed case, 8 the door to a hidden world, 16 its relic, 32 the forge; the hatch that only the Lens shows */
@@ -206,8 +209,9 @@ static void join_side(int c, int how) {
     if (how == 4) for (int i = 0; i < 2; i++) for (int y = (i ? b : a) + 1; y < (i ? b : a) + RH - 1; y++) if (s_maps[0][y][x + i] == '#' && (y < lo || y > hi) && s_maps[0][y][x + (i ? 2 : -1)] != '#') cut(x + i, y, '.');      /* the taller room keeps its height right up to the step */
 }
 /* one above the other: 0 shut, 1 a hole, 2 a wide gap, 3 a floor you drop through, 4 no floor at all */
+static int is_dust(int c) { return s_put[c] && ROOM[(s_put[c] - 2) >> 1].kind == K_DUST; }
 static void join_down(int c, int how) {
-    int gx = c % 6, X = col_x(gx), y = row_y(gx, c / 6) + RH - 1, up = s_plan.up[c]; if (!s_put[c] || !s_put[c + 6]) how = 0; int w = how == 1 ? 2 + g_in(2) : how == 2 ? 4 + g_in(2) : how == 3 ? 3 + g_in(4) : how == 4 ? 8 : 0, x0 = 1 + g_in(9 - w > 0 ? 9 - w : 1);
+    int gx = c % 6, X = col_x(gx), y = row_y(gx, c / 6) + RH - 1, up = s_plan.up[c]; if (!s_put[c] || !s_put[c + 6] || is_dust(c) || is_dust(c + 6)) how = 0; int w = how == 1 ? 2 + g_in(2) : how == 2 ? 4 + g_in(2) : how == 3 ? 3 + g_in(4) : how == 4 ? 8 : 0, x0 = 1 + g_in(9 - w > 0 ? 9 - w : 1);
     for (int x = 0; x < RW; x++) { int in = how && x >= x0 && x < x0 + w && !near_door(X + x, y); if (!in) { if (s_maps[0][y][X + x] != '_' && s_maps[0][y][X + x] != 'v') cut(X + x, y, '#'); cut(X + x, y + 1, '#'); } else { cut(X + x, y, how == 3 ? '=' : '.'); if (s_mark[0][y][X + x] != '#') s_mark[0][y][X + x] = 0; cut(X + x, y + 1, '.'); } }
     if (!how) return; int m = x0 + w / 2; if (!up && g_in(3)) return;
     if (how == 3 || g_in(2)) { int x = X + (how == 3 ? m : g_in(2) ? x0 : x0 + w - 1); if (s_maps[0][y][x] == '#') return; for (int r = y; r < s_lh - 2; r++) { char q = s_maps[0][r][x]; if (q == '#' || q == '_' || q == 'v' || q == '^') break; cut(x, r, 'H'); } }      /* a ladder */
@@ -225,7 +229,7 @@ static NOINL void joins(void) {
 static int s_from_, s_to_, s_pass, s_tries;
 static uint16_t s_star[24]; static int s_nstar;
 static NOINL int attempt(int gw, int gh) {
-    memset(&s_find, 0, sizeof s_find); s_nstar = s_nmover = s_nhoop = 0; memset(s_liq, 0, sizeof s_liq); s_lw = gw * RW + EDGE * 2; s_lh = gh * RH + EDGE * 2; memset(s_maps, '#', sizeof s_maps); memset(s_mark, 0, sizeof s_mark); s_ndoor = 0; s_plan.ladders = 0; if (!plan(gw, gh)) return NO(0);
+    memset(&s_find, 0, sizeof s_find); memset(&s_dust, 0, sizeof s_dust); s_nstar = s_nmover = s_nhoop = 0; memset(s_liq, 0, sizeof s_liq); s_lw = gw * RW + EDGE * 2; s_lh = gh * RH + EDGE * 2; memset(s_maps, '#', sizeof s_maps); memset(s_mark, 0, sizeof s_mark); s_ndoor = 0; s_plan.ladders = 0; { int q, more = 5; while ((q = plan(gw, gh)) < 0 && more--) s_nmover = s_nhoop = 0; if (q <= 0) return NO(0); }
     for (int x = 0; x < gw; x++) if (gh * RH + EDGE * 2 + s_plan.off[x] > s_lh) s_lh = gh * RH + EDGE * 2 + s_plan.off[x];
     for (int c = 0; c < gh * 6; c++) if (s_put[c] && !s_sub[c]) stamp(0, (s_put[c] - 2) >> 1, s_put[c] & 1, col_x(c % 6), row_y(c % 6, c / 6)); joins();
     for (int y = 1; y < s_lh - 1; y++) for (int x = 1; x < s_lw - 1; x++) { char *c = &s_maps[0][y][x]; if (*c == '_' || *c == 'v') *c = (char)(s_maps[0][y + 1][x] != '#' ? '#' : *c | 128); }      /* sunken floors, where there is hull enough */
@@ -239,7 +243,7 @@ static NOINL int attempt(int gw, int gh) {
     s_from_ = a; s_to_ = b; s_pass = s_tries = 0; return 1;
 }
 /* the rings that turn the place over: always half way between a floor and a ceiling, so the way back is as good as the way there, and never over spikes */
-static NOINL void rings(void) { s_nring = 0; s_hid = -1; int want = 4 + s_plan.gw * s_plan.gh / 4; for (int k = -s_nstar; k < 900 && (k < 0 || s_nring < want) && s_nring < 16; k++) { int x = k < 0 ? s_star[-1 - k] % MW : 4 + g_in(s_lw - 8), y = k < 0 ? s_star[-1 - k] / MW : 4 + g_in(s_lh - 8), a = y, b = y, ok = 1; if (s_maps[0][y][x] != '.') continue; while (s_maps[0][a - 1][x] == '.') a--; while (s_maps[0][b + 1][x] == '.') b++; int n = b - a + 1; if (s_maps[0][a - 1][x] != '#' || s_maps[0][b + 1][x] != '#' || n < 5 || n > 7 || b - y < 2 || y - a < 2 || b - y > 3 || y - a > 3) continue; for (int i = 0; i < s_nring; i++) if (k >= 0 && abs(s_ring[i][0] - x) < 7 && abs(s_ring[i][1] - y) < 6) ok = 0; if (!BIT(s_seen, b * MW + x) && !BIT(s_seen, NCELL + (s_lh - 1 - a) * MW + x) && k >= 0 && k < 600) continue; if (abs(x * T - (int)s_doorx) < 30 && abs(y * T - (int)s_doory) < 60) continue; if (abs(x * T - (int)s_exitx) < 30 && abs(y * T - (int)s_exity) < 60) continue;
+static NOINL void rings(void) { s_nring = 0; s_hid = -1; int want = 4 + s_plan.gw * s_plan.gh / 4; for (int k = -s_nstar; k < 900 && (k < 0 || s_nring < want) && s_nring < 16; k++) { int x = k < 0 ? s_star[-1 - k] % MW : 4 + g_in(s_lw - 8), y = k < 0 ? s_star[-1 - k] / MW : 4 + g_in(s_lh - 8), a = y, b = y, ok = 1; if (s_maps[0][y][x] != '.' || (k >= 0 && s_mark[0][y][x] == '-')) continue; while (s_maps[0][a - 1][x] == '.') a--; while (s_maps[0][b + 1][x] == '.') b++; int n = b - a + 1; if (s_maps[0][a - 1][x] != '#' || s_maps[0][b + 1][x] != '#' || n < 5 || n > 7 || b - y < 2 || y - a < 2 || b - y > 3 || y - a > 3) continue; for (int i = 0; i < s_nring; i++) if (k >= 0 && abs(s_ring[i][0] - x) < 7 && abs(s_ring[i][1] - y) < 6) ok = 0; if (!BIT(s_seen, b * MW + x) && !BIT(s_seen, NCELL + (s_lh - 1 - a) * MW + x) && k >= 0 && k < 600) continue; if (abs(x * T - (int)s_doorx) < 30 && abs(y * T - (int)s_doory) < 60) continue; if (abs(x * T - (int)s_exitx) < 30 && abs(y * T - (int)s_exity) < 60) continue;
         for (int d = -2; d <= 2 && ok; d++) if (g_turned(0, x, y, d) == -2 || g_turned(1, x, s_lh - 1 - y, d) == -2) ok = 0; if (!ok) continue; s_maps[0][y][x] = 'O'; s_mark[0][y][x] = 0; s_ring[s_nring][0] = (uint8_t)x; s_ring[s_nring++][1] = (uint8_t)y; } }
 static int s_ph, s_more;      /* 1 finding every place, 2 finding the way on from each, 3 looking for room behind the hull */
 static NOINL int prove(void) {      /* one look at it: 0 more to do, 1 sound, -1 thrown away. A look a frame, so the picture never stands still */
@@ -251,8 +255,8 @@ static const uint8_t SHAPE[NSTYLE][4][2] = { { { 4, 4 }, { 3, 5 }, { 4, 5 }, { 3
 static int s_shape; static uint8_t s_step;
 /* a deck is made a piece at a time, so there is always a picture moving meanwhile */
 static NOINL void make_begin(uint32_t seed, int deck) {
-    memset(&s_find, 0, sizeof s_find); s_flip = s_nring = 0; s_ph = d_ph = 0;    s_ship = seed * 2654435761u; s_gen = seed * 2654435761u + (uint32_t)deck * 40503u + 12345u; if (!s_gen) s_gen = 1; for (int i = 0; i < 8; i++) g_rand(); s_plan.style = (int8_t)((seed * 7u + (uint32_t)deck * 3u + g_in(2)) % NSTYLE); s_shape = g_in(deck < 2 ? 2 : 4); s_plan.tries = 0; s_step = 0; s_making = 1; s_plan.deck = (int8_t)deck; finds_choose(deck); if (!deck) memset(s_lately, 0, sizeof s_lately);      /* the same seed is the same ship */
-    memcpy(s_before, s_lately, sizeof s_before); s_wares = 0; { static const uint8_t TH[4] = { WILD, FLOODED, FURNACE, INFESTED }; int a = area_of(deck) & 3; s_theme = deck >= 16 ? HOLE : a == 1 && s_side ? (s_branch ? COMET : HULK) : a == 1 && s_branch ? CARGO : TH[a]; }
+    memset(&s_find, 0, sizeof s_find); memset(&s_dust, 0, sizeof s_dust); s_inl = 0; s_onb = -1; s_flip = s_nring = 0; s_ph = d_ph = 0;    s_ship = seed * 2654435761u; s_gen = seed * 2654435761u + (uint32_t)deck * 40503u + 12345u; if (!s_gen) s_gen = 1; for (int i = 0; i < 8; i++) g_rand(); s_plan.style = (int8_t)((seed * 7u + (uint32_t)deck * 3u + g_in(2)) % NSTYLE); s_shape = g_in(deck < 2 ? 2 : 4); s_plan.tries = 0; s_step = 0; s_making = 1; s_plan.deck = (int8_t)deck; finds_choose(deck); if (!deck) memset(s_lately, 0, sizeof s_lately);      /* the same seed is the same ship */
+    memcpy(s_before, s_lately, sizeof s_before); s_wares = 0; { static const uint8_t TH[4] = { WILD, FLOODED, FURNACE, INFESTED }; int a = area_of(deck) & 3; s_theme = deck >= 16 ? HOLE : a == 1 && s_side ? (s_branch ? COMET : HULK) : a == 1 && s_branch ? CARGO : TH[a]; } dust_choose(deck);
 }
 /* the great ones wait in places drawn whole */
 static NOINL void arena(int k) {
@@ -261,7 +265,7 @@ static NOINL void arena(int k) {
 }
 static NOINL int make_step(int deck) {      /* 1 when it is ready */
     s_x2 = 0; if (is_boss(deck)) { s_making = 0; memset(s_item, 0, sizeof s_item); arena(boss_of(deck)); return 1; }
-    if (!s_step) { if (++s_plan.tries == 50) s_plan.style = DOWN; if (s_plan.tries > 200) { s_plan.tries = 150; s_shape = g_in(4); s_findw = 0; }      /* never a deck that is not sound: ask for less, and go on */ const uint8_t *q = SHAPE[s_plan.style][s_shape]; if (attempt(q[0], q[1])) s_step = 2; return 0; }
+    if (!s_step) { if (++s_plan.tries == 50) s_plan.style = DOWN; if (s_plan.tries > 200) { s_plan.tries = 150; s_shape = g_in(4); s_findw = 0; s_dustw = 0; }      /* never a deck that is not sound: ask for less, and go on */ const uint8_t *q = SHAPE[s_plan.style][s_shape]; if (attempt(q[0], q[1])) s_step = 2; return 0; }
     if (s_step == 2) { int r = prove(); if (r > 0) { s_step = 1; dress_begin(); } else if (r < 0) s_step = 0; return 0; } if (!dress(deck)) return 0;
     int n = 0; for (int r = 0; r < NROOM; r++) { if (BIT(s_used, r)) SET(s_lately, r); n += BIT(s_lately, r); } if (n > NROOM * 2 / 5) memcpy(s_lately, s_used, sizeof s_used); s_making = 0; memset(s_item, 0, sizeof s_item); return 1;
 }

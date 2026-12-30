@@ -1,0 +1,190 @@
+; the copying machine's rooms, read by design/dust.py and packed with the others by design/rooms.py. Before each room:
+;@ name | kinds of deck | machine x y | a round, in 1/4 s | upper and lower edge of the light, in 1/32 | what the copy did wrong (not more than 20 letters)
+;b x y w kind [x2 y2 [off [side]]]   its dust blocks in order: firm crumb slide lift blink. x y in squares of the room, the first and the last always firm
+;r how the copy runs: one word for each jump: ok, or how the last one goes wrong (design/dust_test.c)
+; S hull that nothing is cut into. No creatures, nothing loose: every open square is kept clear
+;@ still | wild infested | 2 6 | 16 | 30 9 | STOOD STILL
+;b 5 5 2 firm
+;b 9 4 2 firm
+;b 13 4 2 crumb
+;b 16 3 2 firm
+;r stand 2
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ early | flooded cargo | 2 6 | 20 | 30 9 | JUMPED TOO EARLY
+;b 5 5 2 firm
+;b 8 4 2 slide 10 4
+;b 14 4 2 firm
+;b 17 3 2 firm
+;r early 0
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ ran | furnace wild | 2 6 | 14 | 30 9 | DID NOT WAIT
+;b 5 5 2 firm
+;b 8 4 2 firm
+;b 12 4 2 blink
+;b 16 4 2 firm
+;r late 1
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ down | wild cargo | 2 14 | 16 | 48 9 | WENT DOWN
+;b 5 13 2 firm
+;b 9 12 2 firm
+;b 13 11 2 firm
+;b 16 9 2 crumb
+;b 12 8 2 firm
+;b 8 7 2 firm
+;r down 2
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#...SS........SS...#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ lift | flooded infested | 2 14 | 20 | 34 9 | RODE TOO FAR
+;b 5 13 2 firm
+;b 9 12 2 lift 9 5 10
+;b 13 9 2 firm
+;b 16 7 2 firm
+;r ride 1
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#.S..............S.#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ short | furnace flooded | 2 6 | 16 | 30 9 | JUMPED TOO SHORT
+;b 5 5 2 firm
+;b 10 5 1 firm
+;b 14 5 1 crumb
+;b 16 3 2 firm
+;r short 1
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ shaft | furnace cargo infested | 2 14 | 16 | 96 6 | TOOK A REST
+;b 5 13 2 firm
+;b 7 11 2 crumb
+;b 4 9 2 crumb
+;b 7 7 2 crumb
+;b 4 5 2 firm
+;r stand 3
+SSSSSSSSSS
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+..........
+..........
+SSSSSSSSSS
+
+;@ float | hulk | 2 14 | 20 | 48 9 | WAITED FOR IT
+;b 5 12 2 firm
+;b 11 10 2 blink
+;b 16 8 2 firm
+;b 11 6 2 blink 11 6 8
+;b 15 4 2 firm
+;r wait 0
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ ice | comet | 2 6 | 16 | 30 9 | DID NOT BRAKE
+;b 5 5 2 firm
+;b 9 5 2 firm
+;b 13 4 1 firm
+;b 16 3 2 firm
+;r slide 1
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#..................#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS
+
+;@ over | hole | 2 6 | 16 | 30 9 | MISSED THE RING
+;b 5 5 2 firm
+;b 8 5 2 crumb
+;b 13 5 2 firm 0 0 0 1
+;b 16 4 2 firm 0 0 0 1
+;r miss 1
+SSSSSSSSSSSSSSSSSSSS
+#..................#
+#..................#
+#...........*......#
+#..................#
+....................
+....................
+SSSSSSSSSSSSSSSSSSSS

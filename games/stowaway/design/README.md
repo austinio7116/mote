@@ -109,3 +109,16 @@ Option films for the boss fights and the narrow doors come from `design/options/
 - It goes down under loud game sounds, to 40% when you are lost or the hull is open, and to half in the menu. The menu row BACKGROUND SOUND is ON, QUIET or OFF, kept in slot 0 beside the jump button.
 - Cost: about 0.3 million steps a frame on average, of the 9.3 there are at 30 pictures a second; 0.8 KB of memory. About 690 bytes of module memory are left.
 - `ambbench.sh OUT` builds a player that writes the sounds to a file; `ambience_page.py` makes the page to choose from. `BW_AMB=1` says which place is played.
+
+## One direction at a time (0.7.4)
+- The d-pad cannot press two directions. `ducks()` in `move.inc`: walking against a gap one square high, he goes down by himself. DOWN held for 0.25 s with more than half of him over an edge lets him down to hang. The robot no longer holds DOWN to crawl, so `gen_test` proves the decks with one direction.
+
+## The copying machine (0.8.0)
+- What it is: `src/dust_put.inc` (which decks have one, which room), `dust.inc` (play), `dust_draw.inc` and `fire_draw.inc` (pictures), `dust_notes.h` (its sounds). Rooms are drawn in `rooms/dust.txt`, the dust blocks with them. Two crystals: the way (amber) and the firework (pink), about two to one.
+- **How a third crystal is added**: a number beside `WAY` and `FIRE`, a step in `dust_step`, a picture in `dust_draw`, a share in `dust_choose`.
+- **The prize is only light until every block has been stood on, in order, without leaving the light.** Do not give it out in any other place than `prize_out`. In the light `have()` is 0 for every gadget but those in `ALWAYS`; ropes, bombs and thrown things go out there.
+- How often: `dust_nth`. A third of the ships have none, none has more than two; never on decks 1 and 2, with a boss, at home or in the practice room. Everything comes from the seed, so a saved run finds the same machine.
+- **After any change to a room or to how the hero moves**: `python3 design/dust.py; python3 design/rooms.py; bash design/dust_test.sh OUT; OUT paths` (the plain hero can do every room, both ways round), `OUT record > design/dust_runs.txt; python3 design/dust.py` (the run of the copy), `OUT cheat` (nothing gets the prize without the way), `OUT fit` (each room finds a place and nothing stands in the light), `OUT rare 900`, `OUT picture FOLDER`.
+- The clock stands still while the firework runs.
+- Desk switches: `BW_DUST=0|1|2`, `BW_DROOM=n`, `BW_DGO=pixels before the machine`, `BW_DPRIZE=0..5`, `BW_DGEAR=n`, `BW_RUNS=n`, `BW_DPLAY`, `BW_DWAIT`, `BW_DSHOW`.
+- Cost, on the device's own code: 1.9 million steps for the worst picture with the machine; the worst picture of the game is a dark deck with smoke and fire, 2.3 million.

@@ -10,7 +10,6 @@
 #include "tape.sfx.h"
 #include "mesh.sfx.h"
 #include "murmur.sfx.h"
-#include "bird.sfx.h"
 #include "cricket.sfx.h"
 #include "breeze.sfx.h"
 #include "charge.sfx.h"
@@ -42,7 +41,7 @@
 #include "claps.h"
 typedef struct { const MoteSfx *s; float v, at; int8_t semi; } Layer;
 enum { S_NET, S_CORD, S_TOSS, S_STEP, S_SKID, S_GAME, S_SET, S_WON, S_BEATEN, S_CLAP,
-    S_MENU, S_PICK, S_NO, S_LAMP, S_READY, S_LEVEL, S_HEART, S_HURT, S_LAST, S_CASH, S_TRAIN, S_JUMP, S_WET, S_FLY, S_THUNK, S_ICE, S_BIRD, S_BLINK, S_BEND, S_SAY, S_AWARD, S_MURMUR, S_CHIRP, S_CRICKET, S_BREEZE, NSND };
+    S_MENU, S_PICK, S_NO, S_LAMP, S_READY, S_LEVEL, S_HEART, S_HURT, S_LAST, S_CASH, S_TRAIN, S_JUMP, S_WET, S_FLY, S_THUNK, S_ICE, S_BIRD, S_BLINK, S_BEND, S_SAY, S_AWARD, S_MURMUR, S_CRICKET, S_BREEZE, NSND };
 static const Layer SND[NSND][4] = {
                 [S_NET] = {{ &tape_sfx, .50f, 0, 0 }, { &mesh_sfx, .50f, .015f, 0 }}, [S_CORD] = {{ &tape_sfx, .55f, 0, 4 }}, [S_TOSS] = {{ &card_sfx, .07f, 0, -5 }}, [S_STEP] = {{ &step_sfx, .20f, 0, 0 }}, [S_SKID] = {{ &skid_sfx, .24f, 0, 0 }},
     [S_GAME] = {{ &note_sfx, .22f, .05f, 0 }, { &note_sfx, .22f, .17f, 7 }}, [S_SET] = {{ &note_sfx, .22f, .05f, 0 }, { &note_sfx, .22f, .16f, 4 }, { &note_sfx, .24f, .27f, 7 }},
@@ -50,7 +49,7 @@ static const Layer SND[NSND][4] = {
     [S_HEART] = {{ &note_sfx, .22f, 0, 4 }, { &note_sfx, .20f, .10f, 9 }}, [S_HURT] = {{ &flat_sfx, .30f, 0, 0 }, { &beat_sfx, .5f, 0, 0 }}, [S_LAST] = {{ &beat_sfx, .70f, 0, 0 }, { &beat_sfx, .5f, .20f, -2 }, { &beat_sfx, .70f, .85f, 0 }, { &beat_sfx, .5f, 1.05f, -2 }}, [S_CASH] = {{ &coin_sfx, .16f, 0, 0 }, { &coin_sfx, .14f, .08f, 3 }},
     [S_TRAIN] = {{ &charge_sfx, .34f, 0, 0 }, { &blast_sfx, .40f, .02f, 0 }, { &whoosh_sfx, .5f, .05f, 0 }}, [S_JUMP] = {{ &boing_sfx, .38f, 0, 0 }}, [S_WET] = {{ &splash_sfx, .50f, 0, 0 }}, [S_FLY] = {{ &flutter_sfx, .42f, 0, 0 }, { &whoosh_sfx, .3f, 0, -3 }}, [S_THUNK] = {{ &bonk_sfx, .60f, 0, 0 }, { &blast_sfx, .34f, 0, 0 }}, [S_ICE] = {{ &grit_sfx, .34f, 0, 0 }, { &puff_sfx, .4f, .01f, 3 }, { &grit_sfx, .2f, .07f, 4 }}, [S_BIRD] = {{ &caw_sfx, .16f, 0, 0 }, { &caw_sfx, .14f, .16f, -2 }, { &flutter_sfx, .3f, .05f, 3 }},
     [S_BLINK] = {{ &whoosh_sfx, .55f, 0, 5 }}, [S_BEND] = {{ &whoosh_sfx, .5f, 0, 2 }}, [S_SAY] = {{ &peg_sfx, .2f, 0, 9 }}, [S_AWARD] = {{ &note_sfx, .22f, 0, 7 }, { &note_sfx, .22f, .09f, 12 }, { &note_sfx, .22f, .18f, 16 }, { &spark_sfx, .10f, .30f, 12 }},
-    [S_MURMUR] = {{ &murmur_sfx, .30f, 0, 0 }}, [S_CHIRP] = {{ &bird_sfx, .05f, 0, 0 }, { &bird_sfx, .045f, .10f, 3 }, { &bird_sfx, .035f, .19f, 1 }}, [S_CRICKET] = {{ &cricket_sfx, .035f, 0, 0 }, { &cricket_sfx, .035f, .12f, 0 }, { &cricket_sfx, .03f, .24f, 0 }}, [S_BREEZE] = {{ &breeze_sfx, .28f, 0, 0 }},
+    [S_MURMUR] = {{ &murmur_sfx, .30f, 0, 0 }}, [S_CRICKET] = {{ &cricket_sfx, .035f, 0, 0 }, { &cricket_sfx, .035f, .12f, 0 }, { &cricket_sfx, .03f, .24f, 0 }}, [S_BREEZE] = {{ &breeze_sfx, .28f, 0, 0 }},
 };
 static struct { const MoteSfx *s; float v, t, p; } s_wait[16]; static uint32_t s_srng = 77; static float srnd(void) { s_srng = s_srng * 1664525u + 1013904223u; return (s_srng >> 8) / 16777216.0f; }      /* its own dice: sounds never change a match */
 static void sfxp(int id, float v, float semi) { for (int i = 0; i < 4 && SND[id][i].s; i++) { const Layer *l = &SND[id][i]; const float p = powf(2, (l->semi + semi) / 12); if (l->at <= 0) { syn_play(l->s, l->v * v, p); continue; } for (int j = 0; j < 16; j++) if (!s_wait[j].s) { s_wait[j].s = l->s; s_wait[j].v = l->v * v; s_wait[j].t = l->at; s_wait[j].p = p; break; } } }

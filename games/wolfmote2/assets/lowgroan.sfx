@@ -1,0 +1,10 @@
+# Mote SFX recipe: one of the big ones going down
+wave 1
+freq 0.205 0 -0.1 0
+duty 0 0
+vib 0.16 0.36
+env 0.08 0.3 0.2 0.52
+lpf 0.38 -0.04 0.5
+hpf 0 0
+pha 0 0
+arp 0 0

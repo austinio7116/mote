@@ -1,0 +1,10 @@
+# Mote SFX recipe: the roar of a big gun
+wave 3
+freq 0.235 0 -0.12 0
+duty 0 0
+vib 0 0
+env 0 0.17 0.55 0.37
+lpf 0.4 -0.08 0.3
+hpf 0 0
+pha 0.0455 0
+arp 0 0
