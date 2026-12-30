@@ -261,4 +261,4 @@ static void g_update(float dt) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .overlay = g_overlay, .config = { .max_points = 4 } };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Stowaway", "austinio7116");
-MOTE_GAME_VERSION("0.8.1");
+MOTE_GAME_VERSION("0.8.2");
