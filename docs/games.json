@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-29T09:51:00+00:00",
+ "generated": "2026-12-30T18:54:44+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -86,6 +86,47 @@
      "file": "games/linux/x86_64/libmg_hanabi.so",
      "size": 1118112,
      "sha256": "0b705590a7b18eaca627454f7c7de232cfef160f4146dee0d23bc05cb86b9616"
+    }
+   }
+  },
+  {
+   "id": "terramote2",
+   "name": "Demonstead",
+   "author": "austinio7116",
+   "version": "2.6.2",
+   "abi": 47,
+   "size": 935812,
+   "sha256": "0f228c0fcba22e1c9b4d135a10ce649df1f946ceef9d492afa6205b1a414d3ee",
+   "file": "games/Demonstead.mote",
+   "icon": "img/gallery/terramote2-icon.png",
+   "thumb": "img/gallery/terramote2-1.png",
+   "screenshots": [
+    "img/gallery/terramote2-1.png",
+    "img/gallery/terramote2-2.png",
+    "img/gallery/terramote2-3.png",
+    "img/gallery/terramote2-4.png"
+   ],
+   "tag": "Dig, build and fight four demons",
+   "desc": "Dig, build, craft and fight in a large, procedurally generated world, from snowy forests down to a burning underworld. Mine metal for better tools, weapons and armor, build anything from a small hut to a mansion with stairs, sloped roofs and furniture, and stay safe inside when night comes. Four demons can be called at an altar. Each one fights differently and drops a special reward. A trader visits by day, and a friend can join your world. Demonstead is the follow-up to TerraMote, with new pictures and sounds, simpler controls, the demons, the trader and many more building pieces. The two games keep separate worlds. Controls: LEFT and RIGHT walk, A jumps, B digs, fights and uses things, LB and RB choose an item, hold RB to build, MENU opens your items and crafting.",
+   "guide": "demonstead-guide.html",
+   "multiplayer": true,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_terramote2.so",
+     "size": 1120448,
+     "sha256": "08c0b8d583b2146a06862aa14517bf3abdfa3917ee0b30b474e2d66cb7198d2a"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_terramote2.so",
+     "size": 1111104,
+     "sha256": "82e9c36b1c10ab250690c6376a7dc67d7a8798b4da327c1721c5803224c47bb5"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_terramote2.so",
+     "size": 1111232,
+     "sha256": "e3753b28b315ffeff3666368ed6418d70713045d1eb1748c060723f090776196"
     }
    }
   },
@@ -435,10 +476,10 @@
    "id": "islefall",
    "name": "Islefall",
    "author": "austinio7116",
-   "version": "0.2.0",
+   "version": "1.0.0",
    "abi": 47,
-   "size": 165036,
-   "sha256": "b46e529027209ee315f1551729e96edb4e9d0afa70c2413cbc5e7903584bf65e",
+   "size": 1043480,
+   "sha256": "6c1ed2357a47398c0b4a5a4af3efdd9d9385c48740c9442a590a3c335807cf6f",
    "file": "games/Islefall.mote",
    "icon": "img/gallery/islefall-icon.png",
    "thumb": "img/gallery/islefall-1.png",
@@ -448,27 +489,27 @@
     "img/gallery/islefall-3.png",
     "img/gallery/islefall-4.png"
    ],
-   "tag": "Beta: offline battle royale",
-   "desc": "BETA 0.2. Jump from a plane onto an island with 23 bots, and be the last one standing. Glide down to one of nine places, search the houses and chests for ten kinds of gun in five grades, and grenades, and keep ahead of the closing haze. Hold one button to lock on to an enemy, step sideways and let your aim draw in. Chop trees and rocks for materials and build walls, floors and ramps, or put four walls round yourself in one press. Houses are made of the same pieces, so anything can be shot or chopped down, and a house with nothing left to stand on collapses. Climb ledges, dive through windows, fly off launch pads and race the bots to supply drops. Easy, normal or hard bots, and twelve outfits to unlock. No connection needed. Controls: D-pad run and turn · LB lock on · B fire, chop or heal · A jump or take · RB tap next item · RB hold + B / A / down / LB build · MENU map.",
+   "tag": "Offline battle royale on three islands",
+   "desc": "Jump from a plane onto one of three islands with 23 bots, and be the last one standing. Search houses and chests for ten kinds of weapon in five grades, and stay ahead of the haze as it closes in. Hold one button to lock on to an enemy, then step sideways while your aim gets steadier. Chop trees and rocks for materials and build walls, floors and ramps, or put four walls around yourself with one press. Houses are made of the same kind of pieces, so you can shoot holes in them or bring them down. Climb ledges, jump through windows, use launch pads and race the bots to supply drops. After each circle you choose a part that improves all your weapons for that match. Every match has three tasks that earn stars, and stars open new clothes. Easy, normal or hard bots. No connection needed. Controls: D-pad run and turn · LB lock on · B fire, chop or use · A jump, climb or take · RB tap next item · RB hold + D-pad build · MENU map and tasks.",
    "guide": "islefall-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_islefall.so",
-     "size": 268832,
-     "sha256": "ff73ca5c625f5bcb7a83a1d27160eaa0a0db36812fba9d161d6e75eb279211fc"
+     "size": 1191112,
+     "sha256": "249463291b0e1f26514716976c11ede12347ebae61e601be26e0d9c609bba657"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_islefall.so",
-     "size": 263460,
-     "sha256": "8c9685319927163b1a5343d9eddaa9bedd56679e9a0ca9f3a9f0a8b98d5f62e3"
+     "size": 1181788,
+     "sha256": "c574c2a649821d44a96b42aa65ae316e2ed74c6f7117c34fa4e000f742bce5eb"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_islefall.so",
-     "size": 302072,
-     "sha256": "c769f15aa576248cdbb81265e81710e0dda75d4e56add0bac9f4ee491d1d53ca"
+     "size": 1236656,
+     "sha256": "02dd97e0e087916fb12b0c108e190b23a24100db262326159fdb15d564e53bf4"
     }
    }
   },

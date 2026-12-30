@@ -1,0 +1,8 @@
+sheet assets/eye.png
+tile 24 18
+clips 1
+clip fly 1 8 0 0 4
+f 0 90 -
+f 1 90 -
+f 2 90 -
+f 3 90 -

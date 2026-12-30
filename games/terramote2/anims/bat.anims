@@ -1,0 +1,8 @@
+sheet assets/bat.png
+tile 20 14
+clips 1
+clip fly 1 9 0 0 4
+f 0 60 -
+f 2 45 -
+f 1 60 -
+f 2 45 -

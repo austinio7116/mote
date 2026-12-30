@@ -1,0 +1,29 @@
+sheet assets/player.png
+tile 12 16
+clips 7
+clip idle 1 2 0 0 6
+f 0 700 -
+f 9 700 -
+f 0 700 -
+f 9 600 -
+f 10 120 -
+f 0 500 -
+clip walk 1 10 0 0 6
+f 1 65 -
+f 11 65 -
+f 2 65 -
+f 3 65 -
+f 12 65 -
+f 4 65 -
+clip jump 1 8 0 0 1
+f 5 200 -
+clip swing 0 12 0 0 3
+f 6 50 -
+f 14 50 -
+f 7 100 -
+clip hurt 0 8 0 0 1
+f 8 220 -
+clip fall 1 8 0 0 1
+f 13 200 -
+clip aimbow 0 8 0 0 1
+f 15 200 -

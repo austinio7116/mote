@@ -1,33 +1,9 @@
 #!/usr/bin/env python3
-"""Islefall: the item icons for the pockets (icons.png, fifteen 14x9 cells) and the title lettering candidates."""
+"""Islefall: the title lettering candidates."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); MOTE = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
-ART = {   # W white body, G grey, B brown, R red, C cyan, O orange, N green
- 0: ["..GGGGG.......", ".GGRRGGGG.....", "....BB..GG....", "....BB...G....", "....BB........", "....BB........", "....BB........", "....BB........", ".............."],
- 1: ["..............", "...WWWWWWWW...", "...WWWWWWWG...", "...GWWWWW.....", "...BB.G.......", "...BB.........", "..BB..........", "..............", ".............."],
- 2: ["..............", "..WWWWWWW.....", ".WWWWWWWWWWGG.", ".WWWWWWWW.....", "..BB..OO......", "..BB..OO......", "......OO......", "......OO......", ".............."],
- 3: ["......CC......", ".....CCCC.....", "BBWWWWWWWWGGGG", "BBBWWWWWWWGG..", "BB.BB.GG......", "...BB..GG.....", ".......GG.....", "..............", ".............."],
- 4: ["..............", "..............", "BBGWWWWWWWWWWW", "BBBGWWWWWWWWWW", "BB.BB.BBBB....", "...B..........", "..............", "..............", ".............."],
- 5: ["...GCCCCC.....", "....G..G......", "NNNNNNNNGGGGGG", "NNNNNNNN......", "N..BB.G.......", "...BB.........", "..............", "..............", ".............."],
- 6: ["..............", "O.WWWWWWWW.OO.", "OOWWWWWWWWOOO.", "OOWWWWWWWWOOO.", "O.WWWWWWWW.OO.", "....BB..B.....", "....BB........", "..............", ".............."],
- 7: ["..............", "..GWWWWWWWWWW.", "..WGGWWWWWWWW.", "..WGGWG.......", "..BB.G........", ".BBB..........", ".BB...........", "..............", ".............."],
- 8: ["......RR......", ".....RRRR.....", "WWWWWWWWWGGGGG", "WWWWWWWWWGG...", "WWGGWBB.......", "..GG.BB.......", "..GG..........", "..............", ".............."],
- 9: ["..............", "NNNNNNNNN.....", "NNNNNNNNNGGGGG", "NN.NNNNNN...G.", "...BBOOO....G.", "...B.OOO......", ".....OOO......", "..............", ".............."],
- 10: [".......GG.....", "........GG....", "...RRRRRRRRRR.", "BBBBBBBBBWG...", "BB.BBBBBBWG...", "....BB..GG....", ".......GG.....", "..............", ".............."],
- 13: ["......OO......", ".....GGGO.....", "......G..O....", "....NNNNN.....", "...NNWNNNN....", "...NNNNNNN....", "...NNNNNNN....", "....NNNNN.....", ".............."],
- 14: ["......OO......", ".....OOOO.....", "....OOOOOO....", "......OO......", "......OO......", "..CCCCCCCCCC..", ".CCCCCCCCCCCC.", ".GGGGGGGGGGGG.", ".............."],
- 11: ["....GGGG......", "..WWWWWWWW....", "..WWWRRWWW....", "..WRRRRRRW....", "..WRRRRRRW....", "..WWWRRWWW....", "..WWWWWWWW....", "..............", ".............."],
- 12: ["......WW......", "......WW......", ".....CCCC.....", "....CCCCCC....", "....CWCCCC....", "....CWCCCC....", "....CCCCCC....", ".....CCCC.....", ".............."] }
-K = {'W': (244, 246, 250), 'G': (140, 150, 170), 'B': (176, 112, 66), 'R': (240, 70, 64), 'C': (90, 200, 255), 'O': (255, 146, 40), 'N': (110, 200, 100)}
-def icons():
-    im = Image.new('RGBA', (14 * 15, 9), (0, 0, 0, 0))
-    for i, rows in ART.items():
-        for y, r in enumerate(rows):
-            for x, c in enumerate(r):
-                if c in K: im.putpixel((i * 14 + x, y), (*K[c], 255))
-    im.save(os.path.join(HERE, 'icons.png'))
 S = 6; W, H = 124, 34
 def logo(name, font, top, bot, edge, tilt=0.0, edge2=None):
     f = ImageFont.truetype(font, 30 * S); im = Image.new('L', (W * S * 2, H * S * 2), 0); d = ImageDraw.Draw(im); x = 0
@@ -44,6 +20,6 @@ def logo(name, font, top, bot, edge, tilt=0.0, edge2=None):
     yy = np.clip((np.arange(H * S) - oy) / a.shape[0], 0, 1)[:, None, None]; col = np.array(top) * (1 - yy) + np.array(bot) * yy; col = np.broadcast_to(col, (H * S, W * S, 3)).copy(); hi = m & ~np.roll(m, 2 * S, 0); col[hi] = 255
     out[m, :3] = col[m]; out[m, 3] = 255; q = np.array(Image.fromarray(out, 'RGBA').resize((W, H), Image.LANCZOS)); q[..., 3] = np.where(q[..., 3] > 120, 255, 0); Image.fromarray(q, 'RGBA').save(os.path.join(HERE, name + '.png'))
 if __name__ == '__main__':
-    icons(); B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+    B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     logo('logo_a', B, (255, 240, 130), (255, 150, 40), (110, 40, 20), 0.12, (255, 255, 255)); logo('logo_b', os.path.join(MOTE, 'assets/ui-font/Audiowide.ttf'), (255, 255, 255), (130, 220, 255), (20, 60, 130), 0.0)
     logo('logo_c', B, (255, 255, 255), (255, 214, 90), (30, 110, 200), 0.0, (14, 40, 90)); print('art written')

@@ -1,0 +1,8 @@
+sheet assets/wraith.png
+tile 20 22
+clips 1
+clip drift 1 4 0 0 4
+f 0 190 -
+f 1 190 -
+f 2 190 -
+f 3 190 -

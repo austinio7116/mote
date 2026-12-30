@@ -1,0 +1,8 @@
+sheet assets/eater.png
+tile 22 20
+clips 1
+clip fly 1 6 0 0 4
+f 0 160 -
+f 2 80 -
+f 1 180 -
+f 2 70 -

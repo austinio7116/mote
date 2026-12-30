@@ -80,19 +80,23 @@ uint16_t lit(uint16_t c, Vec3 n, float dist);
 #define WORLD 320.0f                     /* it lies within +-320 m */
 #define NPLACE 9
 typedef struct { const char *name; int16_t x, z; uint8_t r, kind; } Place;
-extern const Place PLACE[NPLACE];
+typedef struct { const char *name; Place p[NPLACE]; uint8_t nroad, road[12][2]; } Land;
+extern const Land LAND[3]; extern int g_land;      /* three islands: 0 autumn, 1 dusk, 2 white rock */
+#define PLACE (LAND[g_land].p)
+void land_go(int k);                                /* lay out another island (does nothing if it is this one already) */
 extern float g_place_y[NPLACE];
 void  land_init(void);
+void  land_level(float x0, float z0, float x1, float z1, float y);
 void  land_match(void);                  /* every tree back for a new match */
 void  land_view(void);
 void  land_draw(void);
-float land_h(float x, float z);
+float land_h(float x, float z); float land_light(float x, float z);
 uint16_t land_mapcol(float x, float z);  /* the colour for a map */
 float land_ray(Vec3 o, Vec3 d, float maxd);
 int   deco_near(Vec3 p, float r, Vec3 *at, int *cell, int *kind);   /* a tree or rock within reach */
 int   deco_hit(int cell, int kind);      /* chopped: returns the materials got */
 void  deco_push(Vec3 *p, float r);
-void  deco_clear(float x, float z, float r);
+void  deco_clear(float x, float z, float r); void deco_room(float x0, float z0, float x1, float z1);
 int   deco_blocks(Vec3 o, Vec3 d, float maxd);
 
 /* ------------------------------------------------------------ the building grid */
@@ -104,15 +108,15 @@ typedef struct { uint8_t cx, cz, y, kind, var, look, hp, house; uint16_t next; }
 #define MAXPIECE 2100
 extern Piece g_pc[MAXPIECE]; extern int g_npc;
 #define NHOUSE 64
-typedef struct { float x, z, w, d, y, h; uint16_t wall, roof; uint8_t floors; } House;
+typedef struct { float x, z, w, d, y, h; uint16_t wall, roof; uint8_t floors, set; } House;
 extern House g_house[NHOUSE]; extern int g_nhouse;
-void  build_match(void);
+void  build_sites(void); void  build_match(void); int build_inside(float x, float z);
 int   build_add(int kind, int cx, int cz, int y, int var, int look, int hp, int house);
 int   build_can(int kind, int cx, int cz, int y);
 void  build_draw(void);
 void  build_ghost(int kind, int cx, int cz, int y, int var, int ok);
 float build_support(Vec3 p, float feet);  /* the highest thing to stand on not above the feet; -100 none */
-float build_ceiling(Vec3 p, float feet);
+float build_ceiling(Vec3 p, float feet); int build_under(Vec3 p, float feet);
 void  build_push(Vec3 *p, float feet, float r);
 float build_ray(Vec3 o, Vec3 d, float maxd, int *piece);
 void  build_damage(int i, float dmg);
@@ -133,14 +137,15 @@ enum { IT_NONE, IT_PISTOL, IT_SMG, IT_RIFLE, IT_SHOTGUN, IT_SNIPER, IT_LAUNCHER,
 #define IT_LASTGUN IT_CROSSBOW
 #define IS_GUN(t) ((t) >= IT_PISTOL && (t) <= IT_LASTGUN)
 typedef struct { const char *name; float dmg, rate, range, spread, reload; uint8_t mag, pellets, cost, autof; } GunDef;
-extern const GunDef GUN[IT_LASTGUN + 1];
+extern const GunDef GUN[IT_LASTGUN + 1]; extern uint8_t g_parts;
+void ev_out(int gun, float dist), ev_head(void), ev_chest(void), ev_gather(int n), ev_heal(void);      /* tasks.inc: things you did */
 extern const float RARE[5]; extern const uint16_t RARECOL[5];
 typedef struct { uint8_t type, rare, n; } Item;                  /* n: rounds in the magazine, or how many */
 #define NSLOT 4
 /* ------------------------------------------------------------ people */
 #define NACT 24
 #define NOUTFIT 12
-typedef struct { const char *name; uint8_t head, fem; uint16_t top, pants, hat, skin; } Outfit;
+typedef struct { const char *name; uint8_t cut; uint16_t coat, scarf; } Outfit;
 extern const Outfit OUTFIT[NOUTFIT];
 enum { A_PLANE, A_FALL, A_GLIDE, A_GROUND, A_OUT };
 typedef struct {
@@ -153,23 +158,22 @@ typedef struct {
     uint8_t burst; Vec3 baim;                                      /* the rest of a burst */
     int8_t target; float focus;                                    /* who it is locked on to, and how well (0..1) */
     /* a bot */
-    uint8_t mode, dropat; float think, skill, react, strafe, stuck, heard; Vec3 goal; int8_t foe;
+    uint8_t mode, dropat; float warn, think, skill, react, strafe, stuck, heard; Vec3 goal; int8_t foe;
 } Actor;
-extern Actor g_a[NACT];
+extern Actor g_a[NACT]; typedef struct { int8_t who; float t; } Threat; extern Threat g_threat[4]; extern float g_slots;
 #define ME (&g_a[0])
 void actor_spawn(int i, int outfit);
 void actor_move(Actor *a, Vec3 want, int jump, float dt);          /* want: the ground velocity wished for */
 int  actor_vault(Actor *a);                                       /* climb whatever is ahead; 1 if it could */
-void actor_draw(const Actor *a);
+void actor_draw(const Actor *a); void actor_shadows(void);
 void actor_draw_at(int outfit, Vec3 pos, float yaw, float t, int item);
 void actor_hurt(Actor *a, float dmg, int from, int head);
 Vec3 actor_eye(const Actor *a);
 Vec3 actor_chest(const Actor *a);
 Vec3 actor_muzzle(const Actor *a);
 int  actor_ray(const Actor *a, Vec3 o, Vec3 d, float maxd, float *t, int *head);
-void model_draw(const MoteModel *m, Vec3 pos, const Mat3 *b, const uint16_t *key, float scale);   /* key: top, pants, hat, skin */
 void item_draw(int type, Vec3 p, float yaw, float scale);
-int  alive_count(void);
+int  alive_count(void); int on_glass(const Actor *a); typedef struct { Vec3 p; float t, yaw; uint8_t outfit; } Fallen; extern Fallen g_fallen[6]; void fallen_draw(void);
 
 /* ------------------------------------------------------------ fighting and loot */
 typedef struct { Vec3 p; Item it; float age; uint8_t on; } Loot;
@@ -224,7 +228,11 @@ void hud_map(uint16_t *fb, int x0, int y0, int size, int full);
 void hud_bigtext(uint16_t *fb, int size, int y, uint16_t col, const char *s);
 const char *actor_name(int i);
 
-enum { SX_PISTOL, SX_SMG, SX_RIFLE, SX_SHOTGUN, SX_SNIPER, SX_LAUNCH, SX_BOOM, SX_HIT, SX_CHOP, SX_BUILD, SX_JUMP, SX_PICKUP, SX_CHEST, SX_HEAL, SX_DOWN, SX_WIN, SX_WIND, SX_CLICK, SX_OK, SX_LOCK, SX_STEP, SX_WARN, SX_GLASS, SX_BOW, SX_N };
+#include "sounds.h"
 void sfx(int id, float vol);
 void sfx_at(int id, Vec3 p, float vol);
+void sfx_in(int id, float vol, float semi, float wait);      /* at your ear, after a while */
+void sfx_quiet(void);
+int step_sound(const Actor *a);
+GunDef gun_of(const Actor *a, int t);              /* a weapon as this one holds it, with the parts taken */
 #endif

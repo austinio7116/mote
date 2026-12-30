@@ -1,0 +1,8 @@
+sheet assets/crawler.png
+tile 20 14
+clips 1
+clip walk 1 9 0 0 4
+f 0 75 -
+f 1 75 -
+f 2 75 -
+f 3 75 -

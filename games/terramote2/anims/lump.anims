@@ -1,0 +1,8 @@
+sheet assets/lump.png
+tile 24 24
+clips 1
+clip crawl 1 16 0 0 4
+f 0 55 -
+f 1 55 -
+f 2 55 -
+f 3 55 -
