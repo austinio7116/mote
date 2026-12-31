@@ -1,0 +1,16 @@
+# A slow game that stays on the ground: no dashes in the air, no strings by pressing A again, a button to guard.
+# Every line may be left out. All words are explained in src/kit/README.md.
+gravity       0.30
+steer         0           # a jump cannot be bent
+half          160         # half the width of the stage
+apart         100         # the farthest two fighters can be from each other
+air_jumps     0
+air_dashes    0
+air_guard     0
+guard_button  1           # hold LB to guard, press LEFT or RIGHT twice to dash
+chains        0           # no A A A
+seconds       60
+rounds        2
+
+light  stun 15  guard 11  push 1.8  stop 6   damage 45
+heavy  stun 21  guard 16  push 3.0  stop 10  damage 90

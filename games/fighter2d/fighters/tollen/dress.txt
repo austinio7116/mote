@@ -1,0 +1,12 @@
+# the second dress: this colour becomes that one
+dress   #2a1440 #0c3048
+dress   #44205e #145068
+dress   #6a2f84 #207c8c
+dress   #9048a4 #48a8ac
+dress   #200f34 #082438
+dress   #33184a #103c50
+dress   #4a2264 #185c6c
+dress   #5a1c30 #4a3010
+dress   #8a2c3a #7c5418
+dress   #c04a40 #b88428
+dress   #de6e4c #dcb050

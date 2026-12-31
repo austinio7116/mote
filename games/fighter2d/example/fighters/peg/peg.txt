@@ -1,0 +1,116 @@
+# Peg, a wooden drawing figure. Copy this folder, rename it and this file, and draw over the pictures in pics.
+# A drawing faces right. The feet are at "origin". The empty rest is cut away, so all drawings can have the same size.
+fighter Peg
+health  1000
+walk    1.2 0.9           # forward, back: pixels a step (sixty steps are one second)
+jump    5.6 1.4           # up, sideways
+dash    3.4 0
+body    20 54 38          # width, height, height when crouching: what the other cannot walk through
+origin  46 84             # the place between the feet in every PNG
+
+# the colours of the second player: old, new
+dress #5e1f3c #1e3560
+dress #96284a #2a5590
+dress #d8404c #3a86d0
+dress #f2785c #7cc4f0
+
+# drawing*steps. "loop" starts again at the end. Rows that are missing borrow another one (see README.md)
+anim idle      idle1*16 idle2*16 loop
+anim walk      walk1*7 walk2*7 walk3*7 walk4*7 loop
+anim back      walk4*8 walk3*8 walk2*8 walk1*8 loop
+anim crouch    crouch*9
+anim rise      jump*9
+anim fall      fall*9
+anim guard     guard*9
+anim guardlow  guardlow*9
+anim hurt      hurt*9
+anim hurtlow   hurtlow*9
+anim fly       hurt*4 fly*30
+anim down      down*9
+anim getup     getup*10 crouch*6
+anim win       idle1*10 win*9
+anim lose      down*9
+
+# frames: before the blow | the blow | after it.   hit: left, top, width, height from the feet, facing right
+move punch "Punch"
+  input   A
+  frames  punch1*4 | punch2*3 | punch1*8
+  hit     4 -52 34 14
+  cancel  hit: special super   guard: special
+
+move kick "Kick"
+  input   B
+  frames  kick1*8 | kick2*4 | kick1*12
+  hit     4 -44 48 20
+  counter stagger push 1.5            # a blow into a blow leaves him reeling
+  cancel  hit: special super
+
+move low "Low Punch"
+  input   DOWN A
+  frames  low1*5 | low2*3 | low1*8
+  hit     4 -34 34 14
+  cancel  hit: special
+
+move sweep "Sweep"
+  input   DOWN B
+  frames  sweep1*9 | sweep2*4 | sweep1*16
+  hit     4 -16 48 16
+  guard   low                         # only guarded when crouching
+  ground  knock 1.4 -2.6
+
+move jump_kick "Jump Kick"
+  input   AIR B
+  frames  air1*6 | air2*10 | air1*6
+  hit     0 -44 38 34
+  guard   high                        # only guarded when standing
+
+move rise "Rising Fist"
+  input   DOWN RB
+  frames  rise1*5 | rise2*12 | fall*16
+  hit     -2 -92 34 62
+  damage  120
+  safe    1-6                         # nothing hits him in these steps
+  ground  launch 1.0 -4.6
+  at 5    speed 0.9 -4.6
+  land    18
+
+shot spark
+  frames  spark1*4 spark2*4
+  speed   2.6 0
+  from    26 -46
+  hit     -7 -7 14 14
+  damage  60
+
+move spark "Spark"
+  input   RB
+  frames  shot1*14 | shot2*4 | shot2*20
+  at 14   shot spark
+
+move throw "Throw"
+  input   LB+A
+  frames  throw1*5 | throw1*3 | throw2*24 idle2*10
+  hit     2 -50 24 30
+  guard   none
+  damage  10
+  hold    22                          # keeps him for so many steps, then the next hit follows
+  hit     -60 -70 110 70 steps 22-26
+  guard   none
+  damage  110
+  ground  knock -2.4 -3.4             # over the shoulder, behind him
+
+move storm "Hundred Splinters"
+  input   LB+RB
+  cost    100                         # one of the three parts of a full bar
+  frames  shot1*10 | punch2*6 kick2*6 punch2*6 kick2*6 punch2*6 kick2*8 | kick1*20
+  safe    1-12
+  at 5    freeze 30
+  at 10   speed 4.0 0
+  hit     0 -60 52 60 steps 11-40
+  every   6
+  damage  35
+  stop    3
+  ground  flinch stun 24 push 0.4
+  hit     0 -60 56 60 steps 42-48
+  strength heavy
+  damage  140
+  ground  knock 3.0 -4.4 wall

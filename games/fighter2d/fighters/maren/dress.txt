@@ -1,0 +1,21 @@
+# the second dress: this colour becomes that one (blue overalls, copper hair, a claw painted with red lead)
+dress   #6c2030 #1a2c50
+dress   #b04038 #285a80
+dress   #e87048 #3c8cac
+dress   #ffa870 #7cc8d4
+dress   #541a2c #162444
+dress   #883034 #20466a
+dress   #b85040 #2e6c8c
+dress   #d87858 #569cb0
+dress   #8a5220 #5a1c28
+dress   #d8963c #9c3828
+dress   #ffd668 #dc6438
+dress   #fff0a8 #ffa868
+dress   #262a4c #401a28
+dress   #4a5480 #843038
+dress   #7c8cb4 #c05044
+dress   #b8cce0 #f09c80
+dress   #1e2242 #321622
+dress   #363e68 #642834
+dress   #58668e #94403e
+dress   #8496bc #c87864

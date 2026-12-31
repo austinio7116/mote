@@ -1,0 +1,308 @@
+# Corvane, the dancer in the living coat: the longest reach of all, thin, glides
+fighter Corvane
+health  1120
+weight  98
+walk    1.5 1.35         # forward, back
+jump    4.7 1.8           # up, sideways
+dash    3.5 3.9           # on the ground, in the air
+glide   0.65              # UP held while falling: he sinks this slowly
+body    34 60 40          # width, height, height when crouching
+figure  figure.txt        # drawn live from curves
+include dress.txt
+include boxes.txt
+
+anim idle      idle1*8 idle2*8 idle3*8 idle4*8 idle5*8 idle6*8 loop
+anim walk      walk1*5 walk2*5 walk3*5 walk4*5 walk5*5 walk6*5 walk7*5 walk8*5 loop
+anim back      walk8*5 walk7*5 walk6*5 walk5*5 walk4*5 walk3*5 walk2*5 walk1*5 loop
+anim crouch    crouch1*3 crouch2*9
+anim jump      jump1*4
+anim rise      rise1*8 rise2*30
+anim fall      fall1*14 fall2*30
+anim glide     glide1*16 glide2*16 loop
+anim land      crouch2*3 crouch1*3
+anim dash      dash1*5 dash2*5 loop
+anim backdash  bdash1*14
+anim airdash   adash1*14
+anim airback   aback1*14
+anim guard     guard1*9
+anim guardlow  guard2*9
+anim guardair  guard3*9
+anim hurt      hurt1*9 hurt2*8
+anim hurtlow   hurtlow1*9
+anim stagger   stagger1*8 stagger2*8 loop
+anim crumple   hurt3*8 crumple1*14 crumple2*20
+anim fly       fly1*6 fly2*20
+anim tumble    fly2*10 tumble1*20
+anim down      down1*9
+anim getup     sit1*6 getup1*6 crouch1*6
+anim held      held1*9
+anim intro     intro1*44 intro2*18 idle1*9
+anim win       intro2*16 win1*22 win2*60
+anim super     idle1*3 cur1*40      # the large picture: from the first pose into the last
+anim lose      lose1*9
+
+move jab "Quick Quill"
+  input   A
+  frames  jab1*5 | jab2*3 | jab3*6 jab1*4
+  hit     8 -56 34 14
+  damage  24
+  cancel  hit: heavy special super   guard: heavy special super
+  at 4    sound swing
+
+move jab2 "Second Bow"
+  input   A
+  after   jab
+  frames  bow1*7 | bow2*2 bow2f*2 | bow2f*4 bow3*9
+  hit     4 -58 46 28
+  damage  34
+  cancel  hit: heavy special super   guard: special super
+  at 3    speed 2.4 0
+  at 6    sound cut
+
+move low "Low Quill"
+  input   DOWN A
+  frames  low1*5 | low2*3 | low3*6 low1*5
+  hit     8 -30 34 14
+  guard   ground
+  damage  22
+  cancel  hit: heavy special super   guard: special super
+  at 4    sound swing
+
+move fan "The Fan"
+  input   B
+  frames  fan1*10 | fan2*3 fan2f*2 | fan2f*7 fan3*8
+  hit     8 -66 54 46
+  damage  60
+  ground  flinch stun 26 push 3.2
+  counter stagger push 3
+  cancel  hit: special super   guard: special super
+  at 7    speed 1.6 0
+  at 9    sound cut_big
+
+move curtain "Falling Curtain"
+  input   TOWARD B
+  frames  cur1*15 | cur2*3 cur2f*2 | cur2f*8 cur3*8
+  hit     6 -72 48 70
+  guard   high                        # must be guarded standing
+  damage  62
+  crouch  stagger stun 34 push 1
+  air     knock 1.2 4.0 floor
+  at 10   speed 2.4 0
+  cancel  hit: special super
+  at 14   sound cut_big
+
+move ovation "Ovation"
+  input   DOWN B
+  frames  ova1*9 | ova2*3 ova2f*2 | ova2f*6 ova3*6 crouch1*4
+  hit     2 -96 44 82
+  damage  52
+  ground  launch 0.8 -5.0
+  air     launch 0.8 -4.2
+  counter launch 0.8 -5.4
+  cancel  hit: jump special super   guard: special
+  at 8    sound cut
+
+move step "Long Step"
+  input   AWAY B
+  frames  step1*9 | step2*3 step2f*2 | step2f*6 step3*5 crouch1*3
+  hit     4 -16 44 16
+  guard   low                         # must be guarded crouching
+  damage  48
+  ground  knock 1.2 -2.4
+  air     knock 1.2 -2.6
+  cancel  hit: special super   guard: special
+  at 8    sound swing_big
+
+move air_a "Air Quill"
+  input   AIR A
+  frames  aira1*5 | aira2*4 | aira1*8
+  hit     6 -48 36 30
+  guard   high
+  damage  24
+  ground  flinch stun 17 push 1.4
+  air     launch 0.9 -2.9
+  cancel  hit: heavy special super   guard: heavy special
+  at 4    sound swing
+
+move air_b "Air Fan"
+  input   AIR B
+  frames  airb1*10 | airb2*3 airb2f*2 | airb2f*10
+  hit     4 -58 52 52
+  guard   high
+  damage  56
+  ground  flinch stun 23 push 2
+  air     launch 1.8 -3.0
+  cancel  hit: special super jump   guard: special
+  at 9    sound cut_big
+
+move beat "Wingbeat"                  # strikes what is below him and lifts him up again
+  input   AIR DOWN B
+  frames  beat1*9 | beat2*3 beat2f*3 | beat2f*5 take3*9
+  hit     -30 -34 62 44
+  guard   high
+  damage  46
+  ground  flinch stun 24 push 1.2
+  air     knock 0.8 4.4 floor
+  cancel  hit: special super
+  at 8    sound wind
+  at 10   speed 0.4 -3.0
+
+shot quill
+  frames  ret3*4
+  life    120
+  speed   3.0 0
+  from    30 -42
+  turn    26                          # here it turns round and flies back to him
+  hits    2
+  hit     -9 -9 18 18
+  damage  26
+  ground  flinch stun 22 push 1.6
+  air     launch 0.8 -3.0
+
+move feather "Returning Feather"
+  input   RB
+  frames  ret1*13 | ret2*2 | ret2*10 ret3*14
+  at 13   shot quill
+  at 13   sound cut
+  cancel  hit: super
+
+move waltz "Waltz"
+  input   TOWARD RB
+  frames  wz1*9 | wz2*4 wz3*6 wz2*4 wz3*6 wz4*3 wz4f*2 | wz4f*8 fan3*16
+  hit     4 -60 50 40 steps 10-12
+  damage  25
+  ground  flinch stun 24 push 1
+  air     launch 1.8 -2.6
+  hit     4 -60 50 40 steps 20-22
+  damage  25
+  ground  flinch stun 24 push 1
+  air     launch 1.8 -2.6
+  hit     4 -64 52 48 steps 30-33
+  damage  52
+  strength heavy
+  ground  launch 2.6 -3.2 wall
+  air     launch 2.6 -3.0 wall
+  at 6    speed 3.2 0
+  at 9    sound cut
+  at 15   speed 2.8 0
+  at 19   sound cut
+  at 27   speed 2.2 0
+  at 29   sound cut_big
+  cancel  hit: super
+
+move wing "Take Wing"
+  input   DOWN RB
+  frames  ova1*6 | take2*4 take2*4 | take3*24
+  safe    1-8                         # nothing can hit these steps
+  hit     -26 -72 58 64
+  damage  64
+  strength heavy
+  ground  launch 1.2 -4.8
+  air     launch 1.2 -4.2
+  land    14
+  at 6    speed 0.6 -5.6
+  at 6    sound wind
+  cancel  hit: super
+
+move exit "Exit"
+  input   AWAY RB
+  frames  exit1*14 | fan2*3 fan2f*2 | fan2f*8 fan3*9
+  safe    2-10
+  hit     8 -66 54 46
+  damage  66
+  ground  stagger stun 36 push 2
+  air     launch 2.2 -3.0 wall
+  at 1    speed -4.0 0
+  at 12   speed 2.6 0
+  at 2    sound wind
+  at 13   sound cut_big
+  cancel  hit: super
+
+move stoop "Stoop"
+  input   AIR RB
+  frames  stoop1*12 | stoop2*26 | crouch2*5
+  hit     0 -44 36 40
+  guard   high
+  damage  58
+  ground  flinch stun 26 push 1.4
+  air     knock 1.4 4.4 floor
+  hover   1-12
+  at 1    speed 0 0
+  at 12   speed 3.6 5.4
+  at 12   sound wind
+  land    11
+  cancel  hit: super jump
+
+shot quill_low
+  frames  ret3*4
+  life    120
+  speed   3.6 0
+  from    30 -26
+  turn    26
+  hits    2
+  hit     -9 -9 18 18
+  damage  26
+  ground  flinch stun 22 push 1.6
+  air     launch 0.8 -3.0
+
+move two "Two Feathers"               # one high, one low
+  input   DOWN TOWARD A
+  frames  two1*14 | two2*2 | two2*12 ret3*14
+  at 14   shot quill
+  at 15   shot quill_low
+  at 14   sound cut
+  cancel  hit: super
+
+move throw "Dance Partner"
+  input   LB+A
+  frames  thr1*5 | thr1*3 | thr2*12 thr3*8 thr4*14 crouch1*6
+  hit     2 -50 28 30
+  guard   none
+  damage  5
+  hold    40                          # keeps the other this many steps, then the next hit follows
+  hit     -40 -60 90 60 steps 26-29
+  guard   none
+  damage  88
+  strength heavy
+  ground  knock 2.4 -3.8
+  at 25   sound cut_big
+
+move last_dance "Last Dance"
+  input   LB+RB
+  cost    100
+  frames  ld1*9 | ld2*8 ld3*7 ld5*6 ld4*7 ld5*6 ld3*7 ld5*6 ld4*7 ld6*14 ld7*4 ld7f*4 | ld7f*12 ld8*26
+  safe    1-15
+  miss    19 82                       # nothing hit: no dance
+  at 4    freeze 50
+  at 5    sound super
+  at 8    speed 6.6 0
+  at 8    sound wind
+  at 8    effect rush -8 -36
+  hit     0 -60 54 50 steps 10-17
+  damage  30
+  stop    8
+  ground  pin 44 -8
+  air     pin 44 -8
+  hit     0 -110 74 110 steps 19-62   # the dance: a cut every six steps
+  every   6
+  damage  21
+  stop    3
+  ground  pin 44 -12
+  air     pin 44 -12
+  hit     0 -110 74 110 steps 64-66
+  damage  16
+  stop    4
+  ground  launch 0 -3.4
+  air     launch 0 -3.4
+  hit     0 -120 74 120 steps 78-83   # the last cut
+  strength huge
+  damage  160
+  stop    30
+  ground  knock 3.0 -5.6 wall
+  air     knock 3.0 -5.6 wall
+  at 18   sound cut
+  at 30   sound cut
+  at 43   sound cut
+  at 56   sound cut
+  at 70   sound wind
+  at 77   sound cut_big

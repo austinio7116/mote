@@ -1,0 +1,297 @@
+# Sorrel, the sky courier: quick kicks, lives in the air
+fighter Sorrel
+health  1020
+weight  95
+walk    1.6 1.3           # forward, back
+jump    4.6 1.9           # up, sideways
+dash    3.8 4.4           # on the ground, in the air
+body    36 56 38          # width, height, height when crouching
+figure  figure.txt        # drawn live from curves; "pics FOLDER" would take PNG files
+include dress.txt
+include boxes.txt
+
+anim idle      idle1*7 idle2*7 idle3*7 idle4*7 idle5*7 idle6*7 loop
+anim walk      walk1*4 walk2*4 walk3*4 walk4*4 walk5*4 walk6*4 walk7*4 walk8*4 loop
+anim back      walk8*5 walk7*5 walk6*5 walk5*5 walk4*5 walk3*5 walk2*5 walk1*5 loop
+anim crouch    crouch1*3 crouch2*9
+anim jump      jump1*4
+anim rise      rise1*8 rise2*30
+anim fall      fall1*14 fall2*30
+anim land      crouch2*3 crouch1*3
+anim dash      dash1*4 dash2*4 loop
+anim backdash  bdash1*14
+anim airdash   adash1*14
+anim airback   aback1*14
+anim guard     guard1*9
+anim guardlow  guard2*9
+anim guardair  guard3*9
+anim hurt      hurt1*9 hurt2*8
+anim hurtlow   hurtlow1*9
+anim stagger   stagger1*8 stagger2*8 loop
+anim crumple   hurt3*8 crumple1*14 crumple2*20
+anim fly       fly1*6 fly2*20
+anim tumble    fly2*10 tumble1*20
+anim down      down1*9
+anim getup     sit1*6 getup1*7 crouch1*6
+anim held      held1*9
+anim intro     intro1*60 intro2*8 idle1*9
+anim win       win1*8 win2*8 loop
+anim super     jab1*3 cross2*40      # the large picture: from the first pose into the last
+anim lose      lose1*9
+
+move jab "Quick Hand"
+  input   A
+  frames  jab1*4 | jab2*3 | jab3*5 jab1*4
+  hit     4 -52 30 14
+  damage  25
+  cancel  hit: heavy special super   guard: heavy special super
+  at 3    sound swing
+
+move jab2 "One Two"
+  input   A
+  after   jab
+  frames  cross1*5 | cross2*3 | cross3*6 cross1*4
+  hit     4 -52 36 14
+  damage  30
+  cancel  hit: heavy special super   guard: heavy special super
+  at 2    speed 2.4 0
+  at 4    sound swing
+
+move jab3 "Heel Turn"
+  input   A
+  after   jab2
+  frames  heel1*6 | heel2*2 heel2f*2 | heel2f*4 heel1*8
+  hit     4 -62 44 26
+  strength heavy
+  damage  45
+  ground  flinch stun 24 push 2.4
+  cancel  hit: special super jump   guard: special super
+  at 3    speed 2.8 0
+  at 5    sound swing_big
+
+move low "Low Touch"
+  input   DOWN A
+  frames  low1*4 | low2*3 | low3*5 low1*4
+  hit     4 -32 33 14
+  guard   ground
+  damage  22
+  cancel  hit: light heavy special super   guard: heavy special super
+  at 3    sound swing
+
+move kick "Side Kick"
+  input   B
+  frames  coil1*8 | kick2*3 kick2f*1 | kick2f*5 coil1*9
+  hit     4 -54 46 24
+  counter stagger push 2
+  cancel  hit: special super jump   guard: special super
+  at 5    speed 1.8 0
+  at 7    sound swing_big
+
+move axe "Falling Heel"
+  input   TOWARD B
+  frames  coil1*6 axe1*12 | axe2*3 axe2f*1 | axe2f*6 crouch1*8
+  hit     6 -62 40 58
+  guard   high                        # must be guarded standing
+  crouch  stagger stun 34 push 1
+  at 5    speed 2.4 0
+  cancel  hit: special super
+  at 18   sound swing_big
+
+move up "Skylark"
+  input   DOWN B
+  frames  rise_1*7 | rise_2*3 rise_2f*2 | rise_2f*5 rise_3*5 crouch1*6
+  hit     2 -86 40 72
+  ground  launch 0.7 -4.9
+  air     launch 0.7 -4.2
+  counter launch 0.7 -5.3
+  cancel  hit: jump special super   guard: special
+  at 6    sound swing_big
+
+move sweep "Low Sweep"
+  input   AWAY B
+  frames  sweep1*8 | sweep2*3 sweep2f*1 | sweep2f*6 sweep3*5 crouch1*6
+  hit     4 -16 46 16
+  guard   low                         # must be guarded crouching
+  ground  knock 1.2 -2.4
+  air     knock 1.2 -2.6
+  cancel  guard: special   hit: special super
+  at 7    sound swing
+
+move air_a "Air Hand"
+  input   AIR A
+  frames  aira1*4 | aira2*4 | aira1*8
+  hit     2 -52 34 32
+  guard   high
+  damage  24
+  ground  flinch stun 17 push 1.4
+  air     launch 0.9 -2.9
+  cancel  hit: light heavy special super   guard: heavy special
+  at 3    sound swing
+
+move air_a2 "Air Two"
+  input   AIR A
+  after   air_a
+  frames  airk1*4 | aira2*4 | aira1*9
+  hit     2 -52 36 32
+  guard   high
+  damage  26
+  air     launch 0.9 -3.0
+  cancel  hit: heavy special super   guard: heavy special
+  at 2    speed 1.6 -1.0
+  at 3    sound swing
+
+move air_b "Air Kick"
+  input   AIR B
+  frames  airk1*6 | airk2*3 airk2f*2 | airk2f*4 airk1*6
+  hit     2 -58 44 36
+  guard   high
+  ground  flinch stun 23 push 1.8
+  air     launch 1.4 -3.2
+  cancel  hit: special super jump   guard: special
+  at 5    sound swing_big
+
+move air_slam "Send Down"
+  input   AIR DOWN B
+  frames  slam1*9 | slam2*3 slam2f*2 | slam2f*6 airk1*6
+  hit     0 -64 42 66
+  guard   high
+  air     knock 1.4 4.5 floor
+  ground  flinch stun 24 push 1.6
+  cancel  hit: special super
+  at 8    sound swing_big
+
+shot gust
+  frames  shot3*4
+  life    60
+  speed   3.4 0
+  from    22 -34
+  hit     -8 -9 16 18
+  damage  40
+  ground  flinch stun 20 push 2.4
+  air     launch 1.4 -3.0
+
+move gust "Gust"
+  input   RB
+  frames  shot1*10 | shot2*2 | shot2*12 shot3*12
+  at 10   shot gust
+  at 10   sound wind
+  cancel  hit: super
+
+move rush "Express"
+  input   TOWARD RB
+  frames  charge1*7 | flash1*12 | charge3*8 crouch1*8
+  hit     2 -56 46 34
+  damage  70
+  ground  launch 3.0 -3.0 wall
+  air     launch 3.0 -2.8 wall
+  at 6    speed 5.2 0
+  at 7    sound wind
+  at 7    effect rush -8 -36
+  cancel  hit: super   guard: super
+
+move riser "Updraft"
+  input   DOWN RB
+  frames  rise_1*5 | spin1*3 spin2*3 spin3*3 spin4*3 spin1*3 | rise2*16
+  safe    1-7                         # nothing can hit these steps
+  hit     -4 -70 46 60 steps 6-11
+  damage  45
+  ground  launch 1.0 -5.4
+  air     launch 1.0 -4.6
+  hit     -4 -70 46 60 steps 14-20
+  damage  45
+  air     launch 1.4 -4.2
+  land    16
+  at 5    speed 0.9 -5.4
+  at 5    sound wind
+  cancel  hit: super
+
+move back_kick "Return to Sender"
+  input   AWAY RB
+  frames  bdash1*9 | kick2*3 kick2f*1 | kick2f*7 coil1*8
+  hit     4 -54 50 26
+  damage  75
+  ground  crumple
+  air     launch 2.8 -3.2 wall
+  safe    3-8
+  at 1    speed -4.4 0
+  at 9    speed 5.0 0
+  at 8    sound swing_big
+  cancel  hit: super
+
+move dive "Dive"
+  input   AIR RB
+  frames  slam1*8 | dive1*24 | crouch2*4
+  hit     -2 -34 38 36
+  guard   high
+  ground  flinch stun 26 push 1
+  air     launch 1.0 -2.4
+  hover   1-8
+  at 1    speed 0 0
+  at 8    speed 4.2 4.8
+  at 8    sound wind
+  land    9
+  cancel  hit: super jump
+
+move storm_gust "Great Gust"          # the same shot, stronger, for DOWN, TOWARD, A one after another
+  input   DOWN TOWARD A
+  frames  burst1*12 | shot2*2 | shot2*14 shot3*12
+  at 6    shot gust
+  at 12   shot gust
+  at 12   sound wind
+  cancel  hit: super
+
+move throw "Parcel Toss"
+  input   LB+A
+  frames  throw1*5 | throw1*3 | throw2*14 throw3*10 throw4*8 crouch1*8
+  hit     2 -50 26 30
+  guard   none
+  damage  5
+  hold    40                          # keeps the other this many steps, then the next hit follows
+  hit     0 -60 40 60 steps 34-36
+  guard   none
+  damage  90
+  strength heavy
+  ground  knock 3.0 -3.4
+  at 33   sound swing_big
+
+move storm "Thousand Deliveries"
+  input   LB+RB
+  cost    100
+  frames  burst1*8 | flash1*7 st1*5 st2*5 st3*5 st4*5 st2*5 st1*5 st3*5 st4*5 st1*5 st2*5 st4*5 st3*5 last1*11 last2*4 | last2f*14 crouch2*5 crouch1*10
+  safe    1-14
+  miss    17 101                      # nothing hit: no storm
+  at 4    freeze 50
+  at 5    sound super
+  at 7    speed 7.0 0
+  at 8    sound wind
+  at 8    effect rush -8 -36
+  hit     0 -60 46 50 steps 9-15
+  damage  30
+  stop    8
+  ground  pin 47 -8
+  air     pin 47 -8
+  hit     0 -110 70 110 steps 18-73   # the storm: a boot every five steps
+  every   5
+  damage  16
+  stop    2
+  ground  pin 47 -12
+  air     pin 47 -12
+  hit     0 -110 70 110 steps 75-77   # and up, so that the last kick finds him
+  damage  20
+  stop    6
+  ground  launch 0 -3.8
+  air     launch 0 -3.8
+  hit     0 -120 64 120 steps 87-91
+  strength huge
+  damage  120
+  stop    30
+  ground  knock 2.6 -6.0 wall
+  air     knock 2.6 -6.0 wall
+  at 24   sound swing_big
+  at 34   sound swing_big
+  at 44   sound swing_big
+  at 54   sound swing_big
+  at 64   sound swing_big
+  at 78   sound wind
+  at 87   speed 1.0 -2.4
+  at 86   sound swing_big

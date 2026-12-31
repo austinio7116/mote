@@ -1,0 +1,17 @@
+# the second dress: this colour becomes that one (black coat, silver blue hair, copper legs)
+dress   #7a7fae #1c1a40
+dress   #b8b8d8 #30305c
+dress   #f8f2e6 #484c84
+dress   #ffffff #7078b0
+dress   #4a2470 #285070
+dress   #7a40a4 #4c88a8
+dress   #a868d0 #8cc8dc
+dress   #d8a4ec #d4f4f4
+dress   #241c4c #4c1c24
+dress   #3e3470 #843828
+dress   #62549c #c46038
+dress   #a094d0 #f0a064
+dress   #1e183e #3c1820
+dress   #32295a #682c28
+dress   #4c407c #984830
+dress   #7468a8 #c87850

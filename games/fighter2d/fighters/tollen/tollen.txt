@@ -1,0 +1,282 @@
+# Tollen, the bell founder: slow, wide, every blow counts
+fighter Tollen
+health  1180
+weight  112
+walk    1.0 0.8
+jump    4.4 1.6
+dash    3.0 3.4
+body    50 62 46
+figure  figure.txt        # drawn live from curves; "pics FOLDER" would take PNG files
+include dress.txt
+include boxes.txt
+
+anim idle      idle1*9 idle2*9 idle3*9 idle4*9 idle5*9 idle6*9 loop
+anim walk      walk1*6 walk2*6 walk3*6 walk4*6 walk5*6 walk6*6 walk7*6 walk8*6 loop
+anim back      walk8*7 walk7*7 walk6*7 walk5*7 walk4*7 walk3*7 walk2*7 walk1*7 loop
+anim crouch    crouch1*4 crouch2*9
+anim jump      jump1*4
+anim rise      rise1*8 rise2*30
+anim fall      fall1*14 fall2*30
+anim land      crouch2*4 crouch1*3
+anim dash      dash1*5 dash2*5 loop
+anim backdash  bdash1*14
+anim airdash   adash1*14
+anim airback   aback1*14
+anim guard     guard1*9
+anim guardlow  guard2*9
+anim guardair  guard3*9
+anim hurt      hurt1*9 hurt2*8
+anim hurtlow   hurtlow1*9
+anim stagger   stagger1*8 stagger2*8 loop
+anim crumple   hurt3*8 crumple1*14 crumple2*20
+anim fly       fly1*6 fly2*20
+anim tumble    fly2*10 tumble1*20
+anim down      down1*9
+anim getup     sit1*6 getup1*7 crouch1*6
+anim held      held1*9
+anim intro     intro1*60 intro2*8 idle1*9
+anim win       win1*8 win2*8 loop
+anim super     idle1*3 big1*40      # the large picture: from the first pose into the last
+anim lose      lose1*9
+
+move jab "Small Bell"
+  input   A
+  frames  jab1*6 | jab2*4 | jab3*7 jab1*5
+  hit     6 -58 42 18
+  damage  26
+  cancel  hit: heavy special super   guard: special super
+  at 5    sound swing
+
+move jab2 "Second Bell"
+  input   A
+  after   jab
+  frames  cross1*7 | cross2*3 cross2f*1 | cross2f*6 cross3*8
+  hit     6 -62 50 34
+  strength heavy
+  ground  flinch stun 24 push 2
+  damage  38
+  cancel  hit: special super   guard: special super
+  at 3    speed 2.6 0
+  at 6    sound swing_big
+
+move low "Knee Bell"
+  input   DOWN A
+  frames  low1*6 | low2*4 | low3*7 low1*5
+  hit     6 -34 38 24
+  guard   ground
+  damage  24
+  cancel  hit: heavy special super   guard: special super
+  at 5    sound swing
+
+move swing "Wide Swing"
+  input   B
+  frames  swing1*13 | swing2*3 swing2f*2 | swing2f*7 swing3*7 cross3*3
+  hit     4 -64 54 40
+  damage  58
+  ground  flinch stun 27 push 3
+  counter crumple
+  cancel  hit: special super   guard: special
+  at 10   speed 2.2 0
+  at 11   sound swing_big
+
+move hammer "Hammer Down"
+  input   TOWARD B
+  frames  over1*18 | over2*3 over2f*2 | over2f*10 over3*6 crouch1*5
+  hit     4 -76 54 76
+  guard   high
+  damage  68
+  ground  launch 1.0 -3.6 floor
+  crouch  crumple
+  air     knock 1.0 4.0 floor
+  cancel  hit: special super
+  armour  6-19                        # one blow does not stop him
+  at 16   sound swing_big
+  at 21   sound quake
+
+move up "Bell Tower"
+  input   DOWN B
+  frames  up1*10 | up2*3 up2f*2 | up2f*6 up3*6 up4*6
+  hit     0 -98 48 86
+  damage  54
+  ground  launch 0.6 -5.2
+  air     launch 0.6 -4.4
+  cancel  hit: jump special super   guard: special
+  at 9    sound swing_big
+
+move sweep "Low Toll"
+  input   AWAY B
+  frames  low1*10 | toll2*3 toll2f*2 | toll2f*7 low3*5 low1*5
+  hit     4 -30 56 30
+  guard   low
+  ground  knock 1.0 -2.6
+  damage  46
+  cancel  hit: special super
+  at 9    sound swing_big
+
+move air_a "Falling Bell"
+  input   AIR A
+  frames  aira1*6 | aira2*5 | aira1*9
+  hit     2 -60 50 38
+  guard   high
+  damage  24
+  ground  flinch stun 19 push 1.4
+  air     launch 0.9 -3.2
+  cancel  hit: heavy special super   guard: heavy special
+  at 5    sound swing
+
+move air_b "Both Bells"
+  input   AIR B
+  frames  airb1*9 | airb2*3 airb2f*2 | airb2f*12
+  hit     0 -76 52 72
+  guard   high
+  damage  58
+  ground  flinch stun 26 push 2
+  air     knock 1.4 4.2 floor
+  cancel  hit: special super
+  at 8    sound swing_big
+
+shot toll
+  frames  shot3*4
+  life    64
+  speed   1.8 0
+  from    30 -40
+  hits    2
+  hit     -10 -16 20 32
+  strength heavy
+  damage  20
+  ground  flinch stun 24 push 2
+  air     launch 1.0 -3.4
+
+move toll "Toll"
+  input   RB
+  frames  shot1*16 | shot2*2 | shot2*14 shot3*14
+  at 16   shot toll
+  at 16   sound bell
+  cancel  hit: super
+
+move charge "Runaway Cart"
+  input   TOWARD RB
+  frames  charge1*12 | charge2*16 | charge3*14 crouch1*6
+  hit     4 -58 50 50
+  damage  66
+  ground  launch 3.2 -3.0 wall
+  air     launch 3.2 -2.8 wall
+  armour  4-26
+  at 12   speed 4.4 0
+  at 18   speed 4.0 0
+  at 12   sound swing_big
+  at 13   effect rush -10 -36
+  cancel  hit: super
+
+move quake "Ground Bell"
+  input   DOWN RB
+  frames  over1*16 | great2*3 great2f*3 | great2f*9 over3*7 crouch1*8
+  hit     0 -16 74 16
+  guard   low
+  damage  50
+  strength huge
+  stop    12
+  ground  launch 0.6 -4.8
+  at 15   sound swing_big
+  at 17   sound quake
+  at 17   effect quake 40 0
+  cancel  hit: super
+
+move grab "Cast in Bronze"            # a throw that reaches far, for those who only guard
+  input   AWAY RB
+  frames  throw1*12 | throw1*4 | throw2*16 throw3*12 throw4*8 crouch1*12
+  hit     2 -56 40 34
+  guard   none
+  damage  4
+  hold    50
+  hit     0 -70 50 70 steps 45-47
+  guard   none
+  damage  102
+  strength huge
+  ground  knock 1.4 -4.6 floor
+  at 44   sound swing_big
+  at 45   sound quake
+
+move drop "Full Weight"
+  input   AIR RB
+  frames  airb1*10 | drop1*30 | crouch2*6
+  hit     -26 -46 62 48
+  guard   high
+  damage  62
+  ground  knock 1.6 -3.4 floor
+  air     knock 1.0 4.6 floor
+  hover   1-10
+  at 1    speed 0 0
+  at 10   speed 0.8 6.4
+  land    18
+  at 10   sound swing_big
+
+move great_toll "Great Toll"
+  input   DOWN TOWARD A
+  frames  burst1*14 | burst2*6 | burst2*16 crouch1*10
+  hit     -34 -84 72 84
+  damage  62
+  ground  launch 2.0 -4.6
+  at 14   sound bell
+  at 15   effect ring 0 -46
+  cancel  hit: super
+
+move throw "Heave"
+  input   LB+A
+  frames  throw1*6 | throw1*3 | throw2*14 throw3*12 throw4*8 crouch1*8
+  hit     4 -56 32 34
+  guard   none
+  damage  4
+  hold    44
+  hit     0 -70 50 70 steps 36-38
+  guard   none
+  damage  82
+  strength heavy
+  ground  knock 3.4 -3.8 wall
+  at 35   sound swing_big
+
+move last_bell "Midnight"
+  input   LB+RB
+  cost    100
+  frames  burst1*10 | burst2*8 swing1*8 swing2*3 swing2f*5 cross1*7 cross2*3 cross2f*4 up1*8 up2*3 up2f*9 great1*18 great2*4 | great2f*22 crouch1*10
+  safe    1-18
+  miss    19 101
+  at 5    freeze 50
+  at 6    sound super
+  hit     -62 -110 124 110 steps 11-18
+  damage  32
+  stop    10
+  ground  pin 43 -4
+  air     pin 43 -4
+  hit     0 -100 70 100 steps 27-30
+  damage  36
+  stop    9
+  ground  pin 43 -6
+  air     pin 43 -6
+  hit     0 -100 70 100 steps 42-45
+  damage  36
+  stop    9
+  ground  pin 43 -2
+  air     pin 43 -2
+  hit     -10 -110 70 110 steps 57-60
+  damage  40
+  stop    12
+  ground  launch 0.8 -5.2   # up and a little away, so that the last blow finds her in front of the bells
+  air     launch 0.8 -5.2
+  hit     -10 -120 104 120 steps 87-90
+  strength huge
+  damage  102
+  stop    30
+  ground  knock 1.8 5.0 floor
+  air     knock 1.8 5.0 floor
+  at 11   sound bell
+  at 11   effect ring 0 -46
+  at 26   sound swing_big
+  at 27   sound bell
+  at 41   sound swing_big
+  at 42   sound bell
+  at 56   sound swing_big
+  at 57   sound bell
+  at 86   sound swing_big
+  at 88   effect quake 34 0
+  at 88   sound quake

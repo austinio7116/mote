@@ -1,0 +1,49 @@
+# Where things come from
+
+- Human base body, body shapes and bone weights: MakeHuman (makehumancommunity/makehuman), assets released as CC0 1.0 (LICENSE.ASSETS.md).
+  Files used: 3dobjs/base.obj, rigs/default.mhskel, rigs/default_weights.mhw and a few shapes under targets/macrodetails. Kept outside the game in remaster_work/fighter/mh.
+- Everything else (clothes, hair, painting, arena, moves) is made by the scripts in this folder.
+- Sounds: recordings from freesound.org, every one Creative Commons 0 (checked on its own page on 30 December 2026), cut by clips.py:
+  - 118401, 7 Thump.wav by numar, https://freesound.org/s/118401/
+  - 189630, Spark by elliott.klein, https://freesound.org/s/189630/
+  - 195439, strike 3 sec.wav by Littlebrojay, https://freesound.org/s/195439/
+  - 244513, Realistic Punch by JewTwinz, https://freesound.org/s/244513/
+  - 321810, Blocking Arm With Hand by mmasonghi, https://freesound.org/s/321810/
+  - 329515, Big stereo metal hit by LPA134, https://freesound.org/s/329515/
+  - 346694, Body fall_02.wav by deleted_user_2104797, https://freesound.org/s/346694/
+  - 346917, JM_FX_Fireball 02.wav by Julien_Matthey, https://freesound.org/s/346917/
+  - 348243, PUNCH-BOXING-02.wav by newagesoup, https://freesound.org/s/348243/
+  - 369428, Small Gong_Soft Hit_RAW by cabled_mess, https://freesound.org/s/369428/
+  - 378491, arc.wav by ProtoSounds, https://freesound.org/s/378491/
+  - 380616, hard-punch.wav by Lesmash, https://freesound.org/s/380616/
+  - 389590, Swing Woosh by Jofae, https://freesound.org/s/389590/
+  - 405539, Thud1.wav by nebulasnails, https://freesound.org/s/405539/
+  - 417994, Body fall.wav by DylanTheFish, https://freesound.org/s/417994/
+  - 464673, FemaleGrunt3.wav by BranndyBottle, https://freesound.org/s/464673/
+  - 464674, FemaleGrunt2.wav by BranndyBottle, https://freesound.org/s/464674/
+  - 464675, FemaleGrunt1.wav by BranndyBottle, https://freesound.org/s/464675/
+  - 475094, thunder3.ogg by Josh74000MC, https://freesound.org/s/475094/
+  - 475135, FX - Swoosh - Low Pitch by bolkmar, https://freesound.org/s/475135/
+  - 485279, Wooden Stick Swing 1_4 by Joao_Janz, https://freesound.org/s/485279/
+  - 507131, Punch2.wav by Daleonfire, https://freesound.org/s/507131/
+  - 507466, Clean fast Swoosh.aiff by Danjocross, https://freesound.org/s/507466/
+  - 512471, Electric zap.wav by michael_grinnell, https://freesound.org/s/512471/
+  - 517744, Punch by danlucaz, https://freesound.org/s/517744/
+  - 521590, Hiking Boot Footsteps on Stone by Fission9, https://freesound.org/s/521590/
+  - 522098, Concrete SMASH by magnuswaker, https://freesound.org/s/522098/
+  - 539972, Fire Burst Flash by Za-Games, https://freesound.org/s/539972/
+  - 547209, Voice_AdultMale_PainGrunts_09.wav by MrFossy, https://freesound.org/s/547209/
+  - 577408, crdn_cinematic_heavy_drums - 14.wav by choomaque-crispydinner, https://freesound.org/s/577408/
+  - 629999, METAL BANG.wav by trexlasso, https://freesound.org/s/629999/
+  - 667271, Cloth Grab by alegemaate, https://freesound.org/s/667271/
+  - 667697, Strong_Male_Grunt1(2).wav by EvilOldScratch, https://freesound.org/s/667697/
+  - 668993, single big impact, industrial press.wav by vestibule-door, https://freesound.org/s/668993/
+  - 719636, Fast whoosh, bamboo swoosh through air, version 1 by zapsplat.com, https://freesound.org/s/719636/
+  - 719637, Fast whoosh, bamboo swoosh through air, version 2 by zapsplat.com, https://freesound.org/s/719637/
+  - 812593, Collision by qubodup, https://freesound.org/s/812593/
+  - 840321, Wooden Short Click! by Robo9418, https://freesound.org/s/840321/
+  - 844258, Sword Tap by Foxfire-, https://freesound.org/s/844258/
+  - 863709, Damage Hurt ooh! by gunpowderstudios, https://freesound.org/s/863709/
+  - 871008, Boxing Bell/Trip Gong by friendlyjoe, https://freesound.org/s/871008/
+  - 878238, UI Click Wooden by Qvantor, https://freesound.org/s/878238/
+  - 886288, Community kick by Sadiquecat, https://freesound.org/s/886288/

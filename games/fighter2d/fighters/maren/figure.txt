@@ -1,0 +1,271 @@
+# Maren, drawn live
+# made by art/rigs.py and art/moves_sun.py of the workshop; the words are explained in src/kit/README.md
+points hip chest head fE fH nE nH fK fA nK nA c p0 p1 p2 p3 sm
+angles ha 0 fha 0 nha 0 fF 0 nF 0 pel 0 ca 0 ua 0 da 0
+numbers cs .8 sx 0 sy 0 smear 0
+angles sturn 0
+numbers ssize 1 sflat 1
+flags chain gone fopen nopen front back
+spine hip chest head
+spine nH c
+spine head p0
+spine p0 p1
+spine p1 p2
+spine p2 p3
+hangs chest fH nH
+# hangs pl hair cut face neck
+# hangs j1 j2 hub
+# hangs hub cuff ch nh j1
+# hangs cuff na
+place CHEST at chest along hip chest
+place HEAD at head turn ha sway sx sy
+place HIP at hip turn pel
+place NF at nA turn nF
+place FF at fA turn fF
+place FH at fH turn fha
+place NH at nH turn nha
+place CF at nH along nE nH
+place BAN at fH along fE fH
+place CL at c turn ca size cs
+place UP in CL 2.4 -2.4 turn ua size cs
+place DN in CL 2.4 2.4 turn da size cs
+colour blond   #8a5220 #d8963c #ffd668 #fff0a8
+colour tanb    #5c2826 #94502e #c88050 #e4a474
+colour whitef  #5e6496 #8a8fbe #c2c4e0 #dcdcf0
+colour tan     #7a3428 #c0703c #f4aa6c #ffd49c
+colour brickb  #541a2c #883034 #b85040 #d87858
+colour blackf  #181638 #24264e #383c6c #50588c
+colour brick   #6c2030 #b04038 #e87048 #ffa870
+colour black   #1c1a40 #2f3060 #484c84 #6c74ac
+colour silver  #5e6496 #a4a8cc #ece8ec #ffffff
+colour jet     #1c1a40 #2c2c5c #444880 #7078b0
+colour worn    #8a5a1c #d09428 #ffcc50 #ffe890
+colour ironb   #1e2242 #363e68 #58668e #8496bc
+colour iron    #262a4c #4a5480 #7c8cb4 #b8cce0
+colour mr1     #1f6070 #1f6070 #1f6070 #1f6070
+colour mr2     #8ce4dc #8ce4dc #8ce4dc #8ce4dc
+colour mr3     #ffffff #ffffff #ffffff #ffffff
+ink L #2a1838
+ink W #fffdf4
+ink I #1c7c50
+ink M #7a1f36
+ink R #e8566a
+ink T #ffffff
+tube  blond   pl     bulge 2.4 links 6.4 thin .7 widths 2.4,3.1,3,2.4,0.5 : HEAD:-3.69,-5.42 .p0 .p1 .p2 .p3
+limb  tanb    fa     bulge 2.8 widths 3.5,3.5,2.4,2.7,1.8 : CHEST:6.88,0.32 .fE .fH
+shape whitef  ban    bulge 2 corners 0,1,2,3 : BAN:-2.7,5.6 BAN:2.7,5.6 BAN:2.1,0.6 BAN:-2.1,0.6
+shape tan     fh     bulge 2.4 unless fopen : FH:-2.4,-2.4 FH:1.6,-2.8 FH:3.2,-1 FH:3,1.8 FH:0.8,2.8 FH:-2.4,2
+shape tan     fh     bulge 2.2 when fopen : FH:-2,-1.8 FH:1.6,-2 FH:1.8,1.8 FH:-2,1.6
+tube  tan     fh     flat 2 when fopen widths 1,0.7 : FH:1,-1 FH:4.48,-3.35
+tube  tan     fh     flat 2 when fopen widths 1,0.7 : FH:1,0 FH:5.97,-0.52
+tube  tan     fh     flat 2 when fopen widths 1,0.7 : FH:1,1 FH:5.08,2.65
+limb  brickb  fl     bulge 4 widths 5.4,5,3.8,3.8,2.9 : HIP:3.2,0.8 .fK .fA
+shape blackf  fs     bulge 3.2 corners 0,1,5,6 : FF:-3.2,-4 FF:2.72,-4.32 FF:3.52,-0.8 FF:8,0.32 FF:9.6,3.2 FF:9.28,4.8 FF:-4,4.8 FF:-4,0.8
+shape whitef  fs     flat 2 corners 0,1,2,3 noline : FF:-4.16,3.68 FF:9.6,3.68 FF:9.92,5.6 FF:-4.32,5.6
+shape tan     fsc    flat 1 corners 0,1,2,3 : FF:-3.52,-5.44 FF:3.2,-5.6 FF:3.2,-2.88 FF:-3.52,-2.72
+limb  brick   nl     bulge 4.8 widths 6,5.6,4.2,4.3,3 : HIP:-2.72,0.8 .nK .nA
+shape black   ns     bulge 3.2 corners 0,1,5,6 : NF:-3.2,-4 NF:2.72,-4.32 NF:3.52,-0.8 NF:8,0.32 NF:9.6,3.2 NF:9.28,4.8 NF:-4,4.8 NF:-4,0.8
+shape silver  ns     flat 2 corners 0,1,2,3 noline : NF:-4.16,3.68 NF:9.6,3.68 NF:9.92,5.6 NF:-4.32,5.6
+shape tan     nsc    flat 1 corners 0,1,2,3 : NF:-3.52,-5.44 NF:3.2,-5.6 NF:3.2,-2.88 NF:-3.52,-2.72
+shape black   b      bulge 6.4 : CHEST:-8,-1.6 CHEST:-2.4,-4 CHEST:4.8,-3.2 CHEST:8,0 CHEST:8.32,4.8 CHEST:5.12,9.6 HIP:4.32,-3.2 HIP:4.32,0.8 HIP:-4.8,0.8 HIP:-4.8,-3.2 CHEST:-5.6,9.6 CHEST:-8.32,4.8
+shape tan     b      flat 2 noline : CHEST:-2.4,-4 CHEST:2.4,-4.48 CHEST:4.8,-2.4 CHEST:2.4,0.32 CHEST:-0.8,0
+tube  black   b      flat 3 widths 0.4,0.9,0.4 noline : CHEST:-0.8,5.6 CHEST:4,6.72 CHEST:8,4.8
+shape black   belt   flat 1 corners 0,2,3,5 : HIP:-5.76,-2.88 HIP:0,-1.92 HIP:5.28,-3.04 HIP:5.52,-0.48 HIP:0,0.8 HIP:-5.92,-0.16
+shape silver  belt   flat 2 corners 0,1,2,3 noline : HIP:0.72,-3.12 HIP:4.88,-3.68 HIP:5.36,0.16 HIP:1.2,0.72
+shape jet     belt   flat 1 corners 0,1,2,3 noline : HIP:2,-2.08 HIP:3.92,-2.32 HIP:4.16,-0.8 HIP:2.24,-0.56
+tube  tan     neck   flat 1 widths 2.9,2.4 : CHEST:-0.96,-2.4 HEAD:-1.08,4.34
+shape tan     face   bulge 5 bias 0.12 : HEAD:-4.56,-5.42 HEAD:0,-8.03 HEAD:5.64,-6.29 HEAD:6.94,-2.17 HEAD:6.73,0.22 HEAD:8.25,1.74 HEAD:6.62,2.6 HEAD:6.4,5.21 HEAD:4.99,8.03 HEAD:3.04,8.46 HEAD:-1.52,5.21 HEAD:-3.69,1.74
+shape blond   cut    flat 1 noline : HEAD:0,-6.51 HEAD:-1.08,-2.17 HEAD:-1.95,2.82 HEAD:-3.91,3.25 HEAD:-5.86,-1.08 HEAD:-5.64,-7.59 HEAD:-1.52,-10.2
+tube  blond   cut    flat 2 widths 0.5,0.5 noline : HEAD:-3.91,-7.16 HEAD:-1.74,-4.99
+tube  blond   cut    flat 2 widths 0.5,0.5 noline : HEAD:-4.77,-4.12 HEAD:-2.6,-2.39
+tube  blond   cut    flat 0 widths 0.6,0.7,0.5 noline : HEAD:-5.42,-7.59 HEAD:-5.64,-1.08 HEAD:-3.91,2.82
+shape tan     ear    flat 1 noline : HEAD:-3.04,-0.87 HEAD:-1.08,-1.08 HEAD:-0.87,1.3 HEAD:-2.39,2.17
+tube  worn    ear    flat 3 widths 0.7,0.7 noline : HEAD:-1.95,3.25 HEAD:-1.95,3.25
+shape blond   hair   bulge 3.6 cast 0 1 corners 4,8 : HEAD:-6.29,-6.94 HEAD:-3.25,-13.67 HEAD:3.25,-15.19 HEAD:10.42,-13.02 HEAD:14.11,-8.03 HEAD:9.33,-9.11 HEAD:6.51,-6.29 HEAD:2.17,-7.59 HEAD:-1.08,-6.94
+tube  blond   hair   flat 1 widths 0.4,0.9,0.4 noline : HEAD:-2.17,-10.2 HEAD:3.25,-12.59 HEAD:9.77,-10.85
+tube  silver  ch     flat 2 when chain links 4 thin .6 widths 1.5,1.5 : .nH .c
+shape silver  j2t0   flat 3 unless gone corners 0,1,2,3 noline : DN:8.64,0.8 DN:9.68,-6.4 DN:11.92,-6.88 DN:12.96,0.8
+shape silver  j2t1   flat 3 unless gone corners 0,1,2,3 noline : DN:13.92,0.8 DN:14.96,-6.4 DN:17.2,-6.88 DN:18.24,0.8
+shape silver  j2t2   flat 3 unless gone corners 0,1,2,3 noline : DN:19.2,0.8 DN:20.24,-6.4 DN:22.48,-6.88 DN:23.52,0.8
+shape ironb   j2     flat 2 unless gone corners 0,2,3 : DN:-1.6,-1.6 DN:7.2,0 DN:26.4,0 DN:26.4,4.8 DN:18.4,13.6 DN:7.2,13.6 DN:-0.8,6.4
+shape ironb   j2     flat 1 unless gone corners 3,4 noline : DN:-0.8,6.4 DN:7.2,13.6 DN:18.4,13.6 DN:26.4,4.8 DN:24,4 DN:17.6,10.72 DN:8.32,10.72 DN:1.6,4.8
+shape jet     j2     flat 1 unless gone corners 0,1,2,3 noline : DN:7.2,0 DN:26.4,0 DN:26.4,1.92 DN:7.2,1.92
+shape worn    j2     flat 1 unless gone corners 0,1,2,3 noline : DN:8,2.4 DN:10.72,2.4 DN:12.64,5.92 DN:9.92,5.92
+shape worn    j2     flat 1 unless gone corners 0,1,2,3 noline : DN:13.12,2.4 DN:15.84,2.4 DN:17.76,5.92 DN:15.04,5.92
+shape worn    j2     flat 1 unless gone corners 0,1,2,3 noline : DN:18.24,2.4 DN:20.96,2.4 DN:22.88,5.92 DN:20.16,5.92
+tube  silver  j2r    flat 2 unless gone widths 1.2,1.2 : CL:-6.4,3.2 DN:6.4,10.4
+shape silver  j1t0   flat 2 unless gone corners 0,1,2,3 noline : UP:8.64,-0.8 UP:9.68,6.4 UP:11.92,6.88 UP:12.96,-0.8
+shape silver  j1t1   flat 2 unless gone corners 0,1,2,3 noline : UP:13.92,-0.8 UP:14.96,6.4 UP:17.2,6.88 UP:18.24,-0.8
+shape silver  j1t2   flat 2 unless gone corners 0,1,2,3 noline : UP:19.2,-0.8 UP:20.24,6.4 UP:22.48,6.88 UP:23.52,-0.8
+shape iron    j1     flat 2 unless gone corners 0,2,3 : UP:-1.6,1.6 UP:7.2,0 UP:26.4,0 UP:26.4,-4.8 UP:18.4,-13.6 UP:7.2,-13.6 UP:-0.8,-6.4
+shape iron    j1     flat 3 unless gone corners 3,4 noline : UP:-0.8,-6.4 UP:7.2,-13.6 UP:18.4,-13.6 UP:26.4,-4.8 UP:24,-4 UP:17.6,-10.72 UP:8.32,-10.72 UP:1.6,-4.8
+shape jet     j1     flat 1 unless gone corners 0,1,2,3 noline : UP:7.2,0 UP:26.4,0 UP:26.4,-1.92 UP:7.2,-1.92
+shape worn    j1     flat 2 unless gone corners 0,1,2,3 noline : UP:8,-2.4 UP:10.72,-2.4 UP:12.64,-5.92 UP:9.92,-5.92
+shape worn    j1     flat 2 unless gone corners 0,1,2,3 noline : UP:13.12,-2.4 UP:15.84,-2.4 UP:17.76,-5.92 UP:15.04,-5.92
+shape worn    j1     flat 2 unless gone corners 0,1,2,3 noline : UP:18.24,-2.4 UP:20.96,-2.4 UP:22.88,-5.92 UP:20.16,-5.92
+tube  silver  j1r    flat 3 unless gone widths 1.2,1.2 : CL:-6.4,-3.2 UP:6.4,-10.4
+shape ironb   hub    flat 2 unless gone cast 1 1 corners 0,1,2,3,4 : CL:-5.6,-4.8 CL:3.2,-6.08 CL:6.72,0 CL:3.2,6.08 CL:-5.6,4.8
+tube  jet     hub    flat 2 unless gone widths 3.7,3.7 noline : CL:0.8,0 CL:0.8,0
+tube  worn    hub    flat 2 unless gone widths 2.7,2.7 noline : CL:0.8,0 CL:0.8,0
+tube  worn    hub    flat 3 unless gone widths 1.1,1.1 noline : CL:0.16,-0.72 CL:0.16,-0.72
+limb  tan     na     bulge 4 cast 1 1 widths 4.9,4.7,3.5,4,3.2 : CHEST:-7.2,1.12 .nE .nH
+shape tan     nh     bulge 2.4 unless nopen : NH:-2.4,-2.4 NH:1.6,-2.8 NH:3.2,-1 NH:3,1.8 NH:0.8,2.8 NH:-2.4,2
+shape tan     nh     bulge 2.2 when nopen : NH:-2,-1.8 NH:1.6,-2 NH:1.8,1.8 NH:-2,1.6
+tube  tan     nh     flat 2 when nopen widths 1,0.7 : NH:1,-1 NH:4.48,-3.35
+tube  tan     nh     flat 2 when nopen widths 1,0.7 : NH:1,0 NH:5.97,-0.52
+tube  tan     nh     flat 2 when nopen widths 1,0.7 : NH:1,1 NH:5.08,2.65
+shape iron    cuff   bulge 4 cast 1 1 corners 0,1,2,3 : CF:-4,8.6 CF:4,8.6 CF:5.9,-0.6 CF:-5.9,-0.6
+shape worn    cuff   flat 2 corners 0,1,2,3 noline : CF:-4.6,6.4 CF:4.6,6.4 CF:5.2,3.6 CF:-5.2,3.6
+shape jet     cuff   flat 1 corners 0,1,2,3 noline : CF:-3.9,6.4 CF:-2.2,6.4 CF:-1.3,3.6 CF:-3,3.6
+shape jet     cuff   flat 1 corners 0,1,2,3 noline : CF:-0.5,6.4 CF:1.2,6.4 CF:2.1,3.6 CF:0.4,3.6
+shape jet     cuff   flat 1 corners 0,1,2,3 noline : CF:2.7,6.4 CF:4.4,6.4 CF:5.3,3.6 CF:3.6,3.6
+shape silver  cuff   flat 2 corners 0,1,2,3 noline : CF:-6.2,0.6 CF:6.2,0.6 CF:6.2,-1.6 CF:-6.2,-1.6
+arc mr1 31 60 146 8 85
+arc mr2 36 56 122 7 60
+arc mr3 42 51 98 5 40
+smear sm smear
+faces HEAD 3.5 -.9 -2.6 -2.2 face jaw hair cut
+face grin
+row LLL...
+row ..LLLL
+row LWI.WI
+row ......
+row ......
+row ......
+row ..MRR.
+face shout
+row LLL...
+row ..LLLL
+row LWI.WI
+row ......
+row ......
+row ..RRR.
+row ..TTM.
+row ..MMR.
+face calm
+row LLL...
+row ...LLL
+row LLL.LL
+row .WI.WI
+row ......
+row ......
+row ..MRR.
+face hurt
+row ......
+row ..L.L.
+row LL...L
+row ..L.L.
+row ......
+row ......
+row ..RMR.
+row ..MM..
+# the poses: face, points from the feet (y is negative above the floor), numbers
+pose idle1    grin  hip -1.1,-26.4 chest 1.4,-41.6 head 5.4,-52.2 fE 20.6,-40.5 fH 26.6,-51.4 nE -11.0,-54.0 nH -21.2,-47.0 fK 8.9,-16.9 fA 16.9,-5.6 nK -5.8,-13.6 nA -16.7,-5.6 c -22.7,-54.8 p0 -2.5,-48.4 p1 -7.5,-39.8 p2 -13.5,-31.8 p3 -20.2,-24.4 sm 1.4,-37.6  ha -0.782 fha -70 nha -100 pel 2.81 ca -100 ua -117 da -83.3
+pose idle2    grin  hip -1.1,-26.7 chest 1.6,-41.8 head 5.7,-52.4 fE 20.8,-40.7 fH 26.8,-51.5 nE -10.3,-54.5 nH -20.8,-48.0 fK 8.8,-17.0 fA 16.5,-5.6 nK -6.1,-14.0 nA -16.7,-5.6 c -21.9,-55.9 p0 -2.5,-48.9 p1 -8.1,-40.6 p2 -14.7,-33.1 p3 -22.3,-26.6 sm 1.6,-37.8  ha -0.447 fha -70 nha -100 pel 3.04 ca -97.6 ua -119 da -76.2
+pose idle3    grin  hip -1.1,-26.7 chest 1.8,-41.8 head 5.9,-52.4 fE 21.0,-40.5 fH 26.9,-51.4 nE -9.9,-54.6 nH -20.4,-48.0 fK 8.8,-17.0 fA 16.5,-5.6 nK -6.1,-14.0 nA -16.7,-5.6 c -21.2,-56.0 p0 -2.5,-49.0 p1 -8.3,-40.8 p2 -15.1,-33.6 p3 -22.9,-27.3 sm 1.8,-37.8  ha -0.165 fha -70 nha -100 pel 3.22 ca -95.2 ua -117 da -73.9
+pose idle4    grin  hip -1.1,-26.4 chest 1.8,-41.5 head 5.9,-52.1 fE 20.9,-40.3 fH 26.9,-51.2 nE -10.3,-54.2 nH -20.5,-47.1 fK 8.9,-16.9 fA 16.9,-5.6 nK -5.8,-13.6 nA -16.7,-5.6 c -21.3,-55.0 p0 -2.5,-48.7 p1 -8.0,-40.3 p2 -14.4,-32.6 p3 -21.5,-25.6 sm 1.8,-37.5  ha -0.218 fha -70 nha -100 pel 3.19 ca -95.6 ua -113 da -78.6
+pose idle5    grin  hip -1.1,-26.1 chest 1.6,-41.3 head 5.6,-51.9 fE 20.8,-40.1 fH 26.7,-51.0 nE -11.1,-53.6 nH -20.9,-46.1 fK 9.1,-16.8 fA 17.2,-5.6 nK -5.5,-13.2 nA -16.7,-5.6 c -22.1,-54.0 p0 -2.5,-48.3 p1 -7.5,-39.6 p2 -13.1,-31.3 p3 -19.3,-23.5 sm 1.6,-37.3  ha -0.553 fha -70 nha -100 pel 2.96 ca -98.4 ua -111 da -85.8
+pose idle6    grin  hip -1.1,-26.1 chest 1.4,-41.3 head 5.4,-51.9 fE 20.6,-40.2 fH 26.6,-51.1 nE -11.4,-53.5 nH -21.3,-46.0 fK 9.1,-16.8 fA 17.2,-5.6 nK -5.5,-13.2 nA -16.7,-5.6 c -22.8,-53.9 p0 -2.5,-48.1 p1 -7.2,-39.4 p2 -12.6,-30.9 p3 -18.6,-22.9 sm 1.4,-37.3  ha -0.835 fha -70 nha -100 pel 2.78 ca -101 ua -113 da -88.1
+pose walk1    grin  hip 0.0,-27.2 chest 3.7,-42.1 head 7.9,-52.7 fE 22.8,-39.6 fH 29.8,-49.9 nE -6.9,-55.8 nH -17.1,-48.8 fK 10.9,-18.7 fA 15.1,-5.6 nK -2.7,-13.9 nA -13.5,-5.6 c -19.1,-56.6 p0 -1.3,-49.6 p1 -7.3,-41.6 p2 -14.0,-34.1 p3 -21.3,-27.3 sm 3.7,-38.1  ha -1.7 fha -70 nha -100 fF -6 pel 4.2 ca -104 ua -116 da -92
+pose walk2    grin  hip 0.0,-28.0 chest 3.7,-42.9 head 7.9,-53.5 fE 22.8,-40.5 fH 29.5,-51.0 nE -7.4,-56.3 nH -17.4,-49.1 fK 12.9,-23.1 fA 11.2,-9.4 nK 0.8,-14.4 nA -9.5,-5.6 c -19.0,-56.9 p0 -1.8,-50.7 p1 -8.3,-43.1 p2 -15.4,-36.1 p3 -23.1,-29.7 sm 3.7,-38.9  ha -1.7 fha -70 nha -100 fF 12.7 pel 4.2 ca -101 ua -113 da -89.2
+pose walk3    grin  hip 0.0,-28.3 chest 3.7,-43.2 head 7.9,-53.8 fE 22.8,-41.1 fH 28.8,-52.0 nE -8.1,-56.4 nH -18.1,-49.2 fK 11.5,-20.6 fA 1.6,-11.0 nK 7.5,-16.9 nA -0.0,-5.6 c -19.5,-57.1 p0 -2.0,-51.1 p1 -8.7,-43.7 p2 -16.0,-36.9 p3 -23.9,-30.7 sm 3.7,-39.2  ha -1.7 fha -70 nha -100 fF 24 pel 4.2 ca -100 ua -112 da -88
+pose walk4    grin  hip 0.0,-28.0 chest 3.7,-42.9 head 7.9,-53.5 fE 22.8,-41.1 fH 28.1,-52.4 nE -8.5,-55.9 nH -18.8,-49.1 fK 4.7,-15.0 fA -7.9,-9.4 nK 10.4,-19.2 nA 9.5,-5.6 c -20.4,-56.9 p0 -1.8,-50.7 p1 -8.3,-43.1 p2 -15.4,-36.1 p3 -23.1,-29.7 sm 3.7,-38.9  ha -1.7 fha -70 nha -100 fF 17 nF -4.24 pel 4.2 ca -101 ua -113 da -89.2
+pose walk5    grin  hip 0.0,-27.2 chest 3.7,-42.1 head 7.9,-52.7 fE 22.8,-40.5 fH 27.8,-51.9 nE -8.5,-55.1 nH -19.1,-48.8 fK -0.5,-13.4 fA -11.9,-5.6 nK 10.8,-18.9 nA 13.5,-5.6 c -21.1,-56.6 p0 -1.3,-49.6 p1 -7.3,-41.6 p2 -14.0,-34.1 p3 -21.3,-27.3 sm 3.7,-38.1  ha -1.7 fha -70 nha -100 nF -6 pel 4.2 ca -104 ua -116 da -92
+pose walk6    grin  hip 0.0,-28.0 chest 3.7,-42.9 head 7.9,-53.5 fE 22.8,-41.1 fH 28.1,-52.4 nE -8.0,-56.1 nH -18.8,-50.1 fK 2.7,-14.4 fA -7.9,-5.6 nK 12.5,-22.7 nA 9.5,-9.4 c -21.2,-57.8 p0 -0.7,-50.0 p1 -6.2,-41.7 p2 -12.5,-33.8 p3 -19.3,-26.6 sm 3.7,-38.9  ha -1.7 fha -70 nha -100 nF 12.7 pel 4.2 ca -107 ua -119 da -94.8
+pose walk7    grin  hip 0.0,-28.3 chest 3.7,-43.2 head 7.9,-53.8 fE 22.8,-41.1 fH 28.8,-52.0 nE -7.3,-56.7 nH -18.1,-50.7 fK 8.6,-17.5 fA 1.6,-5.6 nK 10.5,-19.6 nA 0.0,-11.0 c -20.6,-58.3 p0 -0.5,-50.2 p1 -5.8,-41.7 p2 -11.8,-33.7 p3 -18.5,-26.3 sm 3.7,-39.2  ha -1.7 fha -70 nha -100 nF 24 pel 4.2 ca -108 ua -120 da -96
+pose walk8    grin  hip 0.0,-28.0 chest 3.7,-42.9 head 7.9,-53.5 fE 22.8,-40.5 fH 29.5,-51.0 nE -6.8,-56.5 nH -17.4,-50.1 fK 10.8,-19.4 fA 11.2,-5.6 nK 3.0,-14.7 nA -9.5,-9.4 c -19.8,-57.8 p0 -0.7,-50.0 p1 -6.2,-41.7 p2 -12.5,-33.8 p3 -19.3,-26.6 sm 3.7,-38.9  ha -1.7 fha -70 nha -100 fF -4.24 nF 17 pel 4.2 ca -107 ua -119 da -94.8
+pose crouch1  grin  hip -1.7,-21.2 chest 2.2,-36.1 head 6.6,-46.7 fE 21.2,-34.4 fH 27.2,-45.3 nE -10.9,-48.7 nH -20.2,-40.5 fK 11.7,-17.9 fA 18.0,-5.6 nK -4.8,-8.0 nA -18.2,-5.6 c -22.4,-48.2 p0 -1.4,-43.2 p1 -6.7,-34.7 p2 -12.9,-26.8 p3 -19.8,-19.6 sm 2.2,-32.1  ha 0.93 fha -70 nha -100 nF 6.6 pel 4.32 ca -106 ua -120 da -92
+pose crouch2  grin  hip -2.2,-16.9 chest 2.6,-31.6 head 7.3,-42.1 fE 21.6,-29.5 fH 27.5,-40.4 nE -11.2,-44.1 nH -19.6,-35.1 fK 11.6,-18.4 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c -22.6,-42.5 p0 -3.0,-41.1 p1 -10.7,-35.5 p2 -19.1,-31.0 p3 -28.0,-27.8 sm 2.6,-27.6  ha 2.1 fha -70 nha -100 nF 12 pel 5.4 ca -112 ua -124 da -100
+pose jump1    grin  hip -2.2,-16.9 chest 5.1,-30.5 head 10.7,-40.9 fE 22.9,-23.3 fH 23.6,-10.9 nE -12.4,-39.4 nH -19.1,-29.0 fK 11.6,-18.4 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c -27.0,-27.6 p0 4.4,-37.8 p1 0.2,-29.3 p2 -4.8,-21.2 p3 -10.6,-13.7 sm 5.1,-26.5  ha 6.6 fha 60 nha -100 nF 12 pel 8.4 ca 170 ua 160 da 180
+pose rise1    grin  hip 0.0,-34.2 chest 2.1,-49.5 head 6.0,-60.1 fE 21.4,-48.5 fH 27.3,-59.4 nE -17.1,-52.9 nH -17.4,-40.6 fK 9.4,-24.1 fA 1.1,-13.2 nK -5.3,-21.7 nA -8.0,-8.4 c -21.4,-33.6 p0 0.8,-55.5 p1 -0.9,-45.6 p2 -3.0,-35.9 p3 -5.4,-26.2 sm 2.1,-45.5  ha -1.4 fha -70 nha -100 fF 46 nF 58 pel 2.4 ca 120 ua 112 da 128
+pose rise2    grin  hip 0.0,-32.6 chest 2.1,-47.9 head 6.0,-58.4 fE 21.4,-46.9 fH 27.3,-57.8 nE -9.2,-60.5 nH -20.9,-56.3 fK 13.6,-30.2 fA 5.4,-19.1 nK 0.6,-19.0 nA -11.9,-13.7 c -26.0,-62.4 p0 -0.6,-54.2 p1 -4.0,-44.8 p2 -8.0,-35.6 p3 -12.7,-26.8 sm 2.1,-43.9  ha -1.4 fha -70 nha -100 fF 24 nF 38 pel 2.4 ca -130 ua -140 da -120
+pose fall1    grin  hip 0.0,-32.6 chest 2.1,-47.9 head 6.0,-58.4 fE 21.4,-46.9 fH 27.3,-57.8 nE -7.6,-61.0 nH -19.9,-59.3 fK 13.6,-30.2 fA 5.4,-19.1 nK 0.6,-19.0 nA -11.9,-13.7 c -24.8,-65.6 p0 -3.1,-72.3 p1 -6.8,-81.5 p2 -8.9,-91.3 p3 -9.3,-101.3 sm 2.1,-43.9  ha -1.4 fha -70 nha -100 fF 24 nF 38 pel 2.4 ca -128 ua -146 da -110
+pose fall2    grin  hip 0.0,-32.6 chest 2.1,-47.9 head 6.0,-58.4 fE 21.4,-46.9 fH 27.3,-57.8 nE -6.5,-61.2 nH -18.9,-61.3 fK 12.3,-26.4 fA 7.0,-13.7 nK -1.9,-19.1 nA -10.8,-8.8 c -23.6,-67.7 p0 -1.2,-73.2 p1 -3.3,-83.0 p2 -4.0,-92.9 p3 -3.3,-102.9 sm 2.1,-43.9  ha -1.4 fha -70 nha -100 fF 24 nF 38 pel 2.4 ca -126 ua -146 da -106
+pose dash1    grin  hip 2.7,-25.0 chest 11.8,-37.5 head 16.3,-48.1 fE 29.0,-29.1 fH 37.2,-38.4 nE -6.2,-44.1 nH -15.2,-35.5 fK 15.5,-19.9 fA 14.9,-6.1 nK -9.9,-19.9 nA -21.2,-12.4 c -23.1,-34.4 p0 1.5,-52.1 p1 -8.8,-52.1 p2 -19.0,-52.8 p3 -29.1,-54.2 sm 11.8,-33.5  ha -9.8 fha -40 nha -100 fF -6 nF 52 pel 10.8 ca 172 ua 164 da 180
+pose dash2    grin  hip 3.2,-26.1 chest 12.7,-38.3 head 17.4,-48.8 fE 29.8,-29.7 fH 38.0,-39.0 nE -4.8,-46.3 nH -14.8,-39.0 fK 16.4,-22.1 fA 16.7,-8.3 nK -5.4,-15.7 nA -18.9,-13.7 c -22.8,-38.7 p0 2.7,-54.3 p1 -7.4,-55.7 p2 -17.5,-57.9 p3 -27.3,-60.7 sm 12.7,-34.3  ha -8.9 fha -40 nha -100 fF -10 nF 66 pel 11.4 ca 178 ua 170 da 186
+pose bdash1   grin  hip -3.8,-27.2 chest -6.5,-42.4 head -3.2,-53.0 fE 12.7,-43.6 fH 18.7,-54.5 nE -12.2,-28.8 nH 0.1,-30.0 fK 8.6,-21.0 fA 16.7,-9.9 nK -4.2,-13.6 nA -16.7,-8.3 c 7.9,-28.0 p0 -11.8,-50.4 p1 -17.1,-42.5 p2 -22.7,-34.9 p3 -28.5,-27.4 sm -6.5,-38.4  ha 1.5 fha -70 nha -100 fF -24 pel -3 ca 14 ua 6 da 22
+pose adash1   grin  hip 0.0,-32.6 chest 12.1,-42.1 head 17.0,-52.6 fE 28.8,-36.7 fH 34.7,-47.6 nE -3.6,-52.9 nH -13.4,-45.3 fK -2.7,-19.1 fA -16.2,-16.4 nK -11.3,-25.1 nA -23.9,-20.0 c -21.4,-44.7 p0 1.8,-57.3 p1 -8.4,-58.0 p2 -18.6,-59.1 p3 -28.7,-60.5 sm 12.1,-38.1  ha -14.6 fha -70 nha -100 fF 70 nF 74 pel 15.6 ca 176 ua 168 da 184
+pose aback1   grin  hip 0.0,-32.6 chest -4.2,-47.4 head -2.6,-57.8 fE 11.1,-40.4 fH 19.7,-49.3 nE -11.2,-33.0 nH 1.2,-33.0 fK 13.8,-31.7 fA 19.4,-19.1 nK 13.0,-28.7 nA 10.8,-15.3 c 8.5,-29.8 p0 -12.1,-54.1 p1 -16.8,-45.9 p2 -21.6,-37.7 p3 -26.3,-29.4 sm -4.2,-43.4  ha -12.2 fha 20 nha -100 fF -18 nF -12 pel -4.8 ca 24 ua 16 da 32
+pose guard1   calm  hip -3.8,-25.6 chest -3.2,-41.0 head 0.7,-51.6 fE 7.4,-28.9 fH 19.0,-33.3 nE -2.9,-31.4 nH 9.4,-33.3 fK 6.6,-16.5 fA 15.1,-5.6 nK -4.7,-12.0 nA -16.7,-5.6 c 27.0,-36.0 p0 -7.1,-48.2 p1 -12.4,-39.7 p2 -18.5,-31.8 p3 -25.5,-24.6 sm -3.2,-37.0  ha 2.9 fha -40 nha -80 pel 0.6 ca -84 ua -76 da -92 cs 1.02
+pose guard2   calm  hip -2.2,-16.9 chest 0.5,-32.1 head 5.6,-42.6 fE 10.0,-18.8 fH 22.2,-21.0 nE 1.6,-24.1 nH 13.3,-28.4 fK 11.6,-18.4 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c 27.0,-25.0 p0 -3.3,-42.1 p1 -10.4,-36.6 p2 -18.2,-32.1 p3 -26.5,-28.7 sm 0.5,-28.1  ha 10.5 fha -70 nha -80 nF 12 pel 3 ca -84 ua -76 da -92 cs 0.98
+pose guard3   calm  hip 0.0,-32.6 chest 0.5,-48.0 head 4.9,-58.6 fE 10.8,-35.8 fH 22.3,-40.3 nE 1.0,-38.5 nH 13.2,-40.8 fK 13.8,-33.5 fA 8.6,-20.7 nK 11.1,-24.8 nA 0.0,-16.9 c 27.0,-42.0 p0 -2.5,-55.4 p1 -7.8,-46.9 p2 -14.0,-39.0 p3 -20.9,-31.9 sm 0.5,-44.0  ha 6.9 fha 20 nha -100 fF 24 nF 38 pel 0.6 ca -84 ua -76 da -92 cs 1
+pose hurt1    hurt fopen  hip 2.2,-27.2 chest -4.1,-41.3 head -4.5,-51.1 fE 9.9,-53.8 fH 22.0,-51.5 nE -22.1,-43.3 nH -23.1,-30.9 fK 14.5,-21.0 fA 15.1,-7.2 nK -3.5,-14.8 nA -13.5,-5.6 c -30.6,-33.6 p0 -16.0,-45.6 p1 -20.4,-36.6 p2 -23.5,-27.1 p3 -25.2,-17.2 sm -4.1,-37.3  ha -30.8 fha -70 nha -100 fF -16 pel -7.2 ca 200 ua 180 da 220
+pose hurt2    hurt fopen  hip 0.8,-27.2 chest -1.9,-42.4 head 0.1,-52.8 fE 17.3,-42.4 fH 24.8,-52.2 nE -17.9,-49.8 nH -23.3,-38.6 fK 10.4,-17.3 fA 17.8,-5.6 nK -6.3,-15.6 nA -15.5,-5.6 c -29.5,-43.8 p0 -9.4,-48.5 p1 -14.4,-39.8 p2 -19.7,-31.4 p3 -25.3,-23.1 sm -1.9,-38.4  ha -12.5 fha -70 nha -100 pel -3 ca 220 ua 202 da 238
+pose hurt3    hurt fopen  hip -3.8,-25.6 chest 7.3,-36.3 head 16.8,-45.1 fE 10.0,-19.1 fH 22.0,-15.9 nE -6.2,-32.4 nH -0.2,-21.6 fK 6.6,-16.5 fA 15.1,-5.6 nK -4.7,-12.0 nA -16.7,-5.6 c -6.8,-17.1 p0 9.6,-46.8 p1 2.7,-40.2 p2 -2.3,-32.1 p3 -5.2,-23.1 sm 7.3,-32.3  ha 42.7 fha -70 nha -100 pel 13.8 ca 146 ua 132 da 160
+pose hurtlow1 hurt fopen  hip -2.2,-16.9 chest -3.8,-32.3 head -2.2,-42.7 fE 13.5,-26.2 fH 21.7,-35.5 nE -22.8,-35.1 nH -24.6,-22.8 fK 11.6,-18.4 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c -32.4,-24.2 p0 -7.4,-37.6 p1 -6.5,-28.7 p2 -4.6,-19.9 p3 -1.8,-11.3 sm -3.8,-28.3  ha -18.7 fha -70 nha -100 nF 12 pel -1.8 ca 190 ua 172 da 208
+pose stagger1 hurt fopen  hip 0.5,-25.6 chest 5.8,-40.1 head 13.4,-49.9 fE 10.9,-25.4 fH 19.7,-16.6 nE -7.6,-32.0 nH -3.9,-20.2 fK 11.0,-16.5 fA 19.4,-5.6 nK -5.6,-13.5 nA -16.7,-5.6 c -11.0,-16.4 p0 5.2,-51.4 p1 -2.1,-45.3 p2 -8.5,-38.2 p3 -13.8,-30.4 sm 5.8,-36.1  ha 33 fha -70 nha -100 pel 6 ca 152 ua 140 da 164
+pose stagger2 hurt fopen  hip -0.5,-25.6 chest 2.7,-40.6 head 9.5,-50.7 fE 8.1,-26.9 fH 16.9,-18.1 nE -11.0,-31.7 nH -7.4,-19.8 fK 9.9,-16.5 fA 18.3,-5.6 nK -5.2,-12.8 nA -16.7,-5.6 c -14.5,-16.3 p0 2.6,-50.2 p1 -2.7,-42.3 p2 -6.8,-33.8 p3 -9.8,-24.8 sm 2.7,-36.6  ha 29.4 fha -70 nha -100 pel 3.6 ca 154 ua 142 da 166
+pose crumple1 hurt fopen  hip -1.4,-17.5 chest 6.3,-30.8 head 15.2,-40.0 fE 12.2,-15.0 fH 21.0,-6.3 nE -7.5,-24.6 nH -2.4,-13.3 fK 12.3,-19.3 fA 10.8,-5.6 nK -14.9,-18.9 nA -17.8,-5.6 c -10.3,-12.8 p0 8.5,-42.0 p1 1.2,-36.7 p2 -5.5,-30.7 p3 -11.5,-24.0 sm 6.3,-26.8  ha 43.5 fha -70 nha -100 nF 30 pel 9 ca 176 ua 168 da 184
+pose crumple2 hurt fopen  hip -1.4,-11.0 chest -12.0,-22.1 head -13.4,-31.4 fE -10.8,-38.7 fH 0.4,-44.2 nE -29.2,-20.1 nH -35.8,-9.6 fK 10.5,-18.1 fA 16.2,-5.6 nK -12.2,-19.1 nA -13.5,-5.6 c -43.8,-12.2 p0 -25.2,-27.2 p1 -32.5,-21.9 p2 -40.8,-18.5 p3 -49.7,-17.3 sm -12.0,-18.1  ha -31.8 fha -70 nha 150 nF 10 pel -13.2 ca 178 ua 168 da 188
+pose sit1     hurt  hip -0.5,-8.8 chest -7.8,-22.4 head -5.5,-33.0 fE 4.5,-15.0 fH 16.9,-15.8 nE -26.5,-19.1 nH -26.5,-6.7 fK 12.0,-14.6 fA 22.9,-6.1 nK 8.4,-19.1 nA 9.7,-5.6 c -34.5,-9.3 p0 -11.8,-29.9 p1 -16.6,-22.3 p2 -23.0,-16.0 p3 -30.8,-11.5 sm -7.8,-18.4  ha 1.4 fha -70 nha -100 fF -14 pel -8.4 ca 178 ua 181 da 175
+pose fly1     hurt fopen  hip 0.0,-29.9 chest -12.5,-39.0 head -14.9,-47.6 fE -8.2,-56.9 fH 4.0,-59.4 nE -29.1,-34.1 nH -31.6,-22.0 fK 13.2,-33.8 fA 25.6,-27.7 nK 13.0,-33.8 nA 19.4,-21.8 c -39.5,-20.9 p0 -17.1,-57.9 p1 -11.0,-65.2 p2 -3.3,-70.8 p3 5.5,-74.3 sm -12.5,-35.0  ha -40.3 fha 20 nha -100 fF -50 nF -40 pel -16.2 ca 172 ua 148 da 196
+pose fly2     hurt fopen  hip 0.0,-27.2 chest -15.4,-27.7 head -19.9,-34.6 fE -9.5,-45.6 fH -20.1,-52.0 nE -27.5,-24.2 nH -33.0,-13.1 fK 11.8,-34.4 fA 24.3,-28.5 nK 12.1,-20.9 nA 25.6,-20.7 c -41.0,-12.5 p0 -23.4,-43.5 p1 -18.9,-51.3 p2 -13.1,-58.2 p3 -6.2,-64.0 sm -15.4,-23.7  ha -51.6 fha 20 nha -100 fF -75 nF -70 pel -74.8 ca 176 ua 150 da 202
+pose tumble1  hurt fopen  hip 2.7,-24.5 chest -11.4,-18.2 head -17.0,-23.4 fE -4.3,-32.0 fH -5.5,-44.4 nE -10.9,-23.8 nH -23.3,-24.1 fK 13.2,-33.4 fA 27.0,-32.6 nK 13.7,-32.4 nA 25.6,-25.9 c -26.1,-31.6 p0 -18.8,-31.2 p1 -16.2,-40.3 p2 -15.9,-49.8 p3 -17.9,-59.1 sm -11.4,-14.2  ha -59.3 fha 20 nha -100 fF -90 nF -95 pel -96.9 ca -110 ua -134 da -86
+pose down1    hurt fopen  hip 2.7,-7.2 chest -12.6,-8.8 head -16.0,-16.8 fE -5.7,-5.0 fH 6.7,-5.8 nE -15.7,-13.8 nH -23.3,-4.0 fK 14.3,-14.8 fA 26.5,-8.3 nK 15.8,-10.9 nA 28.4,-5.6 c -31.3,-12.2 p0 -15.1,-16.5 p1 -8.1,-13.7 p2 -1.3,-10.6 p3 5.5,-7.4 sm -12.6,-4.8  ha -35.8 fha -70 nha -100 fF -70 nF -78 pel -71.4 ca 178 ua 168 da 188
+pose getup1   calm  hip -5.4,-14.2 chest 2.3,-27.6 head 8.1,-37.9 fE 10.0,-11.8 fH 20.7,-5.5 nE -13.7,-23.5 nH -11.4,-11.3 fK 8.2,-16.5 fA 16.7,-5.6 nK -18.1,-19.1 nA -19.4,-5.6 c -19.3,-10.2 p0 0.7,-36.0 p1 -4.9,-28.9 p2 -11.4,-22.7 p3 -18.6,-17.4 sm 2.3,-23.6  ha 7.5 fha -70 nha -100 nF 12 pel 9 ca 172 ua 177 da 167
+pose held1    hurt fopen  hip 0.0,-39.5 chest -3.2,-54.6 head -2.3,-64.8 fE 15.9,-54.8 fH 23.4,-64.7 nE -22.4,-55.6 nH -22.6,-43.2 fK 10.9,-31.0 fA 6.5,-17.9 nK 3.7,-26.4 nA -5.4,-16.3 c -27.8,-37.0 p0 -8.9,-58.4 p1 -10.3,-48.5 p2 -12.1,-38.6 p3 -14.1,-28.9 sm -3.2,-50.6  ha -23.4 fha -70 nha -100 fF 34 nF 44 pel -3.6 ca 130 ua 116 da 144
+pose intro1   calm  hip -1.1,-28.3 chest -0.5,-43.7 head 4.2,-54.2 fE 18.8,-43.5 fH 24.7,-54.3 nE -19.0,-38.7 nH -21.4,-26.6 fK 9.4,-19.3 fA 11.3,-5.6 nK -0.7,-14.7 nA -10.8,-5.6 c -25.1,-19.5 p0 -0.9,-50.5 p1 -3.9,-41.0 p2 -7.7,-31.8 p3 -12.1,-22.8 sm -0.5,-39.7  ha 10.9 fha -70 nha -100 pel 0.6 ca 118 ua 126 da 110
+pose intro2   shout  hip -1.6,-26.7 chest -3.2,-42.0 head -0.9,-52.5 fE 16.0,-42.7 fH 22.0,-53.6 nE -15.3,-52.6 nH -12.9,-64.8 fK 8.2,-17.0 fA 16.0,-5.6 nK -5.8,-13.7 nA -16.7,-5.6 c -12.9,-72.8 p0 -8.0,-47.4 p1 -11.1,-37.9 p2 -14.8,-28.7 p3 -19.2,-19.7 sm -3.2,-38.0  ha -10.7 fha -70 nha -100 pel -1.8 ca -90 ua -120 da -60 cs 1
+pose win1     shout  hip -0.5,-28.8 chest -1.6,-44.2 head 0.5,-54.7 fE 8.0,-56.8 fH 15.7,-66.5 nE -9.3,-56.1 nH -5.8,-68.0 fK 8.6,-18.5 fA 13.5,-5.6 nK -3.0,-15.5 nA -12.4,-5.6 c -5.3,-76.0 p0 -6.1,-49.2 p1 -8.5,-39.5 p2 -11.6,-30.0 p3 -15.4,-20.7 sm -1.6,-40.2  ha -13.8 fha -80 nha -100 pel -1.2 ca -86 ua -112 da -60 cs 1.05
+pose win2     grin  hip -0.5,-28.8 chest -1.1,-44.2 head 1.4,-54.8 fE 9.8,-56.2 fH 16.1,-66.9 nE -8.7,-56.4 nH -5.3,-68.3 fK 8.6,-18.5 fA 13.5,-5.6 nK -3.0,-15.5 nA -12.4,-5.6 c -4.7,-76.2 p0 -5.7,-49.7 p1 -8.7,-40.2 p2 -12.5,-30.9 p3 -16.9,-21.9 sm -1.1,-40.2  ha -10.9 fha -80 nha -100 pel -0.6 ca -86 ua -80 da -92 cs 1.05
+pose lose1    hurt  hip -1.6,-13.7 chest 5.1,-27.5 head 13.5,-37.0 fE 11.4,-12.1 fH 22.5,-6.7 nE -10.6,-22.5 nH -6.3,-10.9 fK 10.9,-19.4 fA 10.8,-5.6 nK -14.4,-18.4 nA -18.9,-5.6 c -14.3,-10.3 p0 6.7,-38.5 p1 -0.2,-32.7 p2 -6.4,-26.2 p3 -12.0,-19.1 sm 5.1,-23.5  ha 39.7 fha -70 nha -100 nF 14 pel 7.8 ca 176 ua 182 da 170
+pose jab1     grin  hip -2.7,-26.7 chest -2.7,-42.1 head 0.4,-52.6 fE 16.6,-42.1 fH 16.6,-54.5 nE -15.1,-53.3 nH -25.3,-46.3 fK 7.2,-17.0 fA 14.9,-5.6 nK -5.6,-13.4 nA -16.7,-5.6 c -26.7,-54.2 p0 -8.1,-48.7 p1 -13.4,-40.3 p2 -19.5,-32.4 p3 -26.5,-25.2 sm -2.7,-38.1  ha -5 fha -70 nha -100 ca -100 ua -114 da -86
+pose jab2     shout  hip 2.7,-25.6 chest 8.5,-39.9 head 12.8,-50.4 fE 27.2,-38.8 fH 39.5,-37.8 nE -3.4,-53.8 nH -13.6,-46.8 fK 13.1,-16.5 fA 21.5,-5.6 nK -7.4,-16.5 nA -15.6,-5.6 c -18.7,-52.9 p0 -1.4,-54.2 p1 -11.6,-53.4 p2 -21.9,-53.4 p3 -32.1,-54.2 sm 8.5,-35.9  ha -4.1 nha -100 pel 6.6 ca -130 ua -142 da -118
+pose jab3     grin  hip 1.6,-25.9 chest 5.9,-40.7 head 10.0,-51.2 fE 22.3,-31.1 fH 33.6,-36.3 nE -6.2,-53.9 nH -16.4,-46.9 fK 11.9,-16.7 fA 20.2,-5.6 nK -6.3,-14.8 nA -16.3,-5.6 c -19.9,-54.0 p0 -1.6,-50.0 p1 -9.9,-44.5 p2 -18.7,-39.8 p3 -28.0,-36.0 sm 5.9,-36.7  ha -2.8 fha 5 nha -100 pel 4.8 ca -116 ua -130 da -102
+pose elb1     grin  hip -3.2,-26.1 chest -4.3,-41.5 head -1.5,-52.0 fE 8.4,-31.0 fH 17.4,-39.5 nE -23.0,-45.5 nH -26.4,-33.5 fK 6.9,-16.8 fA 15.0,-5.6 nK -5.1,-12.6 nA -16.7,-5.6 c -34.2,-31.9 p0 -7.6,-47.2 p1 -10.0,-37.4 p2 -13.1,-27.9 p3 -16.8,-18.7 sm -4.3,-37.5  ha -6.8 fha -70 nha -100 pel -1.2 ca 168 ua 175 da 161
+pose elb2     shout  hip 3.8,-24.5 chest 10.5,-38.3 head 15.1,-48.9 fE 5.0,-31.2 fH 14.3,-22.9 nE 15.2,-36.1 nH 26.9,-40.3 fK 15.7,-17.5 fA 22.7,-5.6 nK -6.9,-16.0 nA -15.6,-5.6 c 34.9,-40.3 p0 0.8,-52.6 p1 -9.4,-51.9 p2 -19.7,-51.9 p3 -29.9,-52.6 sm 10.5,-34.3  ha -4.3 fha -70 nF 16 pel 7.8 ua 8 da -8 cs 0.86 smear 1 sturn -18 ssize 0.8 sflat 0.7
+pose elb2f    shout  hip 3.8,-24.5 chest 11.1,-37.5 head 15.9,-47.7 fE 5.0,-31.2 fH 14.3,-22.9 nE 15.2,-36.1 nH 26.9,-40.3 fK 15.7,-17.5 fA 22.7,-5.6 nK -6.9,-16.0 nA -15.6,-5.6 c 34.9,-40.3 p0 0.8,-52.6 p1 -9.4,-51.9 p2 -19.7,-51.9 p3 -29.9,-52.6 sm 10.5,-34.3  ha -4.3 fha -70 nF 16 pel 7.8 ua 8 da -8 cs 0.86 smear 0.42 sturn -23 ssize 0.8 sflat 0.7
+pose elb3     grin  hip 2.2,-25.6 chest 6.4,-40.4 head 10.6,-51.0 fE 3.8,-30.2 fH 15.5,-26.1 nE 2.8,-30.4 nH 14.4,-34.9 fK 12.6,-16.5 fA 21.0,-5.6 nK -6.0,-14.7 nA -16.1,-5.6 c 21.3,-30.9 p0 -0.6,-49.3 p1 -8.5,-43.1 p2 -16.9,-37.8 p3 -25.9,-33.4 sm 6.4,-36.4  ha -2.8 fha -70 nha -100 pel 4.8 ca 30 ua 33 da 27
+pose low1     grin  hip -2.2,-16.9 chest 0.5,-32.1 head 4.5,-42.7 fE 19.7,-30.9 fH 19.7,-43.3 nE -13.5,-43.7 nH -22.0,-34.6 fK 11.6,-18.4 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c -25.7,-41.7 p0 -5.5,-40.7 p1 -12.5,-34.4 p2 -20.4,-29.1 p3 -28.9,-24.9 sm 0.5,-28.1  ha -1.5 fha -70 nha -100 nF 12 pel 3 ca -118 ua -130 da -106
+pose low2     shout  hip 0.0,-16.9 chest 8.2,-30.0 head 12.9,-40.5 fE 26.4,-26.0 fH 38.5,-23.2 nE -4.9,-44.1 nH -13.3,-35.1 fK 13.6,-19.0 fA 16.7,-5.6 nK -13.6,-17.9 nA -19.4,-5.6 c -20.5,-38.6 p0 -1.1,-43.5 p1 -11.0,-42.1 p2 -21.0,-41.4 p3 -31.0,-41.4 sm 8.2,-26.0  ha -5.6 fha 6 nha -100 nF 12 pel 9.6 ca 206 ua 196 da 216
+pose low3     grin  hip -2.2,-16.9 chest 4.6,-30.8 head 9.1,-41.3 fE 20.7,-20.3 fH 31.6,-26.3 nE -8.8,-44.2 nH -17.3,-35.2 fK 11.6,-18.4 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c -23.9,-39.7 p0 -3.4,-41.6 p1 -12.3,-37.6 p2 -21.6,-34.6 p3 -31.1,-32.6 sm 4.6,-26.8  ha -4.3 fha -10 nha -100 nF 12 pel 7.8 ca 214 ua 202 da 226
+pose bite1    calm fopen  hip -5.4,-25.0 chest -8.1,-40.2 head -4.7,-50.8 fE 8.2,-33.4 fH 18.6,-40.2 nE -23.9,-47.7 nH -33.8,-40.2 fK 5.3,-16.3 fA 14.0,-5.6 nK -6.6,-11.5 nA -18.9,-5.6 c -40.7,-44.2 p0 -9.7,-46.6 p1 -12.5,-37.0 p2 -16.2,-27.7 p3 -20.9,-18.9 sm -8.1,-36.2  ha 3.5 nha -100 fF -8 pel -3 ca -150 ua -180 da -120 cs 0.95
+pose bite2    shout chain  hip 2.7,-23.4 chest 9.9,-37.0 head 14.5,-47.6 fE 3.9,-36.3 fH 3.6,-23.9 nE 14.4,-34.3 nH 24.9,-40.9 fK 15.7,-18.7 fA 20.0,-5.6 nK -8.4,-15.5 nA -17.7,-5.6 c 32.0,-39.0 p0 0.1,-51.2 p1 -10.1,-50.5 p2 -20.4,-50.5 p3 -30.6,-51.2 sm 9.9,-33.0  ha -5.4 fha -70 nF 18 pel 8.4 ua -32 da 32 cs 1.1
+pose bite3    shout chain  hip 3.8,-22.9 chest 11.9,-35.9 head 16.6,-46.5 fE 5.9,-35.9 fH 4.2,-23.6 nE 16.9,-34.1 nH 28.2,-39.3 fK 17.0,-18.9 fA 20.5,-5.6 nK -7.5,-15.3 nA -17.0,-5.6 c 34.0,-38.0 p0 2.2,-51.5 p1 -8.0,-51.9 p2 -18.3,-52.6 p3 -28.5,-53.7 sm 11.9,-31.9  ha -5.6 fha -70 nF 20 pel 9.6 ua 4 da -4 cs 1.16
+pose bite4    grin  hip 1.6,-24.5 chest 6.9,-39.0 head 11.2,-49.5 fE 1.2,-34.3 fH 8.4,-24.2 nE 5.7,-30.4 nH 16.5,-36.5 fK 13.7,-17.9 fA 20.0,-5.6 nK -9.0,-16.0 nA -17.8,-5.6 c 25.4,-35.2 p0 -0.4,-48.3 p1 -8.7,-42.8 p2 -17.5,-38.1 p3 -26.8,-34.3 sm 6.9,-35.0  ha -3 fha -70 nha -100 nF 10 pel 6 ca 8 da 16 cs 0.95
+pose load1    shout fopen  hip -1.6,-30.4 chest -5.3,-45.4 head -3.6,-55.8 fE 6.3,-58.4 fH 18.7,-58.2 nE -19.0,-54.1 nH -19.8,-66.5 fK 7.0,-19.7 fA 10.8,-6.4 nK -3.3,-16.9 nA -10.8,-5.6 c -22.8,-73.9 p0 -8.3,-50.3 p1 -8.7,-40.3 p2 -9.4,-30.4 p3 -10.4,-20.4 sm -5.3,-41.4  ha -12.3 fha -70 nha -100 nF 24 pel -4.2 ca -112 ua -136 da -88 cs 1.1
+pose load2    shout  hip 4.3,-19.1 chest 13.8,-31.2 head 19.6,-41.6 fE 8.8,-20.4 fH 4.4,-31.9 nE 19.9,-31.9 nH 30.8,-25.8 fK 18.1,-19.1 fA 21.1,-5.6 nK -8.1,-13.5 nA -19.1,-5.6 c 37.0,-27.0 p0 7.0,-51.7 p1 -2.6,-55.2 p2 -12.6,-57.7 p3 -22.7,-59.1 sm 6.0,-36.0  ha 3.1 fha -70 nha -100 nF 24 pel 11.4 ca 62 ua 68 da 56 cs 1.16 smear -1 sturn 44 ssize 0.96
+pose load2f   shout  hip 4.3,-19.1 chest 14.4,-30.4 head 20.4,-40.4 fE 8.8,-20.4 fH 4.4,-31.9 nE 19.9,-31.9 nH 30.8,-25.8 fK 18.1,-19.1 fA 21.1,-5.6 nK -8.1,-13.5 nA -19.1,-5.6 c 37.0,-27.0 p0 7.0,-51.7 p1 -2.6,-55.2 p2 -12.6,-57.7 p3 -22.7,-59.1 sm 6.0,-36.0  ha 3.1 fha -70 nha -100 nF 24 pel 11.4 ca 62 ua 68 da 56 cs 1.16 smear -0.42 sturn 49 ssize 0.96
+pose load3    grin  hip 2.2,-21.8 chest 8.9,-35.6 head 14.4,-46.1 fE 7.9,-22.5 fH 20.1,-20.2 nE 8.8,-28.1 nH 21.0,-26.4 fK 15.6,-18.5 fA 20.5,-5.6 nK -7.9,-12.6 nA -19.5,-5.6 c 27.0,-21.0 p0 3.6,-45.4 p1 -4.7,-39.8 p2 -13.6,-35.1 p3 -22.8,-31.4 sm 8.9,-31.6  ha 5.7 fha -70 nha -100 nF 14 pel 7.8 ca 42 ua 34 da 50 cs 0.95
+pose hoist1   calm  hip -3.2,-15.3 chest 4.5,-28.7 head 11.0,-38.8 fE 22.8,-25.2 fH 28.8,-36.1 nE -11.5,-24.6 nH -9.2,-12.4 fK 10.3,-17.8 fA 16.7,-5.6 nK -16.4,-18.8 nA -19.4,-5.6 c -17.2,-17.4 p0 1.6,-39.0 p1 -6.3,-33.6 p2 -14.7,-29.2 p3 -23.5,-25.6 sm 4.5,-24.7  ha 15.5 fha -70 nha -100 nF 12 pel 9 ca 178 ua 156 da 200 cs 0.95
+pose hoist2   shout  hip 2.7,-30.4 chest -1.5,-45.2 head -0.3,-55.6 fE 10.1,-58.5 fH 18.7,-49.6 nE 2.3,-49.3 nH 14.1,-53.1 fK 11.0,-19.4 fA 11.3,-5.6 nK -3.9,-18.6 nA -8.0,-5.6 c 18.9,-60.8 p0 -6.5,-49.5 p1 -6.5,-39.2 p2 -5.5,-29.0 p3 -3.3,-19.0 sm 4.0,-42.0  ha -17.2 fha -60 nha -100 nF 26 pel -4.8 ca -58 ua -53 da -63 cs 1.12 smear 1 sturn -58 ssize 1.02
+pose hoist2f  shout  hip 2.7,-30.4 chest -0.9,-44.4 head 0.5,-54.4 fE 10.1,-58.5 fH 18.7,-49.6 nE 2.3,-49.3 nH 14.1,-53.1 fK 11.0,-19.4 fA 11.3,-5.6 nK -3.9,-18.6 nA -8.0,-5.6 c 18.9,-60.8 p0 -6.5,-49.5 p1 -6.5,-39.2 p2 -5.5,-29.0 p3 -3.3,-19.0 sm 4.0,-42.0  ha -17.2 fha -60 nha -100 nF 26 pel -4.8 ca -58 ua -53 da -63 cs 1.12 smear 0.42 sturn -63 ssize 1.02
+pose hoist3   grin  hip 0.5,-28.8 chest -1.1,-44.1 head 1.1,-54.6 fE 18.2,-44.9 fH 24.1,-55.8 nE -13.1,-54.8 nH -10.7,-66.9 fK 10.6,-19.3 fA 11.9,-5.6 nK -2.7,-15.6 nA -11.9,-5.6 c -8.5,-74.6 p0 -6.2,-49.4 p1 -8.9,-39.8 p2 -12.0,-30.3 p3 -15.4,-20.9 sm -1.1,-40.1  ha -12.7 fha -70 nha -100 nF 16 pel -1.8 ca -74 ua -84 da -64 cs 1
+pose trawl1   calm  hip -5.4,-15.9 chest -2.7,-31.0 head 2.0,-41.6 fE 16.5,-29.9 fH 22.4,-40.7 nE -22.1,-34.2 nH -28.4,-23.6 fK 8.4,-16.6 fA 16.7,-5.6 nK -18.6,-19.2 nA -19.4,-5.6 c -35.9,-20.9 p0 -5.8,-39.1 p1 -11.7,-31.7 p2 -18.5,-25.1 p3 -26.2,-19.5 sm -2.7,-27.0  ha 6.5 fha -70 nha -100 nF 12 pel 3 ca 160 ua 134 da 186 cs 0.9
+pose trawl2   shout chain  hip 1.6,-14.8 chest 11.5,-26.6 head 16.4,-37.1 fE 10.9,-33.1 fH 1.4,-25.1 nE 15.5,-23.2 nH 27.1,-18.8 fK 14.9,-18.6 fA 19.4,-5.6 nK -10.6,-8.9 nA -23.8,-5.6 c 34.0,-19.1 p0 2.0,-42.7 p1 -7.9,-43.7 p2 -17.8,-45.1 p3 -27.7,-46.8 sm 11.5,-22.6  ha -8 fha -70 nha -100 nF 30 pel 12 ca 4 ua -20 da 28 cs 1
+pose trawl3   grin  hip -3.2,-16.4 chest -2.2,-31.8 head 2.0,-42.3 fE 17.1,-31.3 fH 23.1,-42.2 nE -4.3,-20.9 nH 8.0,-19.9 fK 10.2,-13.4 fA 21.6,-5.6 nK -16.5,-19.2 nA -16.2,-5.6 c 16.5,-16.8 p0 0.3,-38.6 p1 1.3,-29.2 p2 1.6,-19.7 p3 1.3,-10.2 sm -2.2,-27.8  ha 3.8 fha -70 nha -100 fF -10 nF 12 pel 1.2 ca 20 ua 26 da 14 cs 0.95
+pose aira1    grin  hip 0.0,-32.6 chest -1.1,-48.0 head 1.7,-58.5 fE 18.2,-48.5 fH 24.2,-59.4 nE -12.7,-59.1 nH -23.1,-52.4 fK 12.3,-26.3 fA 2.7,-16.4 nK 0.6,-19.0 nA -11.9,-13.7 c -27.1,-59.3 p0 -7.0,-54.5 p1 -12.3,-46.0 p2 -18.5,-38.1 p3 -25.4,-30.9 sm -1.1,-44.0  ha -6.8 fha -70 nha -100 fF 24 nF 38 pel -1.2 ca -120 ua -130 da -110
+pose aira2    shout  hip 0.0,-32.6 chest -3.7,-47.5 head -0.9,-58.1 fE -9.4,-48.2 fH -4.5,-36.8 nE -18.2,-55.7 nH -28.1,-48.3 fK 12.8,-37.7 fA 14.0,-24.0 nK 0.2,-19.0 nA -10.8,-11.0 c -35.6,-51.0 p0 -8.0,-54.1 p1 -12.4,-45.1 p2 -17.7,-36.7 p3 -23.8,-28.8 sm -3.7,-43.5  ha -0.3 fha 20 nha -100 fF 40 nF 50 pel -4.2 ca 200 ua 190 da 210
+pose airb1    grin  hip 0.0,-32.6 chest -3.7,-47.5 head -1.0,-58.1 fE 15.4,-49.2 fH 21.3,-60.1 nE -21.1,-52.6 nH -29.3,-43.3 fK 13.8,-31.7 fA 8.1,-19.1 nK 7.0,-20.9 nA -5.4,-15.3 c -38.2,-41.8 p0 -10.0,-54.7 p1 -15.5,-46.4 p2 -21.7,-38.5 p3 -28.4,-31.1 sm -3.7,-43.5  ha -2.3 fha -70 nha -100 fF 24 nF 38 pel -4.2 ca 170 ua 144 da 196 cs 1
+pose airb2    shout  hip 0.0,-32.6 chest 6.8,-46.4 head 11.5,-57.0 fE 1.1,-39.8 fH -4.4,-50.9 nE 6.7,-39.0 nH 18.1,-34.2 fK 2.7,-19.1 fA -10.8,-21.8 nK -6.8,-20.8 nA -20.2,-19.1 c 26.0,-28.5 p0 -2.3,-65.1 p1 -12.0,-68.2 p2 -21.7,-71.8 p3 -31.2,-75.6 sm 0.0,-46.0  ha -2.3 fha 20 nha -100 fF 52 nF 62 pel 7.8 ca 40 ua 45 da 35 cs 1.12 smear 1 sturn 36 ssize 0.95
+pose airb2f   shout  hip 0.0,-32.6 chest 7.4,-45.6 head 12.3,-55.8 fE 1.1,-39.8 fH -4.4,-50.9 nE 6.7,-39.0 nH 18.1,-34.2 fK 2.7,-19.1 fA -10.8,-21.8 nK -6.8,-20.8 nA -20.2,-19.1 c 26.0,-28.5 p0 -2.3,-65.1 p1 -12.0,-68.2 p2 -21.7,-71.8 p3 -31.2,-75.6 sm 0.0,-46.0  ha -2.3 fha 20 nha -100 fF 52 nF 62 pel 7.8 ca 40 ua 45 da 35 cs 1.12 smear 0.42 sturn 31 ssize 0.95
+pose haul1    calm fopen  hip -5.9,-24.0 chest -11.7,-38.2 head -8.7,-48.8 fE 4.1,-48.8 fH 15.8,-44.5 nE -22.8,-47.1 nH -33.3,-40.5 fK 5.2,-15.8 fA 14.5,-5.6 nK -5.1,-10.4 nA -17.8,-5.6 c -40.2,-44.5 p0 -15.5,-45.3 p1 -20.5,-36.7 p2 -26.7,-28.8 p3 -33.9,-21.9 sm -11.7,-34.2  ha 6.1 fha -10 nha -100 fF -14 pel -6.6 ca -150 ua -178 da -122 cs 0.95
+pose haul2    shout gone  hip 4.3,-21.8 chest 13.4,-34.3 head 18.1,-44.8 fE 11.5,-20.3 fH 1.6,-27.7 nE 19.9,-38.2 nH 32.1,-40.5 fK 17.8,-19.0 fA 21.1,-5.6 nK -7.3,-14.8 nA -17.4,-5.6 c 40.1,-40.5 p0 3.4,-50.0 p1 -6.8,-50.7 p2 -17.0,-51.8 p3 -27.1,-53.2 sm 13.4,-30.3  ha -7.8 fha -70 nF 26 pel 10.8 ua -24 da 24 cs 0.9
+pose haul3    grin gone  hip -5.4,-21.8 chest -11.7,-35.9 head -9.0,-46.4 fE 7.0,-38.7 fH 13.0,-49.6 nE -9.8,-23.9 nH -1.9,-33.4 fK 6.5,-14.8 fA 16.8,-5.6 nK -3.4,-8.3 nA -16.7,-5.6 c 6.1,-33.4 p0 -9.9,-42.3 p1 -8.9,-32.4 p2 -9.3,-22.4 p3 -11.0,-12.6 sm -11.7,-31.9  ha 3.2 fha -70 fF -18 pel -7.2 ua 5 da -5 cs 0.9
+pose haul4    grin  hip -2.7,-24.5 chest -4.3,-39.8 head -1.1,-50.4 fE 15.0,-40.6 fH 20.9,-51.4 nE -7.1,-27.5 nH -0.3,-37.8 fK 8.2,-16.0 fA 17.2,-5.6 nK -4.3,-11.0 nA -16.7,-5.6 c 7.2,-40.6 p0 -5.9,-45.8 p1 -7.6,-36.0 p2 -10.0,-26.3 p3 -13.1,-16.8 sm -4.3,-35.8  ha -0.7 fha -70 nha -100 pel -1.8 ca -20 ua -17 da -23 cs 0.9
+pose gang1    shout fopen  hip 3.8,-22.9 chest 13.7,-34.7 head 18.2,-45.2 fE 30.4,-35.2 fH 40.5,-42.2 nE 18.6,-32.7 nH 30.5,-36.3 fK 17.1,-19.4 fA 16.2,-5.6 nK -9.1,-18.5 nA -20.8,-11.6 c 39.5,-37.0 p0 3.2,-50.1 p1 -7.0,-50.8 p2 -17.2,-51.9 p3 -27.3,-53.3 sm 13.7,-30.7  ha -12 fha -70 nha -100 nF 50 pel 12 ca -4 ua -38 da 30 cs 1.05
+pose gang2    shout fopen  hip 4.3,-24.5 chest 13.8,-36.6 head 18.1,-47.2 fE 30.4,-37.8 fH 40.3,-45.3 nE 19.0,-35.2 nH 30.9,-38.6 fK 17.5,-20.4 fA 13.5,-7.2 nK 0.1,-11.6 nA -13.5,-12.1 c 39.9,-38.9 p0 3.2,-53.1 p1 -6.9,-54.9 p2 -16.9,-57.0 p3 -26.9,-59.5 sm 13.8,-32.6  ha -12.9 fha -70 nha -100 nF 40 pel 11.4 ca -2 ua -38 da 34 cs 1.05
+pose gang3    grin fopen  hip 2.7,-24.0 chest 9.0,-38.0 head 13.5,-48.6 fE 25.1,-27.6 fH 36.3,-32.7 nE 13.4,-35.3 nH 22.7,-43.4 fK 15.2,-18.1 fA 21.1,-5.6 nK -6.3,-13.8 nA -17.2,-5.6 c 30.7,-43.4 p0 0.8,-48.8 p1 -8.3,-44.7 p2 -17.8,-41.6 p3 -27.6,-39.6 sm 9.0,-34.0  ha -3.2 fha -70 nha -100 nF 10 pel 7.2 ua -12 da 12 cs 1.05
+pose gang4    shout  hip 0.0,-30.4 chest -3.7,-45.4 head -2.3,-55.8 fE 6.0,-59.1 fH 12.9,-69.4 nE -5.3,-54.8 nH -2.2,-66.8 fK 7.1,-18.6 fA 11.7,-5.6 nK -4.1,-17.5 nA -10.7,-5.6 c -0.2,-74.6 p0 -7.4,-49.9 p1 -7.7,-39.9 p2 -8.4,-30.0 p3 -9.5,-20.0 sm -3.7,-41.4  ha -16.3 fha -70 nha -100 pel -4.2 ca -76 ua -90 da -62 cs 1.05
+pose crane1   calm  hip -2.7,-14.8 chest 3.1,-29.1 head 6.3,-39.7 fE 21.9,-26.5 fH 27.8,-37.4 nE -14.9,-26.5 nH -12.3,-14.4 fK 10.7,-18.0 fA 16.7,-5.6 nK -15.7,-18.7 nA -19.4,-5.6 c -20.3,-18.7 p0 -4.9,-36.6 p1 -11.7,-30.0 p2 -19.2,-24.1 p3 -27.2,-19.1 sm 3.1,-25.1  ha -16.1 fha -70 nha -100 nF 12 pel 6.6 ca 178 ua 148 da 208 cs 0.95
+pose crane2   shout chain  hip 1.6,-31.5 chest 1.6,-46.9 head 2.5,-57.2 fE -3.6,-44.2 fH -1.4,-32.0 nE -7.1,-59.2 nH -6.1,-71.6 fK 8.1,-19.4 fA 9.2,-5.6 nK -3.6,-19.0 nA -6.2,-5.6 c 9.0,-78.0 p0 -4.9,-49.9 p1 -6.3,-39.7 p2 -7.7,-29.6 p3 -9.1,-19.4 sm 1.6,-42.9  ha -30 fha -70 nha -100 nF 36 ca -70 ua -98 da -42 cs 0.95
+pose crane2f  grin chain  hip 1.1,-31.0 chest 1.1,-46.4 head 2.1,-56.7 fE -4.1,-43.4 fH -0.7,-31.5 nE -5.1,-58.7 nH -6.6,-71.1 fK 8.5,-19.3 fA 9.7,-5.6 nK -2.3,-17.8 nA -8.3,-5.6 c 9.0,-76.0 p0 -5.5,-49.6 p1 -7.2,-39.5 p2 -9.0,-29.4 p3 -10.8,-19.3 sm 1.1,-42.4  ha -28 fha -70 nha -100 nF 30 ca -70 ua -78 da -62 cs 0.95
+pose ring1    grin  hip -2.7,-25.0 chest -4.8,-40.3 head -1.2,-50.9 fE 14.4,-41.3 fH 20.3,-52.2 nE -21.9,-46.7 nH -29.3,-36.8 fK 8.0,-16.3 fA 16.7,-5.6 nK -4.5,-11.6 nA -16.7,-5.6 c -38.3,-36.2 p0 -6.2,-46.7 p1 -9.0,-37.1 p2 -12.7,-27.8 p3 -17.4,-19.0 sm -4.8,-36.3  ha 4.4 fha -70 nha -100 pel -2.4 ca 176 ua 181 da 171 cs 0.95
+pose ring2    shout chain  hip 1.6,-25.6 chest 5.3,-40.5 head 9.3,-51.1 fE -0.1,-41.3 fH -0.4,-28.9 nE 8.5,-35.1 nH 16.2,-44.7 fK 13.0,-17.8 fA 19.4,-5.6 nK -6.5,-14.7 nA -16.6,-5.6 c 33.0,-42.0 p0 -4.6,-59.1 p1 -14.2,-62.6 p2 -23.6,-66.8 p3 -32.6,-71.6 sm 0.0,-38.0  ha -3.7 fha -70 nha -100 pel 4.2 ua 5 da -5 cs 1.02 smear 1 sturn 10 ssize 1.02 sflat 0.36
+pose ring3    grin chain  hip -1.1,-26.7 chest -2.7,-42.0 head 1.1,-52.6 fE 12.4,-33.4 fH 22.8,-40.2 nE -20.5,-47.5 nH -22.3,-59.8 fK 8.8,-17.0 fA 16.5,-5.6 nK -6.0,-14.0 nA -16.7,-5.6 c -34.0,-52.0 p0 7.6,-54.8 p1 17.4,-52.0 p2 27.4,-49.9 p3 37.6,-48.4 sm 0.0,-42.0  ha 5.3 fha -70 nha -100 pel -1.8 ca 184 ua 189 da 179 cs 0.9 smear 0.8 sturn 182 sflat 0.36
+pose anch1    calm  hip 0.0,-33.1 chest 1.6,-48.5 head 5.9,-59.0 fE 5.4,-59.7 fH 15.9,-66.3 nE -14.1,-58.2 nH -8.0,-69.0 fK 13.6,-35.2 fA 6.5,-23.4 nK 3.8,-20.1 nA -9.7,-19.1 c -8.9,-77.0 p0 -0.7,-55.3 p1 -4.8,-46.2 p2 -9.5,-37.4 p3 -14.8,-28.9 sm 1.6,-44.5  ha 4.7 fha 20 nha -100 fF 30 nF 40 pel 1.8 ca -96 ua -91 da -101 cs 0.95
+pose anch2    shout  hip 0.0,-40.7 chest 5.3,-55.2 head 11.6,-65.4 fE 9.3,-40.6 fH 14.2,-29.3 nE 3.4,-46.2 nH 5.9,-34.1 fK -3.8,-27.4 fA -10.8,-39.4 nK -8.3,-29.9 nA -21.6,-32.6 c 14.0,-26.0 p0 9.5,-82.0 p1 9.2,-92.2 p2 8.8,-102.5 p3 8.5,-105.4 sm 5.3,-51.2  ha 19 fha 20 nha -100 fF 84 nF 90 pel 6 ca 90 ua 97 da 83 cs 1.16
+pose anch3    shout  hip -2.7,-16.4 chest 5.0,-29.7 head 12.1,-39.8 fE 12.0,-13.9 fH 23.4,-8.9 nE 1.8,-21.3 nH 14.1,-19.7 fK 11.0,-18.1 fA 16.7,-5.6 nK -16.1,-18.8 nA -19.4,-5.6 c 22.0,-28.0 p0 6.1,-54.0 p1 -0.8,-59.7 p2 -9.2,-62.8 p3 -18.2,-62.8 sm 5.0,-25.7  ha 21.5 fha -70 nha -100 nF 12 pel 9 ca 84 ua 91 da 77 cs 1.1
+pose thr1     grin fopen  hip 3.2,-24.5 chest 9.0,-38.8 head 13.5,-49.3 fE 27.6,-33.8 fH 39.0,-38.7 nE 12.9,-34.9 nH 23.4,-41.5 fK 15.4,-17.9 fA 21.6,-5.6 nK -5.5,-14.1 nA -16.1,-5.6 c 31.4,-41.5 p0 1.6,-48.7 p1 -7.1,-43.7 p2 -16.2,-39.7 p3 -25.7,-36.6 sm 9.0,-34.8  ha -2.1 fha -70 nha -100 pel 6.6 ua -12 da 12 cs 0.95
+pose thr2     shout fopen  hip 0.0,-28.3 chest -3.7,-43.2 head -2.5,-53.6 fE 3.7,-57.3 fH 10.4,-67.7 nE -9.9,-53.9 nH -4.5,-65.0 fK 10.0,-18.8 fA 14.0,-5.6 nK -3.9,-15.3 nA -13.5,-5.6 c -3.7,-73.0 p0 -7.0,-47.6 p1 -6.7,-37.6 p2 -6.7,-27.6 p3 -7.0,-17.6 sm -3.7,-39.2  ha -18.3 fha -70 nha -100 pel -4.2 ca -84 ua -98 da -70 cs 0.95
+pose thr3     shout fopen  hip -3.2,-22.3 chest -12.3,-34.8 head -12.5,-44.7 fE -15.6,-47.5 fH -15.4,-59.9 nE -30.5,-29.4 nH -38.0,-39.2 fK 10.1,-18.8 fA 16.7,-6.7 nK -6.3,-9.1 nA -19.4,-5.6 c -45.6,-41.5 p0 -15.7,-39.1 p1 -14.7,-29.7 p2 -15.0,-20.2 p3 -16.6,-10.8 sm -4.0,-40.0  ha -22.2 fha -70 nha -100 fF -24 pel -10.8 ca 196 ua 166 da 226 cs 0.95 smear -1 sturn 196 ssize 0.9
+pose big1     grin fopen  hip -6.5,-22.3 chest -11.7,-36.8 head -8.7,-47.4 fE 2.7,-29.6 fH 12.1,-37.7 nE -22.2,-22.5 nH -30.9,-31.4 fK 5.2,-15.1 fA 15.3,-5.6 nK -5.7,-8.8 nA -18.9,-5.6 c -31.4,-38.4 p0 -15.7,-43.9 p1 -20.3,-35.0 p2 -25.9,-26.7 p3 -32.4,-19.1 sm -11.7,-32.8  ha 5 fha -70 nha -100 pel -6 ca -94 ua -121 da -67 cs 0.78
+pose dw1      grin fopen  hip -6.5,-22.3 chest -11.7,-36.8 head -8.7,-47.4 fE 3.7,-30.7 fH 14.6,-36.7 nE -30.9,-33.1 nH -30.9,-45.5 fK 5.2,-15.1 fA 15.3,-5.6 nK -5.7,-8.8 nA -18.9,-5.6 c -36.3,-51.5 p0 -15.7,-43.9 p1 -20.3,-35.0 p2 -25.9,-26.7 p3 -32.4,-19.1 sm -11.7,-32.8  ha 5 fha -70 nha -100 pel -6 ca -132 ua -164 da -100 cs 1.05
+pose dw2      shout chain  hip 4.9,-20.7 chest 15.2,-32.2 head 19.9,-42.7 fE 12.9,-17.6 fH 2.9,-25.1 nE 21.3,-32.2 nH 32.1,-38.2 fK 18.6,-19.4 fA 18.9,-5.6 nK -8.2,-16.9 nA -20.2,-10.5 c 37.0,-34.0 p0 5.0,-48.0 p1 -5.2,-48.9 p2 -15.4,-50.0 p3 -25.6,-51.2 sm 15.2,-28.2  ha -11.1 fha -70 nha -100 nF 40 pel 12.6 ua -34 da 34 cs 1.08
+pose dw3      shout chain  hip 0.0,-29.4 chest -2.1,-44.6 head -0.6,-55.0 fE 2.1,-57.7 fH 9.2,-67.9 nE -6.8,-55.8 nH -6.8,-68.2 fK 8.4,-18.4 fA 13.5,-5.6 nK -5.3,-16.8 nA -13.0,-5.6 c 2.0,-80.0 p0 -7.1,-49.2 p1 -8.9,-39.3 p2 -10.9,-29.5 p3 -13.3,-19.8 sm -2.1,-40.6  ha -17.6 fha -70 nha -100 pel -2.4 ca -90 ua -104 da -76 cs 1.05
+pose dw4      shout  hip -3.2,-20.7 chest -11.9,-33.5 head -11.0,-43.7 fE -17.7,-32.8 fH -21.0,-44.8 nE -29.2,-24.6 nH -41.4,-27.0 fK 10.4,-18.7 fA 16.7,-6.4 nK -8.2,-8.1 nA -21.6,-5.6 c -37.0,-26.6 p0 -6.3,-51.7 p1 2.9,-55.8 p2 11.7,-60.5 p3 20.2,-65.8 sm 0.0,-40.0  ha -11.3 fha -70 nha -100 fF -20 pel -10.2 ca 128 ua 118 da 138 cs 1.1 smear 1 sturn 186 ssize 1.02
+pose dw5      shout  hip 3.8,-19.6 chest 13.3,-31.8 head 19.1,-42.1 fE 23.7,-16.2 fH 36.1,-17.6 nE 19.6,-33.1 nH 30.7,-27.7 fK 17.6,-18.9 fA 21.1,-5.6 nK -8.5,-13.8 nA -19.4,-5.6 c 37.0,-27.9 p0 6.8,-52.9 p1 -2.4,-57.4 p2 -11.9,-61.2 p3 -21.7,-64.4 sm 4.0,-38.0  ha 3.1 fha -70 nha -100 nF 22 pel 11.4 ca 58 ua 48 da 68 cs 1.12 smear -1 sturn 42 ssize 1.02
+pose dw6      shout chain  hip -1.1,-30.4 chest -5.8,-45.1 head -5.2,-55.3 fE 3.7,-59.3 fH 4.1,-71.7 nE -11.4,-55.2 nH -12.7,-67.5 fK 8.2,-20.2 fA 10.8,-6.7 nK -3.2,-17.0 nA -11.3,-6.1 c -4.0,-79.0 p0 -11.0,-48.9 p1 -11.7,-38.9 p2 -12.7,-29.0 p3 -14.1,-19.1 sm -5.8,-41.1  ha -22.1 fha -70 nha -100 nF 30 pel -5.4 ca -100 ua -126 da -74 cs 1
+pose dw7      shout  hip 5.4,-16.9 chest 16.5,-27.6 head 22.5,-38.0 fE 31.8,-16.0 fH 43.3,-11.6 nE 23.3,-29.0 nH 34.0,-22.8 fK 19.1,-18.9 fA 22.7,-5.6 nK -7.5,-12.5 nA -19.2,-5.6 c 37.0,-28.3 p0 10.8,-49.7 p1 2.1,-55.2 p2 -7.1,-59.7 p3 -16.8,-63.2 sm 4.0,-38.0  ha 0.7 fha -70 nha -100 nF 30 pel 13.8 ca 66 ua 73 da 59 cs 1.18 smear -1 sturn 48 ssize 1.05
+pose dw7f     shout  hip 5.4,-16.9 chest 17.1,-26.8 head 23.3,-36.8 fE 31.8,-16.0 fH 43.3,-11.6 nE 23.3,-29.0 nH 34.0,-22.8 fK 19.1,-18.9 fA 22.7,-5.6 nK -7.5,-12.5 nA -19.2,-5.6 c 37.0,-28.3 p0 10.8,-49.7 p1 2.1,-55.2 p2 -7.1,-59.7 p3 -16.8,-63.2 sm 4.0,-38.0  ha 0.7 fha -70 nha -100 nF 30 pel 13.8 ca 66 ua 73 da 59 cs 1.18 smear -0.42 sturn 53 ssize 1.05
+pose dw8      grin  hip -0.5,-27.2 chest -0.0,-42.6 head 3.4,-53.2 fE 19.3,-42.4 fH 25.2,-53.3 nE -8.2,-55.2 nH -19.6,-50.3 fK 9.0,-17.3 fA 16.4,-5.6 nK -7.3,-15.4 nA -16.7,-5.6 c -20.4,-58.2 p0 -4.9,-49.4 p1 -10.2,-40.9 p2 -16.4,-33.1 p3 -23.4,-25.9 sm -0.0,-38.6  ha -3.1 fha -70 nha -100 pel 0.6 ca -96 ua -91 da -101 cs 0.9

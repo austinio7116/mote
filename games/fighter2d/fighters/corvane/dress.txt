@@ -1,0 +1,17 @@
+# the second dress: this colour becomes that one (a white coat with green, brown hair)
+dress   #1f1c52 #5a4a6c
+dress   #373a88 #a89cb8
+dress   #5560b4 #e8dcd8
+dress   #93a4e2 #fffaf0
+dress   #1a1844 #4c3e60
+dress   #2c2c6c #8c80a4
+dress   #444894 #c8bcc8
+dress   #6e7cc4 #ece4e4
+dress   #6a1c3c #104038
+dress   #a83450 #1c7058
+dress   #dc5a5a #38a878
+dress   #ff9478 #90e0a8
+dress   #1c1a40 #3a1a20
+dress   #2c2c5c #5c2c28
+dress   #444880 #8c4c34
+dress   #7078b0 #c08450

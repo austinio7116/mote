@@ -1,0 +1,338 @@
+# Maren, the docker with the harbour grab: she gets hold of you, and guarding does not help
+fighter Maren
+health  1110
+weight  108
+walk    1.15 0.95        # forward, back
+jump    4.4 1.5           # up, sideways
+dash    3.1 3.3           # on the ground, in the air
+body    38 58 42          # width, height, height when crouching
+figure  figure.txt        # drawn live from curves
+include dress.txt
+include boxes.txt
+
+anim idle      idle1*9 idle2*9 idle3*9 idle4*9 idle5*9 idle6*9 loop
+anim walk      walk1*6 walk2*6 walk3*6 walk4*6 walk5*6 walk6*6 walk7*6 walk8*6 loop
+anim back      walk8*7 walk7*7 walk6*7 walk5*7 walk4*7 walk3*7 walk2*7 walk1*7 loop
+anim crouch    crouch1*4 crouch2*9
+anim jump      jump1*4
+anim rise      rise1*8 rise2*30
+anim fall      fall1*14 fall2*30
+anim land      crouch2*4 crouch1*3
+anim dash      dash1*5 dash2*5 loop
+anim backdash  bdash1*14
+anim airdash   adash1*14
+anim airback   aback1*14
+anim guard     guard1*9
+anim guardlow  guard2*9
+anim guardair  guard3*9
+anim hurt      hurt1*9 hurt2*8
+anim hurtlow   hurtlow1*9
+anim stagger   stagger1*8 stagger2*8 loop
+anim crumple   hurt3*8 crumple1*14 crumple2*20
+anim fly       fly1*6 fly2*20
+anim tumble    fly2*10 tumble1*20
+anim down      down1*9
+anim getup     sit1*6 getup1*6 crouch1*6
+anim held      held1*9
+anim intro     intro1*40 intro2*22 idle1*9
+anim win       win2*12 win1*16 win2*10 win1*12 win2*60
+anim super     idle1*3 big1*40      # the large picture: from the first pose into the last
+anim lose      lose1*9
+
+move jab "Knuckles"
+  input   A
+  frames  jab1*5 | jab2*3 | jab3*7 idle1*3
+  hit     8 -50 34 14
+  damage  28
+  cancel  hit: heavy special super   guard: heavy special super
+  at 4    sound swing
+
+move back "Iron Backhand"
+  input   A
+  after   jab
+  frames  elb1*8 | elb2*2 elb2f*2 | elb2f*5 elb3*8
+  hit     6 -54 48 28
+  damage  40
+  cancel  hit: heavy special super   guard: special super
+  at 3    speed 2.2 0
+  at 7    sound swing_big
+
+move low "Low Knuckles"
+  input   DOWN A
+  frames  low1*6 | low2*3 | low3*7 low1*4
+  hit     8 -32 34 16
+  guard   ground
+  damage  26
+  cancel  hit: heavy special super   guard: special super
+  at 5    sound swing
+
+move bite "Bite"
+  input   B
+  frames  bite1*11 | bite2*2 bite3*4 | bite3*6 bite4*10
+  hit     8 -62 56 44
+  damage  56
+  ground  flinch stun 27 push 2.6
+  counter stagger push 2
+  cancel  hit: special super   guard: special super
+  at 8    speed 1.8 0
+  at 10   sound chain
+  at 13   sound steel
+
+move load "Dropped Load"
+  input   TOWARD B
+  frames  load1*17 | load2*3 load2f*2 | load2f*10 load3*10
+  hit     4 -80 58 78
+  guard   high                        # must be guarded standing
+  damage  74
+  crouch  stagger stun 36 push .6
+  air     knock 1.0 4.4 floor
+  at 13   speed 2.0 0
+  cancel  hit: special super
+  at 16   sound swing_big
+  at 18   sound quake
+
+move hoist "Hoist"
+  input   DOWN B
+  frames  hoist1*10 | hoist2*3 hoist2f*2 | hoist2f*7 hoist3*9
+  hit     2 -96 52 84
+  damage  58
+  ground  launch 0.5 -5.0
+  air     launch 0.5 -4.2
+  counter launch 0.5 -5.4
+  cancel  hit: jump special super   guard: special
+  at 9    sound swing_big
+
+move trawl "Trawl"                    # pulls the legs away, towards her
+  input   AWAY B
+  frames  trawl1*12 | trawl2*4 | trawl2*3 trawl3*10 crouch1*4
+  hit     8 -20 56 20
+  guard   low                         # must be guarded crouching
+  damage  52
+  ground  knock -1.2 -2.6
+  air     knock -0.8 -2.4
+  cancel  hit: special super   guard: special
+  at 11   sound chain
+
+move air_a "Boot"
+  input   AIR A
+  frames  aira1*5 | aira2*5 | aira1*8
+  hit     2 -36 38 26
+  guard   high
+  damage  28
+  ground  flinch stun 18 push 1.2
+  air     launch 0.8 -2.8
+  cancel  hit: heavy special super   guard: heavy special
+  at 4    sound swing
+
+move air_b "Swinging Load"
+  input   AIR B
+  frames  airb1*11 | airb2*3 airb2f*2 | airb2f*11
+  hit     -14 -44 70 50
+  guard   high
+  damage  64
+  ground  flinch stun 25 push 1.6
+  air     knock 1.4 4.2 floor
+  cancel  hit: special super jump   guard: special
+  at 10   sound swing_big
+
+shot claw                             # flies out on its chain, takes hold, comes home with him
+  frames  idle1*4
+  life    90
+  speed   5.4 0
+  from    40 -52                      # at the height of a head: who ducks is not caught
+  turn    15                          # here it turns round
+  tied                                # it is part of her: when she is struck it is gone
+  hits    1
+  hit     -10 -13 26 7
+  guard   none                        # guarding does not help; ducking and jumping do
+  damage  36
+  ground  pin 40 -4
+  air     pin 40 -4
+
+move haul "Haul"
+  input   RB
+  frames  haul1*18 | haul2*2 | haul2*18 haul3*20 haul4*8
+  at 18   shot claw
+  at 18   sound chain
+  at 39   sound chain
+  cancel  hit: light heavy special super
+
+move gang "Press Gang"                # one blow does not stop her
+  input   TOWARD RB
+  frames  bite1*8 gang1*5 gang2*5 gang1*4 | gang3*5 | gang4*10 load1*8 load2*3 load2f*9 load3*8
+  armour  6-22
+  hit     2 -56 40 50
+  guard   none
+  damage  10
+  hold    26
+  hit     -40 -110 110 110 steps 32-34
+  guard   none
+  damage  4
+  strength light
+  ground  pin 20 -66
+  air     pin 20 -66
+  hit     -40 -124 120 130 steps 46-48
+  guard   none
+  damage  92
+  strength heavy
+  ground  knock 1.6 5 floor
+  air     knock 1.6 5 floor
+  miss    27 56
+  at 8    speed 3.6 0
+  at 13   speed 3.6 0
+  at 18   speed 3.2 0
+  at 9    effect rush -8 -36
+  at 23   sound steel
+  at 45   sound swing_big
+  at 47   sound quake
+  at 47   effect quake 36
+
+move crane "Crane"                    # only for what is in the air
+  input   DOWN RB
+  frames  crane1*7 | crane2*3 crane2f*4 | crane2f*13 load2*3 load2f*10 load3*8
+  safe    1-7
+  hit     -16 -112 62 50
+  guard   none
+  damage  26
+  air     pin 18 -62
+  ground  pin 18 -62
+  hit     -40 -124 120 130 steps 28-30
+  guard   none
+  damage  70
+  strength heavy
+  ground  knock 1.8 5 floor
+  air     knock 1.8 5 floor
+  miss    15 32
+  at 6    sound chain
+  at 9    sound steel
+  at 27   sound swing_big
+  at 29   sound quake
+  at 29   effect quake 36
+
+move swing "Swing Round"
+  input   AWAY RB
+  frames  ring1*11 | ring2*4 ring3*6 ring2*4 | ring2*4 ring3*6 ring1*10
+  hit     -4 -58 66 40 steps 12-15
+  damage  34
+  ground  flinch stun 26 push .6
+  air     launch 1 -2.6
+  hit     -66 -62 62 40 steps 17-20
+  damage  34
+  ground  flinch stun 26 push -.6
+  air     launch -1 -2.6
+  hit     -4 -58 66 40 steps 22-25
+  damage  44
+  strength heavy
+  ground  launch 2.6 -3.4 wall
+  air     launch 2.6 -3.2 wall
+  at 10   sound chain
+  at 12   sound swing_big
+  at 21   sound swing_big
+  cancel  hit: super
+
+move anchor "Drop Anchor"
+  input   AIR RB
+  frames  anch1*13 | anch2*28 | anch3*16
+  hit     -10 -44 48 46
+  guard   high
+  damage  70
+  ground  flinch stun 28 push 1.6
+  crouch  stagger stun 32 push 1
+  air     knock 0.8 5 floor
+  hover   1-13
+  at 1    speed 0 0
+  at 13   speed 0.8 6.4
+  at 12   sound chain
+  land    17
+  cancel  hit: super
+
+move throw "Overboard"                # over her head: he lies behind her
+  input   LB+A
+  frames  thr1*5 | thr1*3 | thr1*5 thr2*16 thr3*22 crouch1*6
+  hit     2 -50 30 30
+  guard   none
+  damage  5
+  hold    30
+  hit     -50 -110 110 110 steps 14-16
+  guard   none
+  damage  5
+  strength light
+  ground  pin 0 -66
+  air     pin 0 -66
+  hit     -90 -124 180 130 steps 29-31
+  guard   none
+  damage  5
+  strength light
+  ground  pin -46 -20
+  air     pin -46 -20
+  hit     -90 -124 180 130 steps 39-41
+  guard   none
+  damage  92
+  strength heavy
+  ground  knock -2.6 -2.2
+  air     knock -2.6 -2.2
+  miss    9 52
+  at 6    sound steel
+  at 28   sound swing_big
+
+move deep "Deep Water"                 # caught, down behind her, down in front of her, and then from high up
+  input   LB+RB
+  cost    100
+  frames  dw1*11 | dw2*8 dw3*13 dw4*13 dw3*13 dw5*13 dw6*20 dw7*4 dw7f*4 | dw7f*14 dw8*26
+  safe    1-19
+  miss    21 99
+  at 5    freeze 50
+  at 6    sound super
+  at 10   speed 6.4 0
+  at 10   sound chain
+  at 10   effect rush -8 -36
+  hit     0 -60 58 58 steps 12-19
+  guard   none
+  damage  34
+  stop    10
+  ground  pin 38 -12
+  air     pin 38 -12
+  hit     -90 -124 180 130 steps 21-22
+  guard   none
+  damage  8
+  stop    1
+  ground  pin 4 -66
+  air     pin 4 -66
+  hit     -90 -124 180 130 steps 34-35
+  guard   none
+  damage  56
+  stop    2
+  ground  pin -40 -4
+  air     pin -40 -4
+  hit     -90 -124 180 130 steps 47-48
+  guard   none
+  damage  8
+  stop    1
+  ground  pin 4 -66
+  air     pin 4 -66
+  hit     -90 -124 180 130 steps 60-61
+  guard   none
+  damage  56
+  stop    2
+  ground  pin 40 -4
+  air     pin 40 -4
+  hit     -90 -124 180 130 steps 73-74
+  guard   none
+  damage  8
+  stop    1
+  ground  pin 0 -80
+  air     pin 0 -80
+  hit     -90 -124 190 130 steps 92-95
+  guard   none
+  strength huge
+  damage  165
+  stop    30
+  ground  knock 1.6 6 floor
+  air     knock 1.6 6 floor
+  at 43   sound quake
+  at 43   effect quake -40
+  at 69   sound quake
+  at 69   effect quake 40
+  at 91   sound swing_big
+  at 94   sound quake
+  at 94   effect quake 36
