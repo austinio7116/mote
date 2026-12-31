@@ -1,0 +1,9 @@
+; three places only the small hero gets into. S from the way in on: a closed box of steel, see src/den.inc. What is inside is dug when he comes in
+##########
+#..SSSSSSS
+#..S.....S
+...S.....S
+...S.....S
+...S...SSS
+...d..SSSS
+###SSSSSSS

@@ -8,7 +8,7 @@ typedef struct { uint8_t x, y, w, kind, x2, y2, off, side; } Block;      /* in s
 typedef struct { uint8_t mx, my, n, per, up, dn; uint16_t kinds; const char *slip; const Block *b; const uint8_t *run; uint16_t nrun; } DRoom;      /* the machine's square; a round of the moving blocks in 1/4 s; the edges of the light in 1/32; which kinds of deck; what the copy did wrong; where it ran, 15 times a second: x, y, picture, side */
 #include "dust_rooms.h"
 #define NBLOCK 7
-#define ALWAYS (1 << G_PHOENIX | 1 << G_LUCK | 1 << G_LAMP | 1 << G_SCAN | 1 << G_MAG | 1 << G_BIGB)      /* these have nothing to do with where you can go */
+#define ALWAYS (GB(G_PHOENIX) | GB(G_LUCK) | GB(G_LAMP) | GB(G_SCAN) | GB(G_MAG) | GB(G_BIGB))      /* these have nothing to do with where you can go */
 enum { DUST_NO, WAY, FIRE }; enum { DS_IDLE, DS_ON, DS_WON, DS_LOST, DS_SHOW };
 enum { P_GEAR, P_HEART, P_BUNDLE, P_GEM, P_PET, P_CARD };
 #define CRUMB_T .62f      /* how long a weak one bears you, and when it is whole again */
@@ -24,6 +24,12 @@ static uint32_t d_hash(int n) { uint32_t q = (s_ship ^ 0x9e3779b9u) + (uint32_t)
 /* about one to a ship: none in a third of them, never more than two, never before the third deck, nor by a great one */
 static int dust_nth(int deck) {      /* 0 none, else 1 or 2: the first or the second of this ship */
     static const uint8_t AT[10] = { 2, 4, 5, 6, 8, 9, 10, 12, 13, 14 }; int q = (int)(d_hash(1) % 100), n = q < 35 ? 0 : q < 71 ? 1 : 2, a = (int)(d_hash(2) % 10), b = (a + 3 + (int)(d_hash(3) % 5)) % 10; if (deck >= 16) return n < 2 && d_hash(4) % 100 < 45 && deck == 16 + (int)(d_hash(5) % 3) ? 2 : 0; return n > 0 && deck == AT[a] ? 1 : n > 1 && deck == AT[b] ? 2 : 0; }
+/* which of the three is on this deck: the ship knows. Between the fifth and the fifteenth, and not where a copying machine is */
+static int den_of(int deck) {
+#ifdef MOTE_HOST
+    if (getenv("BW_DEN")) return deck > 0 && deck < 16 && !is_boss(deck) ? atoi(getenv("BW_DEN")) : 0;
+#endif
+    static const uint8_t AT[9] = { 4, 5, 6, 8, 9, 10, 12, 13, 14 }; const uint32_t q = d_hash(90); for (int k = 0, i = (int)(q % 9); k < 9; k++, i = (i + 2) % 9) if (!dust_nth(AT[i])) return deck == AT[i] ? 1 + (int)((q >> 8) % 3) : 0; return 0; }
 static void dust_choose(int deck) {
     s_dustw = dust_nth(deck) ? d_hash(40 + deck) % 3 ? WAY : FIRE : 0;
 #ifdef MOTE_HOST

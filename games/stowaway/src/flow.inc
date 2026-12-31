@@ -29,10 +29,16 @@ static void pour(int tx, int ty, int kind, int brim) { for (int j = brim; j < 3;
 static NOINL void splash(float x, float y, float v) { int k = liq(x, y + 3); uint16_t c = k == LAVA ? RGB(255, 190, 70) : RGB(170, 232, 255); for (int i = 0; i < 4 + (int)(v / 25); i++) bit(3, x + rnd(-4, 4), y, rnd(-55, 55), -rnd(.4f, 1.1f) * (40 + v * .6f), rnd(.3f, .6f), c, 1); if (v < 60) sfx(S_DROP, 1); else sfx(S_SPLASH, clampf(v / 160, .4f, 1)); }
 /* ------------------------------------------------ things that happen a moment later: how one breakage leads to the next */
 enum { E_GLASS = 1, E_CRUMB, E_BOOM }; typedef struct { float t, x, y; uint8_t k; } Event;
+#ifdef MOTE_HOST
+static uint16_t s_from[2 * MW * MH] __attribute__((aligned(4)));
+#define from_begin()
+#else
+static uint16_t *s_from;      /* in the large block: the fixed one is full */
+static void from_begin(void) { s_from = mote->alloc(2 * MW * MH * 2); }
+#endif
 #if defined(MOTE_HOST) && !defined(SHARED)
 static Event s_ev[48];      /* the desk's robot looks for its way in the middle of play */
 #else
-static uint16_t s_from[2 * MW * MH] __attribute__((aligned(4)));
 #define s_ev ((Event *)(void *)s_from)      /* only wanted in play, and s_from only while a deck is made: deck_done() wipes it in between */
 #endif
 #define EV_CLEAR() memset(s_ev, 0, 48 * sizeof(Event))

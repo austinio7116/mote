@@ -1,6 +1,6 @@
 /* The third lot of creatures: mimic, welder, echo, ceiling mouth, hull worm, swarm, bomber. Drawn in gear_draw.inc, chosen in dress.inc. */
-static int buried(const Item *m) { return (m->kind == GRUB && m->state < 2) || (m->kind == ECHOER && m->state != 1); }      /* there is nothing there to hit */
-static int fixed(int k) { return k == PUPPET || k == WELDER || k == MOUTH || k == GRUB || k == ECHOER; }      /* they belong where they are */
+static int th_deaf(const Item *m); static int buried(const Item *m) { return (m->kind == THREAD && th_deaf(m)) || (m->kind == GRUB && m->state < 2) || (m->kind == ECHOER && m->state != 1) || (m->kind == ICEW && (m->state & 15) < 2); }      /* there is nothing there to hit */
+static int fixed(int k) { return k == THREAD || k == SINK || k == SIDER || k == PUPPET || k == WELDER || k == MOUTH || k == GRUB || k == ECHOER || k == ICEW; }      /* they belong where they are */
 static int any_gear(void); static void give(int what, float x, float y); static int pose(int *cell);
 /* the echo: where you have been, a dot every 3 of your way. Stand still and so does it */
 static void quake(float x, float y, float a);
@@ -9,17 +9,23 @@ static struct { int16_t x, y; uint8_t row, cell; int8_t face; } s_trail[NECHO]; 
 static void trail_reset(void) { s_trailn = s_traili = 0; }
 static void trail_step(void) { int l = (s_traili + NECHO - 1) % NECHO; float d = s_trailn ? fabsf(h.x - s_trail[l].x) + fabsf(h.y - s_trail[l].y) : 9; if (d > 26) trail_reset(); else if (d < 3) return; int c, r = pose(&c); s_trail[s_traili].x = (int16_t)h.x; s_trail[s_traili].y = (int16_t)h.y; s_trail[s_traili].row = (uint8_t)r; s_trail[s_traili].cell = (uint8_t)c; s_trail[s_traili].face = h.face; s_traili = (s_traili + 1) % NECHO; if (s_trailn < NECHO) s_trailn++; }
 static void puffs(float x, float y, int n, uint16_t c) { for (int i = 0; i < n; i++) bit(1, x + rnd(-5, 5), y - rnd(0, 12), rnd(-22, 22), rnd(-40, -4), rnd(.4f, .9f), c, 2); }
+#include "hole.inc"
+static void gems2(float x, float y) { for (int i = -1; i < 2; i += 2) { Item *c = put(COIN, x, y - 10); if (c) { c->vx = i * 50; c->vy = -140; c->state = 1; } } }
+static int zone_beaten(Item *m, float vx), suit_step(Item *m), icew_step(Item *m); static NOINL int zone_struck(float x0, float y0, float x1, float y1, float vx);
 /* a blow: 1 when that is not the end of it */
 static int foe2_beaten(Item *m, float vx) {
     float x = m->x, y = m->y; switch (m->kind) {
     case MIMIC: if (m->state < 2) { m->state = m->state ? 2 : 1; m->t = .5f; m->vx = vx * .6f; m->vy = -110; sfx(S_GROWL, .8f); chips(x, y - 6, 5, 70); return 1; } m->kind = NONE; chips(x, y - 5, 14, 100); sparks(x, y - 6, 10, 110, RGB(255, 236, 140)); sfx(S_BREAK, 1); give(g_in(100) < 70 ? any_gear() : W_MED, x, y - 4); s_log.beaten++; return 1;
     case ECHOER: if (m->state != 1) return 1; puffs(x, y, 14, RGB(116, 62, 136)); m->state = 0; m->t = 7; trail_reset(); sfx(S_STEAM, .8f); return 1;
+    case ICEW: case SUIT: return zone_beaten(m, vx); case THREAD: return thread_beaten(m, vx); case SINK: return sink_beaten(m);
+    case SKIP: if (skip_beaten(m)) return 1; puffs(x, y, 10, RGB(169, 194, 46)); sparks(x, y - 14, 14, 140, RGB(255, 56, 96)); gems2(x, y); return 0; case SIDER: if (sider_beaten(m)) return 1; quake(x, y, .15f); for (int i = 0; i < 12; i++) bit(3, x + rnd(-6, 6), y - rnd(2, 14), rnd(-90, 90), rnd(-120, 0), rnd(.5f, 1.1f), i & 1 ? RGB(236, 84, 68) : RGB(255, 244, 220), i % 3 ? 2 : 1); gems2(x, y); return 0;
     case GRUB: return m->state < 2;
     case SWARM: if (m->state && m->t > 1.6f) return 1; m->dir = (int8_t)(m->dir < 2 ? 6 : m->dir / 2); sfx(S_FLAP, 1); if (m->dir < 2) { m->dir = 1; return 0; } m->state = 1; m->t = 2.4f; m->vx = vx * .25f; return 1;
     } return 0;
 }
 static NOINL int foe2_step(Item *m) {
     float dx = h.x - m->x, dy = h.y - m->y; int tx = cellof(m->x); switch (m->kind) {
+    case ICEW: return icew_step(m); case SUIT: return suit_step(m); case THREAD: thread_step(m); return 0; case SINK: sink_step(m); return 0; case SKIP: return skip_step(m); case SIDER: return sider_step(m);
     case MIMIC: {      /* a case, but for one eye that opens now and then */
         m->t += m->state ? -STEP : STEP; loose(m, 5.5f, m->state ? 11 : 9, 0); if (!m->state) { m->vx = 0; if (fabsf(dx) < 24 && fabsf(dy) < 13 && h.state != OUT && h.safe <= 0) { m->state = 1; m->t = .45f; m->vy = -120; face(m); sfx(S_GROWL, 1); quake(m->x, m->y, .08f); } return 0; }
         if (m->vy != 0) return m->t < .3f; m->vx = 0; if (m->t > 0) return m->t < .3f; if (!floor_ahead(m, m->x + (dx > 0 ? 14 : -14), dx > 0 ? 1 : -1) || h.state == OUT) { m->t = .3f; face(m); if (rnd(0, 1) < .5f) m->vy = -90; return 1; } face(m); m->vy = -150; m->vx = m->dir * 74; m->t = .2f; if (on_view(m->x, m->y)) sfx(S_STEP, 1); return 1; }

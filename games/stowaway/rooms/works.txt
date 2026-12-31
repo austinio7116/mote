@@ -1,0 +1,9 @@
+; the inside of a machine: its wheels and pistons are in src/den.inc
+##SSSSSSSS
+#.S......S
+..S....==S
+..S......S
+..S......S
+..S......S
+..d......S
+##SSSSSSSS

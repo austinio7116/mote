@@ -1,12 +1,12 @@
 /* A bare deck is furnished: tanks, pools, crates, floors that give way, then traps and creatures. Whatever changes the ground is proved again:
  * the exit must still be reached and nowhere be a trap, both as it is built and with every weak floor, pane and crate gone. */
-static int s_bare;      /* s_bare: how many pieces went in */
+static int d_tide(void), tides(void); static int s_bare;      /* s_bare: how many pieces went in */
 #define FRESH 0x80
 static int d_far(int x, int y, int r) { if (abs(x - (int)s_doorx / T) < r && abs(y - (int)(s_doory - 1) / T) < r) return 0; if (abs(x - (int)s_exitx / T) < 3 && abs(y - (int)(s_exity - 1) / T) < 3) return 0; for (int i = 0; i < s_ndoor; i++) if (abs(x - s_door[i].x) < 3 && abs(y - s_door[i].y) < 3) return 0; return 1; }
 static int d_free(int x, int y) { return s_maps[0][y][x] == '.' && !s_mark[0][y][x] && !s_liq[y * 3 + 2][x * 3 + 1]; }
 static int d_stand(int x, int y) { return d_free(x, y) && s_maps[0][y + 1][x] == '#'; }
 static int d_up(int x, int y) { int n = 0; while (y - n > 0 && s_maps[0][y - n][x] == '.') n++; return n; }
-static int d_all(int x0, int y0, int x1, int y1, char c) { if (x0 < 0 || y0 < 0 || x1 >= s_lw || y1 >= s_lh) return 0; for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) if (s_maps[0][y][x] != c) return 0; return 1; }
+static int d_all(int x0, int y0, int x1, int y1, char c) { if (x0 < 0 || y0 < 0 || x1 >= s_lw || y1 >= s_lh || (s_nook.kind && c == '#' && x1 >= s_nook.x0 && x0 <= s_nook.x1 && y1 >= s_nook.y0 && y0 < s_nook.y1)) return 0; for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) if (s_maps[0][y][x] != c) return 0; return 1; }
 static int rx(void) { return 3 + g_in(s_lw - 6); } static int ry(void) { return 2 + g_in(s_lh - 5); }
 /* a tank let into the ceiling, with a glass floor */
 static int d_ceiling(int kind) { for (int k = 0; k < 260; k++) { int w = 3 + g_in(4), x = rx(), y = ry(); if (x + w > s_lw - 2 || y < 3 || s_mark[0][y][x] == '#' || !d_all(x - 1, y - 3 < 0 ? 0 : y - 3, x + w, y, '#') || !d_all(x, y + 1, x + w - 1, y + 2, '.') || !d_far(x + w / 2, y + 2, 6)) continue; for (int i = 0; i < w; i++) { for (int j = 1; j <= 2; j++) { s_maps[0][y - j][x + i] = '.'; pour(x + i, y - j, kind, 0); } s_maps[0][y][x + i] = 'g'; } return 1; } return 0; }
@@ -26,37 +26,44 @@ static int d_sound(int a, int b) {
     s_soft = 0; if (r >= 0) d_ph = 0; return r;
 }
 static int d_mark(char c, int kindof) {      /* one more of something, somewhere it makes sense */
-    for (int k = 0; k < 140; k++) { int x = rx(), y = ry(); if (!d_free(x, y) || !d_far(x, y, 7)) continue; int foot = s_maps[0][y + 1][x] == '#', up = d_up(x, y);
+    for (int k = c > 0 && c < 5 ? -1800 : 0; k < 140; k++) { int x = rx(), y = ry(); if (!d_free(x, y) || !d_far(x, y, 7)) continue; int foot = s_maps[0][y + 1][x] == '#', up = d_up(x, y);
         if (kindof == 0) { if (!foot || s_maps[0][y][x - 1] == '^' || s_maps[0][y][x + 1] == '^') continue; }      /* stands on the ground */
         else if (kindof == 1) { if (!foot || up < 4 || !d_free(x - 1, y) || !d_free(x + 1, y)) continue; }      /* and wants air above */
         else if (kindof == 2) { if (!foot || up < 6 || s_maps[0][y][x - 1] == 'H' || s_maps[0][y][x + 1] == 'H') continue; }
         else if (kindof == 3) { int n = 0; if (s_maps[0][y - 1][x] != '#') continue; while (s_maps[0][y + n][x] == '.') n++; if (n < 3 || n > 7 || s_maps[0][y + n][x] != '#' || s_liq[(y + n) * 3 - 1][x * 3]) continue; }      /* hangs from the ceiling over a floor */
         else if (kindof == 4) { int s = s_maps[0][y][x - 1] == '#' ? 1 : s_maps[0][y][x + 1] == '#' ? -1 : 0, n = 0; if (!s) continue; while (n < 12 && s_maps[0][y][x + s * n] == '.' && !s_liq[y * 3 + 1][(x + s * n) * 3]) n++; if (n < 5 || (s_maps[0][y + 1][x + s * 3] != '#' && s_maps[0][y + 2][x + s * 3] != '#')) continue; if (abs(y - (int)(s_doory - 1) / T) < 2 && abs(x - (int)s_doorx / T) < 13) continue; c = s > 0 ? 't' : 'T'; }
+        else if (kindof == 6) { if (!foot || up < 6 || up > 10 || s_maps[0][y - up][x] != '#' || !d_all(x - 1, y - 2, x + 1, y, '.') || s_maps[0][y + 1][x - 1] != '#' || s_maps[0][y + 1][x + 1] != '#') continue; }      /* the Thread, from floor to ceiling */
+        else if (kindof == 7) { if (!d_all(x - 2, y - 1, x + 2, y + 2, '.')) continue; }      /* the Sinkhole: room to go round it */
+        else if (kindof == 8) { if (!foot || !d_all(x - 2, y - 2, x + 2, y, '.') || s_maps[0][y + 1][x - 1] != '#' || s_maps[0][y + 1][x + 1] != '#') continue; }      /* the Skipper: a floor to be quick on */
+        else if (kindof == 9) { int a = 1, b = 1; if (!foot || !d_all(x, y - 2, x, y, '.')) continue; while (a < 16 && s_maps[0][y][x - a] == '.' && s_maps[0][y - 1][x - a] == '.') a++; while (b < 16 && s_maps[0][y][x + b] == '.' && s_maps[0][y - 1][x + b] == '.') b++; if (a + b < 6 || a + b > 16 || s_maps[0][y][x - a] != '#' || s_maps[0][y][x + b] != '#' || !d_all(x - a + 1, y - 2, x + b - 1, y, '.')) continue; }      /* the Sidefaller: from wall to wall */
         else if (kindof == 5) { if (s_maps[0][y - 1][x] != '#') continue; }
         if (strchr("KAPR4NI\\", c) && !BIT(s_seen, y * MW + x)) continue; s_mark[0][y][x] = c; return 1; } return 0;
 }
 #include "finds.inc"
+#include "zone_put.inc"
 static const uint8_t G[NPLACE][8] = {      /* glass over water, over lava, troughs, pools, lava pools, crates, weak floors, kegs */
         { 1, 0, 1, 2, 0, 3, 2, 3 }, { 2, 0, 2, 5, 0, 3, 1, 2 }, { 1, 2, 1, 1, 4, 2, 4, 4 }, { 0, 1, 1, 1, 1, 9, 2, 6 }, { 1, 1, 1, 2, 1, 1, 3, 1 },
         { 1, 0, 1, 4, 0, 1, 4, 1 }, { 0, 0, 0, 1, 1, 8, 3, 3 }, { 0, 0, 0, 0, 0, 0, 2, 0 } };      /* the Black Hole has nothing that spills, falls or bursts when it turns over: each of them could shut the only way */
-static const char *const M[NPLACE] = { "jjuuLLLSSfFFweqqQ7794", "jujLLSFFwwtXffyyqY9954", "ffffffuuttXXwwCtyyVq55508", "XXtttwwwCCuxxhhVVVYY445008", "eeeeSSSLLFFFFjhheqqqQQ778896", "vvvvvVVttqqqXXUUhhwwy5566", "QQQQqqqjjLLwwhhYYy8840", "UUUUwwwhhhVVttqqqqqFF99" };
+static const char *const M[NPLACE] = { "jjuuLLLSSfFFweqqQ7794", "jujLLSFFwwtXffyyqY9954", "ffffffuuttXXwwCtyyVq55508", "XXtttwwwCCuxxhhVVVYY445008", "eeeeSSSLLFFFFjhheqqqQQ778896", "vvvvvVVttqqqXXUUhhwwy5566", "QQQQqqqjjLLwwhhYYyy440", "\1\1\1\2\2\2\2\3\3\3\4\4\4UUUUwwhhhVVttqqqqqFF99" };
 /* Which deck a thing is first met on, counted from 0. Each part of the ship keeps something back for its second and third deck, and what an early part held back comes out in the last one */
-static int first_met(char c) { switch (c) { case 'S': case 'F': return 1; case 'q': case '!': return 2; case 't': case 'y': case '4': case '%': return 4; case 'X': case 'Y': case '+': return 5; case '9': case '<': case '>': return 6; case '5': case 'V': return 8; case 'C': case '8': return 9; case 'm': case '0': return 10; case 'Q': return 12; case '7': return 13; case '6': return 14; } return 0; }
+static int first_met(char c) { switch (c) { case 2: case 3: return 16; case 1: case 4: return 17; case 'S': case 'F': return 1; case 'q': case '!': return 2; case 't': case 'y': case '4': case '%': return 4; case 'X': case 'Y': case '+': return 5; case '9': case '<': case '>': return 6; case '5': case 'V': return 8; case 'C': case '8': return 9; case 'm': case '0': return 10; case 'Q': return 12; case '7': return 13; case '6': return 14; } return 0; }
 /* how many are drawn, and how many traps on top. The crowd grows only a little: it is what is in it that gets harder, for the weak ones give way to the strong */
-static const uint8_t MANY[19] = { 8, 10, 12, 0, 11, 13, 14, 0, 10, 12, 13, 0, 13, 14, 15, 0, 13, 14, 15 }, TRAPS[19] = { 0, 0, 1, 0, 1, 2, 2, 0, 1, 1, 2, 0, 2, 2, 3, 0, 1, 2, 3 };
+static const uint8_t MANY[19] = { 8, 10, 12, 0, 11, 13, 14, 0, 10, 12, 13, 0, 13, 14, 15, 0, 15, 16, 17 }, TRAPS[19] = { 0, 0, 1, 0, 1, 2, 2, 0, 1, 1, 2, 0, 2, 2, 3, 0, 2, 4, 5 };
 static const char *const STRONG[4] = { "yyY", "CVy", "QqQ", "qVU" };
 static int f_k, f_one, f_i;      /* where the furnishing has got to: the kind, all together or singly, which one */
 static void dress_begin(void) { char *bak = (char *)s_dark, *mk = bak + MH * MW; s_dug = 1; s_bare = f_k = f_one = f_i = 0; memcpy(bak, s_maps[0], MH * MW); memcpy(mk, s_mark[0], MH * MW); }
 /* one piece of work; 1 when all is done. All of a kind go in together; if that shuts a way, one at a time, and a bad one is taken out again */
 static NOINL int dress(int deck) {
     static const uint8_t ORDER[7] = { 4, 0, 1, 2, 3, 6, 5 }; int a = (int)(s_doory - 1) / T * MW + (int)s_doorx / T, b = (int)(s_exity - 1) / T * MW + (int)s_exitx / T; const uint8_t *g = G[s_theme]; char *bak = (char *)s_dark, *mk = bak + MH * MW;
+    if (f_k == 8) return light_proof(a, b);
     while (f_k < 7 && f_i >= g[ORDER[f_k]]) { f_k++; f_one = f_i = 0; }
-    if (f_k < 7) { int kind = ORDER[f_k]; static int in; if (!d_ph) in = 0; if (!d_ph) for (int q = f_one ? 1 : g[kind]; q > 0; q--) in += kind == 0 ? d_ceiling(WATER) : kind == 1 ? d_ceiling(LAVA) : kind == 2 ? d_trough(s_theme == FURNACE || (s_theme == CARGO && g_in(2)) ? LAVA : WATER) : kind == 3 ? d_pool(WATER, 3) : kind == 4 ? d_pool(LAVA, 2) : kind == 6 ? d_weak() : d_crates();
+    if (f_k < 7) { int kind = ORDER[f_k]; static int in; if (!d_ph) in = 0; if (!d_ph) for (int q = f_one ? 1 : g[kind]; q > 0; q--) in += kind == 0 ? d_ceiling(WATER) : kind == 1 ? d_ceiling(LAVA) : kind == 2 ? d_trough(s_theme == FURNACE || (s_theme == CARGO && g_in(2)) ? LAVA : WATER) : kind == 3 ? (s_theme == FLOODED && tides() < NTIDE && d_tide()) || d_pool(WATER, 3) : kind == 4 ? d_pool(LAVA, 2) : kind == 6 ? d_weak() : d_crates();
         if (!in) { f_i = 99; return 0; } int fine = d_sound(a, b); if (fine < 0) return 0; for (int y = 0; y < s_lh * 3; y++) for (int x = 0; x < s_lw * 3; x++) if (s_liq[y][x] & FRESH) s_liq[y][x] = fine ? s_liq[y][x] & ~FRESH : 0;
         if (fine) { memcpy(bak, s_maps[0], MH * MW); memcpy(mk, s_mark[0], MH * MW); s_bare += in; } else { memcpy(s_maps[0], bak, MH * MW); memcpy(s_mark[0], mk, MH * MW); } if (f_one) f_i++; else if (fine) f_i = 99; else f_one = 1; return 0; }
     if (!d_ph) { reach_begin(a); d_ph = 1; } if (!reach_on()) return 0; d_ph = 0; if (secret_of(deck) == 4) for (int k = 0; k < 40 && !d_mark('R', 0); k++) { } d_mark('P', 0); d_mark('K', 0); if (g_in(100) < 45) d_mark('K', 0); if (deck && g_in(100) < 38) d_mark('A', 0);      /* only where you can get to */
-    if (!TWO && deck && g_in(100) < 55) d_duct(); for (int k = g[7]; k > 0; k--) d_mark('x', 0); const char *m = M[s_theme]; int len = (int)strlen(m), n = deck < 19 ? MANY[deck] : 20; int fresh = 0; for (int i = 0; i < len; i++) fresh += deck && first_met(m[i]) == deck; /* what is new here is sure to be met: twice */ for (int k = 0; k < n; k++) { char c = m[g_in(len)]; if (fresh && k < 4) while (first_met(c) != deck) c = m[g_in(len)]; for (int q = 0; q < 12 && deck < first_met(c); q++) c = m[g_in(len)]; if (deck < first_met(c)) c = 'w'; if (c == '6' && find_mark('6') >= 0) continue; d_mark(c, c == 'j' ? 1 : c == 'f' ? 1 : c == 'u' ? 2 : c == 'X' || c == '7' ? 3 : c == '9' ? 1 : c == '5' || c == '0' ? 5 : c == 't' ? 4 : c == 'F' || c == 'h' || c == 'v' ? 5 : 0); }
+    if (!TWO && deck && g_in(100) < 55) d_duct(); for (int k = g[7]; k > 0; k--) d_mark('x', 0); const char *m = M[s_theme]; int len = (int)strlen(m), n = (deck < 19 ? MANY[deck] : 20) - zone_put(); int fresh = 0, most[5] = { 5, 1, 1, 2, 2 };      /* of the four that belong to the Black Hole: together, and of each */
+     for (int i = 0; i < len; i++) fresh += deck && first_met(m[i]) == deck; /* what is new here is sure to be met: twice */ for (int k = 0; k < n; k++) { char c = m[g_in(len)]; if (fresh && k < (TWO ? 2 : 4)) { while (first_met(c) != deck) c = m[g_in(len)]; } for (int q = 0; q < 12 && deck < first_met(c); q++) c = m[g_in(len)]; if (deck < first_met(c)) c = 'w'; if (c == '6' && find_mark('6') >= 0) continue; if (c < 5 && (!most[0] || !most[(int)c])) c = 'q'; const int in = d_mark(c, c < 5 ? 5 + c : c == 'j' ? 1 : c == 'f' ? 1 : c == 'u' ? 2 : c == 'X' || c == '7' ? 3 : c == '9' ? 1 : c == '5' || c == '0' ? 5 : c == 't' ? 4 : c == 'F' || c == 'h' || c == 'v' ? 5 : 0); if (in && c < 5) { most[0]--; most[(int)c]--; } }
     for (int k = deck < 19 ? TRAPS[deck] : 0; k > 0; k--) { int q = g_in(TWO ? 6 : 10); if (q < 6) d_mark('t', 4); else if (q < 8) d_mark('X', 3); else d_mark('f', 1); }
     for (int l = 0; l < 2; l++) for (int y = 0; y < s_lh; y++) for (int x = 0; x < s_lw; x++) { char *c = (char *)&s_mark[l][y][x]; if (*c <= 0) continue; if (deck < first_met(*c)) *c = strchr("+!%<>Xt", *c) ? 0 : 'w'; if (deck > 3 && strchr("wLh", *c) && g_in(100) < 26 + deck * 3) { char d = *c == 'h' || g_in(5) < 3 ? 0 : STRONG[(deck >> 2) - 1][g_in(3)]; *c = d && deck >= first_met(d) ? d : 0; } }      /* and the rooms come with some of their own */
-    finds(deck); return 1;
+    finds(deck); return f_k != 8;
 }

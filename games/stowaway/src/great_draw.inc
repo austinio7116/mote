@@ -46,7 +46,7 @@ static void giant(uint16_t *fb, int k, int X, int Y, int flip, int tall, int lit
 static void arm_draw(uint16_t *fb, Item *m, int s, int hurt) {
     float t = s_g.up.on[s] ? s_g.up.t[s] : -1, r = s_g.up.reach[s]; static const uint8_t IDLE[4] = { A_IDLE0, A_IDLE1, A_IDLE2, A_IDLE1 }; int k = IDLE[(int)(s_time * 3.6f + s * 1.7f) & 3];
     if (s_boss.hp <= 0) k = A_LIMP; else if (t >= 0 && t < .75f) k = t < .2f ? A_WIND0 : A_WIND1; else if (t >= .75f) k = r < 66 && t < 1 ? A_SHOOT : t < .98f ? A_REACH : t < 1.35f ? A_SNAP : A_LIMP; else if (r > 38) k = A_LIMP;
-    int X = (int)(s ? s_lw * T - 25 : 25) - s_cx, Y = (int)floorf(m->y - r + .5f) - s_cy; if (t >= 0 && t < .75f) X += ((int)(s_time * 34) & 1) * 2 - 1; if (Y < 128) runs_draw(fb, &ARMS[k], ARMS_RUN, arms_pal, X, Y, s, 256, hurt); if (k == A_REACH) glow(fb, X, Y + 14, 12, RGB(255, 110, 120), 8);
+    int X = (int)(s ? s_lw * T - s_g.up.ax[s] : s_g.up.ax[s]) - s_cx, Y = (int)floorf(m->y - r + .5f) - s_cy; if (t >= 0 && t < .75f) X += ((int)(s_time * 34) & 1) * 2 - 1; if (Y < 128) runs_draw(fb, &ARMS[k], ARMS_RUN, arms_pal, X, Y, s, 256, hurt); if (k == A_REACH) glow(fb, X, Y + 14, 12, RGB(255, 110, 120), 8);
 }
 static void two_draw(uint16_t *fb, Item *m) {
     float F = FLOORY; int st = m->state, dead = s_boss.hp <= 0; for (int y = 0; y < (int)F - s_cy; y += 5) { int Y = (y + (int)(s_time * 14)) % 128; if (Y < F - s_cy) mix(fb, (int)MIDX - s_cx, Y, RGB(208, 112, 208), 13); }
@@ -59,15 +59,17 @@ static void two_draw(uint16_t *fb, Item *m) {
     if (st == 7 && m->t > .2f) { float t = (.42f - m->t) / .22f; for (int i = 0; i < 40; i++) { float a = -1.9f + 2.5f * t - i * .045f; if (a < -1.9f) break; for (int r = 40 + i / 8; r < 50; r++) mix(fb, X + m->dir * (int)(6 + cosf(a) * r), Y - 24 + (int)(sinf(a) * r * .62f), RGB(255, 244, 214), 22 - i / 2); } }
     if (st == 3 && !dead) stars(fb, m->x + m->dir * 34, m->y - 36, 12);
 }
+/* the two hatches barrels come out of */
+static void hatches(uint16_t *fb, float at_y) { for (int s = 0; s < 2; s++) { int x = (int)(s ? 3.5f * T : s_lw * T - 3.5f * T) - s_cx, y = (int)at_y - s_cy; if (y < -20) continue; for (int j = 0; j < 12; j++) for (int i = -9; i <= 9; i++) if (!((j > 8) && abs(i) < 7)) dot(fb, x + i, y + j, i == -9 || j == 0 ? RGB(148, 172, 212) : i == 9 || j == 11 ? RGB(18, 20, 42) : j > 6 ? ((i + j + 30) / 3 & 1 ? RGB(255, 160, 64) : RGB(35, 42, 74)) : RGB(60, 74, 120)); } }
 static void bee_draw(uint16_t *fb, Item *m) {
-    int st = m->state, open = st == 6 && s_boss.hp > 0; for (int s = 0; s < 2; s++) { int x = (int)(s ? 3.5f * T : s_lw * T - 3.5f * T) - s_cx, y = (int)(FLOORY - 100) - s_cy; if (y < -20) continue; for (int j = 0; j < 12; j++) for (int i = -9; i <= 9; i++) if (!((j > 8) && abs(i) < 7)) dot(fb, x + i, y + j, i == -9 || j == 0 ? RGB(148, 172, 212) : i == 9 || j == 11 ? RGB(18, 20, 42) : j > 6 ? ((i + j + 30) / 3 & 1 ? RGB(255, 160, 64) : RGB(35, 42, 74)) : RGB(60, 74, 120)); }
+    int st = m->state, open = st == 6 && s_boss.hp > 0; hatches(fb, FLOORY - 100);
     static uint16_t dim[16]; for (int i = 0; i < (int)(sizeof big8_pal / 2); i++) dim[i] = big8_pal[i] == 0xF81F ? 0xF81F : blend(big8_pal[i], RGB(20, 10, 44), 17); int beat = (int)(s_time * 4) & 1;
     int X = (int)m->x - s_cx, Y = (int)m->y - s_cy; if (open) { glow(fb, X, Y, 30 + (int)(3 * sinf(s_time * 9)), RGB(255, 200, 90), 17); } else if (s_boss.hp > 0) glow(fb, X, Y, st == 4 || st == 5 ? 15 : 22, RGB(200, 110, 255), 8);
     for (int pass = 0; pass < 2; pass++) { if (pass && s_boss.hp > 0 && st != 4 && st != 5) { if (open) cel_mid(fb, &big8_img, beat ? C8_CORE : C8_CORE2, m->x, m->y, 0, s_bosshurt > 0); else glow(fb, X, Y, 9, RGB(255, 190, 90), 15); } for (int k = pass; k < NMOTE; k += 2) { if (s_boss.hp <= 0 && k * 2 > (int)(s_boss.die * 88)) continue; const uint8_t *r = ((int)(s_time * 15) + k) & 1 ? C8_BUG : C8_BUG2; int x = (s_g.bee.x[k] >> 4) + (int)(2 * sinf(s_time * 9 + k)), y = s_g.bee.y[k] >> 4; spr(fb, &big8_img, pass ? s_pal[6] : dim, r[0], r[1], r[2], r[3], x - 4 - s_cx, y - 3 - s_cy, (k >> 1) & 1, 256, 0); } }
     if (open) stars(fb, m->x, m->y - 15, 13);
 }
 static void up_draw(uint16_t *fb, Item *m) {
-    int dead = s_boss.hp <= 0, st = m->state; float sh = dead ? ((int)(s_time * 34) & 1) * 2 - 1 : 0, bite = st == 2 ? m->t > 1.1f ? 13 : 3 : 2.5f + 2.5f * sinf(s_time * 4.4f); int hurt = s_bosshurt > 0; float x = m->x - 84 + sh, y = m->y - 40;
+    int dead = s_boss.hp <= 0, st = m->state; float sh = dead ? ((int)(s_time * 34) & 1) * 2 - 1 : 0, bite = st == 2 ? m->t > 1.1f ? 13 : 3 : 2.5f + 2.5f * sinf(s_time * 4.4f); int hurt = s_bosshurt > 0; float x = m->x - 84 + sh, y = m->y - 40; if (s_g.up.top == 2) hatches(fb, T);
     for (int s = 0; s < 2; s++) arm_draw(fb, m, s, hurt); cel(fb, &big9_img, C9_BACK, x, y + bite * .5f, 0, 256, hurt); if (st != 2) glow(fb, (int)m->x - s_cx, (int)m->y + 6 - s_cy, 30, RGB(200, 40, 60), 6 + (int)(4 * sinf(s_time * 4.4f)));
     cel(fb, &big9_img, C9_FRONT, x, y - bite, 0, 256, hurt); int y1 = (int)(y - bite) + C9_FRONT[3] - s_cy; for (int Y = y1 < 0 ? 0 : y1; Y < 128; Y++) for (int X = 0; X < 128; X++) fb[Y * 128 + X] = ((X + s_cx + (Y >> 2)) & 15) < 2 ? RGB(20, 64, 60) : RGB(12, 32, 36);
 }

@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated": "2026-12-30T23:11:32+00:00",
+ "generated": "2026-12-31T18:55:55+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
    "id": "stowaway",
    "name": "Stowaway",
    "author": "austinio7116",
-   "version": "0.8.2",
+   "version": "0.9.2",
    "abi": 47,
-   "size": 1042040,
-   "sha256": "ec6a492a51ad5959da95f25366102887d41ff01af34db193013e3984677c2e82",
+   "size": 1039120,
+   "sha256": "207c9b55eb4e7c4beca12952e45a8ab3b34745cf3e2c3bd8f4e9cd65c225c5dd",
    "file": "games/Stowaway.mote",
    "icon": "img/gallery/stowaway-icon.png",
    "thumb": "img/gallery/stowaway-1.png",
@@ -22,29 +22,33 @@
     "img/gallery/stowaway-5.png",
     "img/gallery/stowaway-6.png",
     "img/gallery/stowaway-7.png",
-    "img/gallery/stowaway-8.png"
+    "img/gallery/stowaway-8.png",
+    "img/gallery/stowaway-9.png",
+    "img/gallery/stowaway-10.png",
+    "img/gallery/stowaway-11.png",
+    "img/gallery/stowaway-12.png"
    ],
    "tag": "A roguelike platformer on a colony ship",
-   "desc": "You are a passenger on a colony ship that has reached its planet, but the computer running it refuses to land. The stowaways, small creatures from the planet below, have woken you up. Fight your way down 16 decks, switch the computer off and take them home. The decks are different every time you play, and nothing carries over between runs. Strike, bomb and climb your way through overgrown, flooded, burning and infested decks, with three minutes to finish each one before the hull breaks open. Break tanks to flood a room or spill lava, blow holes in the walls, and rescue stowaways for extra hearts. There are 28 gadgets to find, including a jetpack, a freeze ray, a grapple and two linked portals, about 25 kinds of creature, laser traps, secrets on the decks, five bosses and a hidden route with a different ending. New in 0.8: the dust machine, a projector you may find on your way down. It builds a path of dust blocks in the air, and walking that path is the only way to its prize. If you quit, you carry on from the start of the deck you were on. Controls: D-pad run, climb and crouch · A jump · B strike or use your tool · RB bomb · LB rope · UP doors, buy and swap · MENU pause and map.",
+   "desc": "You are a passenger on a colony ship that has reached its planet, but the computer running it refuses to land. The stowaways, small creatures from the planet below, have woken you up. Fight your way down 16 decks, switch the computer off and take them home. The decks are different every time you play, and nothing carries over between runs. Strike, bomb and climb your way through overgrown, flooded, burning and infested decks, with three minutes to finish each one before the hull breaks open. Break tanks to flood a room or spill lava, blow holes in the walls, and rescue stowaways for extra hearts. There are 36 gadgets to find, including a jetpack, a freeze ray, a grapple and two linked portals, about 25 kinds of creature, laser traps, secrets on the decks, five bosses and a hidden route with a different ending. Look out for the dust machine too: it builds a path of dust blocks in the air, and walking that path is the only way to its prize. New in 0.9: eight more gadgets, room to carry two tools, and a shortcut on the title screen that lets you practise any deck you have already reached. The decks have a crane to ride, a ladle that pours metal steps, water that rises and falls, walls that close in, and now and then a deck with low gravity. The boss of the Furnace is tougher: only the barrels you strike hurt it. If you quit, you carry on from the start of the deck you were on. Controls: D-pad run, climb and crouch · A jump · B strike or use your tool · RB bomb · LB rope · UP doors, buy and swap · MENU pause and map.",
    "guide": "stowaway-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_stowaway.so",
-     "size": 1304968,
-     "sha256": "3b4583d195648e3a723f99d9a02b54814b8bec110052170cd4ec5336745596b0"
+     "size": 1416992,
+     "sha256": "edd26861ed271d4ae013c59fc9cae86dd1147c5f8745eff06bfab53aea22cf62"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_stowaway.so",
-     "size": 1368580,
-     "sha256": "50a1f80087a0176f200373d44687a191edd2073b40898bad6c14d09d2fa6e181"
+     "size": 1507068,
+     "sha256": "afbd640bc2f99d2f3021f13ebe5282d43ac94b71abc5aaf4f3e203934158d00b"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_stowaway.so",
-     "size": 1228848,
-     "sha256": "5d9892c348ceeb5b6cbd2b7ca015fe49609d20e9c57333da7bc213490868013e"
+     "size": 1274344,
+     "sha256": "7f8519518c2eafd276828e1be57454ce1e1051d0e15e666f3cac4a8a6f2ed911"
     }
    }
   },

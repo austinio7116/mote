@@ -44,7 +44,7 @@ static NOINL void prize_out(void) {      /* it is real now, and falls like anyth
 static void grains(float x, float y, int n, uint16_t a, uint16_t b) { for (int i = 0; i < n; i++) bit(0, x + rnd(-5, 5), y - rnd(0, 13), rnd(-34, 34), rnd(-46, 14), rnd(.4f, 1), i & 1 ? a : b, 1); }
 /* the one sign that what you carry does nothing here: it goes to dust for a moment */
 static void dust_sign(int asked) { if (s_dust.sign > .4f) return; s_dust.sign = asked ? .7f : 1.3f; sfx(S_DUST, asked ? .7f : 1); grains(h.x, h.y, asked ? 10 : 22, RGB(255, 212, 134), RGB(226, 146, 78)); }
-static int carries_much(void) { return s_tool >= 0 || s_pack >= 0 || s_have & ~ALWAYS; }
+static int carries_much(void) { return tools() || s_pack >= 0 || s_have & ~ALWAYS; }
 static void dust_msg(int line) { s_dust.line = (uint8_t)line; s_dust.say = 4.2f; }
 static void blocks_fall(void) { for (int k = 0; k < DR->n; k++) { float x, y; block_at(k, &x, &y); if (DR->b[k].side != s_flip) y = s_lh * T - y; if (block_there(k) > .3f) for (int i = 0; i < 9; i++) bit(0, x + rnd(-11, 11), y + rnd(0, 8), rnd(-14, 14), rnd(0, 40), rnd(.4f, 1), i & 1 ? RGB(226, 146, 78) : RGB(158, 84, 62), 1); } }
 static void fire_step(float X, float Y);

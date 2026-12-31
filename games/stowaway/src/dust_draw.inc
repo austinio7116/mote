@@ -66,10 +66,11 @@ static NOINL void prize_draw(uint16_t *fb) {
 static void dust_panel(uint16_t *fb, const char *a, const char *b) { for (int j = 0; j < 20; j++) for (int x = 2; x < 126; x++) { int e = !j || j == 19 || x == 2 || x == 125; if (e && (!j || j == 19) && (x == 2 || x == 125)) continue; fb[(107 + j) * 128 + x] = e ? RGB(44, 140, 132) : j & 1 ? RGB(10, 18, 34) : RGB(13, 24, 42); } say(fb, 6, 111, RGB(208, 255, 240), a); say(fb, 6, 118, RGB(255, 224, 110), b); }
 static char *copy_name(char *s, int n) { if (!n) { strcpy(s, "TEST COPY"); return s + 9; } strcpy(s, "COPY "); num(s + 5, n); return s + strlen(s); }
 #include "fire_draw.inc"
+static NOINL void amber_light(uint16_t *fb, int gx, int gy, int dir, int far, int y0, int y1) { uint16_t rowc[128]; for (int i = 0; i < 128; i++) rowc[i] = RGB(255, 184, 124); beam_light(fb, gx, gy, dir, DR->up, DR->dn, s_dust.on, far, y0, y1, rowc, 9, .5f); }      /* its list of colours is not on the stack while the firework is drawn */
 /* ------------------------------------------------ in the picture: 0 behind all things, 1 before them but behind the hero, 2 over all */
 static NOINL void dust_draw(uint16_t *fb, int pass) {
     if (!s_dust.what || s_lay) return; float lx, ly; lamp_at(&lx, &ly); const int gx = (int)lx - s_cx, gy = (int)ly - s_cy, dir = s_dust.mir ? -1 : 1, X0 = s_dust.x * T - s_cx; if (X0 > 160 || X0 + DROOMW < -32) return; float ry = du_y(0, 0) - s_cy; int y0 = (int)(s_flip ? ry - DROOMH : ry) + T, y1 = y0 + DROOMH - 2 * T - 1; if (y0 > 150 || y1 < -30) return; const DRoom *r = DR; const int far = DROOMW - r->mx * T - 6 - 6, fire = s_dust.what == FIRE; s_mvf = s_flip; s_mvy = gy;
-    if (pass == 0) { if (fire) { fire_back(fb, gx, gy, dir, far, y0, y1); return; } uint16_t rowc[128]; for (int i = 0; i < 128; i++) rowc[i] = RGB(255, 184, 124); beam_light(fb, gx, gy, dir, r->up, r->dn, s_dust.on, far, y0, y1, rowc, 9, .5f); specks(fb, gx, gy, dir, r->up, r->dn, s_dust.on, far, 90 + DROOMH / 2, 0); return; }
+    if (pass == 0) { if (fire) { fire_back(fb, gx, gy, dir, far, y0, y1); return; } amber_light(fb, gx, gy, dir, far, y0, y1); specks(fb, gx, gy, dir, r->up, r->dn, s_dust.on, far, 90 + DROOMH / 2, 0); return; }
     if (pass == 2) { if (s_dust.shine > .05f && fire) { glow(fb, (int)h.mx1 + dir * 3 - s_cx, (int)h.my1 - 9 - s_cy, 12, s_dust.shinec, (int)(17 * s_dust.shine)); } if (s_dust.say <= 0 || s_toldt > 0) return; char a[40], b[40]; int n = s_book.runs % 1000;
 #ifdef MOTE_HOST
         if (getenv("BW_RUNS")) n = atoi(getenv("BW_RUNS"));

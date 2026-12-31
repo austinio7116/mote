@@ -5,7 +5,7 @@
 #include "ding.sfx.h"
 #include "splash.sfx.h"
 #include "boing.sfx.h"
-enum { S_STEP, S_JUMP, S_LEAP, S_LAND, S_THUD, S_LEDGE, S_LINE, S_PICK, S_ROPE, S_HOOK, S_SWING, S_HIT, S_STOMP, S_CLINK, S_HURT, S_BREAK, S_GLASS, S_BOOM, S_FUSE, S_TICK, S_BOING, S_FLAME, S_BOLT, S_BEAM, S_STEAM, S_SHOCK, S_SCRAPE, S_LATCH, S_CRACK, S_SPLASH, S_DROP, S_POUR, S_GULP, S_WARN, S_CROAK, S_COO, S_SPIT, S_FLAP, S_CLOTH, S_GROWL, S_ROAR, S_ALARM, S_SURGE, S_COIN, S_BIG, S_WIN, S_MOVE, S_CHOOSE, S_NO, S_LAMP, S_LIT, S_DUST, S_LOST, S_PRIZE, S_RISE, S_BLOOM, S_BLOOM2, NSND };      /* THUD: a long fall. LEDGE, LINE: caught by hand. STEP: one foot a little louder than the other, always quiet */
+enum { S_STEP, S_JUMP, S_LEAP, S_LAND, S_THUD, S_LEDGE, S_LINE, S_PICK, S_ROPE, S_HOOK, S_SWING, S_HIT, S_STOMP, S_CLINK, S_HURT, S_BREAK, S_GLASS, S_BOOM, S_FUSE, S_TICK, S_BOING, S_FLAME, S_BOLT, S_BEAM, S_STEAM, S_SHOCK, S_SCRAPE, S_LATCH, S_CRACK, S_SPLASH, S_DROP, S_POUR, S_GULP, S_WARN, S_CROAK, S_COO, S_SPIT, S_FLAP, S_CLOTH, S_GROWL, S_ROAR, S_ALARM, S_SURGE, S_COIN, S_BIG, S_WIN, S_MOVE, S_CHOOSE, S_NO, S_LAMP, S_LIT, S_DUST, S_LOST, S_PRIZE, S_RISE, S_BLOOM, S_BLOOM2, S_FREEZE, S_ZAP, S_ARC, S_STILL, S_TOCK, S_WAKE, S_CORE, S_FULL, S_FLOAT, S_OVER, S_TAME, S_TENSE, S_SNAP, S_CORD, S_PULL, S_BURST, S_BLINK, S_SKIP, S_LEAN, S_ACROSS, S_WEIGHT, NSND };      /* THUD: a long fall. LEDGE, LINE: caught by hand. STEP: one foot a little louder than the other, always quiet */
 #include "foley.inc"
 #include "foley_notes.h"
 #include "dust_notes.h"

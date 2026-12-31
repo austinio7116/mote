@@ -1,0 +1,9 @@
+; the vending machine: two shelves, and the flap at its foot
+##########
+#........S
+#...SSSSSS
+....S...SS
+....S===SS
+....S...SS
+....d===SS
+####SSSSSS

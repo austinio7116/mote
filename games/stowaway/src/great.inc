@@ -2,20 +2,21 @@
  *   the Unfinished  has no weapon but what comes along its belt; knock the next part off its hook and it comes down after it
  *   the Copy        does what you do, on the other side of the middle; stand where its spikes are about to be. Then the Giant is out: make it miss
  *   the Swarm       cannot be hit at all; a barrel under its fist scatters it, and then there is the bright one
- *   the Climber     comes up the shaft; be at the airlock before it. Barrels in the mouth hold it up
+ *   the Climber     comes up the shaft. Six barrels on the way, five blows each, and only those you strike or throw: all six are its end. Whoever leaves some finds it at the top, where it tears the floor open
  *   the Ship        fires curtains of light; hang on its four plugs till they come out */
 #define NMOTE 96
 #define NPAST 14
 #define BELT 78      /* how high over the floor */
 static union {
-    struct { int16_t x[NTRAIL], y[NTRAIL]; uint8_t at; float to, pitch, pull; int8_t fed; } eel;
+    struct { int16_t x[NTRAIL], y[NTRAIL]; uint8_t at; float to, pitch, pull; int8_t fed;  uint8_t over, up; float hx, ax, cy; } eel;
     struct { float px, ax, ay, t, spin, aim, kick, wave[2]; int8_t pk, w, uses, next, dir, held; } six;
     struct { struct { int16_t x, y; uint8_t row, cell; int8_t face; } p[NPAST]; float swap, shot, run, wave[2]; uint8_t at, tick, side, leaps, n, fed, near, ran; } two;
     struct { int16_t x[NMOTE], y[NMOTE]; float ax, ay, keg; uint8_t at, chute, again; } bee;
-    struct { float reach[2], t[2], next, back; int8_t on[2]; } up;
+    struct { float reach[2], t[2], ax[2], next, back, keg; int8_t on[2], top, chute; } up;      /* top: 1 you stand up there, 2 the floor is open */
     struct { float pull[4], t, len, still; int16_t bx[10]; int8_t n, step, held, wave, out; } ship;
 } s_g;
 #define s_eel s_g.eel
+static int s_g_top(void) { return s_boss.kind == WORM && s_g.up.top == 2; }
 #define FLOORY ((s_lh - 2) * (float)T)
 #define MIDX (s_lw * T * .5f)
 /* The first great one has two speeds. Those after it reach the second sooner, and have a last stage with something you have not seen */
@@ -113,17 +114,31 @@ static void bee_step(Item *m, int fast) {
     }
 }
 /* ---- the Climber. m->y: the level of its lips. 0 below, 1 comes, 2 has swallowed something */
+#define UPTOP 6      /* the row of the top floor; it is torn open from UPA to UPB */
+#define UPA 5
+#define UPB 8
+#define UPLIP (9 * T + 5.f)      /* no higher than this: his rim stays under the ledges */
+static void up_set(int x, int y, char c) { s_map[y][x] = c; dug(x, y); }      /* its floor gives way to nothing else */
+/* when it is dead: what it broke is there again, or whoever falls would never get out */
+static void up_mend(int all) { const int r = K_AT[K_BOSS] + WORM; for (int y = UPTOP; y < (all ? s_lh - 1 : UPTOP + 1); y++) for (int x = 1; x < s_lw - 1; x++) if (at(x, y) == '.' && r_at(r, 0, x, y) == '=') up_set(x, y, '='); }
+static void up_top(Item *m) {
+    if (!s_g.up.top) { if (h.state != OUT && h.ground && h.y <= UPTOP * T + 1 && m->state) s_g.up.top = 1; return; }
+    if (s_g.up.top == 1) { if (m->state != 1 || m->y > UPLIP + 1) return; s_g.up.top = 2; s_g.up.keg = 1.2f; s_g.up.next = 1.6f; for (int x = UPA; x <= UPB; x++) { up_set(x, UPTOP, '.'); chips(x * T + 6, UPTOP * T + 4, 6, 150); } sfx(S_BREAK, 1); sfx(S_ROAR, 1); quake(MIDX, UPTOP * T, .5f); s_shake = .4f; s_freeze = .08f; return; }
+    if ((s_g.up.keg -= STEP) > 0) return; int n = 0; for (int i = 0; i < NITEM; i++) n += s_item[i].kind == KEG; s_g.up.keg = 3.4f; if (n > 1) return; Item *b = put(KEG, s_g.up.chute ? 3.5f * T : s_lw * T - 3.5f * T, 3 * T); s_g.up.chute ^= 1; if (b) { b->state = 0; b->vy = 40; } sfx(S_LATCH, 1);
+}
 static void up_gulp(Item *m, float back) { m->state = 2; m->t = 1.5f; s_g.up.back = back; sfx(S_GULP, 1); quake(m->x, m->y, .4f); }
 static void up_step(Item *m, int fast) {
+#ifdef MOTE_HOST
+    if (getenv("BW_LAZY") && !s_g.up.top) s_boss.hp = s_boss.max;      /* as if every barrel had been missed */
+#endif
     float W = s_lw * T; if (m->state == 0) { s_shake = fmaxf(s_shake, m->t < 1 ? .1f : 0); if (m->t <= 0) { m->state = 1; s_g.up.next = 2.5f; sfx(S_ROAR, 1); } }
     else if (m->state == 1) { float d = m->y - h.y, v = (last_now() ? 31 : fast ? 28 : 23) + clampf((d - 54) * 1.4f, 0, 84); m->y -= v * STEP; if (rnd(0, 1) < .1f) dust(rnd(14, W - 14), m->y, 1, 30, 30); }
-    else { if (m->t > .8f) m->y += s_g.up.back / .7f * STEP; if (m->t <= 0) m->state = 1; } if (m->y > (s_lh + 2) * T) m->y = (s_lh + 2) * T;
+    else { if (m->t > .8f) m->y += s_g.up.back / .7f * STEP; if (m->t <= 0) m->state = 1; } m->y = clampf(m->y, UPLIP, (s_lh + 2) * T); up_top(m);
     int ty = cellof(m->y + 4); for (int x = 1; x < s_lw - 1; x++) if (at(x, ty) == '=') { put_tile(x, ty, '.'); chips(x * T + 6, ty * T + 4, 3, 90); if (!(x & 3)) sfx(S_BREAK, .7f); }
-    for (int i = 0; i < NITEM; i++) { Item *e = &s_item[i]; if (!(e->kind == KEG || e->kind == BOMB) || i == h.carry || e->y < m->y + 8) continue; int n = e->kind == KEG ? 5 : 4; float x = e->x; e->kind = NONE; if (m->state == 0) continue; blast_new(x, m->y + 8, 1); sparks(x, m->y + 6, 20, 220, RGB(255, 208, 96)); sfx(S_BOOM, 1); s_boss.inv = 0; boss_hit(n, x, m->y); if (s_boss.hp <= 0) return; }
-    if (h.state != OUT && h.y > m->y + 10) { int s = h.safe > 0; ache(h.x - h.face, 0); if (!s || h.y > m->y + 16) { h.state = FREE; h.vy = -345; h.vx = (MIDX - h.x) * .8f; h.rising = 1; h.rope = -1; up_gulp(m, 26); } }
-    if (m->state == 1 && (s_g.up.next -= STEP) <= 0) { int s = h.x > MIDX; s_g.up.next = fast ? 2.4f : 3.3f; if (!s_g.up.on[s]) { s_g.up.on[s] = 1; s_g.up.t[s] = 0; sfx(S_WARN, 1); } if (fast && !s_g.up.on[!s] && (last_now() || rnd(0, 1) < .5f)) { s_g.up.on[!s] = 1; s_g.up.t[!s] = -.45f; } }
-    for (int s = 0; s < 2; s++) { float to = 29 + 3 * sinf(s_time * 1.9f + s * 2); if (s_g.up.on[s]) { float t = s_g.up.t[s] += STEP; if (t < 0) t = 0; to = t < .75f ? 41 : t < 1.35f ? 90 : 28; if (t > 1.6f) s_g.up.on[s] = 0; if (t > .75f && t - STEP <= .75f) sfx(S_SWING, 1); } s_g.up.reach[s] += (to - s_g.up.reach[s]) * (to > 80 ? 15 : 7) * STEP; float x = s ? W - 25 : 25; if (s_g.up.reach[s] > 44 && on_hero(x - 9, m->y - s_g.up.reach[s] + 3, x + 9, m->y)) ache(x, 0); }
-    if (h.state != OUT && h.ground && h.y <= 6 * T + 1 && m->state) { s_boss.hp = 0; s_boss.die = 2.2f; s_freeze = .12f; m->vy = -30; sfx(S_ROAR, 1); sfx(S_THUD, 1); s_shake = .4f; }
+    for (int i = 0; i < NITEM; i++) { Item *e = &s_item[i]; if (!(e->kind == KEG || e->kind == BOMB) || i == h.carry || e->y < m->y + 8) continue; const int whole = e->kind == KEG && !e->state; float x = e->x; e->kind = NONE; if (m->state == 0) continue; if (whole) { sfx(S_GULP, .6f); continue; }      /* one nobody touched goes down whole and does nothing */ blast_new(x, m->y + 8, 1); sparks(x, m->y + 6, 20, 220, RGB(255, 208, 96)); sfx(S_BOOM, 1); s_boss.inv = 0; boss_hit(5, x, m->y); if (s_boss.hp <= 0) return; }
+    if (h.state != OUT && h.y > m->y + 10) { int s = h.safe > 0; ache(h.x - h.face, 0); if (!s || h.y > m->y + 16) { h.state = FREE; h.vy = -345; h.vx = s_g.up.top == 2 ? (h.x < MIDX ? -72 : 72) : (MIDX - h.x) * .8f; h.rising = 1; h.rope = -1; up_gulp(m, 26); } }
+    if (m->state == 1 && (s_g.up.next -= STEP) <= 0) { int s = h.x > MIDX; s_g.up.next = fast ? 2.4f : 3.3f; if (!s_g.up.on[s]) { s_g.up.on[s] = 1; s_g.up.t[s] = 0; s_g.up.ax[s] = s_g.up.top == 2 ? clampf(s ? s_lw * T - h.x : h.x, 24, 52) : 25; sfx(S_WARN, 1); } if (fast && !s_g.up.on[!s] && (last_now() || rnd(0, 1) < .5f)) { s_g.up.on[!s] = 1; s_g.up.t[!s] = -.45f; s_g.up.ax[!s] = s_g.up.top == 2 ? 40 : 25; } }
+    for (int s = 0; s < 2; s++) { float to = 29 + 3 * sinf(s_time * 1.9f + s * 2); if (s_g.up.on[s]) { float t = s_g.up.t[s] += STEP; if (t < 0) t = 0; to = t < .75f ? 41 : t < 1.35f ? 90 : 28; if (t > 1.6f) s_g.up.on[s] = 0; if (t > .75f && t - STEP <= .75f) sfx(S_SWING, 1); } s_g.up.reach[s] += (to - s_g.up.reach[s]) * (to > 80 ? 15 : 7) * STEP; float x = s ? W - s_g.up.ax[s] : s_g.up.ax[s]; if (s_g.up.reach[s] > 44 && on_hero(x - 9, m->y - s_g.up.reach[s] + 3, x + 9, m->y)) ache(x, 0); }
 }
 /* ---- the Ship. 0 the curtains, 5 its eye hangs out: open */
 #define PLUGX(i) ((i) & 1 ? s_lw * T - 27.f : 27.f)
@@ -156,5 +171,5 @@ static void great_begin(Item *m) { int k = s_boss.kind; memset(&s_g, 0, sizeof s
 #ifdef MOTE_HOST
         if (getenv("BW_PART")) { s_g.six.w = (int8_t)atoi(getenv("BW_PART")); s_g.six.next = (int8_t)(s_g.six.w - 1); s_g.six.uses = 9; }      /* to look at one of its parts for a while */
 #endif
-         } if (k == LANTERN) { for (int i = 0; i < NPAST; i++) { s_g.two.p[i].x = (int16_t)(s_lw * T - h.x); s_g.two.p[i].y = (int16_t)h.y; } m->x = s_lw * T - s_doorx; m->y = F; s_g.two.swap = -1.6f; } if (k == LOADER) { m->y = F - 70; s_g.bee.keg = 1; for (int i = 0; i < NMOTE; i++) { s_g.bee.x[i] = (int16_t)(m->x * 16); s_g.bee.y[i] = (int16_t)(m->y * 16); } } if (k == WORM) { m->x = MIDX; m->y = (s_lh + 2) * T; m->t = 3; } if (k == QUEEN) { m->x = MIDX; m->y = SHIPY; } }
+         } if (k == LANTERN) { for (int i = 0; i < NPAST; i++) { s_g.two.p[i].x = (int16_t)(s_lw * T - h.x); s_g.two.p[i].y = (int16_t)h.y; } m->x = s_lw * T - s_doorx; m->y = F; s_g.two.swap = -1.6f; } if (k == LOADER) { m->y = F - 70; s_g.bee.keg = 1; for (int i = 0; i < NMOTE; i++) { s_g.bee.x[i] = (int16_t)(m->x * 16); s_g.bee.y[i] = (int16_t)(m->y * 16); } } if (k == WORM) { m->x = MIDX; m->y = (s_lh + 2) * T; m->t = 3; s_g.up.ax[0] = s_g.up.ax[1] = 25; } if (k == QUEEN) { m->x = MIDX; m->y = SHIPY; } }
 static void great_step(Item *m, int fast) { switch (s_boss.kind) { case HORN: six_step(m, fast); break; case LANTERN: two_step(m, fast); break; case LOADER: bee_step(m, fast); break; case WORM: up_step(m, fast); break; case QUEEN: ship_step(m, fast); break; } }

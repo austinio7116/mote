@@ -1,7 +1,7 @@
 /* The second lot of creatures. live.inc has the first; a touch, a tread and a blow are dealt out in things.inc and move.inc. */
 static int s_tick, s_by; static void sparks(float x, float y, int n, float v, uint16_t c); static int loose(Item *m, float half, float tall, float bounce); static int sees(const Item *m, float far, float up); static int floor_ahead(const Item *m, float nx, int s); static void face(Item *m); static NOINL int crush(float x0, float y0, float x1, float y1, float vx, const Item *who, int hero); static NOINL void boom(float x, float y); static int on_view(float x, float y);
 /* not to be trodden on with ordinary soles */
-static int spiny(int k) { return k == SPITTER || k == FISH || k == CREEPER || k == JELLY || k == EMBER || k == SHADE || k == ECHOER || k == GRUB || k == SWARM; }
+static int spiny(int k) { return k == SPITTER || k == FISH || k == CREEPER || k == JELLY || k == EMBER || k == SHADE || k == ECHOER || k == GRUB || k == SWARM || k == THREAD || k == SINK || k == SIDER; }
 #include "foes2.inc"
 static void steal(Item *m) { int n = s_coins < 10 ? s_coins : 10; m->dir = h.x > m->x ? -1 : 1; if (m->state || !n) return; s_coins -= n; m->state = 1; m->t = (float)n; m->vy = -120; sfx(S_COIN, 1); sfx(S_COO, 1); s_shake = fmaxf(s_shake, .08f); for (int i = 0; i < n && i < 6; i++) bit(0, h.x, h.y - 6, rnd(-50, 50), rnd(-90, -20), .4f, RGB(120, 240, 130), 2); }
 /* 1: that was not the end of it, or it ends in a way of its kind */
@@ -42,7 +42,7 @@ static NOINL int foe_step(Item *m) {
     case PUPPET: {      /* vx: where its string is tied */
         int tx = cellof(m->x); if (m->vx < 1) { int ty = cellof(m->y - 8); while (ty > 0 && !solid(tx, ty)) ty--; m->vx = (ty + 1) * T; m->y = m->vx + 14; m->state = 0; } if (!solid(tx, cellof(m->vx - 2))) { loose(m, 4, 13, 0); if (m->vy == 0 && m->state != 5) { m->state = 5; m->t = 0; } else if (m->state == 5 && (m->t += STEP) > 1.5f) { m->kind = NONE; chips(m->x, m->y - 6, 6, 50); } return m->state != 5; }
         m->t -= STEP; m->dir = dx > 0 ? 1 : -1; if (!m->state) { m->y = toward(m->y, m->vx + 14 + 1.5f * sinf(s_time * 2 + m->x), 40 * STEP); if (m->t <= 0 && fabsf(dx) < 17 && dy > 2 && dy < 100 && h.state != OUT) { m->state = 1; m->t = .3f; sfx(S_WARN, 1); } }
-        else if (m->state == 1) { if (m->t <= 0) { m->state = 2; m->vy = 0; sfx(S_SWING, 1); } } else if (m->state == 2) { m->vy = fminf(m->vy + 900 * STEP, 260); m->y += m->vy * STEP; int ty = cellof(m->y + 1); if (solid(tx, ty) || thin(tx, ty) || m->y > m->vx + 112) { if (solid(tx, ty) || thin(tx, ty)) m->y = ty * T; m->vy = 0; m->state = 3; m->t = 1.1f; sfx(S_STEP, 1); dust(m->x, m->y, 3, 30, 10); } }
+        else if (m->state == 1) { if (m->t <= 0) { m->state = 2; m->vy = 0; sfx(S_SWING, 1); } } else if (m->state == 2) { m->vy = fminf(m->vy + 900 * airy() * STEP, 260); m->y += m->vy * STEP; int ty = cellof(m->y + 1); if (solid(tx, ty) || thin(tx, ty) || m->y > m->vx + 112) { if (solid(tx, ty) || thin(tx, ty)) m->y = ty * T; m->vy = 0; m->state = 3; m->t = 1.1f; sfx(S_STEP, 1); dust(m->x, m->y, 3, 30, 10); } }
         else if (m->state == 3) { if (m->t <= 0) m->state = 4; } else { m->y -= 46 * STEP; if (m->y <= m->vx + 14) { m->state = 0; m->t = .8f; } } return 1; }
     } return 0;
 }
