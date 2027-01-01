@@ -1,0 +1,24 @@
+newmtl a
+Kd 0.980 0.957 0.902
+
+newmtl a2
+Kd 0.831 0.800 0.824
+
+newmtl red
+Kd 0.871 0.298 0.259
+
+newmtl red2
+Kd 0.675 0.204 0.227
+
+newmtl dk
+Kd 0.431 0.235 0.235
+
+newmtl flag
+Kd 1.000 0.816 0.290
+
+newmtl pole
+Kd 0.588 0.408 0.290
+
+newmtl blue
+Kd 0.322 0.541 0.808
+

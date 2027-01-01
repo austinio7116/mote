@@ -1,0 +1,24 @@
+newmtl log
+Kd 0.620 0.408 0.259
+
+newmtl log2
+Kd 0.518 0.329 0.220
+
+newmtl snow
+Kd 0.973 0.984 1.000
+
+newmtl snow2
+Kd 0.808 0.871 0.965
+
+newmtl stone
+Kd 0.557 0.580 0.643
+
+newmtl glass
+Kd 1.000 0.839 0.431
+
+newmtl door
+Kd 0.769 0.243 0.204
+
+newmtl smoke
+Kd 0.824 0.839 0.886
+

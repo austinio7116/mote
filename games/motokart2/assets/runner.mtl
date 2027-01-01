@@ -1,0 +1,18 @@
+newmtl hub
+Kd 0.925 0.698 0.329
+
+newmtl hub2
+Kd 0.769 0.518 0.235
+
+newmtl bl
+Kd 0.878 0.910 0.933
+
+newmtl bl2
+Kd 0.525 0.612 0.706
+
+newmtl base
+Kd 0.690 0.675 0.643
+
+newmtl base2
+Kd 0.549 0.533 0.525
+

@@ -1,0 +1,27 @@
+newmtl hay
+Kd 0.980 0.808 0.376
+
+newmtl hay2
+Kd 0.839 0.627 0.275
+
+newmtl ring
+Kd 1.000 0.886 0.533
+
+newmtl wood
+Kd 0.698 0.486 0.306
+
+newmtl wood2
+Kd 0.502 0.345 0.259
+
+newmtl leaf
+Kd 0.471 0.690 0.282
+
+newmtl pump
+Kd 0.965 0.533 0.196
+
+newmtl pump2
+Kd 0.831 0.384 0.173
+
+newmtl white
+Kd 0.980 0.965 0.910
+

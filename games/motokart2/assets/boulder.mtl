@@ -1,0 +1,12 @@
+newmtl a
+Kd 0.471 0.361 0.345
+
+newmtl b
+Kd 0.361 0.275 0.290
+
+newmtl c
+Kd 0.275 0.204 0.243
+
+newmtl hot
+Kd 1.000 0.549 0.173
+

@@ -1,0 +1,45 @@
+newmtl wh
+Kd 0.941 0.949 0.973
+
+newmtl wh2
+Kd 0.714 0.737 0.816
+
+newmtl or1
+Kd 1.000 0.573 0.220
+
+newmtl or2
+Kd 0.784 0.345 0.204
+
+newmtl dk
+Kd 0.227 0.235 0.329
+
+newmtl st
+Kd 0.549 0.580 0.667
+
+newmtl st2
+Kd 0.361 0.384 0.494
+
+newmtl gl
+Kd 0.471 0.839 0.925
+
+newmtl gl2
+Kd 0.290 0.612 0.784
+
+newmtl lit
+Kd 1.000 0.894 0.549
+
+newmtl gold
+Kd 0.965 0.769 0.329
+
+newmtl gold2
+Kd 0.745 0.533 0.243
+
+newmtl rock
+Kd 0.667 0.675 0.729
+
+newmtl rock2
+Kd 0.478 0.486 0.573
+
+newmtl rock3
+Kd 0.808 0.816 0.847
+

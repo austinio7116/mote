@@ -1,0 +1,39 @@
+newmtl g
+Kd 0.227 0.620 0.408
+
+newmtl g2
+Kd 0.133 0.439 0.329
+
+newmtl g3
+Kd 0.455 0.808 0.525
+
+newmtl r
+Kd 0.894 0.259 0.282
+
+newmtl r2
+Kd 0.635 0.149 0.259
+
+newmtl y
+Kd 1.000 0.831 0.361
+
+newmtl y2
+Kd 0.839 0.557 0.220
+
+newmtl k
+Kd 0.227 0.243 0.361
+
+newmtl k2
+Kd 0.149 0.157 0.251
+
+newmtl w
+Kd 0.808 0.847 0.910
+
+newmtl glow
+Kd 1.000 0.620 0.196
+
+newmtl lit
+Kd 1.000 0.965 0.784
+
+newmtl floor
+Kd 0.463 0.361 0.329
+

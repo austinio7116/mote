@@ -1,0 +1,18 @@
+newmtl post
+Kd 0.816 0.831 0.871
+
+newmtl dark
+Kd 0.157 0.165 0.204
+
+newmtl white
+Kd 0.957 0.957 0.973
+
+newmtl red
+Kd 0.871 0.227 0.196
+
+newmtl beam
+Kd 0.251 0.275 0.361
+
+newmtl gold
+Kd 0.980 0.800 0.275
+

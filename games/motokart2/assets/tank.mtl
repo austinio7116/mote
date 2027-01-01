@@ -1,0 +1,18 @@
+newmtl wood
+Kd 0.667 0.439 0.345
+
+newmtl wood2
+Kd 0.518 0.322 0.306
+
+newmtl hoop
+Kd 0.314 0.251 0.353
+
+newmtl roof
+Kd 0.439 0.384 0.549
+
+newmtl roof2
+Kd 0.329 0.282 0.455
+
+newmtl leg
+Kd 0.259 0.220 0.329
+

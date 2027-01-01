@@ -1,0 +1,21 @@
+newmtl y
+Kd 1.000 0.808 0.282
+
+newmtl o
+Kd 0.957 0.455 0.282
+
+newmtl rim
+Kd 1.000 0.965 0.839
+
+newmtl rim2
+Kd 0.847 0.306 0.376
+
+newmtl leg
+Kd 0.259 0.235 0.361
+
+newmtl back
+Kd 0.361 0.314 0.455
+
+newmtl beam
+Kd 0.533 0.455 0.588
+

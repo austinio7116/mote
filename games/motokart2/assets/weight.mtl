@@ -1,0 +1,12 @@
+newmtl str
+Kd 0.980 0.973 0.941
+
+newmtl a
+Kd 0.361 0.424 0.588
+
+newmtl a2
+Kd 0.243 0.282 0.439
+
+newmtl t
+Kd 0.533 0.612 0.776
+

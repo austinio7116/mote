@@ -1,0 +1,9 @@
+part hull parent -1 pivot 0.000 0.000 0.000
+part accent parent hull pivot 0.000 0.345 -0.200
+part trim parent hull pivot 0.000 0.000 0.000
+part suit parent hull pivot 0.000 0.000 0.000
+part helmet parent hull pivot 0.000 0.440 -0.085
+part wheel_fl parent hull pivot -0.250 0.100 0.340
+part wheel_fr parent hull pivot 0.250 0.100 0.340
+part wheel_rl parent hull pivot -0.270 0.170 -0.250
+part wheel_rr parent hull pivot 0.270 0.170 -0.250

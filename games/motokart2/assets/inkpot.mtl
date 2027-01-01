@@ -1,0 +1,24 @@
+newmtl gl
+Kd 0.259 0.282 0.518
+
+newmtl gl2
+Kd 0.173 0.188 0.392
+
+newmtl hi
+Kd 0.588 0.643 0.886
+
+newmtl cap
+Kd 0.925 0.729 0.329
+
+newmtl ink
+Kd 0.110 0.110 0.243
+
+newmtl q
+Kd 1.000 0.988 0.957
+
+newmtl q2
+Kd 0.808 0.847 0.925
+
+newmtl rib
+Kd 0.745 0.627 0.431
+

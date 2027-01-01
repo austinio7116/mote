@@ -1,0 +1,60 @@
+newmtl tub
+Kd 0.965 0.973 0.988
+
+newmtl tub2
+Kd 0.769 0.816 0.894
+
+newmtl pink
+Kd 1.000 0.675 0.745
+
+newmtl pink2
+Kd 0.910 0.486 0.620
+
+newmtl rim
+Kd 1.000 1.000 1.000
+
+newmtl water
+Kd 0.376 0.784 0.925
+
+newmtl foam
+Kd 0.925 0.980 1.000
+
+newmtl gold
+Kd 0.980 0.769 0.298
+
+newmtl gold2
+Kd 0.769 0.525 0.188
+
+newmtl blk
+Kd 0.188 0.220 0.361
+
+newmtl blk2
+Kd 0.125 0.149 0.267
+
+newmtl wht
+Kd 0.988 0.980 0.957
+
+newmtl beak
+Kd 1.000 0.620 0.173
+
+newmtl eye
+Kd 0.094 0.094 0.141
+
+newmtl scarf
+Kd 0.910 0.251 0.282
+
+newmtl scarf2
+Kd 0.690 0.157 0.243
+
+newmtl tire
+Kd 0.180 0.180 0.235
+
+newmtl wall
+Kd 1.000 0.612 0.698
+
+newmtl hub
+Kd 0.980 0.769 0.298
+
+newmtl lamp
+Kd 1.000 0.353 0.275
+

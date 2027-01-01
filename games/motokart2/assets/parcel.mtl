@@ -1,0 +1,18 @@
+newmtl box
+Kd 0.871 0.675 0.439
+
+newmtl box2
+Kd 0.729 0.525 0.329
+
+newmtl top
+Kd 0.957 0.800 0.573
+
+newmtl rib
+Kd 0.925 0.290 0.298
+
+newmtl rib2
+Kd 0.722 0.173 0.243
+
+newmtl str
+Kd 0.980 0.973 0.941
+

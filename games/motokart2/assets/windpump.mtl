@@ -1,0 +1,18 @@
+newmtl a
+Kd 0.878 0.863 0.839
+
+newmtl a2
+Kd 0.627 0.620 0.667
+
+newmtl wood
+Kd 0.698 0.486 0.306
+
+newmtl wood2
+Kd 0.502 0.345 0.259
+
+newmtl tank
+Kd 0.690 0.455 0.329
+
+newmtl tank2
+Kd 0.510 0.337 0.290
+

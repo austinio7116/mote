@@ -1,0 +1,27 @@
+newmtl a
+Kd 0.980 0.573 0.196
+
+newmtl a2
+Kd 0.847 0.392 0.157
+
+newmtl hi
+Kd 1.000 0.714 0.329
+
+newmtl st
+Kd 0.455 0.620 0.275
+
+newmtl st2
+Kd 0.322 0.471 0.243
+
+newmtl leaf
+Kd 0.376 0.627 0.259
+
+newmtl wood
+Kd 0.502 0.345 0.259
+
+newmtl sash
+Kd 0.290 0.471 0.784
+
+newmtl gold
+Kd 1.000 0.871 0.431
+

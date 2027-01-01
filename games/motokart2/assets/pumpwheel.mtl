@@ -1,0 +1,12 @@
+newmtl a
+Kd 0.980 0.965 0.925
+
+newmtl a2
+Kd 0.769 0.784 0.839
+
+newmtl red
+Kd 0.808 0.290 0.227
+
+newmtl hub
+Kd 0.471 0.408 0.431
+

@@ -1,0 +1,15 @@
+newmtl b
+Kd 0.435 0.420 0.388
+
+newmtl b2
+Kd 0.325 0.329 0.325
+
+newmtl hi
+Kd 0.525 0.510 0.455
+
+newmtl m
+Kd 0.455 0.549 0.408
+
+newmtl m2
+Kd 0.361 0.467 0.369
+

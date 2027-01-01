@@ -1,0 +1,42 @@
+newmtl cop
+Kd 0.839 0.471 0.275
+
+newmtl cop2
+Kd 0.643 0.322 0.212
+
+newmtl copl
+Kd 0.965 0.675 0.439
+
+newmtl brass
+Kd 0.957 0.769 0.329
+
+newmtl brass2
+Kd 0.745 0.541 0.196
+
+newmtl cream
+Kd 0.980 0.957 0.886
+
+newmtl cream2
+Kd 0.824 0.808 0.784
+
+newmtl teal
+Kd 0.173 0.549 0.557
+
+newmtl dark
+Kd 0.173 0.157 0.204
+
+newmtl eye
+Kd 0.431 0.925 0.863
+
+newmtl red
+Kd 0.878 0.243 0.227
+
+newmtl tire
+Kd 0.227 0.196 0.220
+
+newmtl hub
+Kd 0.957 0.769 0.329
+
+newmtl lamp
+Kd 1.000 0.392 0.275
+

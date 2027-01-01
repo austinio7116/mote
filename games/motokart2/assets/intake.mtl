@@ -1,0 +1,21 @@
+newmtl con
+Kd 0.839 0.824 0.784
+
+newmtl con2
+Kd 0.690 0.675 0.667
+
+newmtl top
+Kd 0.933 0.918 0.871
+
+newmtl roof
+Kd 0.290 0.502 0.478
+
+newmtl roof2
+Kd 0.204 0.392 0.408
+
+newmtl win
+Kd 0.314 0.384 0.486
+
+newmtl rail
+Kd 0.941 0.471 0.157
+

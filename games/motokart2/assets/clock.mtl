@@ -1,0 +1,27 @@
+newmtl st
+Kd 0.973 0.745 0.612
+
+newmtl st2
+Kd 0.800 0.549 0.533
+
+newmtl top
+Kd 1.000 0.847 0.690
+
+newmtl roof
+Kd 0.290 0.431 0.510
+
+newmtl roof2
+Kd 0.212 0.322 0.431
+
+newmtl face
+Kd 1.000 0.941 0.745
+
+newmtl hand
+Kd 0.235 0.173 0.259
+
+newmtl win
+Kd 1.000 0.808 0.431
+
+newmtl rim
+Kd 0.471 0.290 0.345
+

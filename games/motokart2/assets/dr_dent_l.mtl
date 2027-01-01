@@ -1,0 +1,54 @@
+newmtl st
+Kd 0.769 0.808 0.878
+
+newmtl st2
+Kd 0.518 0.573 0.690
+
+newmtl stl
+Kd 0.941 0.965 1.000
+
+newmtl gold
+Kd 0.973 0.769 0.290
+
+newmtl red
+Kd 0.886 0.204 0.243
+
+newmtl red2
+Kd 0.651 0.118 0.227
+
+newmtl wht
+Kd 0.980 0.957 0.902
+
+newmtl blue
+Kd 0.227 0.376 0.769
+
+newmtl blue2
+Kd 0.149 0.243 0.573
+
+newmtl horse
+Kd 0.925 0.878 0.800
+
+newmtl horse2
+Kd 0.753 0.682 0.612
+
+newmtl mane
+Kd 0.894 0.361 0.212
+
+newmtl mane2
+Kd 0.690 0.235 0.180
+
+newmtl dark
+Kd 0.157 0.165 0.227
+
+newmtl tire
+Kd 0.471 0.314 0.212
+
+newmtl wall
+Kd 0.698 0.502 0.314
+
+newmtl hub
+Kd 0.973 0.769 0.290
+
+newmtl lamp
+Kd 1.000 0.392 0.275
+

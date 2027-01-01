@@ -1,0 +1,60 @@
+newmtl navy
+Kd 0.141 0.243 0.431
+
+newmtl navy2
+Kd 0.102 0.173 0.329
+
+newmtl white
+Kd 0.965 0.957 0.918
+
+newmtl rust
+Kd 0.769 0.259 0.188
+
+newmtl wood
+Kd 0.769 0.557 0.345
+
+newmtl yel
+Kd 1.000 0.839 0.259
+
+newmtl yel2
+Kd 0.886 0.627 0.157
+
+newmtl coat
+Kd 0.910 0.620 0.141
+
+newmtl coat2
+Kd 0.737 0.439 0.133
+
+newmtl ring
+Kd 0.925 0.282 0.204
+
+newmtl black
+Kd 0.133 0.133 0.173
+
+newmtl skin
+Kd 0.933 0.659 0.510
+
+newmtl beard
+Kd 0.980 0.980 0.988
+
+newmtl brass
+Kd 0.941 0.737 0.329
+
+newmtl tire
+Kd 0.149 0.149 0.180
+
+newmtl wall
+Kd 0.275 0.282 0.337
+
+newmtl hub
+Kd 0.941 0.737 0.329
+
+newmtl lamp
+Kd 1.000 0.392 0.275
+
+newmtl fend
+Kd 0.220 0.212 0.243
+
+newmtl rope
+Kd 0.886 0.776 0.573
+

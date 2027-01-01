@@ -1,0 +1,27 @@
+newmtl a
+Kd 0.416 0.714 0.275
+
+newmtl a2
+Kd 0.259 0.518 0.243
+
+newmtl hi
+Kd 0.627 0.839 0.345
+
+newmtl bel
+Kd 0.957 0.933 0.729
+
+newmtl eye
+Kd 1.000 0.816 0.243
+
+newmtl eye2
+Kd 0.871 0.627 0.157
+
+newmtl dk
+Kd 0.118 0.141 0.157
+
+newmtl mo
+Kd 0.173 0.345 0.204
+
+newmtl sp
+Kd 0.275 0.486 0.227
+

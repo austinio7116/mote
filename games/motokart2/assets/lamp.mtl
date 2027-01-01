@@ -1,0 +1,18 @@
+newmtl brass
+Kd 0.925 0.729 0.329
+
+newmtl brass2
+Kd 0.722 0.510 0.212
+
+newmtl green
+Kd 0.220 0.620 0.439
+
+newmtl green2
+Kd 0.141 0.455 0.361
+
+newmtl glow
+Kd 1.000 0.965 0.769
+
+newmtl base
+Kd 0.353 0.227 0.188
+

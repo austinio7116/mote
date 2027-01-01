@@ -1,0 +1,24 @@
+newmtl wood
+Kd 0.698 0.486 0.306
+
+newmtl wood2
+Kd 0.502 0.345 0.259
+
+newmtl a
+Kd 0.980 0.957 0.902
+
+newmtl g
+Kd 0.361 0.627 0.376
+
+newmtl g2
+Kd 0.251 0.486 0.345
+
+newmtl pump
+Kd 0.965 0.533 0.196
+
+newmtl ap
+Kd 0.871 0.275 0.235
+
+newmtl gr
+Kd 0.549 0.745 0.314
+

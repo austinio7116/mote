@@ -1,0 +1,27 @@
+newmtl st
+Kd 0.557 0.573 0.627
+
+newmtl st2
+Kd 0.392 0.408 0.494
+
+newmtl hi
+Kd 0.722 0.737 0.761
+
+newmtl wood
+Kd 0.549 0.392 0.290
+
+newmtl wood2
+Kd 0.376 0.275 0.251
+
+newmtl iron
+Kd 0.290 0.306 0.384
+
+newmtl flag
+Kd 0.871 0.667 0.235
+
+newmtl flag2
+Kd 0.667 0.455 0.196
+
+newmtl white
+Kd 0.980 0.965 0.910
+

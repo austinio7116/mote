@@ -1,0 +1,18 @@
+newmtl a
+Kd 0.925 0.690 0.478
+
+newmtl a2
+Kd 0.769 0.502 0.376
+
+newmtl top
+Kd 1.000 0.839 0.627
+
+newmtl dark
+Kd 0.376 0.204 0.220
+
+newmtl wood
+Kd 0.549 0.345 0.243
+
+newmtl blue
+Kd 0.251 0.588 0.667
+

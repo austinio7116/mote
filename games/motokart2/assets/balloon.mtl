@@ -1,0 +1,9 @@
+newmtl a
+Kd 1.000 0.839 0.290
+
+newmtl b
+Kd 1.000 0.839 0.290
+
+newmtl lit
+Kd 1.000 0.980 0.922
+

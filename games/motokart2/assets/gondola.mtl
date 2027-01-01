@@ -1,0 +1,15 @@
+newmtl a
+Kd 0.925 0.329 0.275
+
+newmtl a2
+Kd 0.737 0.220 0.243
+
+newmtl glass
+Kd 0.471 0.690 0.839
+
+newmtl roof
+Kd 0.980 0.980 0.988
+
+newmtl arm
+Kd 0.314 0.361 0.471
+

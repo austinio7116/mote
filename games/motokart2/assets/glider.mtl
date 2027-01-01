@@ -1,0 +1,12 @@
+newmtl a
+Kd 1.000 1.000 1.000
+
+newmtl b
+Kd 0.839 0.886 0.941
+
+newmtl c
+Kd 0.690 0.761 0.871
+
+newmtl heart
+Kd 0.925 0.290 0.329
+

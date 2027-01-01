@@ -1,0 +1,30 @@
+newmtl wood
+Kd 0.659 0.439 0.259
+
+newmtl wood2
+Kd 0.486 0.314 0.212
+
+newmtl hi
+Kd 0.808 0.580 0.353
+
+newmtl stone
+Kd 0.690 0.675 0.627
+
+newmtl stone2
+Kd 0.549 0.541 0.525
+
+newmtl white
+Kd 0.980 0.965 0.910
+
+newmtl red
+Kd 0.886 0.275 0.227
+
+newmtl yel
+Kd 0.980 0.808 0.298
+
+newmtl blu
+Kd 0.275 0.549 0.839
+
+newmtl grn
+Kd 0.376 0.690 0.329
+

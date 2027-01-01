@@ -1,0 +1,33 @@
+newmtl a
+Kd 0.698 0.227 0.243
+
+newmtl a2
+Kd 0.525 0.157 0.212
+
+newmtl b
+Kd 0.235 0.455 0.612
+
+newmtl b2
+Kd 0.165 0.329 0.486
+
+newmtl c
+Kd 0.322 0.580 0.376
+
+newmtl c2
+Kd 0.227 0.439 0.314
+
+newmtl d
+Kd 0.871 0.675 0.298
+
+newmtl d2
+Kd 0.690 0.494 0.220
+
+newmtl pg
+Kd 0.980 0.941 0.839
+
+newmtl pg2
+Kd 0.878 0.816 0.690
+
+newmtl gold
+Kd 0.980 0.839 0.471
+

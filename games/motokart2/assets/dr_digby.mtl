@@ -1,0 +1,63 @@
+newmtl yel
+Kd 0.980 0.769 0.204
+
+newmtl yel2
+Kd 0.800 0.541 0.141
+
+newmtl blk
+Kd 0.188 0.188 0.235
+
+newmtl blk2
+Kd 0.133 0.133 0.180
+
+newmtl st
+Kd 0.698 0.745 0.831
+
+newmtl st2
+Kd 0.439 0.486 0.612
+
+newmtl stl
+Kd 0.925 0.957 1.000
+
+newmtl fur
+Kd 0.808 0.675 0.690
+
+newmtl fur2
+Kd 0.612 0.478 0.557
+
+newmtl pink
+Kd 1.000 0.620 0.643
+
+newmtl pink2
+Kd 0.839 0.408 0.486
+
+newmtl hat
+Kd 1.000 0.471 0.196
+
+newmtl hat2
+Kd 0.784 0.306 0.141
+
+newmtl lampw
+Kd 1.000 0.980 0.808
+
+newmtl blue
+Kd 0.259 0.463 0.714
+
+newmtl blue2
+Kd 0.173 0.314 0.533
+
+newmtl wht
+Kd 0.980 0.973 0.941
+
+newmtl tire
+Kd 0.173 0.173 0.220
+
+newmtl wall
+Kd 0.431 0.431 0.502
+
+newmtl hub
+Kd 0.980 0.769 0.204
+
+newmtl lamp
+Kd 1.000 0.353 0.275
+

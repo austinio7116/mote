@@ -1,0 +1,15 @@
+newmtl bark
+Kd 0.588 0.384 0.243
+
+newmtl bark2
+Kd 0.455 0.282 0.204
+
+newmtl hi
+Kd 0.714 0.494 0.314
+
+newmtl end
+Kd 0.941 0.800 0.573
+
+newmtl ring
+Kd 0.784 0.588 0.384
+

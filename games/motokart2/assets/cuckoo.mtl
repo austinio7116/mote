@@ -1,0 +1,18 @@
+newmtl bl
+Kd 0.361 0.659 0.808
+
+newmtl bl2
+Kd 0.243 0.463 0.675
+
+newmtl wh
+Kd 0.980 0.957 0.886
+
+newmtl be
+Kd 1.000 0.729 0.275
+
+newmtl dk
+Kd 0.188 0.157 0.212
+
+newmtl st
+Kd 0.588 0.627 0.698
+

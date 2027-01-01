@@ -1,0 +1,18 @@
+newmtl g
+Kd 1.000 0.871 0.361
+
+newmtl g2
+Kd 1.000 0.722 0.243
+
+newmtl g3
+Kd 0.847 0.525 0.188
+
+newmtl hi
+Kd 1.000 0.980 0.800
+
+newmtl dk
+Kd 0.361 0.173 0.173
+
+newmtl bs
+Kd 0.290 0.227 0.376
+

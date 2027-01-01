@@ -1,0 +1,15 @@
+newmtl a
+Kd 0.690 0.518 0.808
+
+newmtl a2
+Kd 0.494 0.353 0.667
+
+newmtl hi
+Kd 0.863 0.722 0.925
+
+newmtl inn
+Kd 1.000 0.784 0.808
+
+newmtl pearl
+Kd 0.988 0.988 1.000
+

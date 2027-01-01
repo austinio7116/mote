@@ -1,0 +1,12 @@
+newmtl wood
+Kd 0.627 0.408 0.267
+
+newmtl wood2
+Kd 0.424 0.275 0.220
+
+newmtl hi
+Kd 0.800 0.588 0.384
+
+newmtl pole
+Kd 0.769 0.627 0.408
+

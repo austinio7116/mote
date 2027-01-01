@@ -1,0 +1,18 @@
+newmtl a
+Kd 0.980 0.769 0.376
+
+newmtl b
+Kd 0.941 0.431 0.376
+
+newmtl c
+Kd 1.000 0.910 0.667
+
+newmtl fin
+Kd 0.424 0.361 0.667
+
+newmtl gon
+Kd 0.290 0.243 0.431
+
+newmtl win
+Kd 1.000 0.886 0.549
+

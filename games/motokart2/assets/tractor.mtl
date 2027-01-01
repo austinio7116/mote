@@ -1,0 +1,24 @@
+newmtl g
+Kd 0.275 0.588 0.353
+
+newmtl g2
+Kd 0.180 0.424 0.298
+
+newmtl hi
+Kd 0.431 0.745 0.431
+
+newmtl dk
+Kd 0.227 0.204 0.259
+
+newmtl rim
+Kd 1.000 0.808 0.314
+
+newmtl glass
+Kd 0.627 0.839 0.910
+
+newmtl wh
+Kd 0.957 0.941 0.902
+
+newmtl pipe
+Kd 0.471 0.463 0.510
+

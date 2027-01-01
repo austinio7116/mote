@@ -1,0 +1,51 @@
+newmtl red
+Kd 0.871 0.157 0.173
+
+newmtl red2
+Kd 0.659 0.094 0.173
+
+newmtl cream
+Kd 1.000 0.910 0.745
+
+newmtl dark
+Kd 0.149 0.141 0.188
+
+newmtl chrome
+Kd 0.839 0.878 0.933
+
+newmtl chrome2
+Kd 0.557 0.612 0.722
+
+newmtl denim
+Kd 0.227 0.376 0.627
+
+newmtl denim2
+Kd 0.157 0.267 0.486
+
+newmtl skin
+Kd 0.957 0.729 0.565
+
+newmtl hair
+Kd 0.769 0.329 0.141
+
+newmtl hair2
+Kd 0.573 0.212 0.118
+
+newmtl scarf
+Kd 0.188 0.698 0.675
+
+newmtl tire
+Kd 0.157 0.149 0.180
+
+newmtl wall
+Kd 0.980 0.941 0.863
+
+newmtl hub
+Kd 0.839 0.878 0.933
+
+newmtl lamp
+Kd 1.000 0.353 0.235
+
+newmtl glass
+Kd 0.471 0.784 0.925
+

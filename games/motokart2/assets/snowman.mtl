@@ -1,0 +1,18 @@
+newmtl w
+Kd 0.980 0.988 1.000
+
+newmtl w2
+Kd 0.831 0.886 0.973
+
+newmtl dark
+Kd 0.204 0.196 0.259
+
+newmtl nose
+Kd 0.980 0.573 0.196
+
+newmtl scarf
+Kd 0.886 0.243 0.259
+
+newmtl stick
+Kd 0.471 0.314 0.235
+

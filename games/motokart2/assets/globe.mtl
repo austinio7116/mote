@@ -1,0 +1,18 @@
+newmtl sea
+Kd 0.282 0.573 0.698
+
+newmtl sea2
+Kd 0.220 0.471 0.627
+
+newmtl land
+Kd 0.878 0.745 0.439
+
+newmtl land2
+Kd 0.580 0.675 0.376
+
+newmtl cap
+Kd 0.965 0.941 0.871
+
+newmtl stand
+Kd 0.588 0.361 0.235
+

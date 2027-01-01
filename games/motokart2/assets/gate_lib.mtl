@@ -1,0 +1,30 @@
+newmtl yel
+Kd 1.000 0.800 0.259
+
+newmtl yel2
+Kd 0.886 0.620 0.173
+
+newmtl wood
+Kd 0.957 0.839 0.651
+
+newmtl lead
+Kd 0.275 0.259 0.322
+
+newmtl band
+Kd 0.808 0.839 0.886
+
+newmtl rub
+Kd 0.957 0.510 0.549
+
+newmtl page
+Kd 1.000 0.980 0.910
+
+newmtl page2
+Kd 0.871 0.824 0.729
+
+newmtl ink
+Kd 0.180 0.188 0.329
+
+newmtl red
+Kd 0.831 0.235 0.243
+

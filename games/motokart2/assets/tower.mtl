@@ -1,0 +1,18 @@
+newmtl cap
+Kd 0.910 0.275 0.243
+
+newmtl a
+Kd 0.957 0.839 0.588
+
+newmtl b
+Kd 0.871 0.722 0.471
+
+newmtl t
+Kd 1.000 0.918 0.722
+
+newmtl d
+Kd 0.588 0.424 0.298
+
+newmtl shell
+Kd 1.000 0.690 0.627
+

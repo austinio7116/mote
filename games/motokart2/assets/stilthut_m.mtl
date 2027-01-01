@@ -1,0 +1,21 @@
+newmtl wall
+Kd 0.553 0.451 0.337
+
+newmtl wall2
+Kd 0.427 0.353 0.294
+
+newmtl roof
+Kd 0.624 0.576 0.388
+
+newmtl roof2
+Kd 0.506 0.451 0.325
+
+newmtl leg
+Kd 0.373 0.322 0.278
+
+newmtl win
+Kd 0.753 0.706 0.482
+
+newmtl dk
+Kd 0.282 0.255 0.255
+

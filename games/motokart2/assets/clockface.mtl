@@ -1,0 +1,18 @@
+newmtl fc
+Kd 1.000 0.957 0.808
+
+newmtl fc2
+Kd 0.965 0.839 0.573
+
+newmtl ink
+Kd 0.275 0.188 0.220
+
+newmtl rim
+Kd 0.925 0.722 0.345
+
+newmtl rim2
+Kd 0.737 0.494 0.227
+
+newmtl back
+Kd 0.471 0.298 0.196
+

@@ -1,0 +1,12 @@
+newmtl a
+Kd 0.886 0.980 1.000
+
+newmtl b
+Kd 0.690 0.902 1.000
+
+newmtl c
+Kd 0.533 0.800 1.000
+
+newmtl hi
+Kd 1.000 1.000 1.000
+

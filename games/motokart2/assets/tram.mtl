@@ -1,0 +1,21 @@
+newmtl red
+Kd 0.878 0.290 0.275
+
+newmtl red2
+Kd 0.690 0.188 0.243
+
+newmtl cream
+Kd 1.000 0.925 0.769
+
+newmtl win
+Kd 1.000 0.871 0.510
+
+newmtl post
+Kd 0.353 0.235 0.275
+
+newmtl dk
+Kd 0.204 0.173 0.259
+
+newmtl roof
+Kd 0.376 0.337 0.471
+

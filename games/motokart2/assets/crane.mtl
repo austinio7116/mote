@@ -1,0 +1,21 @@
+newmtl leg
+Kd 0.941 0.690 0.204
+
+newmtl leg2
+Kd 0.808 0.541 0.157
+
+newmtl cab
+Kd 0.925 0.933 0.957
+
+newmtl glass
+Kd 0.275 0.408 0.573
+
+newmtl jib
+Kd 0.980 0.769 0.275
+
+newmtl dark
+Kd 0.235 0.259 0.329
+
+newmtl weight
+Kd 0.431 0.463 0.541
+

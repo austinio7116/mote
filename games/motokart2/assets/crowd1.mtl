@@ -1,0 +1,33 @@
+newmtl step
+Kd 0.588 0.612 0.675
+
+newmtl side
+Kd 0.408 0.431 0.510
+
+newmtl roof
+Kd 0.871 0.243 0.212
+
+newmtl roof2
+Kd 0.949 0.941 0.925
+
+newmtl post
+Kd 0.824 0.839 0.871
+
+newmtl a
+Kd 0.941 0.353 0.314
+
+newmtl b
+Kd 0.314 0.588 0.941
+
+newmtl c
+Kd 0.980 0.839 0.314
+
+newmtl d
+Kd 0.353 0.784 0.471
+
+newmtl e
+Kd 0.961 0.961 0.961
+
+newmtl skin
+Kd 0.941 0.769 0.612
+

@@ -1,0 +1,18 @@
+newmtl w
+Kd 0.980 0.965 0.925
+
+newmtl w2
+Kd 0.839 0.816 0.824
+
+newmtl k
+Kd 0.251 0.212 0.259
+
+newmtl pink
+Kd 0.941 0.627 0.620
+
+newmtl horn
+Kd 0.910 0.839 0.667
+
+newmtl eye
+Kd 0.118 0.110 0.157
+

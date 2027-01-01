@@ -1,0 +1,57 @@
+newmtl pot
+Kd 0.839 0.439 0.275
+
+newmtl pot2
+Kd 0.667 0.314 0.220
+
+newmtl potl
+Kd 0.941 0.580 0.384
+
+newmtl soil
+Kd 0.361 0.235 0.188
+
+newmtl wood
+Kd 0.808 0.620 0.384
+
+newmtl wood2
+Kd 0.620 0.439 0.275
+
+newmtl tin
+Kd 0.424 0.675 0.478
+
+newmtl tin2
+Kd 0.290 0.518 0.384
+
+newmtl tinl
+Kd 0.596 0.808 0.588
+
+newmtl root
+Kd 0.980 0.949 0.910
+
+newmtl pink
+Kd 0.886 0.322 0.557
+
+newmtl pink2
+Kd 0.714 0.204 0.463
+
+newmtl leaf
+Kd 0.376 0.722 0.259
+
+newmtl leaf2
+Kd 0.235 0.541 0.235
+
+newmtl leafl
+Kd 0.627 0.863 0.353
+
+newmtl dark
+Kd 0.188 0.157 0.204
+
+newmtl tire
+Kd 0.235 0.204 0.220
+
+newmtl hub
+Kd 0.808 0.620 0.384
+
+newmtl lamp
+Kd 1.000 0.392 0.275
+

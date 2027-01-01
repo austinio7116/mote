@@ -1,0 +1,9 @@
+newmtl rim
+Kd 0.980 0.980 0.965
+
+newmtl spoke
+Kd 0.808 0.839 0.894
+
+newmtl hub
+Kd 0.980 0.808 0.298
+

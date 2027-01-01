@@ -1,0 +1,27 @@
+newmtl shirt
+Kd 0.337 0.486 0.745
+
+newmtl shirt2
+Kd 0.235 0.353 0.588
+
+newmtl hay
+Kd 0.980 0.808 0.376
+
+newmtl hay2
+Kd 0.839 0.627 0.275
+
+newmtl hat
+Kd 0.588 0.384 0.243
+
+newmtl wood
+Kd 0.502 0.345 0.259
+
+newmtl face
+Kd 0.965 0.839 0.627
+
+newmtl dk
+Kd 0.196 0.157 0.196
+
+newmtl patch
+Kd 0.871 0.353 0.275
+

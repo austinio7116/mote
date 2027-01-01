@@ -1,0 +1,36 @@
+newmtl jam
+Kd 0.588 0.063 0.173
+
+newmtl jam2
+Kd 0.769 0.125 0.235
+
+newmtl glass
+Kd 0.808 0.902 0.918
+
+newmtl glass2
+Kd 0.588 0.722 0.769
+
+newmtl hi
+Kd 1.000 1.000 1.000
+
+newmtl lab
+Kd 1.000 0.965 0.871
+
+newmtl lab2
+Kd 0.886 0.808 0.706
+
+newmtl berry
+Kd 0.886 0.173 0.220
+
+newmtl leaf
+Kd 0.329 0.627 0.275
+
+newmtl lid
+Kd 0.925 0.769 0.361
+
+newmtl lid2
+Kd 0.729 0.541 0.227
+
+newmtl dark
+Kd 0.361 0.031 0.118
+

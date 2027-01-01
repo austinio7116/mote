@@ -1,0 +1,33 @@
+newmtl y
+Kd 0.980 0.737 0.188
+
+newmtl y2
+Kd 0.800 0.541 0.157
+
+newmtl dk
+Kd 0.227 0.227 0.275
+
+newmtl dk2
+Kd 0.329 0.337 0.400
+
+newmtl glass
+Kd 0.431 0.643 0.769
+
+newmtl steel
+Kd 0.612 0.643 0.706
+
+newmtl steel2
+Kd 0.439 0.471 0.549
+
+newmtl rock
+Kd 0.800 0.675 0.478
+
+newmtl rock2
+Kd 0.620 0.502 0.384
+
+newmtl lamp
+Kd 1.000 0.957 0.745
+
+newmtl red
+Kd 0.886 0.275 0.220
+

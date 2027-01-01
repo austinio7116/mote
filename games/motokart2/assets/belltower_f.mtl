@@ -1,0 +1,21 @@
+newmtl a
+Kd 0.769 0.698 0.745
+
+newmtl a2
+Kd 0.549 0.478 0.612
+
+newmtl roof
+Kd 0.745 0.259 0.259
+
+newmtl roof2
+Kd 0.525 0.180 0.243
+
+newmtl glow
+Kd 1.000 0.878 0.510
+
+newmtl gold
+Kd 1.000 0.808 0.353
+
+newmtl dark
+Kd 0.235 0.180 0.314
+

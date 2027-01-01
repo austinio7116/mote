@@ -1,0 +1,15 @@
+newmtl w
+Kd 0.455 0.380 0.302
+
+newmtl w2
+Kd 0.337 0.298 0.263
+
+newmtl iron
+Kd 0.263 0.282 0.302
+
+newmtl glow
+Kd 0.753 0.706 0.455
+
+newmtl glow2
+Kd 0.753 0.596 0.329
+

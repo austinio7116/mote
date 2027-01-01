@@ -1,0 +1,15 @@
+newmtl leg
+Kd 0.235 0.549 0.690
+
+newmtl leg2
+Kd 0.173 0.424 0.580
+
+newmtl base
+Kd 0.941 0.925 0.878
+
+newmtl roof
+Kd 0.910 0.329 0.275
+
+newmtl door
+Kd 0.980 0.808 0.298
+

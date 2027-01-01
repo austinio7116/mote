@@ -1,0 +1,15 @@
+newmtl st
+Kd 0.659 0.627 0.745
+
+newmtl st2
+Kd 0.494 0.463 0.604
+
+newmtl st3
+Kd 0.808 0.776 0.863
+
+newmtl wat
+Kd 0.376 0.729 0.902
+
+newmtl wat2
+Kd 0.737 0.910 0.980
+

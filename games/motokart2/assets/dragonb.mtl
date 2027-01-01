@@ -1,0 +1,24 @@
+newmtl red
+Kd 0.925 0.243 0.220
+
+newmtl red2
+Kd 0.698 0.149 0.220
+
+newmtl gold
+Kd 1.000 0.808 0.275
+
+newmtl wh
+Kd 1.000 0.980 0.925
+
+newmtl dk
+Kd 0.204 0.118 0.196
+
+newmtl grn
+Kd 0.314 0.784 0.588
+
+newmtl org
+Kd 1.000 0.573 0.204
+
+newmtl mouth
+Kd 0.549 0.102 0.196
+

@@ -1,0 +1,27 @@
+newmtl white
+Kd 0.980 0.965 0.910
+
+newmtl cor
+Kd 1.000 0.478 0.471
+
+newmtl cor2
+Kd 0.839 0.306 0.416
+
+newmtl pk
+Kd 0.980 0.667 0.769
+
+newmtl sh
+Kd 0.980 0.925 0.839
+
+newmtl sh2
+Kd 0.839 0.722 0.690
+
+newmtl pearl
+Kd 0.980 0.988 1.000
+
+newmtl sea
+Kd 0.314 0.745 0.706
+
+newmtl sea2
+Kd 0.188 0.549 0.588
+

@@ -1,0 +1,27 @@
+newmtl mast
+Kd 0.925 0.910 0.863
+
+newmtl wood
+Kd 0.588 0.392 0.259
+
+newmtl wood2
+Kd 0.463 0.298 0.212
+
+newmtl rope
+Kd 0.839 0.729 0.510
+
+newmtl navy
+Kd 0.133 0.243 0.439
+
+newmtl white
+Kd 0.973 0.973 0.957
+
+newmtl red
+Kd 0.886 0.259 0.227
+
+newmtl yel
+Kd 0.980 0.816 0.298
+
+newmtl blu
+Kd 0.235 0.510 0.824
+

@@ -1,0 +1,27 @@
+newmtl a
+Kd 0.980 0.690 0.196
+
+newmtl a2
+Kd 0.831 0.502 0.165
+
+newmtl glass
+Kd 0.376 0.549 0.706
+
+newmtl dk
+Kd 0.220 0.227 0.306
+
+newmtl dk2
+Kd 0.329 0.345 0.431
+
+newmtl bl
+Kd 0.839 0.878 0.933
+
+newmtl bl2
+Kd 0.627 0.690 0.784
+
+newmtl lamp
+Kd 1.000 0.957 0.745
+
+newmtl red
+Kd 0.902 0.275 0.235
+
