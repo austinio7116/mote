@@ -301,4 +301,4 @@ static void g_band(uint16_t *fb, int y0, int y1) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .render_band = g_band, .overlay = g_overlay };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Fairway", "austinio7116");
-MOTE_GAME_VERSION("0.33.5");
+MOTE_GAME_VERSION("0.33.6");

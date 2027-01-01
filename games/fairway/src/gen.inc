@@ -19,7 +19,7 @@ static const Land LAND[] = {
     { "ISLAND", 5, 0, 52, 6, 70, 1, 1, 45, 16 }, { "ALPINE", 6, 0, 74, 14, 50, 0, 0, 60, 17 }, { "GARDEN", 7, 1, 60, 6, 60, 0, 0, 85, 26 }, { "CLIFFS", 8, 4, 38, 8, 80, 1, 2, 5, 12 },
     { "PINES", 9, 1, 92, 9, 65, 0, 0, 45, 24 }, { "LAGOONS", 10, 1, 64, 4, 85, 0, 0, 100, 18 }, { "HEATHER", 11, 1, 46, 5, 95, 0, 0, 40, 8 },
     { "LINKS", 12, 1, 5, 6, 100, 1, 1, 8, 13 }, { "DUNES", 13, 0, 34, 10, 90, 1, 2, 5, 9 }, { "FESCUE", 14, 1, 7, 15, 100, 1, 1, 0, 9 }, { "MARSH", 15, 3, 26, 5, 90, 1, 1, 70, 8 },
-    { "VOLCANO", HOTSTYLE, 2, 22, 18, 55, 1, 2, 115, 9 }, { "SNOW", FROST, 5, 62, 9, 40, 1, 2, 115, 11 }, { "SKY ISLANDS", SKYS, 0, 60, 14, 45, 1, 2, 60, 9 }, { "LAGOON", REEF, 0, 72, 6, 45, 1, 1, 115, 12 } };
+    { "VOLCANO", HOTSTYLE, 2, 22, 18, 55, 1, 2, 115, 9 }, { "SNOW", FROST, 5, 62, 9, 40, 1, 2, 115, 11 }, { "SKY ISLANDS", SKYS, 0, 60, 14, 45, 1, 2, 60, 9 }, { "REEF", REEF, 0, 72, 6, 45, 1, 1, 115, 12 } };
 #define NLAND 20
 #define HOTLANDS 17      /* and those up to 5 * NMADE */
 #define OLDLANDS 16      /* what the course numbers up to 4 * NMADE choose among */
