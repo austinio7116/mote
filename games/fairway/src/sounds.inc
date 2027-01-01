@@ -1,11 +1,11 @@
 /* What each thing sounds like: clean knocks, clicks and thumps, each a few struck notes that die away (ring.inc); no hiss or rustle anywhere, and notes to a tune only for a hole well played. */
 #include "ring.inc"
-enum { S_TICK, S_SET, S_DRIVE, S_IRON, S_PUTT, S_SANDHIT, S_PURE, S_LAND, S_GREEN, S_SAND, S_SPLASH, S_CUP, S_NO, S_PAR, S_BIRDIE, S_GREAT, S_SWISH, S_TRUNK, NSND };
+enum { S_TICK, S_SET, S_DRIVE, S_IRON, S_PUTT, S_SANDHIT, S_PURE, S_LAND, S_GREEN, S_SAND, S_SPLASH, S_CUP, S_NO, S_PAR, S_BIRDIE, S_GREAT, S_SWISH, S_TRUNK, S_BURN, NSND };
 typedef struct { uint8_t r, two; int8_t note; float v, at; } Layer;      /* two: this one or the next, by chance; note: half tones up; at: seconds later */
 static const Layer SND[NSND][5] = {      /* the club coming down (S_SWISH) makes no sound: it could only be a hiss */
     [S_TICK] = { { R_TICK, 0, 0, .35f } }, [S_SET] = { { R_TICK, 0, 5, .60f } }, [S_NO] = { { R_TOCK, 0, -7, 1.0f }, { R_TOCK, 0, -12, 1.0f, .14f } },
     [S_DRIVE] = { { R_DRIVE1, 1, 0, 1.1f } }, [S_IRON] = { { R_IRON1, 1, 0, 1.0f } }, [S_PUTT] = { { R_PUTT1, 1, 0, .70f } }, [S_SANDHIT] = { { R_SAND1, 1, 0, 1.0f } },
-    [S_LAND] = { { R_LAND, 0, 0, 1.0f } }, [S_GREEN] = { { R_LAND, 0, 0, 1.0f } }, [S_SAND] = { { R_SAND1, 1, 0, 1.0f } }, [S_SPLASH] = { { R_WATER, 0, 0, 1.9f } }, [S_CUP] = { { R_CUP, 0, 0, 1.1f } }, [S_TRUNK] = { { R_TREE, 0, 0, 1.0f } },
+    [S_LAND] = { { R_LAND, 0, 0, 1.0f } }, [S_GREEN] = { { R_LAND, 0, 0, 1.0f } }, [S_SAND] = { { R_SAND1, 1, 0, 1.0f } }, [S_SPLASH] = { { R_WATER, 0, 0, 1.9f } }, [S_CUP] = { { R_CUP, 0, 0, 1.1f } }, [S_TRUNK] = { { R_TREE, 0, 0, 1.0f } }, [S_BURN] = { { R_WATER, 0, -10, 1.5f }, { R_LAND, 0, -7, 1.0f }, { R_TOCK, 0, -14, .8f, .10f } },
     [S_PURE] = { { R_DING, 0, 19, .50f, .05f } }, [S_PAR] = { { R_DING, 0, 0, .80f, .25f }, { R_DING, 0, 7, .80f, .40f } }, [S_BIRDIE] = { { R_DING, 0, 0, .90f, .25f }, { R_DING, 0, 4, .90f, .37f }, { R_DING, 0, 7, .95f, .49f }, { R_DING, 0, 12, .85f, .66f } },
     [S_GREAT] = { { R_DING, 0, 0, .95f, .25f }, { R_DING, 0, 7, .95f, .36f }, { R_DING, 0, 12, .95f, .47f }, { R_DING, 0, 16, .90f, .58f }, { R_DING, 0, 19, .85f, .75f } },
 };

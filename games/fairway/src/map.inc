@@ -14,7 +14,7 @@ static void web_plan(void) {      /* after map_make */
 #define PICS s_work
 #define FACES ((uint16_t *)(void *)(s_work + ((NSTOP * PCW * PCW + 3) & ~3)))
 static void unpack_pic(const uint8_t *p, uint8_t *o, int w, int h) {
-    u_start(p); Chance *cl = U.map, *cu = U.map + 8, *ct = U.map + 16; for (int y = 0; y < h; y++) for (int x = 0; x < w; x++, o++) { const int l = x ? o[-1] : 0, u = y ? o[-w] : 0, q = x && y ? o[-w - 1] : 0, k = (l == u) | (l == q) << 1 | (u == q) << 2;
+    u_start(p, 0); Chance *cl = U.map, *cu = U.map + 8, *ct = U.map + 16; for (int y = 0; y < h; y++) for (int x = 0; x < w; x++, o++) { const int l = x ? o[-1] : 0, u = y ? o[-w] : 0, q = x && y ? o[-w - 1] : 0, k = (l == u) | (l == q) << 1 | (u == q) << 2;
         if (x && !u_bit(cl + k)) { *o = (uint8_t)l; continue; } if (y && u != l && !u_bit(cu + k)) { *o = (uint8_t)u; continue; } Chance *t = ct + (l >> 3) * 64; int n = 1; while (n < 64) n = n * 2 + u_bit(t + n); *o = (uint8_t)(n - 64); } }
 static uint32_t foe_at(int r, int c) { return 100 + hashr(r * 8 + c, 50) % 60000; }
 static void small_face(uint16_t *o, uint32_t n) { portrait(n); for (int j = 0; j < 20; j++) for (int i = 0; i < 20; i++) { const uint16_t *q = &s_face[(j * 2) * FACE + i * 2]; o[j * 20 + i] = half(half(q[0], q[1]), half(q[FACE], q[FACE + 1])); } }

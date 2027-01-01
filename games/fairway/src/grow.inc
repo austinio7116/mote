@@ -77,9 +77,11 @@ static SMALL void gw_shape(Gw *g) {
 #undef U
 /* from one colour a dot to rows with the empty space left out, two dots a byte. Returns what it took, 0 if there is no room */
 static SMALL int gw_pack(const uint8_t *a, int w, int h, uint8_t *to, int room) {
-    int n = h * 4; if (n > room) return 0; for (int y = 0; y < h; y++, a += w) { int l = w, r = 0; for (int x = 0; x < w; x++) if (a[x]) { if (x < l) l = x; r = x + 1; } l >>= 1; r = (r + 1) >> 1; if (r < l) l = r = 0; if (n + r - l > room) return 0; uint8_t *e = to + y * 4; e[0] = (uint8_t)l; e[1] = (uint8_t)r; e[2] = (uint8_t)n; e[3] = (uint8_t)(n >> 8); for (int i = l; i < r; i++) to[n++] = (uint8_t)(a[i * 2] | a[i * 2 + 1] << 4); }
+    int n = h * 4, at = h * 2 + (h + 7) / 8 * 2; if (n > room) return 0;      /* the room is counted with four bytes a row, as it was when saved courses got their trees */
+    for (int y = 0; y < h; y++, a += w) { int l = w, r = 0; for (int x = 0; x < w; x++) if (a[x]) { if (x < l) l = x; r = x + 1; } l >>= 1; r = (r + 1) >> 1; if (r < l) l = r = 0; if (n + r - l > room) return 0; n += r - l; to[y * 2] = (uint8_t)l; to[y * 2 + 1] = (uint8_t)r; if (!(y & 7)) { uint8_t *e = to + h * 2 + y / 4; e[0] = (uint8_t)at; e[1] = (uint8_t)(at >> 8); } for (int i = l; i < r; i++) to[at++] = (uint8_t)(a[i * 2] | a[i * 2 + 1] << 4); }
     return n;
 }
+#include "landart.inc"
 /* one more tree of a kind, drawn in the free front part of the work room. 0: it did not fit */
 static NOINL int grow_one(int kind, uint32_t seed, Grown *out, uint8_t *to, int room) {
     const Sprout *k = &SPROUT[SPROUTOF[kind] - 1]; Gw g_, *const g = &g_; memset(g, 0, sizeof g_); g->a = s_work; g->k = k; g->S = 3 * k->scale * .01f; g->r = mixup(seed); g->q = mixup(seed + 77);
@@ -91,19 +93,19 @@ static NOINL int grow_one(int kind, uint32_t seed, Grown *out, uint8_t *to, int 
     /* from afar it is the same tree: of every nine dots the colour that most of them have, and a trunk or branch keeps showing */
     uint8_t *const f = s_work + 36000; const int fw = bw / 3, fh = h / 3; int barks = 0; for (int i = BARK0; i < BARK0 + 3; i++) barks |= 1 << k->map[i];
     for (int y = 0; y < fh; y++) for (int x = 0; x < fw; x++) { uint8_t c[16] = { 0 }; int all = 0, stem = 0; for (int i = 0; i < 9; i++) { const int v = a[(y * 3 + i / 3) * bw + x * 3 + i % 3]; if (!v) continue; c[v]++; all++; stem += barks >> v & 1; } int best = 0; if (all > 3 || (stem > 1 && y * 5 > fh * 2)) { const int want = stem * 2 >= all; for (int i = 1; i < 16; i++) if (c[i] && (int)(barks >> i & 1) == want) { const int v = c[i] * 4 + (hash2(x + i * 7, y) & 7); if (v > best >> 4) best = v << 4 | i; } } f[y * fw + x] = best & 15; }
-    const int m = gw_pack(f, fw, fh, to, room); if (!m) return 0; out->far = (Leafpic){ (uint8_t)fw, (uint8_t)fh, to }; int l = 255, r = 0; for (int y = 0; y < h; y++) { const uint8_t *e = out->near.px + y * 4; if (e[0] < e[1]) { l = e[0] < l ? e[0] : l; r = e[1] > r ? e[1] : r; } } out->wide = (uint8_t)fminf(64, (r - l) * 128 / (k->w * g->S)); out->tall = (uint8_t)fminf(64, h * 64 / (k->h * g->S)); return n + m;
+    const int m = gw_pack(f, fw, fh, to, room); if (!m) return 0; out->far = (Leafpic){ (uint8_t)fw, (uint8_t)fh, to }; int l = 255, r = 0; for (int y = 0; y < h; y++) { const uint8_t *e = out->near.px + y * 2; if (e[0] < e[1]) { l = e[0] < l ? e[0] : l; r = e[1] > r ? e[1] : r; } } out->wide = (uint8_t)fminf(64, (r - l) * 128 / (k->w * g->S)); out->tall = (uint8_t)fminf(64, h * 64 / (k->h * g->S)); return n + m;
 }
 /* call it until it says 0: each call grows one tree. The kind of which most look alike gets the next one */
 static NOINL int grow_step(int first) {
-    Wood *const w = WOODS; if (first) { memset(w, 0, sizeof *w); for (int i = 0; i < s_ntree; i++) { s_tree[i].flip &= 7; w->count[s_tree[i].kind]++; } }
+    Wood *const w = WOODS; if (first) { memset(w, 0, sizeof *w); art_load(); for (int i = 0; i < s_ntree; i++) { s_tree[i].flip &= 7; w->count[s_tree[i].kind]++; } }
     static const uint16_t need = 6; int best = -1, most = need; if (!w->over && w->n < MOSTGROWN) for (int k = 0; k < NPLANT; k++) if (SPROUTOF[k] && w->num[k] < (PLANT[k].far.h > 12 || !PLANT[k].near.px ? 6 : 2))      /* of a low bush three shapes will do */ { const int c = !w->num[k] && !PLANT[k].near.px && w->count[k] ? 9999 : w->count[k] / (w->num[k] + (PLANT[k].near.px != 0) + (w->count[k] == 0)); if (c >= most + (best >= 0)) { most = c; best = k; } }
-    if (best >= 0) { const uint32_t seed = (H == &s_gh ? GC.seed : 5u) * 7919u + (uint32_t)(H - HOLE) * (H != &s_gh) * 131u + best * 257u + w->num[best] * 65537u; const int head = (sizeof *w + 3) & ~3; Grown *const g = &w->g[w->n];
-        for (int p = 0; p < 2; p++) { uint8_t *const at = p ? s_map + H->rows * 2048 : s_work + LKEND + head; const int room = (p ? (MAXROWS - H->rows) * 2048 : SROWS * 768 - LKEND - head) - w->used[p], n = grow_one(best, seed, g, at + w->used[p], room); if (n) { w->used[p] += n; w->num[best]++; w->n++; w->first[w->n - 1] = (uint8_t)best; return 1; } }
+    if (best >= 0) { const uint32_t seed = (H == &s_gh ? GC.seed : 5u) * 7919u + (uint32_t)s_real * (H != &s_gh) * 131u + best * 257u + w->num[best] * 65537u; const int head = (sizeof *w + 3) & ~3; Grown *const g = &w->g[w->n];
+        for (int p = 0; p < 2; p++) { uint8_t *const at = p ? s_map + H->rows * 2048 : s_work + LKEND + head; const int room = (p ? (MAXROWS - H->rows) * 2048 : SROWS * 768 - LKEND - head - LANDROOM) - w->used[p], n = grow_one(best, seed, g, at + w->used[p], room); if (n) { w->used[p] += n; w->num[best]++; w->n++; w->first[w->n - 1] = (uint8_t)best; return 1; } }
         w->over = 1; }
     /* which of them stands where */
     for (int i = 0; i < s_ntree; i++) { Tree *const t = &s_tree[i]; const int n = w->num[t->kind]; if (!n) continue; const int own = PLANT[t->kind].near.px != 0; int v = (int)((hash2(t->x * 3 + 11, t->y * 5 + 7) >> 9) % (n + own)) + !own; if (v) for (int j = 0; j < w->n; j++) if (w->first[j] == t->kind && !--v) { t->flip |= (uint8_t)((j + 1) << 3); t->r = (uint8_t)((t->r * w->g[j].wide + 63) >> 6); t->top = (uint8_t)((t->top * w->g[j].tall + 32) >> 6); break; }      /* a ball flies over a small one */ } w->ok = WOODOK;
 #ifdef MOTE_HOST
-    if (getenv("FW_LOG")) { uint32_t z = 5381; for (int i = 0; i < s_ntree; i++) { const Tree *t = &s_tree[i]; const Leafpic *p = leaves(t, 1), *q = leaves(t, 0); z = z * 33 + t->x + t->y * 7 + t->kind + t->flip * 3; for (int y = 0; p->px && y < p->h * 4; y++) z = z * 33 + p->px[y]; for (int y = 0; q->px && y < q->h * 4; y++) z = z * 33 + q->px[y]; } fprintf(stderr, "WOOD %s %d trees %08x\n", H->name, s_ntree, (unsigned)z); }
+    if (getenv("FW_LOG")) { uint32_t z = 5381; for (int i = 0; i < s_ntree; i++) { const Tree *t = &s_tree[i]; const Leafpic *p = leaves(t, 1), *q = leaves(t, 0); z = z * 33 + t->x + t->y * 7 + t->kind + t->flip * 3; for (int y = 0; p->px && y < p->h * 2; y++) z = z * 33 + p->px[y]; for (int y = 0; q->px && y < q->h * 2; y++) z = z * 33 + q->px[y]; } fprintf(stderr, "WOOD %s %d trees %08x\n", H->name, s_ntree, (unsigned)z); }
 #endif
     return 0;
 }

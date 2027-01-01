@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-12-31T18:55:55+00:00",
+ "generated": "2027-01-01T16:27:23+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -222,10 +222,10 @@
    "id": "fairway",
    "name": "Fairway",
    "author": "austinio7116",
-   "version": "0.31.2",
+   "version": "0.33.5",
    "abi": 47,
-   "size": 1048244,
-   "sha256": "fadf01e8904eacab0acec48e136a0b3d962b061346fd11c37656a14215780121",
+   "size": 1048536,
+   "sha256": "0b0cffaea06d8bb5c054abb557ae18a4b799843d810b48a3a3e0c03c074f8f9d",
    "file": "games/Fairway.mote",
    "icon": "img/gallery/fairway-icon.png",
    "thumb": "img/gallery/fairway-1.png",
@@ -238,26 +238,26 @@
     "img/gallery/fairway-6.png"
    ],
    "tag": "Golf seen from above: seven big courses, random ones, a career and a roguelike tour",
-   "desc": "A golf game seen from above, with seven courses of 18 holes and as many random ones as you like. The ground has real hills, so the slope changes how far the ball flies and which way it rolls, and trees, wind and water all matter. Play a round alone or against 31 golfers at four levels, by stroke play, match play or skins. Work through a career on three tours, enter single events, or play for America or Europe in the Atlantic Cup. In Rogue Links you cross four worlds collecting cards that do impossible things to a golf ball, with bosses on the way. New in 0.31: favourite courses, longer random courses with 24 new kinds of hole, trees that are no longer copies of each other, new shot sounds, music in the menus and birdsong and waves on the course. Choose 14 clubs from 20, pick one of sixteen golfers, watch replays, and follow your statistics, your handicap and 128 achievements.",
+   "desc": "A golf game seen from above, with seven courses of 18 holes and as many random ones as you like. The ground has real hills, so the slope changes how far the ball flies and which way it rolls, and trees, wind and water all matter. Play a round alone or against 31 golfers at four levels, by stroke play, match play or skins. Work through a career on three tours, enter single events, or play for America or Europe in the Atlantic Cup. In Rogue Links you cross four worlds collecting cards that do impossible things to a golf ball, with bosses on the way. New in 0.33: four new lands for random courses. Volcano has rivers of moving lava, Snow has frozen shores and an orange ball, Sky Islands floats above the clouds, and Lagoon has coral under shallow water. Choose 14 clubs from 20, pick one of sixteen golfers, watch replays, and follow your statistics, your handicap and 128 achievements.",
    "guide": "fairway-guide.html",
    "multiplayer": false,
    "android": {
     "arm64-v8a": {
      "file": "games/android/arm64-v8a/libmg_fairway.so",
-     "size": 1485208,
-     "sha256": "aba400ccc89636a6860e9e53cccec51b032786aa2f718f028aae188fbc44057a"
+     "size": 1516000,
+     "sha256": "47f7312c9deda704abd06279f62f6b918ad7dbc8f7fa03ca2b42cc7334de20db"
     },
     "armeabi-v7a": {
      "file": "games/android/armeabi-v7a/libmg_fairway.so",
-     "size": 1499360,
-     "sha256": "4ed4f67dd26566524a1f726f1ef1ce090b1c45db030654cecf397af851f7303f"
+     "size": 1537640,
+     "sha256": "dea05609590bac59ec9294f6ca13e3bc1c316407c57ebd292b597a396ac5cf4e"
     }
    },
    "linux": {
     "x86_64": {
      "file": "games/linux/x86_64/libmg_fairway.so",
-     "size": 1289448,
-     "sha256": "76de2a913edbe6ce739f619e5530a713bcd4fcc25855d7805d3f710b572ddb70"
+     "size": 1293584,
+     "sha256": "0fdf969c2b3daecfe185951c4e70319b22d975766e036b4813488feaee0ab96a"
     }
    }
   },

@@ -3,6 +3,7 @@ static float zs(void);
 enum { X_BOOM, X_BOLT, X_RING, X_FLAME, X_FROST, X_SMASH };
 static struct { float x, y, z, t; uint8_t kind; uint16_t c; } s_fx[10]; static int s_nfx;
 static void fx(int kind, float x, float y, float z, uint16_t c) { const int k = s_nfx++ % 10; s_fx[k].x = x; s_fx[k].y = y; s_fx[k].z = z; s_fx[k].t = 0; s_fx[k].kind = (uint8_t)kind; s_fx[k].c = c; }
+static void burn_up(float x, float y) { fx(X_FLAME, x, y, 0, 0); }
 static int bolt_on(void) { for (int i = 0; i < 10 && i < s_nfx; i++) if (s_fx[i].kind == X_BOLT && s_fx[i].t < 1.4f) return 1; return 0; }
 static void lit(uint16_t *fb, int x, int y, uint16_t c, int k) { if ((unsigned)x > 127 || (unsigned)y > 127 || k <= 0) return; if (k > 256) k = 256; const uint16_t o = fb[y * 128 + x]; int r = (o >> 11) + ((c >> 11) * k >> 8), g = (o >> 5 & 63) + ((c >> 5 & 63) * k >> 8), b = (o & 31) + ((c & 31) * k >> 8); fb[y * 128 + x] = (uint16_t)((r > 31 ? 31 : r) << 11 | (g > 63 ? 63 : g) << 5 | (b > 31 ? 31 : b)); }
 static void glow(uint16_t *fb, int cx, int cy, float r, uint16_t c, int k) { const int R = (int)(r + 1); const float q = k / (r * r); for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++) { const float d = r * r - i * i - j * j; if (d > 0) lit(fb, cx + i, cy + j, c, (int)(d * q)); } }

@@ -126,7 +126,7 @@ static uint8_t s_newset[2];      /* a new career: 18 holes, made-up courses */
 static int stop_made(int at, uint8_t *knob) { const int more = C.wide > 1 ? NEWMADE : 0;      /* the made-up course of an event of the season: its number, and its land in knob */
     memset(knob, 0, NKNOB); if (C.courses != CO_MADE) { const int k = STOPS[C.tour][at]; knob[K_LAND] = (uint8_t)(STOP[k].land + 1); return (int)(mixup(C.seed + C.season * 64 + k) % NMADE + 1) + more; }
     const uint32_t s = mixup(C.seed + C.tour * 97u); const int q = (at + (C.season - 1) * nstop()) % 7;      /* seasons go on through the seven, so that all of them are played; no two are in the same kind of land */
-    const uint32_t nl = C.wide ? NLAND : OLDLAND; knob[K_LAND] = (uint8_t)((s % nl + q * 5) % nl + 1); return (int)((mixup(s + 5) % NMADE + q * 137u) % NMADE + 1) + more; }
+    const uint32_t nl = C.wide ? OLDLANDS : OLDLAND; knob[K_LAND] = (uint8_t)((s % nl + q * 5) % nl + 1); return (int)((mixup(s + 5) % NMADE + q * 137u) % NMADE + 1) + more; }
 static int stop_now(void) { return STOPS[C.tour][C.stop]; }
 static void career_next(void) {      /* the next event of the season */
     if (C.e[L_CAREER].on) { ev_go(L_CAREER); return; } if (C.stop >= nstop()) { if (C.picked) { ev_new(L_CAREER, EV_CUP, 2, C.courses == CO_MADE ? 0 : course_at((int)(mixup(C.seed + C.season) % NFIXED)), C.full ? 2 : 1); if (L_->course == 2) L_->made = (uint16_t)stop_made(C.season & 7, L_->knob); L_->team = C.team; csave(); cup_page(0); return; }

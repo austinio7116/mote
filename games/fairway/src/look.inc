@@ -34,7 +34,7 @@ static NOINL void lk_tile(int tx, int ty) {
         gx = AT(i + 2) - AT(i - 2); gy = AT(i + 2 * w) - AT(i - 2 * w); const float l = sqrtf(gx * gx + gy * gy); if (l > .01f) { gx /= l; gy /= l; } }
         #undef AT
         out[y * LKW + x] = (uint8_t)dot(k, Q[i], c, gx, gy, x + ax, y + ay, S); }
-    lk_shadows(out, S, ax, ay);
+    if (s_style == SKYS) cliffs(out, LKW, LKT, LKT, S, ax, ay); if (STYLE[s_style].surf == 2) firelit(out, LKW, LKT, LKT, S, ax, ay); lk_shadows(out, S, ax, ay);
 }
 static void lk_afar(int tx, int ty) {      /* until it is painted: the course as it is seen from afar */
     const int S = s_lk; uint8_t *out = LKMAP + ty * LKT * LKW + tx * LKT; s_lkdone[ty][tx] = 0; for (int y = 0; y < LKT; y++) { const uint8_t *m = s_map + CLAMP((s_lky + ty * LKT + y) / S, 0, H->rows * 8 - 1) * 256; for (int x = 0; x < LKT; x++) out[y * LKW + x] = m[CLAMP((s_lkx + tx * LKT + x) / S, 0, 255)]; }

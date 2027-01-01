@@ -2,7 +2,9 @@
  * Everything is in yards and seconds; x to the right, y down the screen, z up. An aim of 0 points up the screen and grows clockwise. */
 enum { ROUGH, FAIR, GREEN, SAND, WATER, DEEP, TREE, OUTB, TEE, APRON, ROAD, ROOF, ROCK, ICE };      /* APRON is only for the picture: it plays as fairway */
 static const char *const GNAME[14] = { "ROUGH", "FAIRWAY", "GREEN", "BUNKER", "WATER", "DEEP ROUGH", "TREES", "OUT", "TEE", "FAIRWAY", "PATH", "OUT", "ROCKS", "ICE" };
-static const Hole *H = &HOLE[12]; static float s_pinx, s_piny, s_hmax;
+static uint8_t s_hot; static const char *s_haz = "LAVA"; static const char *ground_name(int k) { return k == WATER && s_hot ? s_haz : GNAME[k]; }
+static int s_real = -1;      /* the real hole that lies unpacked; it shares its memory with the made-up ones */
+static Hole s_rh; static const Hole *H = &s_rh; static NOINL void take_row(int n) { memset(&s_rh, 0, sizeof s_rh); memcpy(&s_rh, &HOLE[n], sizeof HOLE[n]); s_rh.wood = NOWOOD; } static float s_pinx, s_piny, s_hmax;
 #define STEP (1 / 120.0f)
 #define GRAV 20.0f          /* pulls a ball in the air down */
 #define SLOPE 22.0f         /* pulls a ball on the ground downhill: this times the steepness */

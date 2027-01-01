@@ -143,7 +143,7 @@ static int club_ok(int c) { return c >= 0 && c < NCLUB && s_bag >> c & 1 && (c |
 static int chip_ok(int i) { return !i || (!s_tee && s_pdist < 60 && CHIPY[i] < shown_yards() * .85f); }
 static NOINL void preview(void); static void use_club(int k) { const int from = s_s.club; s_s.club = (uint8_t)k; s_s.putt = 0; if (from == PUTTER && k == s_low && chip_ok(4)) s_s.putt = 4; if (k == PUTTER) { s_s.sx = s_s.sy = 0; s_s.putt = suggest_putt(s_pdist * 3 * 1.2f, s_pdh * 3); } preview(); }
 /* what the numbers and the dotted line show, worked out again after every change of aim, club or spin */
-static NOINL void preview(void) {
+static SMALL void preview(void) {
     float dx = s_pinx - s_x, dy = s_piny - s_y; s_pdist = hypotf(dx, dy); s_pdh = height(s_pinx, s_piny, 0, 0) - height(s_x, s_y, 0, 0); lie_slope(s_x, s_y, s_s.aim, &s_fwd, &s_side); s_nline = 0; s_lhit = 0; if (s_s.club == PUTTER) { s_need = s_pdist * 3 / PUTTFT[s_s.putt]; if (s_tour) foresee(); return; }
     s_need = is_chip(&s_s, s_lie) ? chip_need() : need_power(s_s.club, s_lie, s_s.sy, s_fwd, s_pdist, s_pdh); const float ck = chip_k(); s_out_of_reach = s_need > ck; Shot s = s_s; s.err = 0; Wind calm = { 0, 0 }; Ball b;
     s_lnear = 1e9f; for (int pass = 0; pass < 2; pass++) { s.power = pass || s_out_of_reach ? ck : s_need; strike(&b, s_x, s_y, &s, s_lie, calm); b.ghost = 1; int n = 0, see = 0, run = -1, trunk = 0; float next = 0, leaves = 0; const float gap = s_view.v == V_NEAR || (s_look_on && s_homev == V_NEAR) ? 1.7f : s_z ? 2.5f : 5;
@@ -155,7 +155,7 @@ static NOINL void preview(void) {
         if (!pass) { s_lx = b.x; s_ly = b.y; s_ldist = hypotf(b.x - s_x, b.y - s_y); s_nsolid = s_nline; if (s_out_of_reach) break; } }
     if (s_tour) foresee();
 }
-static void next_shot(void) {      /* the ball lies: choose a place to aim at, a club, a view */
+static SMALL void next_shot(void) {      /* the ball lies: choose a place to aim at, a club, a view */
     const int from = s_view.v;
     s_state = ST_AIM; s_t = 0; s_lie = s_tee ? TEE : lie_at(s_x, s_y); if (s_lie == TEE && !s_tee) s_lie = FAIR; if (s_tour) s_lie = tour_lie(s_lie); memset(&s_s, 0, sizeof s_s); float tx, ty; int pin = next_target(s_x, s_y, s_lie, s_tee, &tx, &ty); s_s.club = suggest_club(s_x, s_y, s_lie, s_tee, tx, ty, pin); s_s.aim = atan2f(tx - s_x, s_y - ty); if (s_s.club == PUTTER) s_s.putt = suggest_putt(hypotf(s_pinx - s_x, s_piny - s_y) * 3, (height(s_pinx, s_piny, 0, 0) - height(s_x, s_y, 0, 0)) * 3);
     s_view.v = near_ok(s_x, s_y) && near_ok(s_pinx, s_piny) ? V_NEAR : V_MAIN; s_z = s_view.v == V_MAIN && fabsf(s_x - s_pinx) < 52 && fabsf(s_y - s_piny) < 38; s_zl = s_z || s_view.v == V_NEAR; s_mapped = s_look_on = 0; s_golf = 0; s_ntrail = 0; preview();
@@ -167,7 +167,7 @@ static void next_shot(void) {      /* the ball lies: choose a place to aim at, a
 static int s_nexth, s_psel; static void start_on(void) { film_none(); s_sv.hole = s_nexth; s_sv.st = 0; s_tee = 1; s_x = H->tee[0]; s_y = H->tee[1]; if (s_sv.fwd) { s_x = H->fwd[0]; s_y = H->fwd[1]; } s_state = ST_INTRO; s_t = 0; view_whole(1); save(); }
 static void start_hole(int n) { s_nexth = n; load_begin(n); s_then = start_on; s_state = ST_LOAD; }
 static void new_round(void) { s_prac = 0; s_sv.golfer = s_golfer = s_sv.pick; s_sv.on = 1; memset(s_sv.card, 0, sizeof s_sv.card); memset(s_sv.card18, 0, sizeof s_sv.card18); s_sv.seed = mixup((uint32_t)mote->micros() ^ (uint32_t)(s_time * 1000)); start_hole(CRS->first); }
-static void made(int seed, const uint8_t *knob) { if (seed < 1 || seed > 4 * NMADE) seed = 1; for (int i = 0; i < NKNOB; i++) s_knob[i] = knob[i] > (i ? 5 : NLAND) ? 0 : knob[i]; if (GC.seed != (uint32_t)seed || memcmp(GC.knob, s_knob, NKNOB)) { gen_course((uint32_t)seed); s_made = -1; } }
+static void made(int seed, const uint8_t *knob) { if (seed < 1 || seed > 6 * NMADE) seed = 1; for (int i = 0; i < NKNOB; i++) s_knob[i] = knob[i] > (i ? 5 : NLAND) ? 0 : knob[i]; if (GC.seed != (uint32_t)seed || memcmp(GC.knob, s_knob, NKNOB)) { gen_course((uint32_t)seed); s_made = -1; } }
 #include "faves.inc"
 static void resume_on(void) { film_none(); s_tee = s_sv.tee; if (*card_at(s_sv.hole)) { s_state = ST_CARD; s_t = 0; s_cardlast = 0; view_whole(0); return; } if (!s_sv.st) { s_nexth = s_sv.hole; start_on(); return; } s_x = s_sv.x; s_y = s_sv.y; next_shot(); view_snap(); }
 static void resume(void) { s_prac = 0; if (s_sv.course == 2) made(s_sv.made, s_sv.knob); s_golfer = s_sv.golfer; load_begin(s_nexth = s_sv.hole); s_then = resume_on; s_state = ST_LOAD; }
@@ -198,7 +198,8 @@ static void after_shot(void) {      /* the ball has stopped, or is gone */
     if (s_b.st == B_IN) { finish_hole(s_sv.st); return; } const int most = H->par * 2 + 2; if (s_b.st == B_WET) { s_sv.st++; drop_spot(&s_b, &s_x, &s_y); s_tee = 0; } else if (s_b.st == B_OUT) s_sv.st++; else { s_x = s_b.x; s_y = s_b.y; s_tee = 0; }
     if (s_sv.st >= most) { finish_hole(most); return; } save(); next_shot();
 }
-static NOINL void fly(float dt) {
+static void burn_up(float x, float y);
+static SMALL void fly(float dt) {
     static int let_go; const int down = held(MOTE_BTN_A) || held(MOTE_BTN_B); if (s_flyt < .4f) let_go = 0; else if (!down) let_go = 1; const int fast = let_go && down;      /* the press that struck the ball does not count, nor one that came a moment too late: the button must be up once after that */ s_flyt += dt; if (s_tour) tour_fly(dt); s_acc += dt * (fast ? 4 : 1) * (s_tour ? s_who || s_mate ? 1.5f : s_slow && s_b.st == B_FLY ? .35f : 1 : 1); if (s_acc > .4f) s_acc = .4f; if (s_golf > 3 && s_golf < 5) s_golf += dt * 5;
     while (s_acc >= STEP) { s_acc -= STEP; if (s_tour) tour_step(); if (!ball_moving(&s_b)) continue; ball_step(&s_b); film_step(); s_trt += STEP; if (s_trt > .035f && s_s.club != PUTTER) { s_trt = 0; int k = s_ntrail++ % 14; s_trail[k].x = s_b.x; s_trail[k].y = s_b.y; s_trail[k].z = s_b.z - height(s_b.x, s_b.y, 0, 0); } }
     const int e = (int)s_b.ev; s_b.ev = 0; aw_events(e); if (s_tour) { if (e) tour_events(e); sparks(); }
@@ -207,7 +208,7 @@ static NOINL void fly(float dt) {
     if (e & EV_LAND) { int k = s_b.evk; float v = s_b.evv / 30; if (v > .05f) { if (k == SAND) { sfx(S_SAND, 1); puff(s_b.x, s_b.y, 0, 8, 5, RGB(236, 214, 146), RGB(200, 170, 110)); } else { sfx(k == GREEN ? S_GREEN : S_LAND, .25f + v); puff(s_b.x, s_b.y, 0, (int)(1 + v * 4), 3, RGB(148, 218, 104), RGB(84, 146, 62)); } }
         if (s_view.v == V_MAIN && near_ok(s_b.x, s_b.y) && near_ok(s_pinx, s_piny)) { s_view.v = V_NEAR; s_wasnear = 1; s_golf = -1; s_ntrail = 0; view_goal((s_b.x + s_pinx) / 2, (s_b.y + s_piny) / 2); view_snap(); } }
     if (s_view.v == V_NEAR && !near_ok(s_b.x, s_b.y)) { s_view.v = V_MAIN; s_z = s_pdist < 60; view_goal(s_b.x, s_b.y); view_snap(); s_ntrail = 0; }
-    if (e & EV_LIP) say("LIPPED OUT", WHITE, 1); if (e & EV_IN) { s_sayt = 0; sfx(S_CUP, 1); mote->rumble(.5f, 120); puff(s_pinx, s_piny, 0, 16, 7, GOLD, WHITE); } if (e & EV_WET) { sfx(S_SPLASH, 1); puff(s_b.x, s_b.y, 0, 14, 7, RGB(150, 208, 244), WHITE); say("IN THE WATER  +1", RGB(150, 208, 244), 2); } if (e & EV_OUT) { sfx(S_NO, 1); say("OUT OF BOUNDS  +1", RGB(255, 150, 110), 2); }
+    if (e & EV_LIP) say("LIPPED OUT", WHITE, 1); if (e & EV_IN) { s_sayt = 0; sfx(S_CUP, 1); mote->rumble(.5f, 120); puff(s_pinx, s_piny, 0, 16, 7, GOLD, WHITE); } if (e & EV_WET && s_hot && !VOLC) { sfx(s_style == SKYS ? S_NO : S_SPLASH, 1); if (s_style != SKYS) puff(s_b.x, s_b.y, 0, 14, 7, RGB(150, 208, 244), WHITE); say(s_style == SKYS ? "OVER THE EDGE  +1" : s_style == FROST ? "THROUGH THE ICE  +1" : "IN THE WATER  +1", RGB(150, 208, 244), 2); } else if (e & EV_WET && s_hot) { sfx(S_BURN, 1); mote->rumble(.4f, 160); burn_up(s_b.x, s_b.y); puff(s_b.x, s_b.y, 0, 18, 9, RGB(255, 170, 50), RGB(255, 90, 16)); say("BURNT IN THE LAVA  +1", RGB(255, 170, 70), 2); } else if (e & EV_WET) { sfx(S_SPLASH, 1); puff(s_b.x, s_b.y, 0, 14, 7, RGB(150, 208, 244), WHITE); say("IN THE WATER  +1", RGB(150, 208, 244), 2); } if (e & EV_OUT) { sfx(S_NO, 1); say("OUT OF BOUNDS  +1", RGB(255, 150, 110), 2); }
     if (s_view.v == V_NEAR) { view_goal(s_b.x * .6f + s_pinx * .4f, s_b.y * .6f + s_piny * .4f); } else { float k = s_b.st == B_FLY && !s_b.bounced ? .42f : .1f; view_goal(s_b.x + s_b.vx * k, s_b.y + s_b.vy * k); }
     if (!ball_moving(&s_b) && !(s_tour && more_moving())) { s_state = ST_AFTER; s_t = 0; s_balled = 0; film_end(); if (s_b.st == B_REST) { char *p = s_say; int k = lie_at(s_b.x, s_b.y), d = (int)(hypotf(s_b.x - s_x, s_b.y - s_y) + .5f); if (s_s.club != PUTTER) { p = add(p, k == TEE ? "ROUGH" : GNAME[k]); p = add(p, "  "); p = num(p, d); add(p, "Y"); s_sayc = k == GREEN || k == FAIR ? GOLD : WHITE; s_sayt = 1.2f; } } }
 }
@@ -215,7 +216,7 @@ static uint8_t s_spun;
 static void turn(float dt) {
     int d = held(MOTE_BTN_RIGHT) - held(MOTE_BTN_LEFT); if (s_reverse == 1) d = -d; if (d) { float st = s_view.v == V_NEAR || (s_look_on && s_homev == V_NEAR) ? .0087f : .0131f; int go = hit(MOTE_BTN_LEFT) || hit(MOTE_BTN_RIGHT); s_turn += dt; if (go) { s_turn = 0; s_s.aim += d * st; } else if (s_turn > .22f) s_s.aim += d * dt * (s_turn < 1 ? .35f : 1.1f); if (go || s_turn > .22f) preview(); }
 }
-static NOINL void aim(float dt) {
+static SMALL void aim(float dt) {
     if (hit(MOTE_BTN_RB)) { pg_open(PG_CARDS); return; } if (hit(MOTE_BTN_MENU)) { s_state = ST_PAUSE; s_back = ST_AIM; s_sel = 0; sfx(S_TICK, 1); return; }
     if (s_mapped) { if (hit(MOTE_BTN_B) || hit(MOTE_BTN_A) || hit(MOTE_BTN_LB)) { s_mapped = 0; s_view.v = s_wasnear ? V_NEAR : V_MAIN; sfx(S_TICK, 1); } return; }
     if (held(MOTE_BTN_LB)) {      /* a look at the target. Left and right move it, up and down look further along the line */
@@ -229,7 +230,7 @@ static NOINL void aim(float dt) {
 }
 #define FULLSPIN 1.0f
 static void unspin(void) { if (s_s.sx || s_s.sy) { s_s.sx = s_s.sy = 0; preview(); } }
-static NOINL void swing(float dt) {      /* a press counts where the marker was drawn when it was pressed */
+static SMALL void swing(float dt) {      /* a press counts where the marker was drawn when it was pressed */
     const int putt = s_s.club == PUTTER; if (hit(MOTE_BTN_B) && s_phase < 2) { s_state = ST_AIM; s_golf = 0; unspin(); return; }
     /* holding a direction shapes the shot: right curves it right, left left, down stops it, up lets it run. The longer the more: all of it takes FULLSPIN seconds. A direction still held from aiming does not count until it has been let go */
     if (!putt) { static const uint8_t B[4] = { MOTE_BTN_LEFT, MOTE_BTN_RIGHT, MOTE_BTN_DOWN, MOTE_BTN_UP }; float d[4]; for (int i = 0; i < 4; i++) { if (!held(B[i])) s_spun |= 1 << i; d[i] = held(B[i]) && s_spun >> i & 1 ? 2 * dt / FULLSPIN : 0; } const float x = CL(s_s.sx + d[0] - d[1], -2, 2), y = CL(s_s.sy + d[3] - d[2], -2, 2); const int new = floorf(x * 5) != floorf(s_s.sx * 5) || floorf(y * 5) != floorf(s_s.sy * 5); s_s.sx = x; s_s.sy = y; if (new) preview(); }
@@ -246,7 +247,7 @@ static NOINL void swing(float dt) {      /* a press counts where the marker was 
 #include "sim.inc"
 #include "robot.inc"
 #endif
-static void g_init(void) {
+static SMALL void g_init(void) { take_row(12);
     if (mote->load(0, &s_sv, sizeof s_sv) < (int)((char *)s_sv.best2 - (char *)&s_sv) || s_sv.magic != MAGIC) { memset(&s_sv, 0, sizeof s_sv); s_sv.look = s_look; } if (s_sv.course == 5) s_sv.on = 0; if (s_sv.course >= NCOURSE || s_sv.course == 5) s_sv.course = 0; if (s_sv.golfer >= NGOLFER) s_sv.golfer = 0; if (s_sv.pick >= NGOLFER) s_sv.pick = 0; s_golfer = s_sv.pick; set_bag(my_bag()); if (s_sv.course == 2 && s_sv.hole >= 30) s_sv.hole = (uint8_t)(NHOLE + (s_sv.hole - 12) % 18);      /* made-up holes come after the real ones, and move when a course is added */ if (s_sv.hole >= HOLES || course_of(s_sv.hole) != s_sv.course) s_sv.on = s_sv.hole = 0; s_look = 5; s_set = s_sv.shots == OLDSET;
     s_map = mote->alloc(MAXROWS * 8 * 256); s_close = mote->alloc(CLOSE * CLOSE); s_tree = mote->alloc(MAXTREE * sizeof(Tree)); s_strip = mote->alloc(4 * 800); s_prof = mote->alloc(96 * (PROF + 1)); memset(s_prof, 0, 96 * (PROF + 1)); s_work = mote->alloc(SROWS * 256 * 3); paint_start();
 #ifdef MOTE_HOST
@@ -279,8 +280,8 @@ static int lk_all(void) {      /* on the desk the look is painted at once when t
 #endif
 }
 /* a tune in the menus; from the moment a hole is being laid out, the birds and the sea of that kind of course (the place of each STYLE, in tools/ambience/calls.py). A page opened from the pause menu is still on the course; the MUSIC line of that menu lets the tune be heard */
-static void what_sounds(void) { static uint8_t on, paused; if (s_state == ST_LOAD) { on = s_nexth != MAPHOLE; paused = 0; } else if (s_state == ST_TITLE || s_state == ST_TMAP) on = paused = 0; else if (s_state == ST_PAUSE) paused = 1; else if (!PAGE(s_state)) paused = 0; music_want = (int8_t)(on && (paused || !PAGE(s_state)) && !(s_state == ST_PAUSE && s_sel == P_MUSIC) ? MU_PLACE + s_style : 0); }
-static void g_update(float dt) {
+static void what_sounds(void) { static uint8_t on, paused; if (s_state == ST_LOAD) { on = s_nexth != MAPHOLE; paused = 0; } else if (s_state == ST_TITLE || s_state == ST_TMAP) on = paused = 0; else if (s_state == ST_PAUSE) paused = 1; else if (!PAGE(s_state)) paused = 0; music_want = (int8_t)(on && (paused || !PAGE(s_state)) && !(s_state == ST_PAUSE && s_sel == P_MUSIC) ? MU_PLACE + (s_style < HOTSTYLE ? s_style : 4) : 0); }
+static SMALL void g_update(float dt) {
     static int first = 1; if (first) { first = 0; if (mote->set_fps_limit) mote->set_fps_limit(60); } if (dt > .1f) dt = .1f; s_time += dt; s_t += dt; what_sounds(); s_was = s_now; s_now = 0; const MoteInput *in = mote->input(); for (int b = 0; b < 9; b++) if (mote_pressed(in, b)) s_now |= 1 << b;
 #ifdef MOTE_HOST
     if (getenv("FW_PLAY")) robot(dt); if (getenv("FW_MASH")) { static int keep, n; if (n-- <= 0) { n = (int)(dice() * 9); keep = dice() < .4f ? 0 : 1 << (int)(dice() * 9); if (dice() < .5f) keep = 1 << MOTE_BTN_A; } s_now = keep; if (atoi(getenv("FW_MASH")) == 2) { if (s_state == ST_INTRO || s_state == ST_AIM) front(); static int pg; if (s_state == ST_TITLE && ++pg % 40 == 0) { s_sel = pg / 40 % 3; s_now = 1 << MOTE_BTN_A; s_was = 0; } } }
@@ -300,4 +301,4 @@ static void g_band(uint16_t *fb, int y0, int y1) {
 static const MoteGameVtbl k_vtbl = { .init = g_init, .update = g_update, .render_band = g_band, .overlay = g_overlay };
 static const MoteGameVtbl *mote_game_vtbl(void) { return &k_vtbl; }
 MOTE_GAME_META("Fairway", "austinio7116");
-MOTE_GAME_VERSION("0.31.2");
+MOTE_GAME_VERSION("0.33.5");
