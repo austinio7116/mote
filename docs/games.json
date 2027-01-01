@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2027-01-01T16:35:51+00:00",
+ "generated": "2027-01-01T16:39:32+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -258,6 +258,49 @@
      "file": "games/linux/x86_64/libmg_fairway.so",
      "size": 1293584,
      "sha256": "ee0a996c0d817ad11fcd39f5d4770691edd0d7157d19d4d5b90538291f653a62"
+    }
+   }
+  },
+  {
+   "id": "thumbycue2",
+   "name": "ThumbyCue 2",
+   "author": "austinio7116",
+   "version": "2.4.3",
+   "abi": 47,
+   "size": 940516,
+   "sha256": "9fb6541362f9809abe8db3e57f0a0a1f785febcb9f73e510246372e28941a9ed",
+   "file": "games/ThumbyCue2.mote",
+   "icon": "img/gallery/thumbycue2-icon.png",
+   "thumb": "img/gallery/thumbycue2-1.png",
+   "screenshots": [
+    "img/gallery/thumbycue2-1.png",
+    "img/gallery/thumbycue2-2.png",
+    "img/gallery/thumbycue2-3.png",
+    "img/gallery/thumbycue2-4.png",
+    "img/gallery/thumbycue2-5.png",
+    "img/gallery/thumbycue2-6.png"
+   ],
+   "tag": "3D pool, snooker & billiards",
+   "desc": "44 games of pool, snooker and billiards on 3D tables: 8-ball, 9-ball, snooker, bar billiards, three cushions, pyramid, killer, pool golf, Brazilian table games and many more, most of them with several rule sets and tables, including L-shaped, round and eight-sided ones. Play eight computer players from beginner to perfect, enter ten knock-out cups, or try fifty artistic set shots. Realistic spin, swerve and cushions, aiming help you can turn down, and replays of the last shot. Two players can share one Thumby Color or link two over a cable or the Internet. ThumbyCue 2 is the follow-up to ThumbyCue. Controls: LEFT and RIGHT aim, hold A and pull DOWN to draw the cue back, let go to play, B sets the spin, LB looks round the table, RB aims finely.",
+   "guide": "thumbycue2-guide.html",
+   "multiplayer": true,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_thumbycue2.so",
+     "size": 1123600,
+     "sha256": "91aaf998d5d5cbaa4fa7210fb9bbc70d6afe3d1ffa5b17c79ad8e71781dd6c58"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_thumbycue2.so",
+     "size": 1136652,
+     "sha256": "8dc5605f101947a655895d62a2ba6797b407b032feee1d313b3b4db64e82b821"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_thumbycue2.so",
+     "size": 1180368,
+     "sha256": "d8ddc8e2452d2ba88a5ea5eaac3d1b2769c3427482f7cf0c49bf488ef019fb5c"
     }
    }
   },
