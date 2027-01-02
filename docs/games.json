@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2027-01-01T16:39:32+00:00",
+ "generated": "2027-01-02T18:28:15+00:00",
  "min_firmware": "1.34.0",
  "games": [
   {
@@ -92,6 +92,49 @@
      "file": "games/linux/x86_64/libmg_hanabi.so",
      "size": 1118112,
      "sha256": "0b705590a7b18eaca627454f7c7de232cfef160f4146dee0d23bc05cb86b9616"
+    }
+   }
+  },
+  {
+   "id": "fallingring",
+   "name": "The Falling Ring",
+   "author": "austinio7116",
+   "version": "0.16.1",
+   "abi": 47,
+   "size": 2095752,
+   "sha256": "9ad401310d7d2ffcee933d07b2f3341c427d17b6b05c551f053128bfb83b67be",
+   "file": "games/TheFallingRing.mote",
+   "icon": "img/gallery/fallingring-icon.png",
+   "thumb": "img/gallery/fallingring-1.png",
+   "screenshots": [
+    "img/gallery/fallingring-1.png",
+    "img/gallery/fallingring-2.png",
+    "img/gallery/fallingring-3.png",
+    "img/gallery/fallingring-4.png",
+    "img/gallery/fallingring-5.png",
+    "img/gallery/fallingring-6.png"
+   ],
+   "tag": "A first-person shooter roguelike on a dying war station",
+   "desc": "The Ring is a war station in orbit around a burning planet. Its crew died long ago, but the machine that runs it has one order: keep the Ring manned. So it repairs the dead and sends them back to their posts, and you are the next replacement. Fight through 12 sections in three parts of the station, each with a new layout on every run, from rusty docks to grey battle decks and overgrown wards. Carry two of 18 guns and fit three crystals in each. There are 46 crystals, and they combine: shots that burn, freeze, split, bounce or pull enemies together, a drone that fights beside you, a saw that circles you. Kill the leader of each section, pick one of three crystals and take the lift. There are 21 kinds of enemy, rooms full of traps, walks outside the station, secret areas and three bosses. If you die, you start again from section 1. At 2 MB it is twice the size of the other big games, so make sure you have room. Controls: UP and DOWN walk, LEFT and RIGHT turn, LB and RB step sideways, A fires, B changes gun, MENU opens your crystals and the map.",
+   "guide": "fallingring-guide.html",
+   "multiplayer": false,
+   "android": {
+    "arm64-v8a": {
+     "file": "games/android/arm64-v8a/libmg_fallingring.so",
+     "size": 2213872,
+     "sha256": "ab5ab0bb1fadb6a8a59cc3976ed353a6285b2e646e414fe3d20395c0f87f75a2"
+    },
+    "armeabi-v7a": {
+     "file": "games/android/armeabi-v7a/libmg_fallingring.so",
+     "size": 2244228,
+     "sha256": "e4fc0cd8cbbd4d6a23ecf4925655b2afe416aeaac9afc1c30e81d6b681bc887a"
+    }
+   },
+   "linux": {
+    "x86_64": {
+     "file": "games/linux/x86_64/libmg_fallingring.so",
+     "size": 2238928,
+     "sha256": "e59d0cc712fcf2cc84d60c9ed214ba2beb65e6726cbc8476dc799847d7b29a80"
     }
    }
   },

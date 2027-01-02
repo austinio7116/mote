@@ -1,0 +1,45 @@
+/* ---------------- the crew: how each of them fights ---------------- */
+static const uint8_t C_FIRE[3] = { 255, 130, 30 }, C_ACID[3] = { 150, 235, 50 }, C_WARN[3] = { 255, 40, 20 };
+static float off_(float a) { return a - 6.2831853f * floorf(a * .15915494f + .5f); }
+static void turn_(Foe *f, float to, float v) { f->a += clampf_(off_(to - f->a), -v, v); }
+/* a step without walking: how much of it the walls allowed */
+static float push_(Foe *f, float a, float v) { const float x = f->x, y = f->y; shove(f, cosf(a) * v, sinf(a) * v); const float dx = f->x - x, dy = f->y - y; return v > 1e-5f ? sqrtf(dx * dx + dy * dy) / v : 1; }
+/* goes off: harms you and the others near it */
+static void blow(Foe *f, float r, float mine, float theirs, const uint8_t *c) { const float z = f->z + 1, dx = me.x - f->x, dy = me.y - f->y, d = sqrtf(dx * dx + dy * dy); FROM(c_burst, N_BURST, 1, f->x, f->y); for (int i = 0; i < 9; i++) spark(f->x, f->y, z, 8, .22f, .5f, c); spark(f->x, f->y, z, 0, r * .6f, .28f, c); burst(f->x, f->y, z, r, theirs, f);
+    if (d < r && fabsf(me.z + 1 - z) < 2.2f && f->cell >= 0 && sees(f->cell, f->x, f->y, z, me.x, me.y, me.z + 1)) hurt_me(mine * (1 - .5f * d / r)); if (d < r * 2.5f && me.shake < .25f) me.shake = .25f; }
+/* while it falls; was: how long it had been falling before this step */
+static void falling(Foe *f, float was, float dt) { const int w = f->who; if (w == VULT || w == HANG) { const float h = f->cell >= 0 ? s_cell[f->cell].f * .0625f : f->z; if (f->z > h) { f->z -= dt * 7; if (f->z < h) f->z = h; } }
+    if (was < .3f && f->t >= .3f) { if (w == STOKE) blow(f, 3, 22, 45, C_FIRE); if (w == SWELL) blow(f, 3, 30, 50, C_ACID); if (w == SPLIT) blow(f, 2.3f, 14, 25, C_ACID); } }
+/* the first moment of a blow or a shot */
+static void strikes(Foe *f, float d, int see, float to, float k) { const float x = f->x, y = f->y; const int w = f->who; f->left = 0; switch (w) {
+    case 0: if (d < 2.3f && see) hurt_me(13 * k); break;
+    case 1: FROM(c_bolt, N_BOLT, 1, x, y); if (see) fire(x + cosf(to) * .6f, y + sinf(to) * .6f, f->z + 1.5f, me.x, me.y, me.z + 1.25f, 13, 1, 0, 9 * k, KIND[1].c, 0); break;
+    case 2: FROM(c_lob, N_LOB, 1, x, y); if (see) fire(x + cosf(to) * .6f, y + sinf(to) * .6f, f->z + 1.25f, me.x, me.y, me.z + 1.25f, 7.5f, 2, 0, 16 * k, KIND[2].c, 0); break;
+    case DOOR: if (d < 2.4f && see) hurt_me(14 * k); FROMP(c_saw, N_SAW, .7f, .7f, x, y); break;
+    case TALON: if (d < 3.1f && see) hurt_me(18 * k); FROMP(c_rough, N_ROUGH, .8f, .75f, x, y); break;
+    case HANG: FROMP(c_rough, N_ROUGH, .9f, 1.3f, x, y); break;
+    case HOUND: if (d < 2.4f && see) hurt_me(9 * k); break;
+    case DRIVER: FROMP(c_break, N_BREAK, 1, .6f, x, y); if (d < 9 && me.shake < .45f) me.shake = .45f; if (d < 3.3f && see) hurt_me(30 * k); for (int i = 0; i < 7; i++) { const float a = f->a + (i - 3) * .35f; spark(x + cosf(a) * 1.5f, y + sinf(a) * 1.5f, f->z + .2f, 4, .16f, .45f, C_FIRE); } break;
+    case STOKE: FROMP(c_burst, N_BURST, .8f, .7f, x, y); break;
+    case RIVET: FROMP(c_nail, N_NAIL, 1, .7f, x, y); if (see) fire(x + cosf(to) * .6f, y + sinf(to) * .6f, f->z + 1.15f, me.x, me.y, me.z + 1.2f, 8, 1, 0, 9 * k, KIND[w].c, 0); break;
+    case WATCH: FROMP(c_nail, N_NAIL, .9f, .9f, x, y); if (see) { const float a = to + (rndf() - .5f) * .10f; fire(x + cosf(to) * .6f, y + sinf(to) * .6f, f->z + 1.45f, x + cosf(a) * d, y + sinf(a) * d, me.z + 1.2f, 14, 1, 0, 6 * k, KIND[w].c, 0); } break;
+    case SPLIT: FROMP(c_lob, N_LOB, 1, .8f, x, y); if (see) for (int i = -1; i < 2; i++) { const float a = to + i * .16f; fire(x + cosf(to) * .5f, y + sinf(to) * .5f, f->z + 1.3f, x + cosf(a) * d, y + sinf(a) * d, me.z + 1.1f, 8, 2, 0, 9 * k, C_ACID, 0); } break;
+    case LONG: { FROMP(c_rail, N_RAIL, 1, .8f, x, y); int q; const float dz = (me.z + 1.2f - f->z - 1.5f) / (d + .01f), t = f->cell >= 0 ? reach_(f->cell, x, y, f->z + 1.5f, cosf(f->a), sinf(f->a), dz, &q) : 0, l = t < 40 ? t : 40; beam(x + cosf(f->a) * .7f, y + sinf(f->a) * .7f, f->z + 1.5f, x + cosf(f->a) * l, y + sinf(f->a) * l, f->z + 1.5f + dz * l, .3f, 0, KIND[w].c); const float o = off_(to - f->a); if (see && fabsf(o) < 1 && fabsf(sinf(o)) * d < .42f) hurt_me(28 * k); break; }
+    case CHOIR: FROMP(c_bulk, N_BULK, 1, 1.5f, x, y); break;
+    case SWELL: f->hp = 0; f->st = DYING; f->t = .2f; run.kills++; enrol(f); break;
+    case MITE: FROMP(c_rough, N_ROUGH, .6f, 1.9f, x, y); break; case DRAG: FROMP(c_rough, N_ROUGH, .9f, .85f, x, y); break; } }
+/* while it goes on */
+static void striking(Foe *f, float dt, float d, int see, float to, float k) { const int w = f->who; switch (w) {
+    case DRAG: if (f->t < .22f && d > 2) push_(f, f->a, 7 * dt); if (!f->left && d < 2.3f && see) { f->left = 1; hurt_me(7 * k); me.slow = 1.2f; } break;
+    case MITE: if (f->t < .34f && d > 1.5f) push_(f, f->a, 9 * dt); if (!f->left && f->t > .12f && d < 1.8f && see) { f->left = 1; hurt_me(6 * k); } break;
+    /* a leap: the way is fixed when it leaves the ground */ case HANG: if (f->t < .42f && d > 1.1f) push_(f, f->a, 11.5f * dt); if (!f->left && f->t > .14f && d < 1.75f && see) { f->left = 1; hurt_me(14 * k); if (me.shake < .3f) me.shake = .3f; FROMP(c_rough, N_ROUGH, 1, .9f, f->x, f->y); } if (f->t >= .42f && f->t - dt < .42f) FROMP(c_step, N_STEP, 2.2f, .8f, f->x, f->y); break;
+    case STOKE: turn_(f, to, .9f * dt); if (f->t < .8f && (int)(f->t * 36) != (int)((f->t - dt) * 36)) { const float a = f->a + (rndf_() - .5f) * .36f, v = 9 + 3 * rndf_(); static const uint8_t FLAME[2][3] = { { 255, 200, 90 }, { 255, 110, 20 } }; spark(f->x + cosf(a) * .6f, f->y + sinf(a) * .6f, f->z + 1.15f + .2f * rndf_(), 0, .22f + .26f * rndf_(), .40f, FLAME[rndf_() < .7f]); Spark *s = &s_spark[(s_sp - 1) % NSPARK]; s->vx = cosf(a) * v; s->vy = sinf(a) * v; s->vz = 3.2f; } if (f->t > .15f + .28f * f->left) { f->left++; if (see && d < 5.2f && fabsf(off_(to - f->a)) < .34f) hurt_me(7 * k); } break;
+    case GUN: case ROTOR: case VULT: { const float gap = w == VULT ? .13f : .1f; const int most = w == VULT ? 3 : 99; turn_(f, to, (w == GUN ? .7f : w == ROTOR ? 1.1f : 9) * dt); if (f->left < most && f->t > gap * f->left) { f->left++; const float a = f->a + (rndf() - .5f) * .09f, s = f->left & 1 ? .25f : -.25f, h = f->z + (w == GUN ? 1.75f : 1.25f); FROMP(c_nail, N_NAIL, .7f, w == GUN ? .7f : 1, f->x, f->y); fire(f->x + cosf(a) * .7f - sinf(a) * s, f->y + sinf(a) * .7f + cosf(a) * s, h, f->x + cosf(a) * d, f->y + sinf(a) * d, me.z + 1.2f, 15, 1, 0, 4 * k, KIND[w].c, 0); } break; }
+    case WEDGE: { const float q = push_(f, f->a, 9 * dt); f->step += 16 * dt; if (!f->left && d < 1.5f && see) { f->left = 1; hurt_me(24 * k); gv -= 7 * cosf(off_(f->a - me.a + 3.1415927f)); f->st = COMING; f->t = 0; } else if (q < .35f && f->t > .08f) { f->st = HIT; f->stun = 1.7f; f->t = 0; FROMP(c_break, N_BREAK, 1, .55f, f->x, f->y); if (d < 9) me.shake = .3f; } break; }
+    case CHOIR: if (f->t > .7f && !f->left && f->raised < 3) { f->left = 1; int b = -1; float bd = 100; for (int i = 0; i < s_nfoe; i++) { const Foe *o = &s_foe[i]; const float x = o->x - f->x, y = o->y - f->y, q = x * x + y * y; if (o->st != GONE || o->who == MITE || o->who == CHOIR || o->who == SWELL || o->who == STOKE || o->who == VULT || o->who == HANG || o->cell < 0 || burns(o->cell) || q > bd) continue; bd = q; b = i; } if (b >= 0) { Foe *o = &s_foe[b]; f->raised++; o->st = RISE; o->t = 0; o->hp = KIND[o->who].hp * harder(.16f) * .5f; o->burn = o->cold = o->hold = o->ven = o->clock = 0; o->rot = 0; o->guard = 0; beam(f->x, f->y, f->z + 1.9f, o->x, o->y, o->z + .4f, .5f, 1, KIND[w].c); FROMP(c_rough, N_ROUGH, 1, .8f, o->x, o->y); } } break; } }
+/* what stops a shot: the steel door, as long as it is held before it */
+static float steel_(Foe *f, float d) { if (f->st == HIT || fabsf(off_(atan2f(me.y - f->y, me.x - f->x) - f->face)) > .95f) return d; static const uint8_t S[3] = { 255, 220, 150 }; const float x = f->x + cosf(f->face) * .6f, y = f->y + sinf(f->face) * .6f; f->guard += d; if (rndf_() < .7f) FROM(c_ping, N_PING, 1, x, y); spark(x, y, f->z + 1.2f, 4, .1f, .35f, S); if (f->guard > 60 * harder(.16f)) { f->guard = 0; f->st = HIT; f->stun = 1.6f; f->t = 0; FROMP(c_break, N_BREAK, .8f, .7f, x, y); } return d * .1f; }
+/* when one that waits takes notice */
+static int notices(const Foe *f, float d, int see, float to) { if (f->who == HANG) return see && (d < 1.6f || (d < 6 && fabsf(off_(to - me.a)) < 1.2f)); if (f->who == WATCH) return see && d < 4; return see && d < (f->who == LONG ? 26 : 15) && fabsf(off_(to - f->a)) < 1.5f; }
+/* where it heads when it sees you; how near it wants to be is in KIND */
+static float heads(const Foe *f, float d, float to) { const int w = f->who, n = (int)(f - s_foe); if (w == HOUND && d > 3.5f) return to + (n & 1 ? .8f : -.8f); if (w == HANG) return f->t < .9f ? to + (n & 1 ? 2.2f : -2.2f) : d > 2.5f ? to + ((n + (int)(f->t * 1.5f)) & 1 ? .65f : -.65f) : to; if (w == VULT) return d > 8 ? to : to + (n & 1 ? 1 : -1) * (d < 5 ? 2.1f : 1.5f); if ((w == WEDGE && d < 5.5f) || (w == LONG && d < 9) || (w == CHOIR && d < 7)) return to + 3.1415927f; return to; }
